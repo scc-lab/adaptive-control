@@ -1,0 +1,32 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install system dependencies, Poppler, and TeX Live (LuaLaTeX, TikZ, mathtools, fonts)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    ca-certificates \
+    git \
+    python3 \
+    python3-pip \
+    python3-venv \
+    poppler-utils \
+    lmodern \
+    texlive-luatex \
+    texlive-pictures \
+    texlive-latex-recommended \
+    texlive-latex-extra \
+    texlive-fonts-recommended \
+    texlive-science \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Quarto CLI
+ARG QUARTO_VERSION=1.6.40
+RUN curl -LO https://github.com{QUARTO_VERSION}/quarto-${QUARTO_VERSION}-linux-amd64.deb \
+    && dpkg -i quarto-${QUARTO_VERSION}-linux-amd64.deb \
+    && rm quarto-${QUARTO_VERSION}-linux-amd64.deb
+
+# Create a virtual environment and install Jupyter
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+RUN pip install --no-cache-dir jupyter
