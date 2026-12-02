@@ -2,9 +2,19 @@ FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
+# Install curl
+RUN apt-get update && apt-get install -y --no-install-recommends curl
+
+# Install Quarto CLI
+ARG GH=https://github.com
+ARG REPO=quarto-dev/quarto-cli
+ARG VER=1.6.40
+RUN curl -fLO "${GH}/${REPO}/releases/download/v${VER}/quarto-${VER}-linux-amd64.deb" \
+    && dpkg -i "quarto-${VER}-linux-amd64.deb" \
+    && rm "quarto-${VER}-linux-amd64.deb"
+    
 # Install system dependencies, Poppler, and TeX Live (LuaLaTeX, TikZ, mathtools, fonts)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl \
+RUN apt-get install -y --no-install-recommends \
     ca-certificates \
     git \
     python3 \
@@ -19,13 +29,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     texlive-fonts-recommended \
     texlive-science \
     && rm -rf /var/lib/apt/lists/*
-
-# Install Quarto CLI
-ARG REPO=quarto-dev/quarto-cli
-ARG VER=1.6.40
-RUN curl -fLO "https://github.com{REPO}/releases/download/v${VER}/quarto-${VER}-linux-amd64.deb" \
-    && dpkg -i "quarto-${VER}-linux-amd64.deb" \
-    && rm "quarto-${VER}-linux-amd64.deb"
 
 # Create a virtual environment and install Jupyter
 RUN python3 -m venv /opt/venv
