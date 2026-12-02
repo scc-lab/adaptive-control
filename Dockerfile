@@ -25,9 +25,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && update-ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Ensure tlmgr is up to date and install any extra packages needed for TikZ/LuaLaTeX
-RUN tlmgr update --self \
-    && tlmgr install standalone pgf mathtools amsmath lmodern
+# Install standalone if not already included in scheme-medium
+RUN tlmgr install standalone || true
 
 # Create a virtual environment and install Jupyter
 RUN python3 -m venv /opt/venv
