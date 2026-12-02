@@ -1,0 +1,782 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{mathtools}
+\usepackage{thmtools}
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\begin{document}
+
+\begin{itemize}
+    \item So far, we discussed structured uncertainty of the form $Y(x)\theta$.
+    \item Rest of the semester: unstructured uncertainty / model-free methods.
+    \item Only use where needed. If you have a model, use it!
+\end{itemize}
+
+\section{Repetitive Learning Control}
+In a periodic system, use experience from the previous period to apply corrections in the current period.
+
+Iterative learning control was developed circa 1990, still very popular in manufacturing / packaging.
+
+Consider an error system of the form
+\[
+\dot{e} = f(t,e) + B(t,e)\bigl(\omega(t) - \hat{\omega}(t)\bigr) \eqqcolon g(t,e).
+\]
+where we place the usual assumptions on $f:\mathbb{R}_\geq 0 \times \mathbb{R}^n \to \mathbb{R}^n$ and $B:\mathbb{R}_\geq 0 \times \mathbb{R}^n \to \mathbb{R}^{n \times m}$ to ensure existence and uniqueness of solutions. In the dynamics above, \(e\in\mathbb{R}^n\) denotes an error variable that we want to drive to zero, \(\omega\in\mathbb{R}^m\) is a bounded, periodic signal with period \(T\) that we cannot measure, and \(\hat{\omega}\in\mathbb{R}^m\) is a correction term that we will design to drive \(e\) to zero.
+
+We also assume the following (these will make more sense when we apply this to Euler--Lagrange systems later):
+\begin{enumerate}
+    \item The nominal system \(\dot{e} = f(t,e)\) is GUAS at \(e=0\)
+    \item $\exists\; V \in \mathcal{C}^1(\mathbb{R}_{\geq 0} \times \mathbb{R}^n,\, \mathbb{R})$
+    s.t.
+    \[
+    \frac{\partial V}{\partial t}(t,e) + \frac{\partial V}{\partial e}(t,e)f(t,e)
+    \leq -e^{\top} Q e + e^{\top} R\bigl(\omega(t) - \hat{\omega}(t)\bigr)
+    \]
+    for some $Q = Q^{\top} > 0$ and $R$ of appropriate dimensions. The matrices \(Q\) and \(R\) can be time-varying, in which case, \(Q\) needs to be PD, uniformly in \(t\).
+    \item \(\exists \overline{\alpha}_V, \underline{\alpha}_V \in \mathcal{K}_\infty\) s.t. $\underline{\alpha}_V(\|e\|) \leq V(t,e) \leq \overline{\alpha}_V(\|e\|)$.
+
+    \item The unknown term \(\omega\) is periodic: $\exists\; T$ s.t. $\forall\; t \geq T$, $\quad \omega(t) = \omega(t-T)$
+
+    \item The unknown term \(\omega\) is bounded: for all \(i=1,\ldots,m\), $\exists\; \beta_i \geq 0$ s.t. $\forall\; t \geq 0$,
+    $\quad |\omega_i(t)| \leq \beta_i$
+\end{enumerate}
+The objective is to design $\hat{\omega}$ such that $\displaystyle\lim_{t\to\infty} e(t) = 0$.
+
+\subsection{A first attempt to solve the problem}
+
+We start with the candidate Lyapunov function
+\[
+W(t,e) = V(t,e) \int_{t-T}^{t} \tilde{\omega}^{\top}(\sigma)\tilde{\omega}(\sigma)\,d\sigma
+\]
+
+The Lie derivative of this candidate Lyapunov function along the trajectories of the system is given by
+\begin{align*}
+    L_{g,t}W(t,e) &= \frac{\partial V}{\partial t}(t,e) + \frac{\partial V}{\partial e}(t,e)f(t,e) + \frac{d}{dt}\frac{1}{2\kappa}
+    \int_{t-T}^{t}\tilde{\omega}^{\top}(\sigma)\tilde{\omega}(\sigma)\,d\sigma\\
+    &= -e^{\top} Q e + e^{\top} R\tilde{\omega}(t)
+    + \frac{1}{2\kappa}\tilde{\omega}^{\top}(t)\tilde{\omega}(t)
+    - \frac{1}{2\kappa}\tilde{\omega}^{\top}(t-T)\tilde{\omega}(t-T)
+\end{align*}
+\noindent\fbox{\parbox{\textwidth}{%
+\textbf{We design the correction term as follows:}
+\[
+\hat{\omega}(t) = \hat{\omega}(t-T) + \kappa R^{\top} e(t)
+\implies
+\tilde{\omega}(t) = \omega(t) - \hat{\omega}(t-T) - \kappa R^{\top} e(t)
+= \tilde{\omega}(t-T) - \kappa R^{\top} e(t)
+\]
+}}\smallskip
+
+With this design, the Lie derivative becomes
+\begin{align*}
+L_{g,t}W(t,e) &= -e^{\top} Q e + e^{\top} R\tilde{\omega}(t)
++ \frac{1}{2\kappa}\tilde{\omega}^{\top}(t)\tilde{\omega}(t)
+- \frac{1}{2\kappa}\bigl(\tilde{\omega}(t) + \kappa R^{\top} e(t)\bigr)^{\top}
+\bigl(\tilde{\omega}(t) + \kappa R^{\top} e(t)\bigr) \\
+&= -e^{\top} Q e + e^{\top} R\tilde{\omega}(t)
++ \frac{1}{2\kappa}\tilde{\omega}^{\top}(t)\tilde{\omega}(t)
+- \frac{1}{2\kappa}\tilde{\omega}^{\top}(t)\tilde{\omega}(t)
+- e^{\top} R \tilde{\omega}(t)
+- \frac{\kappa}{2}e^{\top} R R^{\top} e \\
+&= -e^{\top} Q e - \frac{\kappa}{2}e^{\top} R R^{\top} e
+\end{align*}
+
+From this, we can conclude that \(\lim_{t\to\infty} e(t) = 0\) using, for example, Barb\u{a}lat's lemma, but we cannot show that \(\hat{\omega}\) remains bounded.
+
+\subsection{Saturation to bound the compensation term}
+To fix this issue, we can saturate the compensation term to ensure that $\hat{\omega}$ is bounded. In particular, we can design $\hat{\omega}$ as follows:
+\[
+\hat{\omega}(t) = \mathrm{Sat}_\beta\!\bigl(\hat{\omega}(t-T)\bigr) + \kappa R^{\top} e(t)
+\qquad \text{If } e \in \mathcal{L}_\infty \text{ then } \hat{\omega} \in \mathcal{L}_\infty!
+\]
+
+\[
+\mathrm{Sat}_\beta(s) =
+\begin{bmatrix} \mathrm{Sat}_{\beta_1}(s_1) \\ \vdots \\ \mathrm{Sat}_{\beta_m}(s_m)
+\end{bmatrix},
+\qquad
+\mathrm{Sat}_{\beta_i}(s_i) =
+\begin{cases}
+s_i & \text{if } |s_i| \leq \beta_i \\
+\mathrm{sgn}(s_i)\,\beta_i & \text{otherwise}
+\end{cases}
+\]
+
+\begin{lemma} \label{lem:sat_lemma}
+$(\omega - \hat{\omega})^{\top}(\omega - \hat{\omega}) \geq
+(\omega_\beta - \hat{\omega}_\beta)^{\top}(\omega_\beta - \hat{\omega}_\beta)$
+\quad if $|\omega| \preccurlyeq \beta$ and $\hat{\omega} \in \mathbb{R}^m$, where $\preccurlyeq$ denotes elementwise inequality and $\omega_\beta = \mathrm{Sat}_\beta(\omega)$, $\hat{\omega}_\beta = \mathrm{Sat}_\beta(\hat{\omega})$.
+\quad \emph{(Exercise, elementwise)}
+\end{lemma}
+
+\noindent Note that
+\[
+\tilde{\omega} = \omega - \hat{\omega}_{\beta,T} - \kappa R^{\top} e
+= \omega_\beta - \hat{\omega}_{\beta,T} - \kappa R^{\top} e
+= \omega_{\beta,T} - \hat{\omega}_{\beta,T} - \kappa R^{\top} e
+= \tilde{\omega}_{\beta,T} - \kappa R^{\top} e \tag{$*$}
+\]
+where $\omega_\beta(t) = \mathrm{Sat}_\beta(\omega(t))$, $\hat{\omega}_{\beta,T}(t) = \mathrm{Sat}_\beta(\hat{\omega}(t-T))$, and $\tilde{\omega}_{\beta,T}(t) = \omega_\beta(t) - \hat{\omega}_{\beta,T}(t)$.
+
+Using a similar candidate Lyapunov function as before, we have
+\[
+W(t,e) = V(t,e)
++ \frac{1}{2\kappa}\int_{t-T}^{t}\tilde{\omega}_\beta^{\top}(\sigma)\tilde{\omega}_\beta(\sigma)\,d\sigma,
+\]
+we get the Lie derivative
+\[
+L_{g,t}W(t,e) = -e^{\top} Q e + e^{\top} R\tilde{\omega}(t)
++ \frac{1}{2\kappa}\tilde{\omega}_\beta^{\top}(t)\tilde{\omega}_\beta(t)
+- \frac{1}{2\kappa}\tilde{\omega}_{\beta,T}^{\top}(t)\tilde{\omega}_{\beta,T}(t)
+\]
+
+\noindent Using $(*)$:
+\begin{align*}
+L_{g,t}W(t,e)
+&= -e^{\top} Q e + e^{\top} R\tilde{\omega}(t)
++ \frac{1}{2\kappa}\tilde{\omega}_\beta^{\top}(t)\tilde{\omega}_\beta(t)
+- \frac{1}{2\kappa}\tilde{\omega}_{\beta,T}^{\top}(t)\tilde{\omega}_{\beta,T}(t) \\
+&= -e^{\top} Q e + e^{\top} R\tilde{\omega}(t)
++ \frac{1}{2\kappa}\tilde{\omega}_\beta^{\top}(t)\tilde{\omega}_\beta(t)
+- \frac{1}{2\kappa}\tilde{\omega}^{\top}(t)\tilde{\omega}(t)
+- e^{\top} R\tilde{\omega}(t)
+- \frac{\kappa}{2}e^{\top} R R^{\top} e \\
+&= -e^{\top}\!\left(Q + \frac{\kappa}{2} R R^{\top}\right)e
++ \frac{1}{2\kappa}\left(\tilde{\omega}_\beta^{\top}(t)\tilde{\omega}_\beta(t)
+- \tilde{\omega}^{\top}(t)\tilde{\omega}(t)\right) \\
+&\leq -e^{\top}\!\left(Q + \frac{\kappa}{2} R R^{\top}\right)e \leq \underline{\lambda}\|e\|^2,
+\end{align*}
+where \(\underline{\lambda}\) is the smallest eigenvalue of \(Q + \frac{\kappa}{2} R R^{\top}\), and the last inequality follows from Lemma \ref{lem:sat_lemma}, since
+$\tilde{\omega}_\beta^{\top}(t)\tilde{\omega}_\beta(t) \leq \tilde{\omega}^{\top}(t)\tilde{\omega}(t)$ gives
+$\frac{1}{2\kappa}(\tilde{\omega}_\beta^{\top}(t)\tilde{\omega}_\beta(t) - \tilde{\omega}^{\top}(t)\tilde{\omega}(t))
+\leq 0$.
+
+The analysis from here on out needs to be done carefully. Note that given our definition of \(W\), we cannot come up with class \(\mathcal{K}\) functions \(\underline{\alpha}_W, \overline{\alpha}_W\) such that \(\underline{\alpha}_W(\|e\|) \leq W(t,e) \leq \overline{\alpha}_W(\|e\|)\), since \(W\) also depends on the integral of \(\tilde{\omega}_\beta^{\top}(\sigma)\tilde{\omega}_\beta(\sigma)\). Since all our Lyapunov theorems require such bounds, we cannot use any of them here.
+
+Instead, we use a Barbalat's lemma argument. First, we need to show that the solutions of the closed loop system exist for all time and are bounded. To that end, note that since the Lie derivative is negative semidefinite on \(\mathbb{R}^n\), we know that any sublevel set \(\Omega_\delta= \{(t,e) : W(t,e) \leq \delta>0\}\) of \(W\) is forward invariant. Since \(W\) is time-varying, we need to find a time-invariant compact set that contains \(\Omega_\delta(t)\) for all \(t\). If we have such a compact set, then we know that any trajectory that starts in \(\Omega_\delta(0)\) will remain in that compact set for all time, and as a result, will exist and be bounded for all time.
+
+We want a time-invariant compact set that contains $\Omega_\delta(t)$ for all $t$. To that end, note that we have an trivial lower bound on the candidate Lyapunov function \(W\), given by
+\[\underline{\alpha}_V(\|e\|) \leq W(t,e)\]
+
+So, whenever \(e\) is such that \(W(t,e) \leq \delta\), we know that \(\underline{\alpha}_V(\|e\|) \leq \delta\). In other words,
+\[\Omega_\delta(t,e)\subseteq \{e : \underline{\alpha}_V(\|e\|) \leq \delta\},\forall t \geq 0.\] 
+Since \(\underline{\alpha}_V \in \mathcal{K}_\infty\), the set \(\{e : \underline{\alpha}_V(\|e\|) \leq \delta\}\) is compact. As a result, any trajectory that starts in \(\Omega_\delta(0)\) will remain in this compact set for all time, and as a result, will exist and be bounded for all time.
+
+Fix one such trajectory \(t\mapsto e(t)\). Along this trajectory, we know that \(\hat{\omega} \in \mathcal{L}_\infty\). Furthermore, we have 
+\[
+  \int_{0}^{T} \underline{\lambda} \|e(t)\|^2 dt \leq \int_{0}^{T} L_{g,t}W(t,e(t)) dt = W(T,e(T)) - W(0,e(0)) \leq W(0,e(0)),
+\]
+which, by the monotone convergence theorem, gives us \(\lim_{T\to\infty} \int_{0}^{T} \|e(t)\|^2 dt < \infty\). 
+
+Furthermore, we have \(\dot{e} = f(t,e) + B(t,e)(\omega(t) - \hat{\omega}(t))\). Since \(\hat{\omega} \in \mathcal{L}_\infty\), provided that the functions \(f\) and \(B\) are LLC in \(e\), \emph{uniformly in \(t\)}, \(t\mapsto f(t,0)\in \mathcal{L}_\infty\), and \(t\mapsto B(t,0)\in \mathcal{L}_\infty\), we can show that \(\dot{e}\) is bounded. With \(\|e\|^2\) integrable and \(\dot{e}\) bounded, we can apply Barbalat's lemma to conclude that \(\displaystyle\lim_{t\to\infty} e(t) = 0\). 
+
+\section{Application to Euler-Lagrange Systems}
+
+In this section, we instantiate the abstract repetitive-learning setup from the previous section on a mechanical system. The key idea is to isolate a periodic term that plays the role of the unknown signal \(\omega\), then inject an adaptive/repetitive correction term to cancel its effect in the filtered error dynamics.
+
+Consider an Euler--Lagrange system of the form
+\[
+M(q)\ddot{q} + V_m(q,\dot{q})\dot{q} + G(q,\dot{q}) + F_s\,\mathrm{sgn}(\dot{q}) = \tau
+\qquad \|V_m(q,\dot{q})\| \leq c_1\|\dot{q}\|,\qquad \|G(q,\dot{q})\| \leq c_2 + c_3\|\dot{q}\|
+\]
+Filtered tracking error:
+\[
+e = q_d - q\qquad
+r = \dot{e} + \alpha e 
+\]
+Error dynamics:
+\[
+M(q)\dot{r} = M(q)\ddot{e} + M(q)\alpha\dot{e}
+\]
+\[
+= M(q)(\ddot{q}_d + \alpha\dot{e}) + V_m(q,\dot{q})\dot{q} + G(q,\dot{q}) + Y(q,\dot{q})\theta
+- \tau \;\pm\; V_m(q,\dot{q})\,r
+\]
+\[
+= -V_m r + Y\theta - \tau + M(q)(\ddot{q}_d + \alpha\dot{e}) + V_m(q,\dot{q})(\dot{q}_d
++ \alpha e) + G(q,\dot{q})
+\]
+
+\noindent We now separate the dynamics into a desired-trajectory-induced term and a residual term that depends on tracking errors. This decomposition will let us expose a periodic component explicitly.
+
+\noindent Let
+\[
+\omega = M(q_d)\ddot{q}_d + V_m(q_d,\dot{q}_d)\dot{q}_d + G(q_d,\dot{q}_d)
+\]
+\[
+\chi = M(q)(\ddot{q}_d + \alpha\dot{e}) + V_m(q,\dot{q})(\dot{q}_d + \alpha e) + G(q,\dot{q})
+- \omega
+\]
+\[
+    \|\chi\| \leq \rho(\|z\|)\|z\|
+\]
+\[
+M(q)\dot{r} = -V_m r + \chi + \omega + Y\theta - \tau
+\]
+
+\[
+M(q)\dot{r} = -V_m r + \chi + Y\theta - \tau + \omega \qquad
+\dot{\hat{\theta}} = \Gamma Y^{\top} r \implies \dot{\tilde{\theta}} = -\Gamma Y^{\top} r
+\]
+\[
+\dot{\tilde{\theta}} = -\Gamma Y^{\top} r
+\]
+
+\medskip
+\noindent If $q_d$ is periodic, then $\omega$ is also periodic.
+$\exists\, T$ s.t. $\forall\, t \geq 0$, $\omega(t) = \omega(t-T)$.
+
+\noindent This places the Euler--Lagrange model in the same framework as the previous section: \(\omega\) is bounded and periodic but unknown, and we design a repetitive compensation signal to reject it.
+
+\medskip
+\[
+\tau = Y\hat{\theta} + k_r r + k_n \rho^2(\|z\|)r + e + \hat{\omega}
+\qquad \hat{\omega}\ \text{correction term}
+\qquad z = \begin{bmatrix} e \\ r \end{bmatrix}
+\]
+
+\[
+\dot{e} = r - \alpha e
+\]
+\[
+\dot{r} = M^{-1}(q)\bigl(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi
++ Y\tilde{\theta}\bigr) + M^{-1}(q)\bigl(\omega - \hat{\omega}\bigr)
+\]
+\[
+\dot{\tilde{\theta}} = -\Gamma Y^{\top} r
+\]
+
+\noindent The compensation \(\hat{\omega}\) is the repetitive-learning channel. As before, to guarantee boundedness of this channel we will use a saturated memory update over one period.
+
+\bigskip
+\hrule
+\bigskip
+
+\noindent\textbf{Back to Euler--Lagrange example:}
+
+\medskip
+\noindent\textbf{Design:}
+\[
+\tau = Y\hat{\theta} + k_r r + k_n\rho^2(\|z\|)r + e + \hat{\omega}
+\quad\longrightarrow\quad\text{Correction term},
+\qquad z = \begin{bmatrix} e \\ r \end{bmatrix}
+\]
+\[
+\dot{\hat{\theta}} = \Gamma Y^{\top} r
+\]
+\[
+\hat{\omega} = \hat{\omega}_{\beta,T} + Lr
+\quad\longrightarrow\quad LR^{\top} z
+\quad\text{with } R = \begin{bmatrix} 0_{m\times n} & I_{m\times m} \end{bmatrix}
+\implies \tilde{\omega} = \tilde{\omega}_{\beta,T} - Lr
+\]
+
+\noindent This is exactly analogous to the scalar/vector derivation above: the term \(Lr\) introduces a useful quadratic damping term in \(r\), while the saturated delayed term keeps the repetitive estimate bounded.
+
+\noindent\textbf{Closed-loop system:}
+$\omega$ is bounded ($|\omega| \leq \beta$) and periodic with period $T$.
+
+\[
+\dot{e} = r - \alpha e
+\]
+\[
+\dot{r} = M^{-1}(q)\bigl(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi
++ Y\tilde{\theta}\bigr) + M^{-1}(q)\,\tilde{\omega},
+\qquad \tilde{\omega} = \omega - \hat{\omega}
+\]
+\[
+\dot{\tilde{\theta}} = -\Gamma Y^{\top} r
+\]
+
+\noindent\textbf{CLF:}
+\[
+V(t,e,r,\tilde{\theta},\delta) =
+\frac{e^{\top} e}{2} + \frac{r^{\top} M(q(t))\,r}{2} + \frac{\tilde{\theta}^{\top} \Gamma^{-1} \tilde{\theta}}{2}
++ \frac{1}{2L}\int_{t-T}^{t}\tilde{\omega}_\beta^{\top}(\sigma)\tilde{\omega}_\beta(\sigma)\,d\sigma
+\]
+
+\noindent The Lyapunov function combines standard Euler--Lagrange energy terms with the same moving-window integral used in the repetitive-learning proof. The derivative calculation follows the same pattern: cancel cross terms, bound the saturation contribution, and dominate the residual \(\chi\) term via the robust gain condition.
+
+\noindent\textbf{Lie derivative:}
+\begin{align*}
+\dot{V}(t,e,r,\tilde{\theta},\delta)
+&= e^{\top}\dot{e} - e^{\top}\alpha e \\
+&\quad + r^{\top}\!\bigl(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi
++ Y\tilde{\theta} + \tilde{\omega}\bigr)
++ r^{\top}\frac{\dot{M}(q)}{2}r \\
+&\quad - \tilde{\theta}^{\top} Y^{\top} r \\
+&\quad + \frac{1}{2L}\tilde{\omega}_\beta^{\top}\tilde{\omega}_\beta
+- \frac{1}{2L}\tilde{\omega}_{\beta,T}^{\top}\tilde{\omega}_{\beta,T}
+\end{align*}
+
+\noindent Using skew-symmetry of $(\dot{M} - 2V_m)$ and the adaptive update to cancel
+$\tilde{\theta}$ terms:
+\begin{align*}
+&= -e^{\top}\alpha e - r^{\top} k_r r - k_n\rho^2(\|z\|)r^{\top} r + r^{\top}\chi + r^{\top}\tilde{\omega}
++ \frac{1}{2L}\tilde{\omega}_\beta^{\top}\tilde{\omega}_\beta
+- \frac{1}{2L}(\tilde{\omega} + Lr)^{\top}(\tilde{\omega} + Lr) \\
+&= -e^{\top}\alpha e - r^{\top} k_r r - k_n\rho^2(\|z\|)\|r\|^2 + r^{\top}\chi
++ \frac{1}{2L}\tilde{\omega}_\beta^{\top}\tilde{\omega}_\beta
+- \frac{1}{2L}\tilde{\omega}^{\top}\tilde{\omega}
+- \frac{L}{2}r^{\top} r - \tilde{\omega}^{\top} r \\
+&\quad + r^{\top}\tilde{\omega} \\
+&= -e^{\top}\alpha e - r^{\top} k_r r - k_n\rho^2(\|z\|)\|r\|^2 + r^{\top}\chi
++ \frac{1}{2L}\!\left(\tilde{\omega}_\beta^{\top}\tilde{\omega}_\beta
+- \tilde{\omega}^{\top}\tilde{\omega}\right) - \frac{L}{2}r^{\top} r
+\end{align*}
+
+\noindent Using the Lemma ($\tilde{\omega}_\beta^{\top}\tilde{\omega}_\beta \leq
+\tilde{\omega}^{\top}\tilde{\omega}$) and $\|r^{\top}\chi\| \leq \rho(\|z\|)\|z\|\|r\|$:
+
+\begin{align*}
+\dot{V}
+&\leq -e^{\top}\alpha e - r^{\top}\!\left(k_r + \frac{L}{2}\right)r
+- k_n\rho^2(\|z\|)\|r\|^2 + \rho(\|z\|)\|z\|\|r\| \\
+&= -e^{\top}\alpha e - r^{\top}\!\left(k_r + \frac{L}{2}\right)r
+- k_n\!\left(\rho(\|z\|)\|r\| - \frac{\|z\|}{2k_n}\right)^2 + \frac{\|z\|^2}{4k_n} \\
+&\leq -\min\!\left\{\alpha,\, k_r + \frac{L}{2}\right\}\|z\|^2 + \frac{\|z\|^2}{4k_n} \\
+&= -\left(\min\!\left\{\alpha,\, k_r + \frac{L}{2}\right\} - \frac{1}{4k_n}\right)\|z\|^2
+\end{align*}
+
+\begin{theorem}[8.4]
+If $\min\!\left\{\alpha,\, k_r + \dfrac{L}{2}\right\} > \dfrac{1}{4k_n}$,
+then $\displaystyle\lim_{t\to\infty} z(t) = 0$.
+
+Also, $e,\,r,\,\tilde{\theta},\,\hat{\omega} \in \mathcal{L}_\infty$
+and as a result, $\tau \in \mathcal{L}_\infty$.
+
+\smallskip
+\noindent\emph{Exercise: fill in the details of signal chasing.}
+\end{theorem}
+
+\bigskip
+\noindent\textbf{Exercise (will be on the exam):}
+
+\medskip
+\noindent How to design ILC for
+\[
+M(q)\ddot{q} + V_m(q,\dot{q})\dot{q} + G(q) + F(q,\dot{q})
++ F_s\,\mathrm{sgn}(\dot{q}) + T_d = \tau
+\]
+$T_d$ is a bounded, periodic disturbance with period $T_1$ --- cannot be measured.
+
+\medskip
+\noindent Desired trajectory $q_d \in \mathcal{C}^2([0,\infty),\mathbb{R}^n)$
+with period $T_2$.
+
+\bigskip
+\hrule
+\bigskip
+
+\noindent We cheated a bit: with $Y = \mathrm{sgn}(\dot{q})$, the closed-loop does not
+have any solutions to analyze. So what do we do?
+
+\medskip
+\noindent Consider an ODE $\dot{x} = f(t,x)$ and an open and connected set
+$D \subset \mathbb{R}^n$ such that
+
+\begin{enumerate}
+    \item $f$ is defined almost everywhere and measurable on
+    $\Omega := [0,\infty) \times D$.
+
+    \item $x \mapsto f(t,x)$ is essentially locally bounded on $\Omega$.
+    That is, for each compact set $K \subset D$, there exists an almost
+    everywhere finite function $m_K : [0,\infty) \to \mathbb{R}$ such that
+    for almost all $(t,x) \in [0,\infty) \times K$,
+    \[
+    \|f(t,x)\| \leq m_K(t).
+    \]
+    If $m_K$ is constant, then we say $x \mapsto f(t,x)$ is essentially
+    locally bounded, uniformly in $t$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Question:} If $f$ is discontinuous, what does it mean for $x(t)$
+to be a solution of $\dot{x} = f(t,x)$?
+
+\medskip
+\noindent Many different solution concepts exist to handle this issue. One of
+them is differential inclusions.
+
+\medskip
+\noindent\textbf{Definition:} The set-valued map
+$K[f] : [0,\infty) \times \mathbb{R}^n \rightrightarrows \mathbb{R}^n$,
+called the Krasovskii regularization of $f$, is given by
+\[
+K[f](t,x) = \bigcap_{\delta > 0} \overline{\mathrm{co}}\, f\bigl(t, B(x,\delta)\bigr)
+\]
+
+\medskip
+\noindent The set-valued map
+$F[f] : [0,\infty) \times \mathbb{R}^n \rightrightarrows \mathbb{R}^n$,
+called the Filippov regularization of $f$, is given by
+\[
+F[f](t,x) = \bigcap_{\mu(N)=0}\ \bigcap_{\delta > 0}
+\overline{\mathrm{co}}\Bigl(f\bigl(t, B(x,\delta) \setminus N\bigr)\Bigr)
+\]
+
+\medskip
+\noindent Here
+\[
+\overline{\mathrm{co}}:\ \text{closed convex hull}
+\qquad
+A \setminus B:\ \text{set subtraction},\quad A \setminus B = A \cap B^c
+\]
+\[
+\mu(N) = 0:\ \text{set } N \text{ of Lebesgue measure zero}
+\qquad
+B(x,\delta):\ \text{open ball of radius } \delta \text{ around } x
+\]
+\[
+f(t,A) = \bigl\{h \in \mathbb{R}^n \mid h = f(t,a) \text{ for some } a \in A\bigr\}
+\]
+
+\medskip
+\noindent\textbf{Definition:} A locally absolutely continuous function
+$x : I \to \mathbb{R}^n$ is called a Krasovskii solution of
+$\dot{x} = f(t,x)$ on the interval $I \subset [0,\infty)$ if for almost all
+$t \in I$,
+\[
+\frac{dx(t)}{dt} \in K[f](t,x(t)).
+\]
+Similarly, $x$ is called a Filippov solution if for almost all $t \in I$,
+\[
+\frac{dx(t)}{dt} \in F[f](t,x(t)).
+\]
+
+\bigskip
+\hrule
+\bigskip
+
+\noindent\textbf{Stability theorem (smooth Lyapunov functions):}
+
+\begin{theorem}
+Let $D \subseteq \mathbb{R}^n$ be an open and connected set containing the origin.
+Assume:
+
+\begin{enumerate}
+    \item $f : \mathbb{R}_{\geq 0} \times D \to \mathbb{R}^n$ is measurable and
+    essentially locally bounded.
+
+    \item There exist a function
+    $V \in \mathcal{C}^1(\mathbb{R}_{\geq 0} \times D,\mathbb{R})$ and continuous
+    positive definite functions $\underline{W}, \overline{W}, W : D \to \mathbb{R}$
+    such that:
+
+    \begin{enumerate}
+        \item for all $t \in \mathbb{R}_{\geq 0}$ and all $x \in D$,
+        \[
+        \underline{W}(x) \leq V(t,x) \leq \overline{W}(x),
+        \]
+
+        \item for almost all $t \in \mathbb{R}_{\geq 0}$, all $x \in D$, and all
+        $\rho \in K[f](t,x)$,
+        \[
+        \frac{\partial V(t,x)}{\partial x}\,\rho \leq -W(x).
+        \]
+    \end{enumerate}
+\end{enumerate}
+
+Then the differential inclusion
+\[
+\dot{x} \in K[f](t,x)
+\]
+is strongly uniformly asymptotically stable at $x = 0$.
+
+In particular, if $r > 0$ is selected such that $B(0,r) \subset D$, and
+\[
+c \in \left[0,\, \min_{\|x\|=r} \underline{W}(x)\right),
+\qquad
+A = \bigl\{x \in B(0,r) \mid \overline{W}(x) \leq c\bigr\},
+\]
+then there exists $\beta \in \mathcal{K}\mathcal{L}$ such that for all
+$(t_0,x_0) \in \mathbb{R}_{\geq 0} \times A$, all Krasovskii solutions of
+$\dot{x} = f(t,x)$ starting from $(t_0,x_0)$ satisfy
+\[
+\|x(t)\| \leq \beta\bigl(\|x_0\|, t-t_0\bigr).
+\]
+
+If $\underline{W}$ is radially unbounded and $D = \mathbb{R}^n$, then
+\[
+\dot{x} \in K[f](t,x)
+\]
+is globally strongly uniformly asymptotically stable at $x = 0$.
+\end{theorem}
+
+\bigskip
+\hrule
+\bigskip
+
+\noindent\textbf{Example:}
+\[
+\dot{x} = x^2 + u + d(t,x)
+\]
+Assume $d$ is locally Lipschitz continuous in $x$, uniformly in $t$, and for all
+$t,x$,
+\[
+\|d(t,x)\| \leq \bar{d}.
+\]
+
+\medskip
+\noindent\textbf{Controller:}
+\[
+u = -kx - \beta\,\mathrm{sgn}(x) - x^2
+\]
+
+\medskip
+\noindent\textbf{Closed loop:}
+\[
+\dot{x} = -kx - \beta\,\mathrm{sgn}(x) + d(t,x) =: f(t,x)
+\]
+\[
+K[f](t,x) \subseteq \bigl\{-kx + d(t,x) - \beta\sigma : \sigma \in K[\mathrm{sgn}](x)\bigr\}
+\]
+
+\noindent\emph{Exercise: show that this is essentially locally bounded.}
+
+\medskip
+\noindent\textbf{Properties of $K$:}
+\begin{enumerate}
+    \item If $f$ is continuous at $(t,x)$, then
+    \[
+    K[f](t,x) = \{f(t,x)\}.
+    \]
+
+    \item For suitable $f$ and $g$,
+    \[
+    K[f+g] \subseteq K[f] + K[g],
+    \qquad
+    K[f+\bar{g}] = K[f] + K[\bar{g}] \text{ if } \bar{g} \text{ is continuous.}
+    \]
+\end{enumerate}
+
+\[
+K[\mathrm{sgn}](x) = \bigcap_{\delta > 0} \overline{\mathrm{co}}\, \mathrm{sgn}(B(x,\delta))
+= \mathrm{SGN}(x)
+\]
+where
+\[
+\mathrm{SGN}(x) = \prod_{i=1}^n \mathrm{SGN}(x_i),
+\qquad
+\mathrm{SGN}(x_i) =
+\begin{cases}
+1 & x_i > 0, \\
+-1 & x_i < 0, \\
+[-1,1] & x_i = 0.
+\end{cases}
+\]
+
+\medskip
+\noindent\textbf{CLF:}
+\[
+V(x) = \frac{x^{\top} x}{2}.
+\]
+For all $\nu \in K[f](t,x)$, we have
+\[
+\frac{\partial V}{\partial x}(x)\,\nu
+= -x^{\top} kx + x^{\top} d(t,x) - \beta x^{\top} \sigma,
+\qquad \sigma_i \in \mathrm{SGN}(x_i).
+\]
+
+\noindent Note that for all $\sigma \in \mathrm{SGN}(x)$,
+\[
+x^{\top}\sigma = \|x\|_1.
+\]
+Hence for all $\nu \in K[f](t,x)$,
+\[
+\frac{\partial V}{\partial x}(x)\,\nu
+\leq -k\|x\|_2^2 + \bar{d}\|x\|_2 - \beta\|x\|_1.
+\]
+Since $-\|x\|_1 \leq -\|x\|_2$, we obtain
+\[
+\frac{\partial V}{\partial x}(x)\,\nu
+\leq -k\|x\|_2^2 - (\beta - \bar{d})\|x\|_2.
+\]
+
+\noindent Therefore, if $\beta > \bar{d}$, then
+\[
+\dot{x} \in K[f](t,x)
+\]
+is globally strongly uniformly asymptotically stable at $x = 0$.
+
+\bigskip
+\hrule
+\bigskip
+
+\noindent In the repetitive learning control example, we used the relation
+\[
+r^{\top} Y\tilde{\theta} - \dot{\tilde{\theta}}^{\top}\Gamma^{-1}\tilde{\theta} = 0.
+\]
+
+\noindent Since $Y = \operatorname{diag}(\mathrm{sgn}(\dot{q}_i))$ is discontinuous,
+we have to regularize the closed loop. Let
+\[
+z = \begin{bmatrix} e \\ r \end{bmatrix},
+\qquad
+\xi = \begin{bmatrix} z \\ \tilde{\theta} \end{bmatrix}.
+\]
+Then
+\[
+\dot{\xi} =
+\begin{bmatrix}
+r - \alpha e \\
+M^{-1}(q)\bigl(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi + Y\tilde{\theta} + \tilde{\omega}\bigr) \\
+-\Gamma Y^{\top} r
+\end{bmatrix}
+=: f(t,\xi).
+\]
+
+\noindent Using, say, Krasovskii regularization, we get
+\[
+\dot{\xi} \in K[f](t,\xi) \subseteq
+\begin{bmatrix}
+r - \alpha e \\
+M^{-1}(q)\bigl(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi + \tilde{\omega} + K[Y\tilde{\theta}]\bigr) \\
+-\Gamma K[Y^{\top} r]
+\end{bmatrix}
+=: F(t,\xi).
+\]
+
+\noindent For a set $A \subset \mathbb{R}^n$ and a vector $b \in \mathbb{R}^m$,
+we use the notation
+\[
+\begin{bmatrix} A \\ b \end{bmatrix}
+\]
+to denote the set
+\[
+\left\{ \begin{bmatrix} a \\ b \end{bmatrix} : a \in A \right\} \subset \mathbb{R}^{n+m}.
+\]
+
+\noindent So, any $\sigma \in F(t,\xi)$ is of the form
+\[
+\sigma =
+\begin{bmatrix}
+r - \alpha e \\
+M^{-1}(q)\bigl(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi + \tilde{\omega} + \sigma_1\bigr) \\
+-\Gamma \sigma_2
+\end{bmatrix}
+\]
+for some $\sigma_1 \in K[Y\tilde{\theta}]$ and $\sigma_2 \in K[Y^{\top} r]$.
+
+\medskip
+\noindent Similar to our calculations before, for
+\[
+V(t,\xi) = \frac{e^{\top} e}{2} + \frac{r^{\top} M(q(t))r}{2}
++ \frac{\tilde{\theta}^{\top}\Gamma^{-1}\tilde{\theta}}{2},
+\]
+we can show that for all $\sigma \in F(t,\xi)$,
+\[
+\frac{\partial V(t,\xi)}{\partial \xi}\,\sigma + \frac{\partial V(t,\xi)}{\partial t}
+\leq -\bar{K}\|z\|_2^2 + r^{\top}\sigma_1 - \tilde{\theta}^{\top}\sigma_2.
+\]
+Since $K[f](t,\xi) \subseteq F(t,\xi)$, this bound also holds for all
+$\sigma \in K[f](t,\xi)$.
+
+\medskip
+\noindent\textbf{Exercise:} Show that
+\[
+\forall\, \sigma_1 \in K[Y\tilde{\theta}],
+\qquad
+\|\sigma_1\|_1 \leq \|\tilde{\theta}\|_1,
+\]
+and
+\[
+\forall\, \sigma_2 \in K[Y^{\top} r],
+\qquad
+\|\sigma_2\|_1 \leq \|r\|_1.
+\]
+
+\noindent Using the exercise, we get
+\[
+\frac{\partial V(t,\xi)}{\partial \xi}\,\sigma + \frac{\partial V(t,\xi)}{\partial t}
+\leq -\bar{K}\|z\|_2^2 + 2\|r\|_1\|\tilde{\theta}\|_1.
+\]
+
+\noindent Since we do not have any negative $\|\tilde{\theta}\|_2^2$ terms,
+we cannot draw any conclusions regarding stability of the closed loop.
+
+\bigskip
+\hrule
+\bigskip
+
+\noindent One possible fix is to change the update law to
+\[
+\dot{\hat{\theta}} = \operatorname{Proj}_{\Theta}\!\bigl(\Gamma Y^{\top} r\bigr).
+\]
+Under the assumptions $\theta \in \Theta$ and $\hat{\theta}(0) \in \Theta$, this implies
+that there exists $\bar{\theta} < \infty$ such that
+\[
+\forall t,\qquad \|\hat{\theta}(t)\|_2 \leq \bar{\theta}.
+\]
+Since $\hat{\theta}$ is bounded, we can remove it from the Lyapunov function and from
+the closed-loop system being analyzed. That is, with
+\[
+z = \begin{bmatrix} e \\ r \end{bmatrix},
+\]
+we analyze
+\[
+\dot{z} =
+\begin{bmatrix}
+r - \alpha e \\
+M^{-1}(q)\bigl(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi + Y\hat{\theta} + \tilde{\omega}\bigr)
+\end{bmatrix}
+=: f(t,z).
+\]
+
+\noindent Using Krasovskii regularization, we get
+\[
+\dot{z} \in K[f](t,z) \subseteq
+\begin{bmatrix}
+r - \alpha e \\
+M^{-1}(q)\bigl(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi + \tilde{\omega}
++ K[Y\hat{\theta}]\bigr)
+\end{bmatrix}
+=: F(t,z).
+\]
+
+\noindent So any $\sigma \in F(t,z)$ is of the form
+\[
+\sigma =
+\begin{bmatrix}
+r - \alpha e \\
+M^{-1}(q)\bigl(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi + \tilde{\omega} + \sigma_1\bigr)
+\end{bmatrix},
+\]
+for some $\sigma_1 \in K[Y\hat{\theta}]$.
+
+\medskip
+\noindent Using the candidate Lyapunov function
+\[
+V(t,z) = \frac{e^{\top} e}{2} + \frac{r^{\top} M(q(t))r}{2},
+\]
+and calculations similar to above, we can show that for all $\sigma \in F(t,z)$,
+\[
+\frac{\partial V(t,z)}{\partial z}\,\sigma + \frac{\partial V(t,z)}{\partial t}
+\leq -\bar{K}\|z\|_2^2 + r^{\top}\sigma_1.
+\]
+
+\noindent Using
+\[
+\|\sigma_1\|_1 \leq \|\hat{\theta}\|_1 \leq \sqrt{n}\,\bar{\theta},
+\qquad
+\|r\|_1 \leq \sqrt{n}\,\|r\|_2,
+\]
+we get
+\[
+\frac{\partial V(t,z)}{\partial z}\,\sigma + \frac{\partial V(t,z)}{\partial t}
+\leq -\bar{K}\|z\|_2^2 + n\bar{\theta}\,\|z\|_2
+\leq -\frac{\bar{K}}{2}\|z\|_2^2
+\quad \text{if } \|z\|_2 \geq \frac{2n\bar{\theta}}{\bar{K}}.
+\]
+
+\noindent Using a discontinuous version of Theorem 4.18 (Khalil), we conclude that
+\[
+\dot{z} \in K[f](t,z)
+\]
+is strongly globally uniformly ultimately bounded.
+
+\end{document}

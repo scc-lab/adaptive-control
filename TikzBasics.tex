@@ -1,0 +1,465 @@
+\usetikzlibrary{shapes,arrows,hobby,angles,quotes,patterns,calc,positioning,decorations.pathreplacing,decorations.markings,decorations.pathmorphing,intersections,tikzmark}
+\usepgfplotslibrary{fillbetween}
+% Defines the following styles:
+%
+% block, dashedblock, signal, sum, FilledDot, HollowDot, global scale, gain, spring, ground, damper, extended line, -<-, ->-
+
+% Defines the following pics:
+% StdNegativeFeedback, UnitInvertedPendulum
+
+% Define common color palette for mechanics problems.
+\definecolor{darkred}   {rgb}{0.5, 0.1, 0.1}
+\definecolor{medred}	{rgb}{0.8, 0.5, 0.5}
+\definecolor{lightred}  {rgb}{1.0, 0.75, 0.75}
+
+\definecolor{darkgreen} {rgb}{0.1, 0.5, 0.1}
+\definecolor{medgreen}  {rgb}{0.5, 0.8, 0.5}
+\definecolor{lightgreen}{rgb}{0.75, 1.0, 0.75}
+
+\definecolor{darkblue}  {rgb}{0.1, 0.1, 0.5}
+\definecolor{medblue}   {rgb}{0.5, 0.5, 0.8}
+\definecolor{lightblue} {rgb}{0.75, 0.75, 1.0}
+
+\tikzset{
+	block/.style={
+		draw,
+		rectangle,
+		minimum height=2em,
+		minimum width=1em
+	},
+}
+
+\tikzset{
+	dashedblock/.style={
+		draw,
+		dashed,
+		rectangle,
+		minimum height=2em,
+		minimum width=1em
+	},
+}
+
+\tikzset{
+	signal/.style={coordinate},
+}
+
+\tikzset{
+	sum/.style={
+		draw,
+		circle,
+		minimum size=0.75cm
+	},
+}
+
+\tikzset{
+	FilledDot/.style={
+		draw,
+		circle,
+		fill,
+		inner sep=1pt
+	},
+}
+\tikzset{
+	HollowDot/.style={
+		draw,
+		circle,
+		inner sep=1.5pt
+	},
+}
+
+\tikzset{
+	gain/.style={
+		draw,
+		regular polygon,
+		regular polygon sides=3,
+		shape border rotate=270,
+		minimum height=1cm,
+		inner sep=0pt
+	},
+}
+
+\tikzset{
+	global scale/.style={
+		scale=#1,
+		every node/.style={
+			scale=#1
+		}
+	},
+}
+
+\tikzset{
+	spring/.style={
+		thick,
+		decorate,
+		decoration={
+			zigzag,
+			pre length=0.3cm,
+			post length=0.3cm,
+			segment length=6
+		}
+	}
+}
+
+\tikzset{
+	ground/.style={
+		fill,
+		brown,
+		fill opacity=0.25,
+		draw=none,
+		minimum width=0.75cm,
+		minimum height=0.3cm
+	},
+}
+
+\tikzset{
+	damper/.style={
+		thick,
+		decoration = {
+			markings,  
+			mark connection node=dmp,
+			mark=at position 0.5 with 
+			{
+				\node (dmp) [thick,inner sep=0pt,transform shape,rotate=-90,minimum width=15pt,minimum height=3pt,draw=none] {};
+				\draw [thick] ($(dmp.north east)+(2pt,0)$) -- (dmp.south east) -- (dmp.south west) -- ($(dmp.north west)+(2pt,0)$);
+				\draw [thick] ($(dmp.north)+(0,-5pt)$) -- ($(dmp.north)+(0,5pt)$);
+			}
+		},
+		decorate
+	},
+}
+
+\tikzset{
+	extended line/.style={
+		shorten >=-#1,
+		shorten <=-#1
+	},
+	extended line/.default=1cm,
+}
+
+\tikzset{
+	% Arrowhead in the middle (or at arbitrary pos)
+	->-/.style={
+		decoration={
+			markings,
+			mark=at position #1 with {
+				\arrow{>}
+			}
+		},
+		postaction={decorate}
+	},
+	->-/.default=0.5,
+}
+
+\tikzset{
+	% Arrowhead in the middle (or at arbitrary pos)
+	-<-/.style={
+		decoration={
+			markings,
+			mark=at position #1 with {
+				\arrow{<}
+			}
+		},
+		postaction={decorate}
+	},
+	-<-/.default=0.5,
+}
+
+
+\tikzset{
+	pics/StdNegativeFeedback/.style n args={8}{
+		code={
+			\node[sum](sum){};
+			\node[block,text centered,right=#7cm of sum](con){#3};
+			\node[block,text centered,right=#7cm of con](pla){#5};
+			
+			\draw[->,>=latex'] node[left=#7cm of sum](r){} (r) -- node[midway, above] {#1} node[near end, below] {$+$} (sum);
+			\draw[->,>=latex'] (sum) -- node[midway,above] {#2} (con);
+			\draw[->,>=latex'] (con) -- node[midway,above] {#4} (pla);
+			\draw[->,>=latex'] (pla) node[right=#7cm of pla](y){} -- node[above,midway] {#6} (y);
+			\draw[-] node[coordinate,right={(.5*#7)} of pla](d1){} (d1) node[coordinate,below=#8 of sum.center](d2){} |- (d2);
+			\draw[->,>=latex'] (d2) -- node[near end,left]{$-$} (sum);
+		}
+	},
+	pics/StdNegativeFeedback/.default={$ R(s) $}{$ E(s) $}{$ C(s) $}{$ U(s) $}{$ H_{YU}(s) $}{$ Y(s) $}{1}{1}
+}
+
+\tikzset{
+	pics/UnitInvertedPendulum/.style n args={3}{
+		code={
+			\fill [darkgreen!25] ($(#1,#2)  + (-2,0)$) rectangle ($(#1,#2)  + (2,-0.25)$);
+			\draw [very thick, darkgreen, -] ($(#1,#2)  + (-2,0)$) -- ($(#1,#2)  + (2,0)$);
+			\draw [dashed] (#1,#2)  -- ($(#1,#2)  + (0,4)$);
+			\filldraw (#1,#2)  circle [radius=0.1];
+			\draw [very thick, blue, - , text=black] (#1,#2)  -- node[midway,left]{$ l $} node[pos=0.1,left]{$ b $} node[at end, draw, circle, fill=lightblue!50]{$ m $} ++(#3:4);
+			\draw ($(#1,#2)  + (0.3,0)$) arc (0:180:0.3);
+			\draw [->, >=latex'] ($(#1,#2)  + (0,1.2)$) arc (90:#3:1.2) node[midway,above]{$\theta$};
+			\draw [->, >=latex'] ($(#1,#2)  + (0,-0.5)$) arc (-90:60:0.5);
+			\node at ($(#1,#2)  + (0.8,0.25)$) {$ T $};
+			\draw [->, >=latex'] ($(#1,#2)  + (1,2)$) -- node[at end,right]{$ \mathrm{g} $} ++(0,-1);
+		}
+	},
+	pics/UnitInvertedPendulum/.default={0}{0}{120}
+}
+
+% Macros for mechanics
+\newcommand{\pgfextractangle}[3]{
+	% Obtains the angle between two coordinates, setting it to the first input.
+	% 1: variable to set to the angle (e.g. \angle).
+	% 2: point 1.
+	% 3: point 2.
+	\pgfmathanglebetweenpoints{\pgfpointanchor{#2}{center}}
+							  {\pgfpointanchor{#3}{center}}
+	\global\let#1\pgfmathresult  
+}
+
+\newcommand{\pgfextractdist}[3]{
+	% Obtains the distance between two points, setting it to the first input.
+	% 1: variable to set to the distance (e.g. \dist).
+	% 2: point 1.
+	% 3: point 2.
+	\pgfpointdiff{\pgfpointanchor{#2}{center}}
+				 {\pgfpointanchor{#3}{center}}
+	\global\let#1\pgfmathresult  
+}
+
+\newcommand{\centerofmass}[2][0.1]{
+	% Draws a center of mass circle.
+	% optional: diameter.
+	% 1: position
+	\draw[fill] (#2) -- +(#1, 0) arc (0:90:#1);
+	\draw[fill] (#2) -- +(-#1, 0) arc (180:270:#1);
+	\draw[fill=white] (#2) -- +(0,#1) arc (90:180:#1);
+	\draw[fill=white] (#2) -- +(0,-#1) arc (270:360:#1);
+	\draw (#2) circle (#1);
+}
+
+\newcommand{\labeledArrow}[5][black]{
+	% Draws an arrow with a label
+	% [optional]: color
+	% 2: START point
+	% 3: END point
+	% 4: Label
+	% 5: Label position offset from START point
+	\draw [->, very thick, draw=#1] (#2) -- (#3);
+	\node at ($(#2)+(#5)$) [] {\textcolor{#1}{#4}};
+}
+
+\newcommand{\bottomwall}[4][darkgreen]{
+	% Draws a horizontal rigid wall intended to be on bottom of diagram.
+	% [optional]: color
+	% 2: position of the top left corner of the wall.
+	% 3: length of the wall.
+	% 4: thickness of the wall.
+	\draw[white,
+		fill=#1,
+		fill opacity=0.25
+		]
+		(#2) rectangle +(#3,-#4);
+	\draw[very thick, #1] (#2) -- +(right:#3);
+}
+
+\newcommand{\leftwall}[4][darkgreen]{
+	% Draws a vertical rigid wall intended to be on the left side of diagram.
+	% [optional]: color
+	% 2: position of the bottom right corner of the wall.
+	% 3: length of the wall.
+	% 4: thickness of the wall.
+	\draw[white,
+		fill=#1,
+		fill opacity=0.25
+		]
+		(#2) rectangle ($(#2) + (-#4,#3)$);
+	\draw[very thick, #1] (#2) -- +(up:#3);
+}
+
+\newcommand{\bottomleftwall}[5][darkgreen]{
+	% Draws a horizontal and vertical wall, intended to be on
+	% the bottom left of the diagram.
+	% [optional]: color
+	% 2: position of the bottom right corner of the wall, INSIDE the 'room'.
+	% 3: width of the bottom wall.
+	% 4: height of the left wall.
+	% 5: thickness of the wall.
+	\draw[white,
+		fill=#1,
+		fill opacity=0.25
+		]
+		(#2) -- ++(right:#3) -- ++(down:#5) -- ++(left:#3 + #5) -- 
+			++(up:#4 + #5) -- ++(right:#5) -- cycle;
+	\draw[very thick, #1] (#2) -- +(right:#3);
+	\draw[very thick, #1] (#2) -- +(up:#4);
+}
+
+\newcommand{\cart}[7][lightred]{
+	% Draws a cart, with a center of mass, and defines a point for the center
+	% of mass of the cart, '<name>cm', that can be used elsewhere in the code.
+	% [optional]: color
+	% 2: one-letter capital name (e.g. A)
+	% 3: position of lower left corner of cart.
+	% 4: width of rectangle
+	% 5: height of rectangle
+	% 6: wheel diameter
+	% 7: Angle
+	\filldraw[fill=#1, very thick, draw=#1!40!black, rotate around={#7:(#3)}]
+	% Body.
+	(#3)++(0, #6) rectangle +(#4, #5)
+	% Left wheel.
+	(#3)++(0.5 * #6, 0.5 * #6) circle (0.5 * #6)
+	%% Right wheel.
+	(#3)++(#4 - 0.5 * #6, 0.5 * #6) circle (0.5 * #6);
+	\coordinate (#2cm) at ($(#3) + (0, #6) + (0.5 * #4, 0.5 * #5)$);
+}
+
+\newcommand{\rod}[6][lightblue]{
+	% Draws a rod, and defines a point for the center % of mass of the rod, '<name>cm', that can be used elsewhere in the code.
+	% [optional]: color
+	% 2: one-letter capital name (e.g. A)
+	% 3: position of one end of rod.
+	% 4: length of the rod.
+	% 5: thickness of the rod.
+	% 6: angle of the rod from the horizontal.
+	\filldraw[fill=#1, very thick, draw=#1!100!black, rotate=#6]
+		($(#3) + (0,0.5 * #5)$) rectangle +(#4, -#5);
+	\path (#3) -- coordinate (#2cm) +(#6:#4);
+	\centerofmass{#2cm}
+	\path (#3) -- coordinate[pos=1.0] (#2end) +(#6:#4);
+}
+
+\newcommand{\hinge}[3][black]{
+	% Draws a hinge.
+	% [optional]: color
+	% 2: position of the hinge.
+	% 3: diameter of the hinge to be drawn.
+	\fill[fill=#1,draw=#1] (#2) circle (#3);
+}
+
+\newcommand{\point}[3][black]{
+	% Draws a point.
+	% [optional]: color
+	% 2: position of the point.
+	% 3: diameter of the point to be drawn.
+	\fill[fill=#1, very thick, draw=#1!40!black] (#2) circle (#3);
+}
+
+\newcommand{\framelabel}[6][black]{
+	% Creates a frame label: a letter in a circle with an arrow pointing
+	% to the rigid body.
+	% [optional]: color
+	% 2: label
+	% 3: point to which the arrow points
+	% 4: point FROM which the arrow points
+	% 5: direction from which the arrow leaves the node (e.g. south)
+	% 6: bend of the edge (e.g. bend right)
+	\path (#4) node[shape=circle, minimum size=4mm, inner sep=0pt, draw=#1, fill=white] 
+	(tempnode) {\textcolor{#1}{#2}};
+	\path[<-, #1, thick] (#3) edge [#6] (tempnode.#5);
+}
+
+\newcommand{\pointlabel}[3][black]{
+	% Creates a label with no arrow: a letter in a circle.
+	% 1: [optional]: color
+	% 2: label
+	% 3: location
+	\node at (#3) [shape=circle, minimum size=4mm, inner sep=0pt, draw=#1, fill=white]
+	{\textcolor{#1}{#2}};
+}
+
+\newcommand{\basisXY}[5]{
+	% Draws a dextral orthogonal vector basis, with x and y in the plane.
+	% 1: letter.
+	% 2: center.
+	% 3: rotation from the horizontal of the x component.
+	% 4: color.
+	\basisInPlaneTwo{#1}{#2}{#3}{#4}{#5}{x}{y}
+}
+
+\newcommand{\basisXYZ}[5]{
+	% Draws a dextral orthogonal vector basis, with x and y in the plane and z
+	% out.
+	% 1: letter.
+	% 2: center.
+	% 3: rotation from the horizontal of the x component.
+	% 4: color.
+	\basisInPlaneThree{#1}{#2}{#3}{#4}{#5}{x}{y}{z}
+}
+
+\newcommand{\basisInPlaneTwo}[7]{
+	% Draws a dextral orthogonal vector basis (out of plane vector is omitted)
+	% 1: letter.
+	% 2: center.
+	% 3: rotation from the horizontal of the x component.
+	% 4: color.
+	% 5: the label for the vector pointing "right".
+	% 6: label for vector pointing "up".
+	% 7: label for vector pointing "out".
+	\draw[->, #4, very thick]
+		(#2) -- +(#3:1*#5) node[above]
+		{$\mathbf{\hat{#1}}_\mathrm{\textbf{#6}}$};
+	\draw[->, #4, very thick]
+		(#2) -- +(#3 + 90:1*#5) node[above]
+		{$\mathbf{\hat{#1}}_\mathrm{\textbf{#7}}$};
+}
+
+\newcommand{\basisInPlaneThree}[8]{
+	% Draws a dextral orthogonal vector basis with a vector out of page
+	% 1: letter.
+	% 2: center.
+	% 3: rotation from the horizontal of the x component.
+	% 4: color.
+	% 5: the label for the vector pointing "right".
+	% 6: label for vector pointing "up".
+	% 7: label for vector pointing "out".
+	\draw[->, #4, very thick]
+		(#2) -- +(#3:1*#5) node[above]
+		{$\mathbf{\hat{#1}}_\mathrm{\textbf{#6}}$};
+	\draw[->, #4, very thick]
+		(#2) -- +(#3 + 90:1*#5) node[above]
+		{$\mathbf{\hat{#1}}_\mathrm{\textbf{#7}}$};
+	\draw[->, #4, very thick] (#2)++(-60:0.2) arc (-60:150:0.2)
+		node[below] {$\mathbf{\hat{#1}}_\mathrm{\textbf{#8}}$};
+}
+
+\newcommand{\dimsimple}[4]{
+	% Draws a simple dimension, with the text in the middle of the dimension
+	% line.
+	% 1: text. 
+	% 2: point 1.
+	% 3: point 2.
+	% 4: direction in which the text is placed around the midpoint of the dim.
+	% TODO See if we can have the dimensions break the midway of the dimline, so
+	% that we can save space, but this means doing something clever with TikZ.
+	\draw[->,>=latex,every rectangle node/.style={midway}]
+		(#2) -- (#3) node[#4] {#1};
+}
+
+\newcommand{\dimoffset}[5]{
+	% Draws an offset dimension, with the dimension bar offset a certain amount
+	% and the text in the middle of the bar.
+	% 1: text.
+	% 2: point 1.
+	% 3: point 2.
+	% 4: offset, positive or negative.
+	% 5: direction in which the text is placed around the midpoint of the dim.
+	% TODO may only work for quadrants I and II.
+	\pgfextractangle{\dimoffsetangle}{#2}{#3}
+	\def\doanglesub{\dimoffsetangle - 90}
+	\draw (#2) -- ++(\doanglesub:#4) coordinate (dimoset1) --+(\doanglesub:.2);
+	\draw (#3) -- ++(\doanglesub:#4) coordinate (dimoset2) --+(\doanglesub:.2);
+	\draw[->,>=latex,every rectangle node/.style={midway}]
+		(dimoset1) -- (dimoset2) node[#5] {#1};
+}
+
+\newcommand{\dimangle}[6]{
+	% Angle dimension.
+	% 1: text.
+	% 2: center of rotation point.
+	% 3: a point along one of the rays making the angle.
+	% 4: distance from center of rotation to show dimension arc.
+	% 5: angle about center away from the point.
+	% 6: direction in which the text is placed around the midpoint of the dim.
+	\pgfextractangle{\dimangleone}{#2}{#3}
+	\draw[->,>=latex,every rectangle node/.style={midway}]
+		(#2)++(\dimangleone:#4) arc (\dimangleone:\dimangleone+#5:#4);
+	\path (#2)++(\dimangleone:#4) arc (\dimangleone:\dimangleone+0.5*(#5):#4)
+		node[#6] {#1};
+}

@@ -1,0 +1,59 @@
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage[dvipsnames]{xcolor}
+\usetikzlibrary{calc}
+\begin{document}
+
+\begin{tikzpicture}[scale=1.2]
+  % Draw the ellipse (constraint set boundary)
+  \draw[red, very thick, fill=red!5]
+    (0,0) ellipse (4cm and 2cm);
+
+  % Label the interior region
+  \node at (0,0.3) {\Large \(S_g\)};
+
+  % Label the level set
+  \node[red] at (-2,1.2) {\(g = 0\)};
+  \draw[red, ->, thick]
+    (-1.5,1.2) to[out=350, in=-90] (-1.0,1.9);
+
+  % Draw a point on the boundary
+  \coordinate (P) at (3.46,1);
+  \filldraw[black] (P) circle (2pt);
+
+  % Define vector components
+  % Normal component (along gradient, pointing outward)
+  \coordinate (normal) at ($(P) + (49:0.8)$);
+  % Tangential component
+  \coordinate (tangent) at ($(P) + (140:1.4)$);
+  % Total vector
+  \coordinate (total) at ($(P) + (49:0.8) + (140:1.4)$);
+
+  % Tangential component
+  \draw[->, very thick, ForestGreen]
+    (P) -- (tangent) node[above left] {\(\gamma_{d,\tau}\)};
+
+  % Normal component
+  \draw[->, very thick, blue]
+    (P) -- (normal) node[below right] {\(\gamma_{d,n}\)};
+
+  % Total vector
+  \draw[->, very thick, red!70!black]
+    (P) -- (total) node[above] {\(\gamma_d\)};
+
+  % Dashed lines showing decomposition
+  \draw[dashed, gray, thick] (tangent) -- (total);
+  \draw[dashed, gray, thick] (normal) -- (total);
+
+  % Gradient direction
+  \draw[->, thick, blue!50, densely dotted]
+    (P) -- ++(49:1.3) node[right, blue!50] {\(\nabla g\)};
+
+  % Label the boundary
+  \node[red, align=center] at (5.5,-0.8)
+    {\(\partial S_g\)\\(boundary of \(S_g\))};
+  \draw[red, ->, thick]
+    (5.2,-0.6) to[out=180, in=-20] (2.6,-1.5);
+\end{tikzpicture}
+
+\end{document}

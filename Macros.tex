@@ -1,0 +1,98 @@
+%This macro file requires the following packages:
+
+%• amsmath
+
+%• amsthm
+
+%• tensor
+
+%• xargs
+
+\newcommand*{\Tau}{\mathrm{T}}
+
+\newcommand*\diff{\mathop{}\!\mathrm{d}}
+
+\newcommand*{\dB}{\mathrm{dB}}
+
+\newcommand*{\sgn}{\operatorname{sgn}}
+
+\newcommand*{\proj}{\operatornamewithlimits{proj}}
+
+\newcommand*{\argmin}{\operatornamewithlimits{arg\:min}}
+
+\newcommand*{\argmax}{\operatornamewithlimits{arg\:max}}
+
+\newcommand*{\R}{\mathbb{R}}
+
+\newcommand*{\tr}{\operatorname{tr}}
+
+\newcommand*{\Sgn}{\operatorname{SGN}}
+
+\newcommand*{\K}{\operatorname{K}}
+
+\newcommand*{\co}{\operatorname{co}}
+
+\newcommand*{\alev}{\operatorname{a.e.}}
+
+\newcommand*{\B}{\operatorname{B}}
+
+\newcommand*{\N}{\mathbb{N}}
+
+\newcommand*{\diag}{\operatorname{diag}}
+
+\newcommand*{\rank}{\operatorname{rank}}
+
+\newcommand*{\ind}{\operatorname{\mathbf{1}}}
+
+\newcommand*{\g}{\operatorname{g}}
+
+\newcommand*{\eval}[1]{\left.#1\right|}
+
+\newcommand*{\lab}[2]{\underset{#2}{\underbrace{#1}}}
+
+\newcommand*{\zero}{\operatorname{0}}
+
+\newcommand*{\e}{\mathrm{e}}
+
+\newcommand*{\vecop}{\operatorname{vec}}
+
+\newcommand*{\id}{\operatorname{I}}
+
+\newcommand*{\lap}[1]{\mathscr{L}\left\{  #1\right\}}
+
+\newcommand*{\dist}{\operatorname{dist}}
+
+\newcommand*{\SIunit}[2]{\,\SI[per-mode=symbol]{#1}{#2}}
+
+\newcommand*{\siunit}[1]{\,\si[per-mode=symbol]{#1}}
+
+\newcommand*{\ropen}[1]{\left[#1\right)}
+
+\newcommand*{\lopen}[1]{\left(#1\right]}
+
+\newcommand*{\lip}{\operatorname{Lip}}
+
+\newcommand*{\restrictto}[2]{{#1}_{\mkern1mu  \vrule height 2ex \mkern2mu  {#2}}}
+
+\newcommand*{\ci}{\mathrm{i}\mkern1mu}
+
+\newcommand*\defnEnd{\leavevmode\unskip\penalty9999 \hbox{}\nobreak\hfill\quad\hbox{$\triangle$}} % works without amsthm
+
+\newcommand*{\pushedTriangle}{% requires amsthm
+	\renewcommand\qedsymbol{$\triangle$}
+	\pushQED{\qed}
+		\qedhere
+	\popQED
+}
+
+\newcommand\utimes{\mathbin{\ooalign{$\cup$\cr%
+			\hfil\raise0.42ex\hbox{$\scriptscriptstyle\times$}\hfil\cr}}}
+		
+\newcommand\bigutimes{\mathop{\ooalign{$\bigcup$\cr%
+			\hfil\raise0.36ex\hbox{$\scriptscriptstyle\boldsymbol{\times}$}\hfil\cr}}}
+
+\newcommand\udot{\mathbin{\ooalign{$\cup$\cr%
+			\hfil\raise0.42ex\hbox{$\scriptscriptstyle\cdot$}\hfil\cr}}}
+
+\newcommand\bigudot{\mathop{\ooalign{$\bigcup$\cr%
+			\hfil\raise0.36ex\hbox{$\scriptscriptstyle\boldsymbol{\cdot}$}\hfil\cr}}}

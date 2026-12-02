@@ -1,0 +1,43 @@
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage{amsmath,amssymb}
+
+\begin{document}
+
+\begin{tikzpicture}[x=0.45cm,y=0.9cm]
+
+% Axes
+\draw[green!60!black, very thick] (0,0) -- (21,0);
+\draw[green!60!black, very thick] (0,-2) -- (21,-2);
+\draw[green!60!black, very thick] (0,-2.7) -- (0,0.7);
+
+% Tick marks and labels
+\foreach \x in {0,...,20} {
+  \draw[green!60!black] (\x,0.1) -- (\x,-0.1);
+  \node[blue!70!black, below] at (\x,-0.25) {\scriptsize \x};
+  \draw[green!60!black] (\x,-1.9) -- (\x,-2.1);
+}
+
+% Labels
+\node[green!60!black] at (-1,0.45) {$+1$};
+\node[green!60!black] at (-1,-2.45) {$-1$};
+\node[green!60!black, right] at (21,0.1) {$s$};
+
+% Red segments, top row
+\foreach \a/\b in {1/2,4/6,9/12,16/20} {
+  \draw[red, line width=2pt] (\a,0.4) -- (\b,0.4);
+  \fill[red] (\a,0.4) circle (2pt);
+  \fill[red] (\b,0.4) circle (2pt);
+}
+\node[red] at (16.7,0.4) {$\cdots$};
+
+% Red segments, bottom row
+\foreach \a/\b in {0/1,2/4,6/9,12/16} {
+  \draw[red, line width=2pt] (\a,-2.4) -- (\b,-2.4);
+  \fill[red] (\a,-2.4) circle (2pt);
+  \fill[red] (\b,-2.4) circle (2pt);
+}
+\node[red] at (15.1,-2.4) {$\cdots$};
+
+\end{tikzpicture}
+
+\end{document}
