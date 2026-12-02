@@ -1,4 +1,4 @@
-FROM ubuntu:24.04
+FROM texlive/texlive:latest-medium
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -13,23 +13,21 @@ RUN curl -fLO "${GH}/${REPO}/releases/download/v${VER}/quarto-${VER}-linux-amd64
     && dpkg -i "quarto-${VER}-linux-amd64.deb" \
     && rm "quarto-${VER}-linux-amd64.deb"
     
-# Install system dependencies, Poppler, and TeX Live (LuaLaTeX, TikZ, mathtools, fonts)
-RUN apt-get install -y --no-install-recommends \
+# Install system tools, Poppler, and Python
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
     ca-certificates \
     git \
     python3 \
     python3-pip \
     python3-venv \
     poppler-utils \
-    lmodern \
-    texlive-luatex \
-    texlive-pictures \
-    texlive-latex-recommended \
-    texlive-latex-extra \
-    texlive-fonts-recommended \
-    texlive-science \
     && update-ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+
+# Ensure tlmgr is up to date and install any extra packages needed for TikZ/LuaLaTeX
+RUN tlmgr update --self \
+    && tlmgr install standalone pgf mathtools amsmath lmodern
 
 # Create a virtual environment and install Jupyter
 RUN python3 -m venv /opt/venv
