@@ -3,7 +3,7 @@ FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Install curl
-RUN apt-get update && apt-get install -y --no-install-recommends curl
+RUN apt-get update && apt-get install -y curl
 
 # Install Quarto CLI
 ARG GH=https://github.com
@@ -28,6 +28,7 @@ RUN apt-get install -y --no-install-recommends \
     texlive-latex-extra \
     texlive-fonts-recommended \
     texlive-science \
+    && update-ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 # Create a virtual environment and install Jupyter
