@@ -21,10 +21,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Quarto CLI
-ARG QUARTO_VERSION=1.6.40
-RUN curl -LO https://github.com{QUARTO_VERSION}/quarto-${QUARTO_VERSION}-linux-amd64.deb \
-    && dpkg -i quarto-${QUARTO_VERSION}-linux-amd64.deb \
-    && rm quarto-${QUARTO_VERSION}-linux-amd64.deb
+ARG REPO=quarto-dev/quarto-cli
+ARG VER=1.6.40
+RUN curl -fLO "https://github.com{REPO}/releases/download/v${VER}/quarto-${VER}-linux-amd64.deb" \
+    && dpkg -i "quarto-${VER}-linux-amd64.deb" \
+    && rm "quarto-${VER}-linux-amd64.deb"
 
 # Create a virtual environment and install Jupyter
 RUN python3 -m venv /opt/venv
