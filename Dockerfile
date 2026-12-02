@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y curl
 # Install Quarto CLI
 ARG GH=https://github.com
 ARG REPO=quarto-dev/quarto-cli
-ARG VER=1.6.40
+ARG VER=1.11.9
 RUN curl -fLO "${GH}/${REPO}/releases/download/v${VER}/quarto-${VER}-linux-amd64.deb" \
     && dpkg -i "quarto-${VER}-linux-amd64.deb" \
     && rm "quarto-${VER}-linux-amd64.deb"
