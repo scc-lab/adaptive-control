@@ -5,6 +5,7 @@ book:
   title: "EML 6351 — Adaptive Control"
   subtitle: "Class Notes"
   author: "Rushikesh Kamalapurkar"
+  downloads: [pdf]
   chapters:
     - index.qmd
     - module-01-introduction.qmd
