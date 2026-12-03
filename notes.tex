@@ -1297,7 +1297,7 @@ Using the fact that \(\dot{M} - 2V_m\) is skew symmetric, we have
 \end{example}
 
 \subsection{Linear regression equation for composite adaptive control}
-The key step in composite adaptive control is to construct \(u_f\) and \(Y_f\) that satisfy the three properties mentioned in the examples. There are several ways to do this. We will discuss two:
+The key step in composite adaptive control is to construct \(u_f\) and \(Y_f\) that satisfy the properties mentioned above. There are several ways to do this. We will discuss two:
 \begin{enumerate}
   \item IIR filters (called regressor filtering or torque filtering in the literature)
   \item FIR filters (called integral concurrent learning in the literature)
@@ -1392,7 +1392,7 @@ where
 \[
   \dot{Y}_2(t,q,\dot{q})\theta =  \beta M(q,\theta)\ddot{q} + \beta \dot{M}(q,\dot{q},\theta)\dot{q} + \beta^2 e^{-\beta t} M(q_0,\theta)\dot{q}_0.
 \]
-Under the continuous differentiability and uniform positive definiteness assumptions on the inertia matrix, if \(q, \dot{q}, \tau \in \mathcal{L}_\infty\), then the RHS is bounded, uniformly in \(t\) for each fixed \(\theta\), and as a result, so is the LHS. Using the uniform boundedness principle (also known as the Banach-Steinhaus theorem), we conclude that \(t\mapsto \dot{Y}_2(t,q(t),\dot{q}(t))\in\mathcal{L}_\infty\). In summary, if \(q, \dot{q} \in \mathcal{L}_\infty\), then \(u_f, Y_f, \dot{Y}_f \in \mathcal{L}_\infty\). As a result, the three properties we were after are satisfied.
+Under the continuous differentiability and uniform positive definiteness assumptions on the inertia matrix, if \(q, \dot{q}, \tau \in \mathcal{L}_\infty\), then the RHS is bounded, uniformly in \(t\) for each fixed \(\theta\), and as a result, so is the LHS. Using the uniform boundedness principle (also known as the Banach-Steinhaus theorem), we conclude that \(t\mapsto \dot{Y}_2(t,q(t),\dot{q}(t))\in\mathcal{L}_\infty\). In summary, if \(q, \dot{q} \in \mathcal{L}_\infty\), then \(u_f, Y_f, \dot{Y}_f \in \mathcal{L}_\infty\). As a result, the properties we were after are satisfied.
 \end{example}
 
 \begin{example}[Control-affine systems (this includes linear systems)]
