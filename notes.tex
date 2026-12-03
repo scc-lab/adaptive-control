@@ -1105,10 +1105,16 @@ Consider the system \(\dot{x} = Y(t,x)\theta + u\), where \(x \in \mathbb{R}^n\)
 The first step is to come up with \(u_f\) and \(Y_f\) such that
 \begin{enumerate}
   \item The \textbf{linear regression equation }\(u_f = Y_f \theta\) holds,
-  \item \(u_f\) and \(Y_f\) can be computed without using \(\dot{x}\) and the unknown \(\theta\), and 
-  \item \(x, u \in \mathcal{L}_{\infty} \Rightarrow u_f, \dot{Y}_f, Y_f \in \mathcal{L}_{\infty}\)
+  \item \(u_f\) and \(Y_f\) are solutions of stable linear systems of the form
+  \begin{align*}
+    \dot{\zeta} &= A_u \zeta + B_u g_u(x,u)\\
+    u_f &= C_u \zeta + D_u g_u(x,u),\qquad \zeta(t_0) = 0\\
+    \dot{\eta} &= A_Y \eta + B_Y g_Y(x,u)\\
+    Y_f &= C_Y \eta + D_Y g_Y(x),\qquad \eta(t_0) = 0.
+  \end{align*}
+  where \(A_u\) and \(A_Y\) are Hurwitz, and \(g_u\) and \(g_Y\) are known Locally Lipschitz continuous functions of the measured signals \(x\) and \(u\).
 \end{enumerate}
-\textbf{\color{red}Needing \(\dot{x}\) is bad} since we have to take one or two derivatives of measured signals \(\rightarrow\) noise amplification! 
+\textbf{\color{red}We do not want to use \(\dot{x}\) to compute \(u_f\) and \(Y_f\).} Since we have to take one or two derivatives of the measured signals, use of \(\dot{x}\) will result in noise amplification.
 
 We will see how to compute such \(u_f\) and \(Y_f\) in the next section. For now, assume that we have them. Given such \(u_f\) and \(Y_f\), let \(\varepsilon = u_f - Y_f\hat{\theta}\) be the prediction error. Then,
 \[
@@ -1116,7 +1122,7 @@ We will see how to compute such \(u_f\) and \(Y_f\) in the next section. For now
 \]
 This is awesome, \(\varepsilon\) is computable using known and measured signals and without knowing \(\theta\), we can compute \(Y_f \tilde{\theta}\) and hopefully, get \(-\tilde{\theta}^2\) in the Lyapunov derivative like we wanted!
 
-Consider the control design \(u = -Y(t,x)\hat{\theta} - kx \). The closed loop becomes 
+Consider the control design \(u = -Y(t,x)\hat{\theta} - kx \) and the dynamical system 
 \[
   \dot{z} = \begin{bmatrix}
     \dot{x} \\
@@ -1135,7 +1141,7 @@ The Lie derivative is
 \[
 L_{f,t}V(t,z) = x^{\top}Y(t,x)\tilde{\theta} - x^{\top}kx - \tilde{\theta}^{\top}\Gamma^{-1}\dot{\hat{\theta}}.
 \]
-We design the update law to cancel out terms in \(\dot{x}\):
+We design the update law to cancel out terms in \(\dot{x}\) try to get our \(-\tilde\theta^2\)
 \begin{align*}
 \dot{\hat{\theta}} &= \Gamma Y^{\top}(t,x)x + \Gamma Y_f^{\top}\varepsilon \\
 &= \Gamma Y^{\top}(t,x)x + \Gamma Y_f^{\top} Y_f \tilde{\theta},
@@ -1156,46 +1162,63 @@ Is this bound negative definite? We do know that
 \[
 -\tilde{\theta}^{\top} Y_f^{\top} Y_f \tilde{\theta} \le -\lambda_{\min}\{Y_f^{\top} Y_f\}\|\tilde{\theta}\|^2,
 \]
-but \(Y_f\) is time-varying, so we cannot guarantee that \(\lambda_{\min}\{Y_f^{\top} Y_f\}\) will be nonzero. In fact, if \(L>n\) then \(\lambda_{\min}\{Y_f^{\top} Y_f\}\) is guaranteed to be zero! So, the bound is not negative definite, it is semidefinite. What can we say using a positive semidefinite bound?
+but \(Y_f\) is time-varying, so we cannot guaranty that \(\lambda_{\min}\{Y_f^{\top} Y_f\}\) will be nonzero. In fact, if \(L>n\) then \(\lambda_{\min}\{Y_f^{\top} Y_f\}\) is guaranteed to be zero! So, the bound is not negative definite; it is negative semidefinite. What can we say using a negative semidefinite bound?
 
+At this juncture, you may be tempted to invoke Theorem 8.4 from Khalil (2002). We can, but we have to be mindful of the fact that \(\begin{bmatrix}
+    x^\top&\tilde\theta^\top
+\end{bmatrix}^\top\) is not the state of the closed-loop system due to the way we generated \(u_f\) and \(Y_f\). The state if the closed-loop system is \(\begin{bmatrix}
+    x^\top&\tilde\theta^\top&\zeta^\top&\eta^\top
+\end{bmatrix}^\top\). With respect to that state, our candidate Lyapunov function is not positive definite. To proceed, we have two options. We can include terms related to \(\zeta\) and \(\eta\) into the candidate Lyapunov function and attempt to use Theorem 8.4. Such analysis may be possible but we can use an alternative analysis technique that allows us to make conclusions that hold for all locally Lipschitz continuous \(g_u\) and \(g_Y\).
 
-We can invoke Theorem 8.4 from Khalil (2002) with \(D = \mathbb{R}^{n+L}\), \(W_1(z) = \frac{1}{2} \min\{1,\lambda_{\min}\{\Gamma^{-1}\}\}\|z\|^2\), \(W_2(z) = \frac{1}{2} \max\{1,\lambda_{\max}\{\Gamma^{-1}\}\}\|z\|^2\), and \(W_3(t,z) = \lambda_{\min}\{k\}\|x\|^2\) to conclude that \(x(t) \to 0\) as \(t \to \infty\), \(u\), \(x\), \(\hat{\theta}\) are bounded, and as a consequence, using the conditions we imposed on \(Y\), we can conclude that \(\dot{x}\), \(u_f\), \(\dot{\hat{\theta}}\), \(Y_f\) are bounded.
-
-\begin{tcolorbox}[imp]
-  Why did we not use \(W_3(t,z) = \lambda_{\min}\{k\}\|x\|^2 + \tilde{\theta}^{\top} Y_f^{\top} Y_f \tilde{\theta}\)? It would have told us, in addition to everything above, that \(Y_f(t)\tilde{\theta}(t) \to 0\) as \(t \to \infty\). Unfortunately, this does not work. In Theorem 8.4, the bound on the Lie derivative needs to be time-invariant, i.e., \(W_3\) cannot depend on time explicitly. If we used this \(W_3\), then it would depend on time through \(Y_f\).
-\end{tcolorbox}
-
-It turns out that we can actually show that \(Y_f(t)\tilde{\theta}(t) \to 0\) as \(t \to \infty\) using Barbalat's lemma. We start by showing that the limit \(
-  \lim_{t \to \infty} \int_0^t \|Y_f(\tau)\tilde{\theta}(\tau)\|^2 \mathrm{d}\tau
-\) exists and is finite.
-
-Indeed, given any trajectory $z(\cdot)$ of the closed-loop system, the time derivative of the Lyapunov function along this trajectory satisfies
+The full closed-loop system is
 \[
-  \frac{\mathrm{d}V}{\mathrm{d}t}(t,z(t)) \le -\lambda_{\min}\{k\}\|x(t)\|^2 - \tilde{\theta}(t)^{\top} Y_f(t)^{\top} Y_f(t) \tilde{\theta}(t) \le - \|Y_f(t) \tilde{\theta}(t)\|^2,
-\] 
-and as a result, 
-\[ 
-  \|Y_f(t) \tilde{\theta}(t)\|^2 \le -\frac{\mathrm{d}V}{\mathrm{d}t}(t,z(t)).
+\dot{\xi} = \begin{bmatrix}
+    \dot{x} \\
+    \dot{\tilde{\theta}} \\
+    \dot{\zeta} \\
+    \dot{\eta}
+\end{bmatrix} = \begin{bmatrix}
+    Y(t,x)\tilde{\theta} - kx  \\
+    -\Gamma Y^{\top}(t,x)x - \Gamma Y_f^{\top} Y_f \tilde{\theta} \\
+    A_u \zeta + B_u g_u(x,u) \\
+    A_Y \eta + B_Y g_Y(x,u)
+\end{bmatrix} =: g(t,\xi).
 \]
-Integrating both sides from \(0\) to \(t\) gives
+By the assumptions we made on \(Y\), \(g_u\), and \(g_Y\), we can conclude that \(g(t,\xi)\) is locally Lipschitz continuous in \(\xi\) uniformly in \(t\) and piecewise continuous in \(t\) for each fixed \(\xi\). As a result, for any initial condition \(t_0,\xi(t_0)\), the closed-loop system has a unique maximal solution on \([t_0,t_0+T)\) for some \(T>0\). Taking the time-derivative of the candidate Lyapunov function along such a solution gives (note that \(z\) corresponds to the first two components of \(\xi\))
 \[
-  \int_0^t \|Y_f(\tau)\tilde{\theta}(\tau)\|^2 \mathrm{d}\tau \le V(0,z(0)) - V(t,z(t)) \le V(0,z(0)).
+  \frac{\mathrm{d}V}{\mathrm{d}t}(t,z(t)) = L_{g,t}V(t,z(t)) \le -\lambda_{\min}\{k\}\|x(t)\|^2 - \tilde{\theta}(t)^{\top} Y_f(t)^{\top} Y_f(t) \tilde{\theta}(t) \le 0,
+\]
+for almost all \(t \in [t_0,t_0+T)\), which implies that \(V(t,z(t))\) is non-increasing and bounded above by \(V(t_0,z(t_0))\) on \([t_0,t_0+T)\). From the definition of \(V\), we can conclude that \(x(t)\) and \(\tilde{\theta}(t)\) are uniformly bounded on \([t_0,t_0+T)\).
+
+Our assumptions on \(Y\) imply that \(t\mapsto Y(t,x(t))\) is uniformly bounded on any interval where \(x\) is, and as a result, we conclude that \(u\) is also uniformly bounded on \([t_0,t_0+T)\). Since \(g_u\) and \(g_Y\) are continuous, we can conclude that \(t\mapsto g_u(x(t),u(t))\) and \(t\mapsto g_Y(x(t),u(t))\) are uniformly bounded on \([t_0,t_0+T)\). Since \(A_u\) and \(A_Y\) are Hurwitz, we can conclude that \(\zeta(t)\) and \(\eta(t)\) are uniformly bounded on \([t_0,t_0+T)\). As a result, the solution remains in a compact set on the maximal interval of existence, and thus is precompact. Since precompact solutions are complete under the regularity conditions on \(g\) stated above, the solution can be extended to all \(t\geq t_0\), i.e., \(T = \infty\).
+
+We now resort to Barbalat's lemma. We start by showing that the limit \(
+  \lim_{t \to \infty} \int_{t_0}^t \lambda_{\min}\{k\}\|x(\tau)\|^2 + \|Y_f(\tau)\tilde{\theta}(\tau)\|^2 \mathrm{d}\tau
+\) exists and is finite. Indeed, given any solution $\xi(\cdot)$ of the closed-loop system (which we have now shown exists on $[t_0, \infty)$), we have
+\[ 
+  \lambda_{\min}\{k\}\|x(t)\|^2 + \|Y_f(t) \tilde{\theta}(t)\|^2 \le -\frac{\mathrm{d}V}{\mathrm{d}t}(t,z(t)).
+\]
+Integrating both sides from \(t_0\) to \(t\) gives
+\[
+  \int_{t_0}^t \lambda_{\min}\{k\}\|x(\tau)\|^2 + \|Y_f(\tau)\tilde{\theta}(\tau)\|^2 \mathrm{d}\tau \le V(t_0,z(t_0)) - V(t,z(t)) \le V(t_0,z(t_0)).
 \]
 Using the Monotone Convergence Theorem, we conclude that the limit \(
-  \lim_{t \to \infty} \int_0^t \|Y_f(\tau)\tilde{\theta}(\tau)\|^2 \mathrm{d}\tau
+  \lim_{t \to \infty} \int_{t_0}^t \lambda_{\min}\{k\}\|x(\tau)\|^2 + \|Y_f(\tau)\tilde{\theta}(\tau)\|^2 \mathrm{d}\tau
 \) exists and is finite.
 
 Furthermore,
-\[
-  \frac{\mathrm{d}}{\mathrm{d}t} \|Y_f(t)\tilde{\theta}(t)\|^2 = 2 \tilde{\theta}^{\top}(t) Y_f^{\top}(t) \Big( \dot{Y}_f(t) \tilde{\theta}(t) + Y_f(t) \dot{\tilde{\theta}}(t) \Big).
-\]
-\end{example}
-We designed \(u_f\) and \(Y_f\) such that \(u_f\), \(Y_f\), and \(\dot{Y}_f\) are bounded whenever \(x\) and \(u\) are bounded. As a result, the RHS of the above equation is bounded, which implies that \(\|Y_f(t)\tilde{\theta}(t)\|^2\) is uniformly continuous. By Barbalat's lemma, we conclude that \(\|Y_f(t)\tilde{\theta}(t)\|^2 \to 0\) as \(t \to \infty\). 
+\begin{align*}
+  \frac{\mathrm{d}}{\mathrm{d}t} \|Y_f(t)\tilde{\theta}(t)\|^2 &= 2 \tilde{\theta}^{\top}(t) Y_f^{\top}(t) \Big( \dot{Y}_f(t) \tilde{\theta}(t) + Y_f(t) \dot{\tilde{\theta}}(t) \Big),\\
+  \frac{\mathrm{d}}{\mathrm{d}t} \|x(t)\|^2 &= 2 x^{\top}(t) \Big( Y(t,x(t))\tilde{\theta}(t) - kx(t) \Big).
+\end{align*}
+We designed \(u_f\) and \(Y_f\) such that \(u_f\), \(Y_f\), and \(\dot{Y}_f\) are bounded whenever \(x\) and \(u\) are bounded. Also, $\dot{\tilde{\theta}}$ is bounded due to the design of the update law. As a result, the RHS of both equations above is bounded, which implies that \(t\mapsto\lambda_{\min}\{k\}\|x(t)\|^2 + \|Y_f(t)\tilde{\theta}(t)\|^2\) is uniformly continuous. By Barbalat's lemma, we conclude that \(x\to 0\) \(\|Y_f(t)\tilde{\theta}(t)\|^2 \to 0\) as \(t \to \infty\). 
+
 \begin{tcolorbox}[imp]
   In fact, we also proved that \(t\mapsto Y_f(t) \tilde{\theta}(t) \in \mathcal{L}_2\). So, not only does \(Y_f(t)\tilde{\theta}(t) \to 0\), but it also converges to zero fast enough so that it is square is integrable. This is a stronger result than what we saw in the previous module, and it is because of the composite adaptation.
 \end{tcolorbox}
 You will conduct numerical simulations as a part of your homework assignments to see if this stronger theoretical result also implies better performance in simulation.
 
+\end{example}
 \begin{tcolorbox}[note]
 Similar to the previous module, we can also show that $Y \tilde{\theta}$ converges to zero as $t \to \infty$. To show this, we start by showing that $\dot{x} \to 0$ using Barb\u{a}lat's lemma. 
 
@@ -1209,7 +1232,7 @@ As a result, there exists a constant \(M\) such that
 \[\|\dot{x}(t_2) - \dot{x}(t_1)\| \le M |t_2 - t_1|,\]
 which shows that \(\dot{x}\) is globally Lipschitz continuous on \([0,\infty)\) and hence, uniformly continuous. 
 
-Furthermore, \(\lim_{T\to\infty} \int_0^T \dot{x}(\tau) \mathrm{d}\tau = \lim_{T\to\infty} x(T) - x(0) = -x(0) \) exists and is finite. By Barb\u{a}lat's lemma, we conclude that \(\dot{x}(t) \to 0\) as \(t \to \infty\). Finally, since \(\dot{x} = Y(t,x)\tilde{\theta} - k x\) and \(x(t) \to 0\), we have \(Y(t,x(t))\tilde{\theta}(t) \to 0\) as \(t \to \infty\) as well. Notice that we \textbf{did not show} \(t\mapsto Y(t,x(t))\tilde\theta(t) \in \mathcal{L}_2\), only that it converges to zero.
+Furthermore, \(\lim_{T\to\infty} \int_{t_0}^T \dot{x}(\tau) \mathrm{d}\tau = \lim_{T\to\infty} x(T) - x(t_0) = -x(t_0) \) exists and is finite. By Barb\u{a}lat's lemma, we conclude that \(\dot{x}(t) \to 0\) as \(t \to \infty\). Finally, since \(\dot{x} = Y(t,x)\tilde{\theta} - k x\) and \(x(t) \to 0\), we have \(Y(t,x(t))\tilde{\theta}(t) \to 0\) as \(t \to \infty\) as well. Notice that we \textbf{did not show} \(t\mapsto Y(t,x(t))\tilde\theta(t) \in \mathcal{L}_2\), only that it converges to zero.
 \end{tcolorbox}
 
 We can also do something similar for Euler-Lagrange systems.
@@ -1222,12 +1245,7 @@ M(q,\theta)\ddot{q} + V_m(q,\dot{q},\theta)\dot{q} + G(q,\dot{q},\theta) = \tau,
 \]
 where \(M\) represents inertia, \(V_m\) captures Coriolis and centripetal effects, and \(G\) includes friction, gravity, and other forces. The parameter \(\theta\) is unknown, and \(q\) and \(\dot{q}\) are measured. The objective is to track a desired trajectory \(q_d\) with \(q_d, \dot{q}_d, \ddot{q}_d \in \mathcal{L}_\infty\).
 
-Assume we can find \(u_f\) and \(Y_f\) such that
-\begin{enumerate}
-  \item \(u_f = Y_f \theta\),
-  \item \(u_f\) and \(Y_f\) do not depend on \(\ddot{q}\) and \(\theta\),
-  \item \(q, \dot{q}, \tau \in \mathcal{L}_\infty \Rightarrow u_f, Y_f, \dot{Y}_f \in \mathcal{L}_\infty\).
-\end{enumerate}
+Assume we can find \(u_f\) and \(Y_f\) as before such that \(u_f = Y_f \theta\) and \(u_f\) and \(Y_f\) are solutions of stable linear systems driven by the known signals \(u\), \(q\), and \(\dot{q}\). The control design is
 
 Define the filtered error system as \(e = q_d - q\) and \(r = \dot{e} + \alpha e\), where \(\alpha = \alpha^\top > 0\) is a matrix gain. The dynamics of \(r\) can be expressed as
 \begin{equation*}
@@ -1244,7 +1262,7 @@ The prediction error is defined similar to the previous example as \(\varepsilon
 \]
 where \(\Gamma = \Gamma^{\top} > 0\).
 
-The closed loop becomes
+We now have the closed-loop system (excluding the internal dynamics of the filters that generate $u_f$ and $Y_f$)
 \[  \dot{z} = \begin{bmatrix}
     \dot{r} \\
     \dot{e} \\
@@ -1256,7 +1274,7 @@ The closed loop becomes
   \end{bmatrix} = f(t,z).
 \]
 
-Select the Lyapunov function
+Select the candidate Lyapunov function
 \[
   V(t,z) = \frac{1}{2}r^{\top} M(q(t)) r + \frac{1}{2}e^{\top} k_e e + \frac{1}{2}\tilde{\theta}^{\top} \Gamma^{-1} \tilde{\theta}.
 \]
@@ -1284,51 +1302,6 @@ The key step in composite adaptive control is to construct \(u_f\) and \(Y_f\) t
   \item IIR filters (called regressor filtering or torque filtering in the literature)
   \item FIR filters (called integral concurrent learning in the literature)
 \end{enumerate}
-\subsubsection{FIR filters}
-A simple way to construct \(u_f\) and \(Y_f\) is to use finite impulse response (FIR) filters, such as integrals over a moving time window. We will start with the control-affine example.
-\begin{example}[Control-affine systems]
-Consider the system
-\[\dot{x} = h(t,x,\theta) + g(t,x)u
-\]
-where \(\theta\) is unknown and \(h(t,x,\theta) = Y(t,x)\theta\). Integrating both sides from \(t - T\) to \(t\), where \(T > 0\) is a design parameter, gives, for all \(t\geq T\),
-\[
-x(t) - x(t - T) = \int_{t - T}^{t} h(\tau,x(\tau),\theta) \mathrm{d}\tau + \int_{t - T}^{t} g(\tau,x(\tau))u(\tau) \mathrm{d}\tau.
-\]
-Rearranging terms and letting \(T_0(t) = \max(t - T,0)\) gives
-\[\underbrace{x(t) - x(T_0(t)) - \int_{T_0(t)}^{t} g(\tau,x(\tau))u(\tau) \mathrm{d}\tau}_{u_f} = \underbrace{\left(\int_{T_0(t)}^{t} Y(\tau,x(\tau)) \mathrm{d}\tau\right)}_{Y_f}\theta, \text{ for all } t \ge 0.
-\]
-The signals \(u_f\) and \(Y_f\) can be computed without knowing \(\theta\) or \(\dot{x}\). 
-
-\begin{exercise} 
-  Show that if \(h\) and \(g\) are locally Lipschitz continuous in \(x\), uniformly in \(t\), and if \(h(\cdot,0,\theta)\), \(g(\cdot,0) \in \mathcal{L}_\infty\) for all \(\theta\), and if \(x,u \in \mathcal{L}_\infty\), then \(Y_f, u_f \in \mathcal{L}_\infty\) and also \(\dot{Y}_f \in \mathcal{L}_\infty\).
-\end{exercise}
-\end{example}
-Now consider the Euler-Lagrange example.
-\begin{example}[Euler-Lagrange systems]
-Consider the Euler-Lagrange system (with \(N(q,\dot{q},\theta) = V_m(q,\dot{q},\theta)\dot{q} + G(q,\dot{q},\theta)\))
-\begin{align*}
-M(q,\theta)\ddot{q} + N(q,\dot{q},\theta) &= \tau \\
-&= \underbrace{M(q,\theta)\ddot{q} + \dot{M}(q,\dot{q},\theta)\dot{q}}_{\frac{\mathrm{d}}{\mathrm{d}t}\big[M(q,\theta)\dot{q}\big]} + \underbrace{N(q,\dot{q},\theta) - \dot{M}(q,\dot{q},\theta)\dot{q}}_{\bar{N}(q,\dot{q},\theta)}
-\end{align*}
-That is,
-\[
-\frac{\mathrm{d}}{\mathrm{d}t}\big[M(q,\theta)\dot{q}\big] + \bar{N}(q,\dot{q},\theta) = \tau
-\]
-Integrating both sides from \(t - T\) to \(t\) gives
-\[M(q(t),\theta)\dot{q}(t) - M(q(t - T),\theta)\dot{q}(t - T) + \int_{t - T}^{t} \bar{N}(q(\tau),\dot{q}(\tau),\theta) \mathrm{d}\tau = \int_{t - T}^{t} \tau(\sigma) \mathrm{d}\sigma
-\]
-Parameterizing the terms involving \(\theta\),
-\[\underbrace{M(q(t),\theta)\dot{q}(t) - M(q(t - T),\theta)\dot{q}(t - T)}_{Y_1(t,q,\dot{q})\theta} + \int_{t - T}^{t} \underbrace{\bar{N}(q(\tau),\dot{q}(\tau),\theta)}_{Y_2(t,q,\dot{q})\theta}\mathrm{d}\tau = \underbrace{\int_{t - T}^{t} \tau(\sigma) \mathrm{d}\sigma}_{u_f(t)}
-\]
-The terms \(Y_f\) and \(u_f\) that satisfy the three properties above are then given by
-\[
-Y_f(t) = Y_1(t,q(t),\dot{q}(t)) + \int_{t - T}^{t} Y_2(\tau,q(\tau),\dot{q}(\tau)) \mathrm{d}\tau, \qquad u_f(t) = \int_{t - T}^{t} \tau(\sigma) \mathrm{d}\sigma.
-\]
-\begin{exercise}
-  Show that if \(M:\mathbb{R}^n \to \mathbb{R}^{n \times n}\) is \textbf{continuously differentiable} and \textbf{uniformly positive definite}, \(\overline{N}\) is continuous, and if \(q, \dot{q}, \tau \in \mathcal{L}_\infty\) then \(Y_f, u_f, \dot{Y}_f \in \mathcal{L}_\infty\).
-\end{exercise}
-\end{example}
-
 \subsubsection{IIR filters}
 We will start with the convolution operator defined as
 \[  (f * g)(t) = \int_{-\infty}^{\infty} f(t - \tau) g(\tau) \mathrm{d}\tau. \]
@@ -1483,6 +1456,54 @@ h_f(t) = \left[\dot{f} * h\right](t) = \mathcal{L}^{-1}\left\{(sF(s) - f(0)) H(s
 \]
 That is, \(h_f\) is the output of the LTI system with transfer function \(G(s)\) and input \(h\).
 \end{tcolorbox}
+
+\subsubsection{FIR filters}
+A simple way to construct \(u_f\) and \(Y_f\) is to use finite impulse response (FIR) filters, such as integrals over a moving time window. We will start with the control-affine example.
+\begin{example}[Control-affine systems]
+Consider the system
+\[\dot{x} = h(t,x,\theta) + g(t,x)u
+\]
+where \(\theta\) is unknown and \(h(t,x,\theta) = Y(t,x)\theta\). Integrating both sides from \(t - T\) to \(t\), where \(T > 0\) is a design parameter, gives, for all \(t\geq T\),
+\[
+x(t) - x(t - T) = \int_{t - T}^{t} h(\tau,x(\tau),\theta) \mathrm{d}\tau + \int_{t - T}^{t} g(\tau,x(\tau))u(\tau) \mathrm{d}\tau.
+\]
+Rearranging terms and letting \(T_0(t) = \max(t - T,0)\) gives
+\[\underbrace{x(t) - x(T_0(t)) - \int_{T_0(t)}^{t} g(\tau,x(\tau))u(\tau) \mathrm{d}\tau}_{u_f} = \underbrace{\left(\int_{T_0(t)}^{t} Y(\tau,x(\tau)) \mathrm{d}\tau\right)}_{Y_f}\theta, \text{ for all } t \ge 0.
+\]
+The signals \(u_f\) and \(Y_f\) can be computed without knowing \(\theta\) or \(\dot{x}\). 
+
+\begin{exercise} 
+  Show that if \(h\) and \(g\) are locally Lipschitz continuous in \(x\), uniformly in \(t\), and if \(h(\cdot,0,\theta)\), \(g(\cdot,0) \in \mathcal{L}_\infty\) for all \(\theta\), and if \(x,u \in \mathcal{L}_\infty\), then \(Y_f, u_f \in \mathcal{L}_\infty\) and also \(\dot{Y}_f \in \mathcal{L}_\infty\).
+\end{exercise}
+
+The full closed-loop system in this case is a retarded functional differential equation (RFDE), not an ordinary differential equation (ODE). The analysis of the closed-loop system is similar to the previous examples, except for the fact that we need to use existence, uniqueness, and continuation results for RFDEs instead of ODEs. For example, see \href{https://link.springer.com/book/10.1007/978-1-4612-4342-7}{Introduction to Functional Differential Equations by Hale and Lunel}.
+\end{example}
+Now consider the Euler-Lagrange example.
+\begin{example}[Euler-Lagrange systems]
+Consider the Euler-Lagrange system (with \(N(q,\dot{q},\theta) = V_m(q,\dot{q},\theta)\dot{q} + G(q,\dot{q},\theta)\))
+\begin{align*}
+M(q,\theta)\ddot{q} + N(q,\dot{q},\theta) &= \tau \\
+&= \underbrace{M(q,\theta)\ddot{q} + \dot{M}(q,\dot{q},\theta)\dot{q}}_{\frac{\mathrm{d}}{\mathrm{d}t}\big[M(q,\theta)\dot{q}\big]} + \underbrace{N(q,\dot{q},\theta) - \dot{M}(q,\dot{q},\theta)\dot{q}}_{\bar{N}(q,\dot{q},\theta)}
+\end{align*}
+That is,
+\[
+\frac{\mathrm{d}}{\mathrm{d}t}\big[M(q,\theta)\dot{q}\big] + \bar{N}(q,\dot{q},\theta) = \tau
+\]
+Integrating both sides from \(t - T\) to \(t\) gives
+\[M(q(t),\theta)\dot{q}(t) - M(q(t - T),\theta)\dot{q}(t - T) + \int_{t - T}^{t} \bar{N}(q(\tau),\dot{q}(\tau),\theta) \mathrm{d}\tau = \int_{t - T}^{t} \tau(\sigma) \mathrm{d}\sigma
+\]
+Parameterizing the terms involving \(\theta\),
+\[\underbrace{M(q(t),\theta)\dot{q}(t) - M(q(t - T),\theta)\dot{q}(t - T)}_{Y_1(t,q,\dot{q})\theta} + \int_{t - T}^{t} \underbrace{\bar{N}(q(\tau),\dot{q}(\tau),\theta)}_{Y_2(t,q,\dot{q})\theta}\mathrm{d}\tau = \underbrace{\int_{t - T}^{t} \tau(\sigma) \mathrm{d}\sigma}_{u_f(t)}
+\]
+The terms \(Y_f\) and \(u_f\) are then given by
+\[
+Y_f(t) = Y_1(t,q(t),\dot{q}(t)) + \int_{t - T}^{t} Y_2(\tau,q(\tau),\dot{q}(\tau)) \mathrm{d}\tau, \qquad u_f(t) = \int_{t - T}^{t} \tau(\sigma) \mathrm{d}\sigma.
+\]
+\begin{exercise}
+  Show that if \(M:\mathbb{R}^n \to \mathbb{R}^{n \times n}\) is \textbf{continuously differentiable} and \textbf{uniformly positive definite}, \(\overline{N}\) is continuous, and if \(q, \dot{q}, \tau \in \mathcal{L}_\infty\) then \(Y_f, u_f, \dot{Y}_f \in \mathcal{L}_\infty\).
+\end{exercise}
+\end{example}
+
 
 \section{Recursive Least Squares}
 
