@@ -32,18 +32,11 @@ Consider the system $\dot{x} = Y(t,x)\theta + u$, where $x \in \mathbb{R}^n$, $u
 
 The first step is to come up with $u_f$ and $Y_f$ such that
 
-1. The **linear regression equation** $u_f = Y_f \theta$ holds,
-2. $u_f$ and $Y_f$ are solutions of stable linear systems of the form
-$$
-\begin{aligned}
-\dot{\zeta} &= A_u \zeta + B_u g_u(x,u),\\
-u_f &= C_u \zeta + D_u g_u(x,u), \qquad \zeta(0) = 0,\\
-\dot{\eta} &= A_Y \eta + B_Y g_Y(x,u),\\
-Y_f &= C_Y \eta + D_Y g_Y(x), \qquad \eta(0) = 0,
-\end{aligned}
-$$
-
-where $A_u$ and $A_Y$ are Hurwitz, and $g_u$ and $g_Y$ are known locally Lipschitz continuous functions of the measured signals $x$ and $u$.
+C1. $u_f$ and $Y_f$ are computed causally from the measured signals $x$ and $u$.
+C2. $Y_f$ is locally absolutely continuous.
+C3. The **linear regression equation** $u_f = Y_f\theta$ holds for all $t\geq t_0$.
+C4. The closed-loop system admits a unique local solution. A solution defined on $[t_0,T)$, with $T<\infty$, can be continued beyond $T$ if $x$, $\hat{\theta}$, $u$, $u_f$, and $Y_f$ are uniformly bounded on $[t_0,T)$.
+C5. If $x$ and $u$ are uniformly bounded on an interval of existence $[t_0,T)$, then $u_f$, $Y_f$, and $\dot{Y}_f$ are also uniformly bounded on that interval, with bounds independent of $T$.
 
 **We do not want to use $\dot{x}$ to compute $u_f$ and $Y_f$.** Since we have to take one or two derivatives of the measured signals, use of $\dot{x}$ will result in noise amplification.
 
@@ -133,53 +126,44 @@ $$
 
 but $Y_f$ is time-varying, so we cannot guaranty that $\lambda_{\min}\{Y_f^{\top}Y_f\}$ will be nonzero. In fact, if $L>n$ then $\lambda_{\min}\{Y_f^{\top}Y_f\}$ is guaranteed to be zero! So, the bound is not negative definite; it is negative semidefinite. What can we say using a negative semidefinite bound?
 
-At this juncture, you may be tempted to invoke Theorem 8.4 from Khalil (2002). A direct application requires care because $[x^\top,\tilde{\theta}^\top]^\top$ is not the full state of the closed-loop system, owing to the dynamics used to generate $u_f$ and $Y_f$. The full state is
-$$
-\xi =
-\begin{bmatrix}
-x^\top & \tilde{\theta}^\top & \zeta^\top & \eta^\top
-\end{bmatrix}^\top.
-$$
-With respect to this state, our candidate Lyapunov function is not positive definite. One approach is to include terms involving $\zeta$ and $\eta$ in the candidate Lyapunov function and attempt to apply Theorem 8.4. Alternatively, we can use a direct boundedness and continuation argument. This argument applies to all locally Lipschitz continuous $g_u$ and $g_Y$ satisfying the preceding assumptions, including the exact regression identity.
+::: {.callout-important}
+At this juncture, you may be tempted to invoke Theorem 8.4 from Khalil (2002). A direct application requires care because $[x^\top,\tilde\theta^\top]^\top$ may not be the full state of the closed-loop system.
 
-The full closed-loop system is
-$$
-\dot{\xi} =
-\begin{bmatrix}
-\dot{x}\\
-\dot{\tilde{\theta}}\\
-\dot{\zeta}\\
-\dot{\eta}
-\end{bmatrix}
-=
-\begin{bmatrix}
-Y(t,x)\tilde{\theta} - kx\\
--\Gamma Y^\top(t,x)x - \Gamma Y_f^\top Y_f\tilde{\theta}\\
-A_u\zeta + B_u g_u(x,u)\\
-A_Y\eta + B_Y g_Y(x,u)
-\end{bmatrix}
-=: g(t,\xi),
-$$
-where $u=-Y(t,x)(\theta-\tilde{\theta})-kx$ and $Y_f=C_Y\eta$.
+For instance, a typical way to generate $u_f$ and $Y_f$ is to use filters of the form
 
-By our assumptions on $Y$, $g_u$, and $g_Y$, the vector field $g(t,\xi)$ is locally Lipschitz continuous in $\xi$, uniformly in $t$, and piecewise continuous in $t$ for each fixed $\xi$. It is also uniformly bounded on compact subsets of the state space. Consequently, for each admissible initial condition $t_0,\xi(t_0)$, the closed-loop system has a unique maximal solution on $[t_0,t_0+T)$, where $T\in(0,\infty]$.
-
-Taking the time-derivative of the candidate Lyapunov function along such a solution gives (note that $z$ corresponds to the first two components of $\xi$)
 $$
 \begin{aligned}
-\frac{\mathrm{d}}{\mathrm{d}t}V(z(t))
-&= L_{g,t}V(t,z(t))\\
-&\le
--\lambda_{\min}\{k\}\|x(t)\|^2
--\tilde{\theta}(t)^\top Y_f(t)^\top Y_f(t)\tilde{\theta}(t)\\
-&\le 0
+\dot{\zeta} &= A_u\zeta + B_u g_u(x,u),\\
+u_f &= C_u\zeta + D_u g_u(x,u),\\
+\dot{\eta} &= A_Y\eta + B_Y g_Y(x),\\
+Y_f &= C_Y\eta + D_Y g_Y(x),
 \end{aligned}
 $$
-for almost all $t\in[t_0,t_0+T)$. Thus, $V(z(t))$ is non-increasing and bounded above by $V(z(t_0))$. From the quadratic expression defining $V$, we conclude that $x(t)$ and $\tilde{\theta}(t)$ are uniformly bounded throughout this interval.
 
-Our assumptions on $Y$ imply that $Y(t,x(t))$ is uniformly bounded whenever $x(t)$ is uniformly bounded. Since $\hat{\theta}=\theta-\tilde{\theta}$, the control input $u$ is therefore uniformly bounded on $[t_0,t_0+T)$. Continuity of $g_u$ and $g_Y$ then implies that $g_u(x(t),u(t))$ and $g_Y(x(t),u(t))$ are uniformly bounded on this interval. Because $A_u$ and $A_Y$ are Hurwitz, variation of constants gives uniform bounds on $\zeta(t)$ and $\eta(t)$ throughout the same interval.
+where $g_u$ and $g_Y$ are locally Lipschitz continuous functions of their arguments, and $A_u$, $A_Y$ are Hurwitz. The full state of the closed-loop system is then
 
-Consequently, the full solution remains in a fixed compact subset of the state space throughout its maximal interval of existence. Under the stated regularity conditions on $g$, the continuation theorem rules out a finite maximal existence time. Hence, $T=\infty$, and the solution exists for all $t\geq t_0$.
+$$
+\xi = \begin{bmatrix}
+x\\
+\tilde{\theta}\\
+\zeta\\
+\eta
+\end{bmatrix}.
+$$
+
+With respect to this state, our candidate Lyapunov function is not positive definite, so we cannot use Theorem 8.4 directly with this candidate.
+:::
+
+Let $\xi$ denote the state of the closed-loop system, whose exact form depends on how $u_f$ and $Y_f$ are defined. By the assumptions we made on \(u_f\) and \(Y_f\), for any admissible initial data at $t_0$, there exists $T\in(0,\infty]$ such that the closed-loop system has a unique maximal solution on $[t_0,t_0+T)$. Taking the time derivative of the candidate Lyapunov function along this solution gives
+$$
+\frac{\mathrm{d}}{\mathrm{d}t}V(t,z(t))
+\le -\lambda_{\min}\{k\}\|x(t)\|^2
+-\tilde{\theta}(t)^\top Y_f(t)^\top Y_f(t)\tilde{\theta}(t)
+\le 0
+$$
+for almost all $t\in[t_0,t_0+T)$. Thus, $V(z(t))$ is non-increasing and bounded above by $V(z(t_0))$. From the definition of $V$, we conclude that $x$ and $\tilde{\theta}$, and as a result, $\hat{\theta}$ adn $u$ are also uniformly bounded on $[t_0,t_0+T)$.
+
+By our assumptions on $u_f$ and $Y_f$,, we conclude that $u_f$, $Y_f$, and $\dot{Y}_f$ are uniformly bounded on $[t_0,t_0+T)$. If $T$ were finite, our continuation assumption would allow the solution to be continued beyond $t_0+T$, contradicting maximality. Hence, $T=\infty$.
 
 We now resort to Barbalat's lemma. We start by showing that the limit
 $$
