@@ -6,9 +6,8 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Rushikesh Kamalapurkar">
 
-<title>2&nbsp; Module 1: Introduction – EML 6351 — Adaptive Control</title>
+<title>2&nbsp; Introduction – EML 6351 — Adaptive Control</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -49,7 +48,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-bb39b611a3ceb1972ebd2ab5b3d9318c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-25ee212a0427a77b0f8aa52da5c82a33.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -79,6 +78,9 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 <script>
 MathJax = {
+  output: {
+    displayOverflow: 'scroll'
+  },
   tex: {
     macros: {
       coloneqq: ["\\mathrel{\\vcenter{:}}="],
@@ -130,7 +132,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module-01-introduction.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Module 1: Introduction</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module-01-introduction.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -167,7 +169,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./module-01-introduction.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Module 1: Introduction</span></span></a>
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -187,7 +189,7 @@ window.Quarto = {
    
   <ul>
   <li><a href="#a-brief-history-of-adaptive-control" id="toc-a-brief-history-of-adaptive-control" class="nav-link active" data-scroll-target="#a-brief-history-of-adaptive-control"><span class="header-section-number">2.1</span> A brief history of adaptive control</a>
-  <ul class="collapse">
+  <ul>
   <li><a href="#early-motivation-autopilot-design" id="toc-early-motivation-autopilot-design" class="nav-link" data-scroll-target="#early-motivation-autopilot-design">Early motivation: Autopilot design</a></li>
   <li><a href="#early-adaptive-control-1950s" id="toc-early-adaptive-control-1950s" class="nav-link" data-scroll-target="#early-adaptive-control-1950s">Early adaptive control (1950s)</a></li>
   <li><a href="#stability-theory-1960s1990s" id="toc-stability-theory-1960s1990s" class="nav-link" data-scroll-target="#stability-theory-1960s1990s">Stability theory (1960s–1990s)</a></li>
@@ -198,14 +200,14 @@ window.Quarto = {
   <li><a href="#logistics" id="toc-logistics" class="nav-link" data-scroll-target="#logistics">Logistics</a></li>
   </ul></li>
   <li><a href="#motivation-for-adaptive-control" id="toc-motivation-for-adaptive-control" class="nav-link" data-scroll-target="#motivation-for-adaptive-control"><span class="header-section-number">2.2</span> Motivation for adaptive control</a>
-  <ul class="collapse">
+  <ul>
   <li><a href="#early-motivation-pi-control" id="toc-early-motivation-pi-control" class="nav-link" data-scroll-target="#early-motivation-pi-control">Early motivation: PI control</a></li>
   </ul></li>
   <li><a href="#universal-regulators-and-nussbaum-gains" id="toc-universal-regulators-and-nussbaum-gains" class="nav-link" data-scroll-target="#universal-regulators-and-nussbaum-gains"><span class="header-section-number">2.3</span> Universal regulators and Nussbaum gains</a></li>
   <li><a href="#direct-mrac" id="toc-direct-mrac" class="nav-link" data-scroll-target="#direct-mrac"><span class="header-section-number">2.4</span> Direct MRAC</a></li>
   <li><a href="#eulerlagrange-example-adaptive-tracking-for-a-pendulum" id="toc-eulerlagrange-example-adaptive-tracking-for-a-pendulum" class="nav-link" data-scroll-target="#eulerlagrange-example-adaptive-tracking-for-a-pendulum"><span class="header-section-number">2.5</span> Euler–Lagrange example: adaptive tracking for a pendulum</a></li>
   <li><a href="#matching-conditions-and-integrator-backstepping-unmatched-uncertainty" id="toc-matching-conditions-and-integrator-backstepping-unmatched-uncertainty" class="nav-link" data-scroll-target="#matching-conditions-and-integrator-backstepping-unmatched-uncertainty"><span class="header-section-number">2.6</span> Matching conditions and integrator backstepping (unmatched uncertainty)</a>
-  <ul class="collapse">
+  <ul>
   <li><a href="#integrator-backstepping-for-set-point-regulation" id="toc-integrator-backstepping-for-set-point-regulation" class="nav-link" data-scroll-target="#integrator-backstepping-for-set-point-regulation"><span class="header-section-number">2.6.1</span> Integrator backstepping for set point regulation</a></li>
   <li><a href="#tracking-and-adaptive-backstepping" id="toc-tracking-and-adaptive-backstepping" class="nav-link" data-scroll-target="#tracking-and-adaptive-backstepping"><span class="header-section-number">2.6.2</span> Tracking and adaptive backstepping</a></li>
   <li><a href="#mrac-flavored-backstepping" id="toc-mrac-flavored-backstepping" class="nav-link" data-scroll-target="#mrac-flavored-backstepping"><span class="header-section-number">2.6.3</span> MRAC-flavored backstepping</a></li>
@@ -218,19 +220,13 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Module 1: Introduction</span></h1>
+<h1 class="title"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></h1>
 </div>
 
 
 
 <div class="quarto-title-meta">
 
-    <div>
-    <div class="quarto-title-meta-heading">Author</div>
-    <div class="quarto-title-meta-contents">
-             <p>Rushikesh Kamalapurkar </p>
-          </div>
-  </div>
     
   
     
