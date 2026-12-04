@@ -154,7 +154,7 @@ $$
 With respect to this state, our candidate Lyapunov function is not positive definite, so we cannot use Theorem 8.4 directly with this candidate.
 :::
 
-Let $\xi$ denote the state of the closed-loop system, whose exact form depends on how $u_f$ and $Y_f$ are defined. By the assumptions we made on \(u_f\) and \(Y_f\), for any admissible initial data at $t_0$, there exists $T\in(0,\infty]$ such that the closed-loop system has a unique maximal solution on $[t_0,t_0+T)$. Taking the time derivative of the candidate Lyapunov function along this solution gives
+Let $\xi$ denote the state of the closed-loop system, whose exact form depends on how $u_f$ and $Y_f$ are defined. By the assumptions we made on $u_f$ and $Y_f$, for any admissible initial data at $t_0$, there exists $T\in(0,\infty]$ such that the closed-loop system has a unique maximal solution on $[t_0,t_0+T)$. Taking the time derivative of the candidate Lyapunov function along this solution gives
 $$
 \frac{\mathrm{d}}{\mathrm{d}t}V(t,z(t))
 \le -\lambda_{\min}\{k\}\|x(t)\|^2
@@ -321,7 +321,7 @@ $$
 
 where $M$ represents inertia, $V_m$ captures Coriolis and centripetal effects, and $G$ includes friction, gravity, and other forces. The parameter $\theta$ is unknown, and $q$ and $\dot{q}$ are measured. The objective is to track a desired trajectory $q_d$ with $q_d,\dot{q}_d,\ddot{q}_d\in\mathcal{L}_\infty$.
 
-Assume we can find $u_f$ and $Y_f$ as before such that $u_f = Y_f \theta$ and $u_f$ and $Y_f$ are solutions of stable linear systems driven by the known signals $u$, $q$, and $\dot{q}$.
+Assume we can find $u_f$ and $Y_f$ that satisfy the conditions defined at the beginning of this section.
 
 Define the filtered error system as $e=q_d-q$ and $r=\dot{e}+\alpha e$, where $\alpha=\alpha^\top>0$ is a matrix gain. The dynamics of $r$ can be expressed as
 
@@ -557,7 +557,7 @@ $$
 
 ## Euler-Lagrange systems
 
-Consider the Euler-Lagrange system (with $N(q,\dot{q},\theta)=V_m(q,\dot{q},\theta)\dot{q}+G(q,\dot{q},\theta)$). **We assume that M is continuously differentiable and uniformly positive definite, and N is Locally Lipschitz continuous in $q$ and $\dot{q}$ for all $\theta$.**
+Consider the Euler-Lagrange system (with $N(q,\dot{q},\theta)=V_m(q,\dot{q},\theta)\dot{q}+G(q,\dot{q},\theta)$). **We assume that $M(\cdot,\theta)$ is uniformly positive definite and continuously differentiable with locally Lipschitz continuous first derivative, $M$ and $N$ are linear in $\theta$, and $(q,\dot{q},\vartheta)$ is Locally Lipschitz continuous in $q$ and $\dot{q}$ for all $\vartheta$**.
 
 $$
 \begin{aligned}
@@ -598,7 +598,7 @@ f*\bar{N}(q,\dot{q},\theta)
 f*\tau
 $$
 
-Using the property $f*\dot{g}=f(0)g-fg(0)+\dot{f}*g$ with $f(0)=\beta$, $f(t)=\beta e^{-\beta t}$, and $\dot{f}(t)=-\beta f(t)$,
+Using the property $f*\dot{g}(t)=f(0)g(t)-f(t-t_0)g(t_0)+\dot{f}*g(t)$ with $f(0)=\beta$, $f(t)=\beta e^{-\beta t}$, and $\dot{f}(t)=-\beta f(t)$,
 
 $$
 \begin{aligned}
@@ -606,7 +606,7 @@ $$
 +
 \beta M(q,\theta)\dot{q}\mathrm{e}^{-\beta\cdot0}
 -
-\beta\mathrm{e}^{-\beta t}M(q_0,\theta)\dot{q}_0\\
+\beta\mathrm{e}^{-\beta (t-t_0)}M(q_0,\theta)\dot{q}_0\\
 &\quad+
 f*\bar{N}(q,\dot{q},\theta)
 =
@@ -627,7 +627,7 @@ $$
 \underbrace{
 \beta M(q,\theta)\dot{q}
 -
-\beta e^{-\beta t}M(q_0,\theta)\dot{q}_0
+\beta e^{-\beta (t-t_0)}M(q_0,\theta)\dot{q}_0
 }_{Y_2(t,q,\dot{q})\theta}
 =
 f*\tau.
@@ -646,41 +646,72 @@ $$
 Y_f(t)\theta=u_f(t)
 $$
 
-Note that $Y_{1f}=f*Y_1$ is the solution of
-$\dot{Y}_{1f}(t)=-\beta Y_{1f}(t)+\beta Y_1(q(t),\dot{q}(t))$
-with $Y_{1f}(0)=0$ and $u_f$ is the solution of
-$\dot{u}_f(t)=-\beta u_f(t)+\beta\tau(t)$
-with $u_f(0)=0$. Thus, both $Y_f$ and $u_f$ can be computed without knowing $\ddot{q}$ or $\theta$.
-
-Note that since the inertia matrix is continuously differentiable and uniformly positive definite for all $\theta$, the function $\dot{M}$ is continuous, and so is the function $Y_1$. As a result, if $q,\dot{q},\theta\in\mathcal{L}_\infty$, then $t\mapsto Y_1(q(t),\dot{q}(t))\in\mathcal{L}_\infty$.
-
-From the definition of $Y_2$, it is easy to see that if the inertia matrix is locally Lipschitz continuous then $Y_2$ is locally Lipschitz continuous, uniformly in $t$, and that $t\mapsto Y_2(t,0,0)\in\mathcal{L}_\infty$ as a result, $q,\dot{q}\in\mathcal{L}_\infty$, then $t\mapsto Y_2(t,q(t),\dot{q}(t))\in\mathcal{L}_\infty$.
-
-Since $u_f$ and $Y_{1f}$ are states of BIBO stable LTI systems, if the inputs are bounded, then so are the states, i.e., $Y_1\in\mathcal{L}_\infty\Rightarrow Y_{1f}\in\mathcal{L}_\infty$ and $\tau\in\mathcal{L}_\infty\Rightarrow u_f\in\mathcal{L}_\infty$.
-
-Also,
-
+The filtered regressor $Y_f$ and filtered input $u_f$ can be computed by solving the initial value problems
 $$
-\dot{Y}_f
-=
-\dot{Y}_{1f}+\dot{Y}_2
-=
--\beta Y_{1f}+\beta Y_1+\dot{Y}_2,
+\begin{aligned}
+\dot{Y}_{1f}(t)&=-\beta Y_{1f}(t)+\beta Y_1(q(t),\dot{q}(t)),\quad Y_{1f}(t_0)=0,\\
+\dot{u}_f(t)&=-\beta u_f(t)+\beta\tau(t),\quad u_f(t_0)=0,\\
+Y_f(t) &=Y_{1f}(t)+Y_2(t,q(t),\dot{q}(t)).
+\end{aligned}
 $$
 
-where
+Now we need to verify the assumptions we made on $u_f$ and $Y_f$. 
 
-$$
-\dot{Y}_2(t,q,\dot{q})\theta
-=
-\beta M(q,\theta)\ddot{q}
-+
-\beta\dot{M}(q,\dot{q},\theta)\dot{q}
-+
-\beta^2e^{-\beta t}M(q_0,\theta)\dot{q}_0.
-$$
+1. Both $Y_f$ and $u_f$ can be computed without knowing $\ddot{q}$ or $\theta$.
+2. $Y_f$ is locally absolutely continuous since it is the sum of two locally absolutely continuous functions.
+3. The **linear regression equation** $u_f = Y_f\theta$ holds by design for all $t\geq t_0$.
+4. The closed-loop system is
+   $$
+    \dot{\xi}
+    =
+    \begin{bmatrix}
+    \dot{r}\\
+    \dot{e}\\
+    \dot{\tilde{\theta}}\\
+    \dot {Y}_{1f}\\
+    \dot{u}_f
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+    M^{-1}(Y\tilde{\theta}-k_rr-k_ee-V_mr)\\
+    r-\alpha e\\
+    -\Gamma Y^\top r-\Gamma Y_f^\top Y_f\tilde{\theta}\\
+    -\beta Y_{1f}+\beta Y_1(q,\dot{q})\\
+    -\beta u_f+\beta Y\hat{\theta}+\beta k_rr+\beta k_ee
+    \end{bmatrix}
+    =
+    f(t,\xi).
+   $$
 
-Under the continuous differentiability and uniform positive definiteness assumptions on the inertia matrix, if $q,\dot{q},\tau\in\mathcal{L}_\infty$, then the RHS is bounded, uniformly in $t$ for each fixed $\theta$, and as a result, so is the LHS. Using the uniform boundedness principle (also known as the Banach-Steinhaus theorem), we conclude that $t\mapsto\dot{Y}_2(t,q(t),\dot{q}(t))\in\mathcal{L}_\infty$. In summary, if $q,\dot{q}\in\mathcal{L}_\infty$, then $u_f,Y_f,\dot{Y}_f\in\mathcal{L}_\infty$. As a result, the properties we were after are satisfied.
+   For any $\theta$, since $M(\cdot,\theta)$ is continuously differentiable with locally Lipschitz continuous first derivative, $\dot{M}(\cdot,\cdot,\theta)$ is locally Lipschitz continuous, and so is $Y_1$. Combined with regularity conditions on the dynamics and the desired trajectory, we conclude that $f$ is locally Lipschitz continuous in $\xi$ uniformly in $t$ and piecewise continuous in $t$ for each fixed $\xi$. Also, $f(\cdot,0)$ is uniformly bounded. Hence, from standard theory of ordinary differential equations, the closed-loop system has a unique maximal solution on $[t_0,t_0+T)$ for some $T\in(0,\infty]$ and it can be continued beyond $t_0+T$ whenever $\xi$ is uniformly bounded on $[t_0,t_0+T)$ and $T$ is finite.
+
+5. Since $u_f$ and $Y_{1f}$ are states of BIBO stable LTI systems, if $Y_1$ and $\tau$ are uniformly bounded on $[t_0,t_0+T)$, then $u_f$ and $Y_{1f}$ are also uniformly bounded on $[t_0,t_0+T)$. Boundedness of $Y_1$ follows from its continuity, boundedness of $e$, $r$, $\tilde{\theta}$, and boundedness of the desired trajectory and its first derivative. Boundedness of $\tau$ follows from the control design, boundedness of $e$, $r$, $\tilde{\theta}$, continuity of $Y$, and boundedness of the desired trajectory and its first two derivatives. Hence, $u_f$ and $Y_{1f}$ are uniformly bounded on $[t_0,t_0+T)$.
+  
+   Since $Y_2$ is locally Lipschitz continuous in $q$ and $\dot{q}$, uniformly in $t$, and $Y_2(\cdot,0,0)$ is uniformly bounded, if $q$ and $\dot{q}$ are uniformly bounded on $[t_0,t_0+T)$, we conclude that $Y_2$ is uniformly bounded on $[t_0,t_0+T)$. Hence, $Y_f = Y_{1f} + Y_2$ is uniformly bounded on $[t_0,t_0+T)$.
+
+   Also,
+
+   $$
+    \dot{Y}_f
+    =
+    \dot{Y}_{1f}+\dot{Y}_2
+    =
+    -\beta Y_{1f}+\beta Y_1+\dot{Y}_2,
+   $$
+
+   where
+
+   $$
+    \dot{Y}_2(t,q,\dot{q})\theta
+    =
+    \beta M(q,\theta)\ddot{q}
+    +
+    \beta\dot{M}(q,\dot{q},\theta)\dot{q}
+    +
+    \beta^2e^{-\beta (t-t_0)}M(q_0,\theta)\dot{q}_0.
+   $$
+
+   Under the regularity assumptions on the inertia matrix, if $q,\dot{q},\tau\in\mathcal{L}_\infty$, then the RHS is bounded, uniformly in $t$ for each fixed $\theta$, and as a result, so is the LHS. Since $\dot{Y}_2(t,q(t),\dot{q}(t))\theta$ bounded for all $\theta$, we conclude that $t\mapsto\dot{Y}_2(t,q(t),\dot{q}(t))\in\mathcal{L}_\infty$. In summary, if $q,\dot{q},\tau\in\mathcal{L}_\infty$, then $u_f,Y_f,\dot{Y}_f\in\mathcal{L}_\infty$. 
 
 :::::
 
