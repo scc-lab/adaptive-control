@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-df540129f39b7855a873f268a0d6ea0c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-bb39b611a3ceb1972ebd2ab5b3d9318c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -77,6 +77,9 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 <script>
 MathJax = {
+  output: {
+    displayOverflow: 'scroll'
+  },
   tex: {
     macros: {
       coloneqq: ["\\mathrel{\\vcenter{:}}="],
@@ -189,8 +192,8 @@ window.Quarto = {
   <li><a href="#prediction-error-and-adaptive-control" id="toc-prediction-error-and-adaptive-control" class="nav-link" data-scroll-target="#prediction-error-and-adaptive-control"><span class="header-section-number">3.1.1</span> Prediction Error and Adaptive Control</a></li>
   <li><a href="#linear-regression-equation-for-composite-adaptive-control" id="toc-linear-regression-equation-for-composite-adaptive-control" class="nav-link" data-scroll-target="#linear-regression-equation-for-composite-adaptive-control"><span class="header-section-number">3.1.2</span> Linear regression equation for composite adaptive control</a>
   <ul>
-  <li><a href="#fir-filters" id="toc-fir-filters" class="nav-link" data-scroll-target="#fir-filters"><span class="header-section-number">3.1.2.1</span> FIR filters</a></li>
-  <li><a href="#iir-filters" id="toc-iir-filters" class="nav-link" data-scroll-target="#iir-filters"><span class="header-section-number">3.1.2.2</span> IIR filters</a></li>
+  <li><a href="#iir-filters" id="toc-iir-filters" class="nav-link" data-scroll-target="#iir-filters"><span class="header-section-number">3.1.2.1</span> IIR filters</a></li>
+  <li><a href="#fir-filters" id="toc-fir-filters" class="nav-link" data-scroll-target="#fir-filters"><span class="header-section-number">3.1.2.2</span> FIR filters</a></li>
   </ul></li>
   </ul></li>
   <li><a href="#recursive-least-squares" id="toc-recursive-least-squares" class="nav-link" data-scroll-target="#recursive-least-squares"><span class="header-section-number">3.2</span> Recursive Least Squares</a>
@@ -252,18 +255,14 @@ window.Quarto = {
 <li><span class="math inline">\(t\mapsto Y(t,0)\in\mathcal{L}_\infty\)</span>, that is, there exists <span class="math inline">\(M\)</span> such that <span class="math inline">\(\|Y(t,0)\| \leq M\)</span> for (almost) all <span class="math inline">\(t\geq 0\)</span>.</li>
 </ul>
 <p>The first step is to come up with <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> such that</p>
-<ol type="1">
-<li>The <strong>linear regression equation</strong> <span class="math inline">\(u_f = Y_f \theta\)</span> holds,</li>
-<li><span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> can be computed without using <span class="math inline">\(\dot{x}\)</span> and the unknown <span class="math inline">\(\theta\)</span>, and</li>
-<li><span class="math inline">\(x, u \in \mathcal{L}_{\infty} \Rightarrow u_f, \dot{Y}_f, Y_f \in \mathcal{L}_{\infty}\)</span></li>
-</ol>
-<p><strong>Needing <span class="math inline">\(\dot{x}\)</span> is bad</strong> since we have to take one or two derivatives of measured signals <span class="math inline">\(\rightarrow\)</span> noise amplification!</p>
+<p>C1. <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> are computed causally from the measured signals <span class="math inline">\(x\)</span> and <span class="math inline">\(u\)</span>. C2. <span class="math inline">\(Y_f\)</span> is locally absolutely continuous. C3. The <strong>linear regression equation</strong> <span class="math inline">\(u_f = Y_f\theta\)</span> holds for all <span class="math inline">\(t\geq t_0\)</span>. C4. The closed-loop system admits a unique local solution. A solution defined on <span class="math inline">\([t_0,T)\)</span>, with <span class="math inline">\(T&lt;\infty\)</span>, can be continued beyond <span class="math inline">\(T\)</span> if <span class="math inline">\(x\)</span>, <span class="math inline">\(\hat{\theta}\)</span>, <span class="math inline">\(u\)</span>, <span class="math inline">\(u_f\)</span>, and <span class="math inline">\(Y_f\)</span> are uniformly bounded on <span class="math inline">\([t_0,T)\)</span>. C5. If <span class="math inline">\(x\)</span> and <span class="math inline">\(u\)</span> are uniformly bounded on an interval of existence <span class="math inline">\([t_0,T)\)</span>, then <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\dot{Y}_f\)</span> are also uniformly bounded on that interval, with bounds independent of <span class="math inline">\(T\)</span>.</p>
+<p><strong>We do not want to use <span class="math inline">\(\dot{x}\)</span> to compute <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>.</strong> Since we have to take one or two derivatives of the measured signals, use of <span class="math inline">\(\dot{x}\)</span> will result in noise amplification.</p>
 <p>We will see how to compute such <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> in the next section. For now, assume that we have them. Given such <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>, let <span class="math inline">\(\varepsilon = u_f - Y_f\hat{\theta}\)</span> be the prediction error. Then,</p>
 <p><span class="math display">\[
 \varepsilon = Y_f\theta - Y_f\hat{\theta} = Y_f\tilde{\theta}
 \]</span></p>
 <p>This is awesome, <span class="math inline">\(\varepsilon\)</span> is computable using known and measured signals and without knowing <span class="math inline">\(\theta\)</span>, we can compute <span class="math inline">\(Y_f \tilde{\theta}\)</span> and hopefully, get <span class="math inline">\(-\tilde{\theta}^2\)</span> in the Lyapunov derivative like we wanted!</p>
-<p>Consider the control design <span class="math inline">\(u = -Y(t,x)\hat{\theta} - kx\)</span>. The closed loop becomes</p>
+<p>Consider the control design <span class="math inline">\(u = -Y(t,x)\hat{\theta} - kx\)</span> and the dynamical system</p>
 <p><span class="math display">\[
 \dot{z} =
 \begin{bmatrix}
@@ -293,7 +292,7 @@ x^{\top}kx
 -
 \tilde{\theta}^{\top}\Gamma^{-1}\dot{\hat{\theta}}.
 \]</span></p>
-<p>We design the update law to cancel out terms in <span class="math inline">\(\dot{x}\)</span>:</p>
+<p>We design the update law to cancel out terms in <span class="math inline">\(\dot{x}\)</span> and try to get our <span class="math inline">\(-\tilde\theta^2\)</span></p>
 <p><span class="math display">\[
 \begin{aligned}
 \dot{\hat{\theta}}
@@ -324,8 +323,7 @@ L_{f,t}V(t,z)
 \le
 -\lambda_{\min}\{Y_f^{\top}Y_f\}\|\tilde{\theta}\|^2,
 \]</span></p>
-<p>but <span class="math inline">\(Y_f\)</span> is time-varying, so we cannot guarantee that <span class="math inline">\(\lambda_{\min}\{Y_f^{\top}Y_f\}\)</span> will be nonzero. In fact, if <span class="math inline">\(L&gt;n\)</span> then <span class="math inline">\(\lambda_{\min}\{Y_f^{\top}Y_f\}\)</span> is guaranteed to be zero! So, the bound is not negative definite, it is semidefinite. What can we say using a positive semidefinite bound?</p>
-<p>We can invoke Theorem 8.4 from Khalil (2002) with <span class="math inline">\(D = \mathbb{R}^{n+L}\)</span>, <span class="math inline">\(W_1(z) = \frac{1}{2}\min\{1,\lambda_{\min}\{\Gamma^{-1}\}\}\|z\|^2\)</span>, <span class="math inline">\(W_2(z) = \frac{1}{2}\max\{1,\lambda_{\max}\{\Gamma^{-1}\}\}\|z\|^2\)</span>, and <span class="math inline">\(W_3(t,z) = \lambda_{\min}\{k\}\|x\|^2\)</span> to conclude that <span class="math inline">\(x(t) \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>, <span class="math inline">\(u\)</span>, <span class="math inline">\(x\)</span>, <span class="math inline">\(\hat{\theta}\)</span> are bounded, and as a consequence, using the conditions we imposed on <span class="math inline">\(Y\)</span>, we can conclude that <span class="math inline">\(\dot{x}\)</span>, <span class="math inline">\(u_f\)</span>, <span class="math inline">\(\dot{\hat{\theta}}\)</span>, <span class="math inline">\(Y_f\)</span> are bounded.</p>
+<p>but <span class="math inline">\(Y_f\)</span> is time-varying, so we cannot guaranty that <span class="math inline">\(\lambda_{\min}\{Y_f^{\top}Y_f\}\)</span> will be nonzero. In fact, if <span class="math inline">\(L&gt;n\)</span> then <span class="math inline">\(\lambda_{\min}\{Y_f^{\top}Y_f\}\)</span> is guaranteed to be zero! So, the bound is not negative definite; it is negative semidefinite. What can we say using a negative semidefinite bound?</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -336,50 +334,101 @@ Important
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Why did we not use <span class="math inline">\(W_3(t,z) = \lambda_{\min}\{k\}\|x\|^2 + \tilde{\theta}^{\top}Y_f^{\top}Y_f\tilde{\theta}\)</span>? It would have told us, in addition to everything above, that <span class="math inline">\(Y_f(t)\tilde{\theta}(t) \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>. Unfortunately, this does not work. In Theorem 8.4, the bound on the Lie derivative needs to be time-invariant, i.e., <span class="math inline">\(W_3\)</span> cannot depend on time explicitly. If we used this <span class="math inline">\(W_3\)</span>, then it would depend on time through <span class="math inline">\(Y_f\)</span>.</p>
-</div>
-</div>
-<p>It turns out that we can actually show that <span class="math inline">\(Y_f(t)\tilde{\theta}(t) \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span> using Barbalat’s lemma. We start by showing that the limit <span class="math inline">\(\lim_{t \to \infty}\int_0^t\|Y_f(\tau)\tilde{\theta}(\tau)\|^2\,\mathrm{d}\tau\)</span> exists and is finite.</p>
-<p>Indeed, given any trajectory <span class="math inline">\(z(\cdot)\)</span> of the closed-loop system, the time derivative of the Lyapunov function along this trajectory satisfies</p>
+<p>At this juncture, you may be tempted to invoke Theorem 8.4 from Khalil (2002). A direct application requires care because <span class="math inline">\([x^\top,\tilde\theta^\top]^\top\)</span> may not be the full state of the closed-loop system.</p>
+<p>For instance, a typical way to generate <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> is to use filters of the form</p>
 <p><span class="math display">\[
-\frac{\mathrm{d}V}{\mathrm{d}t}(t,z(t))
-\le
--\lambda_{\min}\{k\}\|x(t)\|^2
--
-\tilde{\theta}(t)^{\top}Y_f(t)^{\top}Y_f(t)\tilde{\theta}(t)
-\le
--\|Y_f(t)\tilde{\theta}(t)\|^2,
+\begin{aligned}
+\dot{\zeta} &amp;= A_u\zeta + B_u g_u(x,u),\\
+u_f &amp;= C_u\zeta + D_u g_u(x,u),\\
+\dot{\eta} &amp;= A_Y\eta + B_Y g_Y(x),\\
+Y_f &amp;= C_Y\eta + D_Y g_Y(x),
+\end{aligned}
 \]</span></p>
-<p>and as a result,</p>
+<p>where <span class="math inline">\(g_u\)</span> and <span class="math inline">\(g_Y\)</span> are locally Lipschitz continuous functions of their arguments, and <span class="math inline">\(A_u\)</span>, <span class="math inline">\(A_Y\)</span> are Hurwitz. The full state of the closed-loop system is then</p>
 <p><span class="math display">\[
+\xi = \begin{bmatrix}
+x\\
+\tilde{\theta}\\
+\zeta\\
+\eta
+\end{bmatrix}.
+\]</span></p>
+<p>With respect to this state, our candidate Lyapunov function is not positive definite, so we cannot use Theorem 8.4 directly with this candidate.</p>
+</div>
+</div>
+<p>Let <span class="math inline">\(\xi\)</span> denote the state of the closed-loop system, whose exact form depends on how <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> are defined. By the assumptions we made on <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>, for any admissible initial data at <span class="math inline">\(t_0\)</span>, there exists <span class="math inline">\(T\in(0,\infty]\)</span> such that the closed-loop system has a unique maximal solution on <span class="math inline">\([t_0,t_0+T)\)</span>. Taking the time derivative of the candidate Lyapunov function along this solution gives <span class="math display">\[
+\frac{\mathrm{d}}{\mathrm{d}t}V(t,z(t))
+\le -\lambda_{\min}\{k\}\|x(t)\|^2
+-\tilde{\theta}(t)^\top Y_f(t)^\top Y_f(t)\tilde{\theta}(t)
+\le 0
+\]</span> for almost all <span class="math inline">\(t\in[t_0,t_0+T)\)</span>. Thus, <span class="math inline">\(V(z(t))\)</span> is non-increasing and bounded above by <span class="math inline">\(V(z(t_0))\)</span>. From the definition of <span class="math inline">\(V\)</span>, we conclude that <span class="math inline">\(x\)</span> and <span class="math inline">\(\tilde{\theta}\)</span>, and as a result, <span class="math inline">\(\hat{\theta}\)</span> adn <span class="math inline">\(u\)</span> are also uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>.</p>
+<p>By our assumptions on <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>,, we conclude that <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\dot{Y}_f\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>. If <span class="math inline">\(T\)</span> were finite, our continuation assumption would allow the solution to be continued beyond <span class="math inline">\(t_0+T\)</span>, contradicting maximality. Hence, <span class="math inline">\(T=\infty\)</span>.</p>
+<p>We now resort to Barbalat’s lemma. We start by showing that the limit <span class="math display">\[
+\lim_{t\to\infty}
+\int_{t_0}^t
+\left[
+\lambda_{\min}\{k\}\|x(\tau)\|^2
++
+\|Y_f(\tau)\tilde{\theta}(\tau)\|^2
+\right]
+\,\mathrm{d}\tau
+\]</span> exists and is finite. Indeed, given any solution <span class="math inline">\(\xi(\cdot)\)</span> of the closed-loop system (which we have now shown exists on <span class="math inline">\([t_0,\infty)\)</span>), with <span class="math inline">\(z(t)=[x(t)^\top,\tilde{\theta}(t)^\top]^\top\)</span>, we have <span class="math display">\[
+\lambda_{\min}\{k\}\|x(t)\|^2
++
 \|Y_f(t)\tilde{\theta}(t)\|^2
 \le
--\frac{\mathrm{d}V}{\mathrm{d}t}(t,z(t)).
-\]</span></p>
-<p>Integrating both sides from <span class="math inline">\(0\)</span> to <span class="math inline">\(t\)</span> gives</p>
-<p><span class="math display">\[
-\int_0^t
-\|Y_f(\tau)\tilde{\theta}(\tau)\|^2\,\mathrm{d}\tau
-\le
-V(0,z(0)) - V(t,z(t))
-\le
-V(0,z(0)).
-\]</span></p>
-<p>Using the Monotone Convergence Theorem, we conclude that the limit <span class="math inline">\(\lim_{t \to \infty}\int_0^t\|Y_f(\tau)\tilde{\theta}(\tau)\|^2\,\mathrm{d}\tau\)</span> exists and is finite.</p>
-<p>Furthermore,</p>
-<p><span class="math display">\[
+-\frac{\mathrm{d}}{\mathrm{d}t}V(t,z(t))
+\]</span> for almost all <span class="math inline">\(t\geq t_0\)</span>. Integrating both sides from <span class="math inline">\(t_0\)</span> to <span class="math inline">\(t\)</span> gives <span class="math display">\[
+\begin{aligned}
+\int_{t_0}^t
+\left[
+\lambda_{\min}\{k\}\|x(\tau)\|^2
++
+\|Y_f(\tau)\tilde{\theta}(\tau)\|^2
+\right]
+\,\mathrm{d}\tau
+&amp;\le V(t_0,z(t_0))-V(t,z(t))\\
+&amp;\le V(t_0,z(t_0)).
+\end{aligned}
+\]</span> Using the Monotone Convergence Theorem, we conclude that the limit <span class="math display">\[
+\lim_{t\to\infty}
+\int_{t_0}^t
+\left[
+\lambda_{\min}\{k\}\|x(\tau)\|^2
++
+\|Y_f(\tau)\tilde{\theta}(\tau)\|^2
+\right]
+\,\mathrm{d}\tau
+\]</span> exists and is finite.</p>
+<p>Furthermore, almost everywhere, <span class="math display">\[
+\begin{aligned}
 \frac{\mathrm{d}}{\mathrm{d}t}
 \|Y_f(t)\tilde{\theta}(t)\|^2
-=
-2\tilde{\theta}^{\top}(t)Y_f^{\top}(t)
+&amp;=
+2\tilde{\theta}^\top(t)Y_f^\top(t)
 \Big(
 \dot{Y}_f(t)\tilde{\theta}(t)
 +
 Y_f(t)\dot{\tilde{\theta}}(t)
+\Big),\\
+\frac{\mathrm{d}}{\mathrm{d}t}\|x(t)\|^2
+&amp;=
+2x^\top(t)
+\Big(
+Y(t,x(t))\tilde{\theta}(t)-kx(t)
 \Big).
-\]</span></p>
-</div>
-<p>We designed <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> such that <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\dot{Y}_f\)</span> are bounded whenever <span class="math inline">\(x\)</span> and <span class="math inline">\(u\)</span> are bounded. As a result, the RHS of the above equation is bounded, which implies that <span class="math inline">\(\|Y_f(t)\tilde{\theta}(t)\|^2\)</span> is uniformly continuous. By Barbalat’s lemma, we conclude that <span class="math inline">\(\|Y_f(t)\tilde{\theta}(t)\|^2 \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>.</p>
+\end{aligned}
+\]</span> We designed <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> such that <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\dot{Y}_f\)</span> are bounded whenever <span class="math inline">\(x\)</span> and <span class="math inline">\(u\)</span> are bounded. Moreover, the update law <span class="math display">\[
+\dot{\tilde{\theta}}
+=
+-\Gamma Y^\top(t,x)x
+-\Gamma Y_f^\top Y_f\tilde{\theta}
+\]</span> implies that <span class="math inline">\(\dot{\tilde{\theta}}\)</span> is bounded, since <span class="math inline">\(Y(t,x(t))\)</span>, <span class="math inline">\(x\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\tilde{\theta}\)</span> are bounded. Thus, the right-hand sides of both derivative equations are essentially bounded. As a result, <span class="math display">\[
+t\mapsto
+\lambda_{\min}\{k\}\|x(t)\|^2
++
+\|Y_f(t)\tilde{\theta}(t)\|^2
+\]</span> is uniformly continuous. By Barbalat’s lemma, we conclude that <span class="math inline">\(x(t)\to0\)</span> and <span class="math inline">\(\|Y_f(t)\tilde{\theta}(t)\|^2\to0\)</span> as <span class="math inline">\(t\to\infty\)</span>.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -394,6 +443,7 @@ Important
 </div>
 </div>
 <p>You will conduct numerical simulations as a part of your homework assignments to see if this stronger theoretical result also implies better performance in simulation.</p>
+</div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -458,13 +508,7 @@ G(q,\dot{q},\theta)
 \tau,
 \]</span></p>
 <p>where <span class="math inline">\(M\)</span> represents inertia, <span class="math inline">\(V_m\)</span> captures Coriolis and centripetal effects, and <span class="math inline">\(G\)</span> includes friction, gravity, and other forces. The parameter <span class="math inline">\(\theta\)</span> is unknown, and <span class="math inline">\(q\)</span> and <span class="math inline">\(\dot{q}\)</span> are measured. The objective is to track a desired trajectory <span class="math inline">\(q_d\)</span> with <span class="math inline">\(q_d,\dot{q}_d,\ddot{q}_d\in\mathcal{L}_\infty\)</span>.</p>
-<p>Assume we can find <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> such that</p>
-<ol type="1">
-<li><span class="math inline">\(u_f=Y_f\theta\)</span>,</li>
-<li><span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> do not depend on <span class="math inline">\(\ddot{q}\)</span> and <span class="math inline">\(\theta\)</span>,</li>
-<li><span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty
-\Rightarrow u_f,Y_f,\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</li>
-</ol>
+<p>Assume we can find <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> that satisfy the conditions defined at the beginning of this section.</p>
 <p>Define the filtered error system as <span class="math inline">\(e=q_d-q\)</span> and <span class="math inline">\(r=\dot{e}+\alpha e\)</span>, where <span class="math inline">\(\alpha=\alpha^\top&gt;0\)</span> is a matrix gain. The dynamics of <span class="math inline">\(r\)</span> can be expressed as</p>
 <p><span class="math display">\[
 M(q,\theta)\dot{r}
@@ -487,7 +531,7 @@ V_m(q,\dot{q},\theta)r.
 \Gamma Y^\top r+\Gamma Y_f^\top\varepsilon,
 \]</span></p>
 <p>where <span class="math inline">\(\Gamma=\Gamma^\top&gt;0\)</span>.</p>
-<p>The closed loop becomes</p>
+<p>We now have the closed-loop system (excluding the internal dynamics of the filters that generate <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>)</p>
 <p><span class="math display">\[
 \dot{z}
 =
@@ -505,7 +549,7 @@ r-\alpha e\\
 =
 f(t,z).
 \]</span></p>
-<p>Select the Lyapunov function</p>
+<p>Select the candidate Lyapunov function</p>
 <p><span class="math display">\[
 V(t,z)
 =
@@ -558,128 +602,13 @@ k_e\lambda_{\min}\{\alpha\}\|e\|^2
 </section>
 <section id="linear-regression-equation-for-composite-adaptive-control" class="level3" data-number="3.1.2">
 <h3 data-number="3.1.2" class="anchored" data-anchor-id="linear-regression-equation-for-composite-adaptive-control"><span class="header-section-number">3.1.2</span> Linear regression equation for composite adaptive control</h3>
-<p>The key step in composite adaptive control is to construct <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> that satisfy the three properties mentioned in the examples. There are several ways to do this. We will discuss two:</p>
+<p>The key step in composite adaptive control is to construct <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> that satisfy the properties mentioned above. There are several ways to do this. We will discuss two:</p>
 <ol type="1">
 <li>IIR filters (called regressor filtering or torque filtering in the literature)</li>
 <li>FIR filters (called integral concurrent learning in the literature)</li>
 </ol>
-<section id="fir-filters" class="level4" data-number="3.1.2.1">
-<h4 data-number="3.1.2.1" class="anchored" data-anchor-id="fir-filters"><span class="header-section-number">3.1.2.1</span> FIR filters</h4>
-<p>A simple way to construct <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> is to use finite impulse response (FIR) filters, such as integrals over a moving time window. We will start with the control-affine example.</p>
-<div id="exm-fir-control-affine" class="theorem example">
-<p><span class="theorem-title"><strong>Example 3.3 (Control-affine systems)</strong></span> Consider the system</p>
-<p><span class="math display">\[
-\dot{x}=h(t,x,\theta)+g(t,x)u
-\]</span></p>
-<p>where <span class="math inline">\(\theta\)</span> is unknown and <span class="math inline">\(h(t,x,\theta)=Y(t,x)\theta\)</span>. Integrating both sides from <span class="math inline">\(t-T\)</span> to <span class="math inline">\(t\)</span>, where <span class="math inline">\(T&gt;0\)</span> is a design parameter, gives, for all <span class="math inline">\(t\ge T\)</span>,</p>
-<p><span class="math display">\[
-\begin{aligned}
-x(t)-x(t-T)
-&amp;=
-\int_{t-T}^t h(\tau,x(\tau),\theta)\,\mathrm{d}\tau\\
-&amp;\quad+
-\int_{t-T}^t g(\tau,x(\tau))u(\tau)\,\mathrm{d}\tau.
-\end{aligned}
-\]</span></p>
-<p>Rearranging terms and letting <span class="math inline">\(T_0(t)=\max(t-T,0)\)</span> gives</p>
-<p><span class="math display">\[
-\underbrace{
-x(t)-x(T_0(t))
--
-\int_{T_0(t)}^t g(\tau,x(\tau))u(\tau)\,\mathrm{d}\tau
-}_{u_f}
-=
-\underbrace{
-\left(
-\int_{T_0(t)}^t Y(\tau,x(\tau))\,\mathrm{d}\tau
-\right)
-}_{Y_f}
-\theta,
-\quad\text{for all }t\ge0.
-\]</span></p>
-<p>The signals <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> can be computed without knowing <span class="math inline">\(\theta\)</span> or <span class="math inline">\(\dot{x}\)</span>.</p>
-<div id="exr-fir-control-affine" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 3.1</strong></span> Show that if <span class="math inline">\(h\)</span> and <span class="math inline">\(g\)</span> are locally Lipschitz continuous in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span>, and if <span class="math inline">\(h(\cdot,0,\theta)\)</span>, <span class="math inline">\(g(\cdot,0)\in\mathcal{L}_\infty\)</span> for all <span class="math inline">\(\theta\)</span>, and if <span class="math inline">\(x,u\in\mathcal{L}_\infty\)</span>, then <span class="math inline">\(Y_f,u_f\in\mathcal{L}_\infty\)</span> and also <span class="math inline">\(\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
-</div>
-</div>
-<p>Now consider the Euler-Lagrange example.</p>
-<div id="exm-fir-el" class="theorem example">
-<p><span class="theorem-title"><strong>Example 3.4 (Euler-Lagrange systems)</strong></span> Consider the Euler-Lagrange system (with <span class="math inline">\(N(q,\dot{q},\theta)=V_m(q,\dot{q},\theta)\dot{q}+G(q,\dot{q},\theta)\)</span>)</p>
-<p><span class="math display">\[
-\begin{aligned}
-M(q,\theta)\ddot{q}+N(q,\dot{q},\theta)
-&amp;=\tau\\
-&amp;=
-\underbrace{
-M(q,\theta)\ddot{q}
-+
-\dot{M}(q,\dot{q},\theta)\dot{q}
-}_{\frac{\mathrm{d}}{\mathrm{d}t}[M(q,\theta)\dot{q}]}\\
-&amp;\quad+
-\underbrace{
-N(q,\dot{q},\theta)
--
-\dot{M}(q,\dot{q},\theta)\dot{q}
-}_{\bar{N}(q,\dot{q},\theta)}.
-\end{aligned}
-\]</span></p>
-<p>That is,</p>
-<p><span class="math display">\[
-\frac{\mathrm{d}}{\mathrm{d}t}[M(q,\theta)\dot{q}]
-+
-\bar{N}(q,\dot{q},\theta)
-=
-\tau
-\]</span></p>
-<p>Integrating both sides from <span class="math inline">\(t-T\)</span> to <span class="math inline">\(t\)</span> gives</p>
-<p><span class="math display">\[
-\begin{aligned}
-&amp;M(q(t),\theta)\dot{q}(t)
--
-M(q(t-T),\theta)\dot{q}(t-T)\\
-&amp;\quad+
-\int_{t-T}^t
-\bar{N}(q(\tau),\dot{q}(\tau),\theta)\,\mathrm{d}\tau
-=
-\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma.
-\end{aligned}
-\]</span></p>
-<p>Parameterizing the terms involving <span class="math inline">\(\theta\)</span>,</p>
-<p><span class="math display">\[
-\begin{aligned}
-&amp;\underbrace{
-M(q(t),\theta)\dot{q}(t)
--
-M(q(t-T),\theta)\dot{q}(t-T)
-}_{Y_1(t,q,\dot{q})\theta}\\
-&amp;\quad+
-\int_{t-T}^t
-\underbrace{
-\bar{N}(q(\tau),\dot{q}(\tau),\theta)
-}_{Y_2(t,q,\dot{q})\theta}\,\mathrm{d}\tau
-=
-\underbrace{
-\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma
-}_{u_f(t)}.
-\end{aligned}
-\]</span></p>
-<p>The terms <span class="math inline">\(Y_f\)</span> and <span class="math inline">\(u_f\)</span> that satisfy the three properties above are then given by</p>
-<p><span class="math display">\[
-Y_f(t)
-=
-Y_1(t,q(t),\dot{q}(t))
-+
-\int_{t-T}^tY_2(\tau,q(\tau),\dot{q}(\tau))\,\mathrm{d}\tau,
-\qquad
-u_f(t)=\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma.
-\]</span></p>
-<div id="exr-fir-el" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 3.2</strong></span> Show that if <span class="math inline">\(M:\mathbb{R}^n\to\mathbb{R}^{n\times n}\)</span> is <strong>continuously differentiable</strong>, <span class="math inline">\(\overline{N}\)</span> is continuous, and if <span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty\)</span> then <span class="math inline">\(Y_f,u_f,\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
-</div>
-</div>
-</section>
-<section id="iir-filters" class="level4" data-number="3.1.2.2">
-<h4 data-number="3.1.2.2" class="anchored" data-anchor-id="iir-filters"><span class="header-section-number">3.1.2.2</span> IIR filters</h4>
+<section id="iir-filters" class="level4" data-number="3.1.2.1">
+<h4 data-number="3.1.2.1" class="anchored" data-anchor-id="iir-filters"><span class="header-section-number">3.1.2.1</span> IIR filters</h4>
 <p>We will start with the convolution operator defined as</p>
 <p><span class="math display">\[
 (f*g)(t)
@@ -807,7 +736,7 @@ Note
 </div>
 </div>
 <div id="exm-el-iir" class="theorem example">
-<p><span class="theorem-title"><strong>Example 3.5 (Euler-Lagrange systems)</strong></span> Consider the Euler-Lagrange system (with <span class="math inline">\(N(q,\dot{q},\theta)=V_m(q,\dot{q},\theta)\dot{q}+G(q,\dot{q},\theta)\)</span>). <strong>We assume that M is continuously differentiable and uniformly positive definite, and N is Locally Lipschitz continuous in <span class="math inline">\(q\)</span> and <span class="math inline">\(\dot{q}\)</span> for all <span class="math inline">\(\theta\)</span>.</strong></p>
+<p><span class="theorem-title"><strong>Example 3.3 (Euler-Lagrange systems)</strong></span> Consider the Euler-Lagrange system (with <span class="math inline">\(N(q,\dot{q},\theta)=V_m(q,\dot{q},\theta)\dot{q}+G(q,\dot{q},\theta)\)</span>). <strong>We assume that <span class="math inline">\(M(\cdot,\theta)\)</span> is uniformly positive definite and continuously differentiable with locally Lipschitz continuous first derivative, <span class="math inline">\(M\)</span> and <span class="math inline">\(N\)</span> are linear in <span class="math inline">\(\theta\)</span>, and <span class="math inline">\((q,\dot{q},\vartheta)\)</span> is Locally Lipschitz continuous in <span class="math inline">\(q\)</span> and <span class="math inline">\(\dot{q}\)</span> for all <span class="math inline">\(\vartheta\)</span></strong>.</p>
 <p><span class="math display">\[
 \begin{aligned}
 M(q,\theta)\ddot{q}+N(q,\dot{q},\theta)
@@ -842,14 +771,14 @@ f*\bar{N}(q,\dot{q},\theta)
 =
 f*\tau
 \]</span></p>
-<p>Using the property <span class="math inline">\(f*\dot{g}=f(0)g-fg(0)+\dot{f}*g\)</span> with <span class="math inline">\(f(0)=\beta\)</span>, <span class="math inline">\(f(t)=\beta e^{-\beta t}\)</span>, and <span class="math inline">\(\dot{f}(t)=-\beta f(t)\)</span>,</p>
+<p>Using the property <span class="math inline">\(f*\dot{g}(t)=f(0)g(t)-f(t-t_0)g(t_0)+\dot{f}*g(t)\)</span> with <span class="math inline">\(f(0)=\beta\)</span>, <span class="math inline">\(f(t)=\beta e^{-\beta t}\)</span>, and <span class="math inline">\(\dot{f}(t)=-\beta f(t)\)</span>,</p>
 <p><span class="math display">\[
 \begin{aligned}
 &amp;\dot{f}*M(q,\theta)\dot{q}
 +
 \beta M(q,\theta)\dot{q}\mathrm{e}^{-\beta\cdot0}
 -
-\beta\mathrm{e}^{-\beta t}M(q_0,\theta)\dot{q}_0\\
+\beta\mathrm{e}^{-\beta (t-t_0)}M(q_0,\theta)\dot{q}_0\\
 &amp;\quad+
 f*\bar{N}(q,\dot{q},\theta)
 =
@@ -869,7 +798,7 @@ f*\tau.
 \underbrace{
 \beta M(q,\theta)\dot{q}
 -
-\beta e^{-\beta t}M(q_0,\theta)\dot{q}_0
+\beta e^{-\beta (t-t_0)}M(q_0,\theta)\dot{q}_0
 }_{Y_2(t,q,\dot{q})\theta}
 =
 f*\tau.
@@ -885,10 +814,42 @@ f*\tau.
 \qquad\Rightarrow\qquad
 Y_f(t)\theta=u_f(t)
 \]</span></p>
-<p>Note that <span class="math inline">\(Y_{1f}=f*Y_1\)</span> is the solution of <span class="math inline">\(\dot{Y}_{1f}(t)=-\beta Y_{1f}(t)+\beta Y_1(q(t),\dot{q}(t))\)</span> with <span class="math inline">\(Y_{1f}(0)=0\)</span> and <span class="math inline">\(u_f\)</span> is the solution of <span class="math inline">\(\dot{u}_f(t)=-\beta u_f(t)+\beta\tau(t)\)</span> with <span class="math inline">\(u_f(0)=0\)</span>. Thus, both <span class="math inline">\(Y_f\)</span> and <span class="math inline">\(u_f\)</span> can be computed without knowing <span class="math inline">\(\ddot{q}\)</span> or <span class="math inline">\(\theta\)</span>.</p>
-<p>Note that since the inertia matrix is continuously differentiable and uniformly positive definite for all <span class="math inline">\(\theta\)</span>, the function <span class="math inline">\(\dot{M}\)</span> is continuous, and so is the function <span class="math inline">\(Y_1\)</span>. As a result, if <span class="math inline">\(q,\dot{q},\theta\in\mathcal{L}_\infty\)</span>, then <span class="math inline">\(t\mapsto Y_1(q(t),\dot{q}(t))\in\mathcal{L}_\infty\)</span>.</p>
-<p>From the definition of <span class="math inline">\(Y_2\)</span>, it is easy to see that if the inertia matrix is locally Lipschitz continuous then <span class="math inline">\(Y_2\)</span> is locally Lipschitz continuous, uniformly in <span class="math inline">\(t\)</span>, and that <span class="math inline">\(t\mapsto Y_2(t,0,0)\in\mathcal{L}_\infty\)</span> as a result, <span class="math inline">\(q,\dot{q}\in\mathcal{L}_\infty\)</span>, then <span class="math inline">\(t\mapsto Y_2(t,q(t),\dot{q}(t))\in\mathcal{L}_\infty\)</span>.</p>
-<p>Since <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are states of BIBO stable LTI systems, if the inputs are bounded, then so are the states, i.e., <span class="math inline">\(Y_1\in\mathcal{L}_\infty\Rightarrow Y_{1f}\in\mathcal{L}_\infty\)</span> and <span class="math inline">\(\tau\in\mathcal{L}_\infty\Rightarrow u_f\in\mathcal{L}_\infty\)</span>.</p>
+<p>The filtered regressor <span class="math inline">\(Y_f\)</span> and filtered input <span class="math inline">\(u_f\)</span> can be computed by solving the initial value problems <span class="math display">\[
+\begin{aligned}
+\dot{Y}_{1f}(t)&amp;=-\beta Y_{1f}(t)+\beta Y_1(q(t),\dot{q}(t)),\quad Y_{1f}(t_0)=0,\\
+\dot{u}_f(t)&amp;=-\beta u_f(t)+\beta\tau(t),\quad u_f(t_0)=0,\\
+Y_f(t) &amp;=Y_{1f}(t)+Y_2(t,q(t),\dot{q}(t)).
+\end{aligned}
+\]</span></p>
+<p>Now we need to verify the assumptions we made on <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>.</p>
+<ol type="1">
+<li><p>Both <span class="math inline">\(Y_f\)</span> and <span class="math inline">\(u_f\)</span> can be computed without knowing <span class="math inline">\(\ddot{q}\)</span> or <span class="math inline">\(\theta\)</span>.</p></li>
+<li><p><span class="math inline">\(Y_f\)</span> is locally absolutely continuous since it is the sum of two locally absolutely continuous functions.</p></li>
+<li><p>The <strong>linear regression equation</strong> <span class="math inline">\(u_f = Y_f\theta\)</span> holds by design for all <span class="math inline">\(t\geq t_0\)</span>.</p></li>
+<li><p>The closed-loop system is <span class="math display">\[
+\dot{\xi}
+=
+\begin{bmatrix}
+\dot{r}\\
+\dot{e}\\
+\dot{\tilde{\theta}}\\
+\dot {Y}_{1f}\\
+\dot{u}_f
+\end{bmatrix}
+=
+\begin{bmatrix}
+M^{-1}(Y\tilde{\theta}-k_rr-k_ee-V_mr)\\
+r-\alpha e\\
+-\Gamma Y^\top r-\Gamma Y_f^\top Y_f\tilde{\theta}\\
+-\beta Y_{1f}+\beta Y_1(q,\dot{q})\\
+-\beta u_f+\beta Y\hat{\theta}+\beta k_rr+\beta k_ee
+\end{bmatrix}
+=
+f(t,\xi).
+\]</span></p>
+<p>For any <span class="math inline">\(\theta\)</span>, since <span class="math inline">\(M(\cdot,\theta)\)</span> is continuously differentiable with locally Lipschitz continuous first derivative, <span class="math inline">\(\dot{M}(\cdot,\cdot,\theta)\)</span> is locally Lipschitz continuous, and so is <span class="math inline">\(Y_1\)</span>. Combined with regularity conditions on the dynamics and the desired trajectory, we conclude that <span class="math inline">\(f\)</span> is locally Lipschitz continuous in <span class="math inline">\(\xi\)</span> uniformly in <span class="math inline">\(t\)</span> and piecewise continuous in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(\xi\)</span>. Also, <span class="math inline">\(f(\cdot,0)\)</span> is uniformly bounded. Hence, from standard theory of ordinary differential equations, the closed-loop system has a unique maximal solution on <span class="math inline">\([t_0,t_0+T)\)</span> for some <span class="math inline">\(T\in(0,\infty]\)</span> and it can be continued beyond <span class="math inline">\(t_0+T\)</span> whenever <span class="math inline">\(\xi\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span> and <span class="math inline">\(T\)</span> is finite.</p></li>
+<li><p>Since <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are states of BIBO stable LTI systems, if <span class="math inline">\(Y_1\)</span> and <span class="math inline">\(\tau\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>, then <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are also uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>. Boundedness of <span class="math inline">\(Y_1\)</span> follows from its continuity, boundedness of <span class="math inline">\(e\)</span>, <span class="math inline">\(r\)</span>, <span class="math inline">\(\tilde{\theta}\)</span>, and boundedness of the desired trajectory and its first derivative. Boundedness of <span class="math inline">\(\tau\)</span> follows from the control design, boundedness of <span class="math inline">\(e\)</span>, <span class="math inline">\(r\)</span>, <span class="math inline">\(\tilde{\theta}\)</span>, continuity of <span class="math inline">\(Y\)</span>, and boundedness of the desired trajectory and its first two derivatives. Hence, <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>.</p>
+<p>Since <span class="math inline">\(Y_2\)</span> is locally Lipschitz continuous in <span class="math inline">\(q\)</span> and <span class="math inline">\(\dot{q}\)</span>, uniformly in <span class="math inline">\(t\)</span>, and <span class="math inline">\(Y_2(\cdot,0,0)\)</span> is uniformly bounded, if <span class="math inline">\(q\)</span> and <span class="math inline">\(\dot{q}\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>, we conclude that <span class="math inline">\(Y_2\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>. Hence, <span class="math inline">\(Y_f = Y_{1f} + Y_2\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>.</p>
 <p>Also,</p>
 <p><span class="math display">\[
 \dot{Y}_f
@@ -905,12 +866,13 @@ Y_f(t)\theta=u_f(t)
 +
 \beta\dot{M}(q,\dot{q},\theta)\dot{q}
 +
-\beta^2e^{-\beta t}M(q_0,\theta)\dot{q}_0.
+\beta^2e^{-\beta (t-t_0)}M(q_0,\theta)\dot{q}_0.
 \]</span></p>
-<p>Under the continuous differentiability and uniform positive definiteness assumptions on the inertia matrix, if <span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty\)</span>, then the RHS is bounded, uniformly in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(\theta\)</span>, and as a result, so is the LHS. Using the uniform boundedness principle (also known as the Banach-Steinhaus theorem), we conclude that <span class="math inline">\(t\mapsto\dot{Y}_2(t,q(t),\dot{q}(t))\in\mathcal{L}_\infty\)</span>. In summary, if <span class="math inline">\(q,\dot{q}\in\mathcal{L}_\infty\)</span>, then <span class="math inline">\(u_f,Y_f,\dot{Y}_f\in\mathcal{L}_\infty\)</span>. As a result, the three properties we were after are satisfied.</p>
+<p>Under the regularity assumptions on the inertia matrix, if <span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty\)</span>, then the RHS is bounded, uniformly in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(\theta\)</span>, and as a result, so is the LHS. Since <span class="math inline">\(\dot{Y}_2(t,q(t),\dot{q}(t))\theta\)</span> bounded for all <span class="math inline">\(\theta\)</span>, we conclude that <span class="math inline">\(t\mapsto\dot{Y}_2(t,q(t),\dot{q}(t))\in\mathcal{L}_\infty\)</span>. In summary, if <span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty\)</span>, then <span class="math inline">\(u_f,Y_f,\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p></li>
+</ol>
 </div>
 <div id="exm-iir-control-affine" class="theorem example">
-<p><span class="theorem-title"><strong>Example 3.6 (Control-affine systems (this includes linear systems))</strong></span> Consider the system</p>
+<p><span class="theorem-title"><strong>Example 3.4 (Control-affine systems (this includes linear systems))</strong></span> Consider the system</p>
 <p><span class="math display">\[
 \dot{x}=h(t,x,\theta)+g(t,x)u
 \]</span></p>
@@ -1021,6 +983,122 @@ h_f(t)
 \end{aligned}
 \]</span></p>
 <p>That is, <span class="math inline">\(h_f\)</span> is the output of the LTI system with transfer function <span class="math inline">\(G(s)\)</span> and input <span class="math inline">\(h\)</span>.</p>
+</div>
+</div>
+</section>
+<section id="fir-filters" class="level4" data-number="3.1.2.2">
+<h4 data-number="3.1.2.2" class="anchored" data-anchor-id="fir-filters"><span class="header-section-number">3.1.2.2</span> FIR filters</h4>
+<p>A simple way to construct <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> is to use finite impulse response (FIR) filters, such as integrals over a moving time window. We will start with the control-affine example.</p>
+<div id="exm-fir-control-affine" class="theorem example">
+<p><span class="theorem-title"><strong>Example 3.5 (Control-affine systems)</strong></span> Consider the system</p>
+<p><span class="math display">\[
+\dot{x}=h(t,x,\theta)+g(t,x)u
+\]</span></p>
+<p>where <span class="math inline">\(\theta\)</span> is unknown and <span class="math inline">\(h(t,x,\theta)=Y(t,x)\theta\)</span>. Integrating both sides from <span class="math inline">\(t-T\)</span> to <span class="math inline">\(t\)</span>, where <span class="math inline">\(T&gt;0\)</span> is a design parameter, gives, for all <span class="math inline">\(t\ge T\)</span>,</p>
+<p><span class="math display">\[
+\begin{aligned}
+x(t)-x(t-T)
+&amp;=
+\int_{t-T}^t h(\tau,x(\tau),\theta)\,\mathrm{d}\tau\\
+&amp;\quad+
+\int_{t-T}^t g(\tau,x(\tau))u(\tau)\,\mathrm{d}\tau.
+\end{aligned}
+\]</span></p>
+<p>Rearranging terms and letting <span class="math inline">\(T_0(t)=\max(t-T,0)\)</span> gives</p>
+<p><span class="math display">\[
+\underbrace{
+x(t)-x(T_0(t))
+-
+\int_{T_0(t)}^t g(\tau,x(\tau))u(\tau)\,\mathrm{d}\tau
+}_{u_f}
+=
+\underbrace{
+\left(
+\int_{T_0(t)}^t Y(\tau,x(\tau))\,\mathrm{d}\tau
+\right)
+}_{Y_f}
+\theta,
+\quad\text{for all }t\ge0.
+\]</span></p>
+<p>The signals <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> can be computed without knowing <span class="math inline">\(\theta\)</span> or <span class="math inline">\(\dot{x}\)</span>.</p>
+<div id="exr-fir-control-affine" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.1</strong></span> Show that if <span class="math inline">\(h\)</span> and <span class="math inline">\(g\)</span> are locally Lipschitz continuous in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span>, and if <span class="math inline">\(h(\cdot,0,\theta)\)</span>, <span class="math inline">\(g(\cdot,0)\in\mathcal{L}_\infty\)</span> for all <span class="math inline">\(\theta\)</span>, and if <span class="math inline">\(x,u\in\mathcal{L}_\infty\)</span>, then <span class="math inline">\(Y_f,u_f\in\mathcal{L}_\infty\)</span> and also <span class="math inline">\(\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
+</div>
+<p>The full closed-loop system in the FIR case is a retarded functional differential equation (RFDE), not an ordinary differential equation (ODE). The analysis of the closed-loop system is similar to the previous examples, except that we need to use existence, uniqueness, and continuation results for RFDEs instead of ODEs. For example, see <a href="https://link.springer.com/book/10.1007/978-1-4612-4342-7"><em>Introduction to Functional Differential Equations</em> by Hale and Lunel</a>.</p>
+</div>
+<p>Now consider the Euler-Lagrange example.</p>
+<div id="exm-fir-el" class="theorem example">
+<p><span class="theorem-title"><strong>Example 3.6 (Euler-Lagrange systems)</strong></span> Consider the Euler-Lagrange system (with <span class="math inline">\(N(q,\dot{q},\theta)=V_m(q,\dot{q},\theta)\dot{q}+G(q,\dot{q},\theta)\)</span>)</p>
+<p><span class="math display">\[
+\begin{aligned}
+M(q,\theta)\ddot{q}+N(q,\dot{q},\theta)
+&amp;=\tau\\
+&amp;=
+\underbrace{
+M(q,\theta)\ddot{q}
++
+\dot{M}(q,\dot{q},\theta)\dot{q}
+}_{\frac{\mathrm{d}}{\mathrm{d}t}[M(q,\theta)\dot{q}]}\\
+&amp;\quad+
+\underbrace{
+N(q,\dot{q},\theta)
+-
+\dot{M}(q,\dot{q},\theta)\dot{q}
+}_{\bar{N}(q,\dot{q},\theta)}.
+\end{aligned}
+\]</span></p>
+<p>That is,</p>
+<p><span class="math display">\[
+\frac{\mathrm{d}}{\mathrm{d}t}[M(q,\theta)\dot{q}]
++
+\bar{N}(q,\dot{q},\theta)
+=
+\tau
+\]</span></p>
+<p>Integrating both sides from <span class="math inline">\(t-T\)</span> to <span class="math inline">\(t\)</span> gives</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;M(q(t),\theta)\dot{q}(t)
+-
+M(q(t-T),\theta)\dot{q}(t-T)\\
+&amp;\quad+
+\int_{t-T}^t
+\bar{N}(q(\tau),\dot{q}(\tau),\theta)\,\mathrm{d}\tau
+=
+\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma.
+\end{aligned}
+\]</span></p>
+<p>Parameterizing the terms involving <span class="math inline">\(\theta\)</span>,</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\underbrace{
+M(q(t),\theta)\dot{q}(t)
+-
+M(q(t-T),\theta)\dot{q}(t-T)
+}_{Y_1(t,q,\dot{q})\theta}\\
+&amp;\quad+
+\int_{t-T}^t
+\underbrace{
+\bar{N}(q(\tau),\dot{q}(\tau),\theta)
+}_{Y_2(t,q,\dot{q})\theta}\,\mathrm{d}\tau
+=
+\underbrace{
+\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma
+}_{u_f(t)}.
+\end{aligned}
+\]</span></p>
+<p>The terms <span class="math inline">\(Y_f\)</span> and <span class="math inline">\(u_f\)</span> are then given by</p>
+<p><span class="math display">\[
+Y_f(t)
+=
+Y_1(t,q(t),\dot{q}(t))
++
+\int_{t-T}^tY_2(\tau,q(\tau),\dot{q}(\tau))\,\mathrm{d}\tau,
+\qquad
+u_f(t)=\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma.
+\]</span></p>
+<div id="exr-fir-el" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.2</strong></span> Show that if <span class="math inline">\(M:\mathbb{R}^n\to\mathbb{R}^{n\times n}\)</span> is <strong>continuously differentiable</strong>, <span class="math inline">\(\overline{N}\)</span> is continuous, and if <span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty\)</span> then <span class="math inline">\(Y_f,u_f,\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
 </div>
 </div>
 </section>
