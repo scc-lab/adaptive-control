@@ -4,7 +4,7 @@
   pdfstandard   = ua-2,
   pdfversion    = 2.0,
   tagging       = on,
-  tagging-setup = {table/header-rows=1,math/alt/use} % math/alt/use helps with ally checkers, but actually makes the document less accessible. The option math/setup=mathml-SE is better in practice, but fails ally checker since all equations expect alt text
+  tagging-setup = {table/header-rows=1} % math/alt/use helps with ally checkers, but actually makes the document less accessible. The option math/setup=mathml-SE is better in practice, but fails ally checker since all equations expect alt text
 }
 \documentclass[12pt]{report}
 
@@ -1541,6 +1541,7 @@ The terms \(Y_f\) and \(u_f\) are then given by
 \[
 Y_f(t) = Y_1(t,q(t),\dot{q}(t)) + \int_{t - T}^{t} Y_2(\tau,q(\tau),\dot{q}(\tau)) \mathrm{d}\tau, \qquad u_f(t) = \int_{t - T}^{t} \tau(\sigma) \mathrm{d}\sigma.
 \]
+
 \begin{exercise}
   Show that if \(M:\mathbb{R}^n \to \mathbb{R}^{n \times n}\) is \textbf{continuously differentiable} and \textbf{uniformly positive definite}, \(\overline{N}\) is continuous, and if \(q, \dot{q}, \tau \in \mathcal{L}_\infty\) then \(Y_f, u_f, \dot{Y}_f \in \mathcal{L}_\infty\).
 \end{exercise}
@@ -1669,6 +1670,7 @@ However, to show that \(Y_f\) is bounded, we need the Lyapunov analysis to go th
 \[
 J(t,\theta) = \frac{1}{2} \int_0^t \beta \mathrm{e}^{-\beta(t-\tau)} \frac{\| u_f(\tau) - Y_f(\tau)\theta \|^2}{1 + \|Y_f(\tau)\|^2} \mathrm{d}\tau + \frac{1}{2}\mathrm{e}^{-\beta t}(\theta - \theta_0)^{\top} Q_0 (\theta - \theta_0).
 \]
+
 \begin{exercise}
   As an exercise, show that the prediction error-driven RLS update law with forgetting factor and normalization is given by
   \begin{align*}
@@ -1867,9 +1869,11 @@ In either case, we have
 \[
 L_{f,t} V(t,z) \le -e^\top\alpha e - r^\top k_r r - \frac{1}{2}\tilde{\theta}^\top\frac{Y_f^\top Y_f}{1 + \|Y_f\|^2}\tilde{\theta}.
 \]
+
 \begin{exercise}
 Under the assumption that \(q_d, \dot{q}_d, \ddot{q}_d, \dddot{q_d}  \in \mathcal{L}_\infty\), show that \(q,\dot{q},\ddot{q},e,\dot{e},r,\hat{\theta},\dot{\hat{\theta}},u,u_f,Y_f \in \mathcal{L}_\infty\) and \(e,r \to 0\) as \(t \to \infty\). Using Barb\u{a}lat's lemma, also show that \(Y_f\tilde{\theta} \to 0\) as \(t \to \infty\).
 \end{exercise}
+
 \begin{exercise}
   Re-do the analysis for the case where we use projection instead of saturation. You may need to use the properties of the projection operator in Lemma \ref{lem:projection_properties}.
 \end{exercise}
@@ -1940,6 +1944,7 @@ where \( 0 < \underline{m} I \le M(q) \le \overline{m} I \) for all \( q \) and 
 \begin{equation}
   L_{f,t}V(t,f) = -k_e e^\top \alpha e - r^\top k_r r - \frac{1}{2} \tilde{\theta}^\top \frac{Y_f^\top Y_f}{1 + \left\lVert Y_f \right\rVert^2} \tilde{\theta} - \frac{\beta}{2} \tilde{\theta}^\top \Gamma^{-1} \tilde{\theta}.
 \end{equation}
+
 \begin{exercise}
   Conclude the analysis to show that the signals \( \dot{q}, \ddot{q}, \tilde{\theta}, \dot{\tilde{\theta}}, e, \dot{e}, r, u, u_f, Y_f \in \mathcal{L}_\infty \) and \( r, \dot{r}, \tilde{\theta}, Y_f\tilde{\theta} \to 0 \).
 \end{exercise}
@@ -2238,9 +2243,11 @@ The disadvantages are
     &= - \left( k_e\lambda_{\min}(\alpha) - \frac{\|\theta\|}{2} L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \right) \left\lVert e \right\rVert^2\\
     &\quad - \left( \lambda_{\min}(k_r) - \frac{\|\theta\|}{2} L(\chi)(1+\|\alpha\|) - \frac{\|\theta\|}{2} \right) \|r\|^2.
   \end{align*}
+
   \begin{exercise}
     Complete this analysis to show that for any given initial condition, we can select \(k_e\) and \(k_r\) large enough so that \(e,r \to 0\) as \(t \to \infty\).
   \end{exercise}
+
   \begin{exercise}
     Show that if \(Y_d\) is persistently exciting, then \(\tilde{\theta} \to 0\) as \(t \to \infty\). How many derivatives of the desired trajectory need to be continuous for this result to hold?
   \end{exercise}
@@ -3080,6 +3087,7 @@ There is no clever solution to this problem that I can think of (this particular
   \dot{\hat{\theta}} &= \operatorname{Proj}_g\!\left(\hat{\theta},\, \phi_d,\, \Gamma\right),
 \end{align*}
 at least during the time interval \([0, t_0 + T)\) to ensure that \(\hat{\theta}\) is bounded. 
+
 \begin{exercise}
   Use the properties of the projection operator we saw in Lemma \ref{lem:Gamma_projection_properties} to show that the closed-loop with the projection-based update law, given by
   \begin{equation*}
@@ -3091,10 +3099,13 @@ at least during the time interval \([0, t_0 + T)\) to ensure that \(\hat{\theta}
   results in globally uniformly ultimately bounded trajectories.
 \end{exercise}
 Then, we invoke Theorem \ref{thm:UUB-Khalil} starting from initial time \(t_0 + T\) to conclude that \(z\) is globally uniformly ultimately bounded. 
+
 \begin{exercise}
   Fill in the details of the analysis using Theorem \ref{thm:UUB-Khalil} to show that \(z\) is globally uniformly ultimately bounded.
 \end{exercise}
+
 Note that due to the disturbance, we cannot make \(\tilde{\theta}\) arbitrarily small (unless we can make the eigenvalue bound \(\underline{y}\) arbitrarily large, which is typically not possible). So, we will not be able to show practical asymptotic stability of the \(z\) dynamics. 
+
 \begin{exercise}
   By analyzing the \(e\) dynamics separately using \(W(e) = \frac{1}{2}e^\top e\), show that the controller achieves global practically asymptotic tracking, i.e., for any \(\epsilon > 0\), there exists \(k\) such that for all initial conditions and all \(t\) sufficiently large, we have \(\|e(t)\| \leq \epsilon\).
 \end{exercise}
@@ -3118,10 +3129,13 @@ Using the candidate Lyapunov function \(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}
   - e^\top d(t,x) - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top d_f - k_m \tilde{\theta}^\top \mathcal{D}  + \beta_f d_f^\top d(t,x)
 \end{multline*}
 Now we can restrict the analysis to a bounded domain \(e\in\overline{B}(0,\chi)\), use the resulting local bound on \(d\), and the negative \(\|d_f\|^2\) term along with Young's inequality to bound the terms involving \(d_f\). Due to the same \(\beta_f\) being present in both the positive and negative \(\|d_f\|\) terms, this approach is restrictive, it will work only if the bound on \(t\mapsto d(t,0)\) is sufficiently small. As a result the complete analysis (using the bound on \(\mathcal{D}\) below), will only give us local uniform ultimate boundedness. 
+
 \begin{exercise}
   Use the candidate Lyapunov function and the closed-loop system above and the saturation strategy for \(\mathcal{U}\) and \(\mathcal{Y}\) described below to show that the trajectories of the closed-loop system are locally uniformly ultimately bounded.
 \end{exercise}
+
 One way to avoid this restriction is to not have the composite term \(k_{\varepsilon} \Gamma Y_f^\top\left(u_f - Y_f\hat{\theta}\right)\) in the update law, in which case, we do not need to include \(d_f\) in the closed-loop state and the candidate Lyapunov function. With this design, we may be able to recover semi-global uniform ultimate boundedness in the complete analysis. 
+
 \begin{exercise}
   Use the candidate Lyapunov function \(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\), the closed-loop system with the update law
   \(
@@ -3136,9 +3150,11 @@ One way to avoid this restriction is to not have the composite term \(k_{\vareps
   and the saturation strategy for \(\mathcal{U}\) and \(\mathcal{Y}\) described below to get the best possible stability result you can under the uniform interval excitation condition.
 \end{exercise}
 Note that due to the disturbance, we cannot make \(\tilde{\theta}\) arbitrarily small (unless we can make the eigenvalue bound \(\underline{y}\) arbitrarily large, which is typically not possible). So, we will not be able to show practical asymptotic stability of the \(z\) dynamics. However, by analyzing the \(e\) dynamics separately, like we did for the \(\sigma\)-modification case, we will be able to show semi-global practically asymptotic stability of the \(e\) dynamics. 
+
 \begin{exercise}
   By analyzing the \(e\) dynamics separately using \(W(e) = \frac{1}{2}e^\top e\), get the best possible tracking result you can under the uniform interval excitation condition.
 \end{exercise}
+
 \paragraph{Bound on \(\mathcal{D}\):} Unfortunately, the strategy above does not work for the term involving \(\mathcal{D}\). Since \(\mathcal{D}\) depends on \(d_f\) at all past times, we cannot get a bound on \(\mathcal{D}\) even if we restrict the analysis to a bounded domain. Getting a bound on \(\tilde{\theta}^\top \mathcal{D}\) like we did when the disturbance was uniformly bounded is also difficult because we no longer have a bound on \(d_f\) to pull it out of the integral.
 
 This is an open problem in the field of adaptive control. We can come up with solutions that depend on the specific MRE methods used. For example, in the weighted integral MRE, we need to modify the construction of \(\mathcal{U}\) and \(\mathcal{Y}\) to get a bounded-by-design \(\mathcal{D}\) using saturation, i.e.,
@@ -3177,9 +3193,11 @@ In general, non-memory update laws allow us to conclude that \(\tilde{\theta}\in
   If \(\tilde{\theta} = \e^{-t}\tilde{\theta}_0\), then the closed-loop dynamics are \(\dot{x} = -x + \e^{-t}\tilde{\theta}_0 x^2\).
 
   Let \(y\) be a solution of \(\dot{y} = -y + 2y^2\).
+  
   \begin{exercise}
     Show that \(\exists\, y_0, T\) s.t.\ \(\lim_{t\to T} y(t;y_0) = \infty\).
   \end{exercise}
+  
   Select \(\tilde{\theta}_0\) s.t.\ \(\e^{-t}\tilde{\theta}_0 \geq 2\) \(\forall\, t \in [0,T]\). Then, \(\dot{x} \geq -x + 2x^2\). By the comparison lemma, \(\forall\, t \in [0,T]\), \(x(t,y_0) \geq y(t,y_0)\) \(\Rightarrow\) \(\lim_{t\to T} x(t) = \infty\). 
   \textbf{So the answer, again, is NO!} 
 \end{example}
@@ -3277,6 +3295,7 @@ We start with the fact that while 0-GAS \(\not\Rightarrow\) ISS in general, 0-GA
   &\leq -W(x) + L_{f,r}\,\overline{\nabla V}\left\lVert w\right\rVert.
 \end{align*}
 Theorem~4.18 does the rest.
+
 \begin{exercise}
   Complete this proof. \emph{Hint:} See proof of Theorem~4.18 in Khalil.
 \end{exercise}
@@ -3812,6 +3831,7 @@ To analyze the closed-loop system with this design, we need the following lemma.
 $(\omega - \hat{\omega})^{\top}(\omega - \hat{\omega}) \geq
 (\omega_\beta - \hat{\omega}_\beta)^{\top}(\omega_\beta - \hat{\omega}_\beta)$ if $|\omega| \preccurlyeq \beta$ and $\hat{\omega} \in \mathbb{R}^m$, where $\preccurlyeq$ denotes elementwise inequality and $\omega_\beta = \mathrm{Sat}_\beta(\omega)$, $\hat{\omega}_\beta = \mathrm{Sat}_\beta(\hat{\omega})$.
 \end{lemma}
+
 \begin{exercise}
 Prove Lemma \ref{lem:sat_lemma}.
 \end{exercise}
@@ -3914,6 +3934,7 @@ and
 \]
 If $q_d$ is periodic, then $\omega$ is also periodic.
 $\exists\, T$ s.t. $\forall\, t \geq 0$, $\omega(t) = \omega(t-T)$. The term \(\chi\) captures the residual dynamics that depend on the tracking errors. 
+
 \begin{exercise}
     Show that we can bound \(\chi\) as follows:
 \[

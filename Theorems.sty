@@ -104,79 +104,85 @@
 	}
 }
 
+\newcommand{\myunnumberedtheorem}[2]{%
+	\ifcsname #1*\endcsname\else
+		\newtheorem*{#1*}{#2}%
+	\fi
+}
+
 \providecommand{\theoremname}{Theorem}
 \basetheorem{\protect\theoremname}
-\newtheorem*{\theoremcommand*}{\protect\theoremname}
+\myunnumberedtheorem{\theoremcommand}{\protect\theoremname}
 
 \providecommand{\conjecturename}{Conjecture}
 \mytheorem{\conjecturecommand}{\protect\conjecturename}
-\newtheorem*{\conjecturecommand*}{\protect\conjecturename}
+\myunnumberedtheorem{\conjecturecommand}{\protect\conjecturename}
 
 \providecommand{\factname}{Fact}
 \mytheorem{\factcommand}{\protect\factname}
-\newtheorem*{\factcommand*}{\protect\factname}
+\myunnumberedtheorem{\factcommand}{\protect\factname}
 
 \providecommand{\corollaryname}{Corollary}
 \mytheorem{\corollarycommand}{\protect\corollaryname}
-\newtheorem*{\corollarycommand*}{\protect\corollaryname}
+\myunnumberedtheorem{\corollarycommand}{\protect\corollaryname}
 
 \providecommand{\lemmaname}{Lemma}
 \mytheorem{\lemmacommand}{\protect\lemmaname}
-\newtheorem*{\lemmacommand*}{\protect\lemmaname}
+\myunnumberedtheorem{\lemmacommand}{\protect\lemmaname}
 
 \providecommand{\propositionname}{Proposition}
 \mytheorem{\propositioncommand}{\protect\propositionname}
-\newtheorem*{\propositioncommand*}{\protect\propositionname}
+\myunnumberedtheorem{\propositioncommand}{\protect\propositionname}
 
 \providecommand{\claimname}{Claim}
 \mytheorem{\claimcommand}{\protect\claimname}
-\newtheorem*{\claimcommand*}{\protect\claimname}
+\myunnumberedtheorem{\claimcommand}{\protect\claimname}
 
 \providecommand{\hypothesisname}{Hypothesis}
 \mytheorem{\hypothesiscommand}{\protect\hypothesisname}
-\newtheorem*{\hypothesiscommand*}{\protect\hypothesisname}
+\myunnumberedtheorem{\hypothesiscommand}{\protect\hypothesisname}
 
 \providecommand{\questionname}{Question}
 \theoremstyle{definition}
 \mytheorem{\questioncommand}{\protect\questionname}
 \theoremstyle{definition}
-\newtheorem*{\questioncommand*}{\protect\questionname}
+\myunnumberedtheorem{\questioncommand}{\protect\questionname}
 
 \providecommand{\exercisename}{Exercise}
 \theoremstyle{definition}
 \mytheorem{\exercisecommand}{\protect\exercisename}
 \theoremstyle{definition}
-\newtheorem*{\exercisecommand*}{\protect\exercisename}
+\myunnumberedtheorem{\exercisecommand}{\protect\exercisename}
 
 \providecommand{\assumptionname}{Assumption}
 \theoremstyle{definition}
 \mytheorem{\assumptioncommand}{\protect\assumptionname}
 \theoremstyle{definition}
-\newtheorem*{\assumptioncommand*}{\protect\assumptionname}
+\myunnumberedtheorem{\assumptioncommand}{\protect\assumptionname}
 
 \providecommand{\definitionname}{Definition}
 \theoremstyle{definition}
 \mytheorem{\definitioncommand}{\protect\definitionname}
 \theoremstyle{definition}
-\newtheorem*{\definitioncommand*}{\protect\definitionname}
+\myunnumberedtheorem{\definitioncommand}{\protect\definitionname}
 
 \providecommand{\examplename}{Example}
 \theoremstyle{definition}
 \mytheorem{\examplecommand}{\protect\examplename}
 \theoremstyle{definition}
-\newtheorem*{\examplecommand*}{\protect\examplename}
+\myunnumberedtheorem{\examplecommand}{\protect\examplename}
 
 \providecommand{\propertyname}{Property}
 \theoremstyle{definition}
 \mytheorem{\propertycommand}{\protect\propertyname}
 \theoremstyle{definition}
-\newtheorem*{\propertycommand*}{\protect\propertyname}
+\myunnumberedtheorem{\propertycommand}{\protect\propertyname}
 
 \providecommand{\remarkname}{Remark}
 \theoremstyle{remark}
 \mytheorem{\remarkcommand}{\protect\remarkname}
 \theoremstyle{remark}
-\newtheorem*{\remarkcommand*}{\protect\remarkname}
+\myunnumberedtheorem{\remarkcommand}{\protect\remarkname}
 
 \newenvironment{\answercommand}{\proof[Answer]\color{blue}}{\endproof}
 \newenvironment{\keycommand}{\proof[Key]\color{red}}{\endproof}

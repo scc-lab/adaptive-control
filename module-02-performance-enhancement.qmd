@@ -84,7 +84,7 @@ x^{\top}kx
 \tilde{\theta}^{\top}\Gamma^{-1}\dot{\hat{\theta}}.
 $$
 
-We design the update law to cancel out terms in $\dot{x}$ and try to get our $-\tilde\theta^2
+We design the update law to cancel out terms in $\dot{x}$ and try to get our $-\tilde\theta^2$
 
 $$
 \begin{aligned}

@@ -16,11 +16,14 @@ format:
     toc: true
     toc-depth: 6
     number-sections: true
-    theme: cosmo
+    theme: yeti
     include-in-header:
       text: |
         <script>
         MathJax = {
+          output: {
+            displayOverflow: 'scroll'
+          },
           tex: {
             macros: {
               coloneqq: ["\\mathrel{\\vcenter{:}}="],

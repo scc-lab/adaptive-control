@@ -1,0 +1,16 @@
+/* Prevent wide display equations from overflowing the screen */
+.math.display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding-top: 0.5em;
+  padding-bottom: 0.5em;
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+}
+
+/* Slightly reduce math font size on mobile screens */
+@media (max-width: 768px) {
+  mjx-container[jax="CHTML"][display="true"] {
+    font-size: 90% !important;
+  }
+}
