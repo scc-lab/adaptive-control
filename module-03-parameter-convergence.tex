@@ -1,0 +1,788 @@
+\chapter{Parameter identification}
+
+In this chapter, we study the conditions under which the parameter estimates converge to the true parameters, i.e., \(\tilde{\theta} \to 0\). This is known as the \textbf{parameter identification} problem. As we will see, convergence of the tracking error to zero does not, in general, imply convergence of the parameter estimates. We will need an additional condition called \textbf{persistent excitation} to guarantee parameter convergence.
+
+\begin{example}[Euler--Lagrange Systems]
+Consider the Euler--Lagrange dynamics
+\begin{equation}
+  M(q)\ddot{q} + V_m(q,\dot{q})\dot{q} + G(q,\dot{q}) = \tau,
+\end{equation}
+where \( q,\dot{q},\ddot{q} \in \R^{n} \) are the generalized position, velocity, and acceleration, respectively, \( M(q) \) is the inertia matrix, \( V_m(q,\dot{q}) \) is the Coriolis matrix, \( G(q,\dot{q}) \) contains the gravitational and frictional terms, and \( \tau \) is the control input. We assume that \( q_d, \dot{q}_d, \ddot{q}_d, \dddot{q}_d \in \mathcal{L}_\infty \) and the functions \(M\), \(V_m\), and \(G\) are locally Lipschitz continuous in their arguments and satisfy the usual properties of Euler-Lagrange systems.
+
+Define the tracking error and filtered tracking error as
+\begin{equation}
+  e \coloneqq q_d - q, \qquad r \coloneqq \dot{e} + \alpha e,
+\end{equation}
+where the matrix \( \alpha = \alpha^\top > 0 \) is a control gain. The error system dynamics are given by
+\begin{equation}
+  \dot{e} = r - \alpha e, \qquad M\dot{r} = Y\theta - V_m r - \tau,
+\end{equation}
+where \( Y = Y(q,\dot{q},\dot{q}_d,\ddot{q}_d) \) is the regressor matrix and \( \theta \) is the vector of unknown parameters. The control is designed as
+\begin{equation}
+  \tau = Y\hat{\theta} + k_r r + k_e e,
+\end{equation}
+where the matrix \( k_r = k_r^\top > 0 \) and the scalar \( k_e > 0 \) are control gains and \( \hat{\theta} \) is the estimate of \( \theta \). The closed-loop error dynamics become
+\begin{equation}
+  M\dot{r} = Y\tilde{\theta} - V_m r - k_r r - k_e e,
+\end{equation}
+where \( \tilde{\theta} \coloneqq \theta - \hat{\theta} \) is the parameter estimation error. We use a normalized gradient update law with covariance resetting:
+\begin{equation}
+  \dot{\hat{\theta}} = \Gamma Y^\top r + \Gamma Y_f^\top \varepsilon, \qquad \varepsilon \coloneqq u_f - Y_f\hat{\theta} = Y_f\tilde{\theta},
+\end{equation}
+where \( \Gamma \) is the adaptation gain matrix, \( u_f \) and \( Y_f \) are filtered versions of \( u \) and \( Y \), respectively, and the normalization factor \( m \coloneqq \sqrt{1 + \left\lVert Y_f \right\rVert^2} \). The covariance matrix \( \Gamma \) is updated as
+\begin{equation}
+  \dot{\Gamma} = \begin{cases}
+    \beta \Gamma - \dfrac{\Gamma Y_f^\top Y_f \Gamma}{1 + \left\lVert Y_f \right\rVert^2} & \text{if } \lambda_{\max}(\Gamma) < \bar{\Gamma}, \\[1em]
+    0 & \text{otherwise},
+  \end{cases}
+\end{equation}
+where \( \beta > 0 \) is a forgetting factor and \( \bar{\Gamma} \) is the maximum allowable eigenvalue of \( \Gamma \).
+
+The closed-loop system is
+\begin{equation}
+  \dot{z} = \begin{bmatrix}
+    \dot{e} \\ \dot{r} \\ \dot{\tilde{\theta}}
+  \end{bmatrix} = \begin{bmatrix}
+    r - \alpha e \\ M^{-1}(Y\tilde{\theta} - V_m r - k_r r - k_e e) \\ -\Gamma Y^\top r - \Gamma \frac{Y_f^\top Y_f}{1 + \left\lVert Y_f \right\rVert^2}  \tilde{\theta}
+  \end{bmatrix} = f(t,z),
+\end{equation}
+where \( z = [e^\top, r^\top, \tilde{\theta}^\top]^\top \). 
+
+Consider the Lyapunov function candidate
+\begin{equation}
+  V(t, z) = \frac{k_e}{2} e^\top e + \frac{1}{2} r^\top M r + \frac{1}{2} \tilde{\theta}^\top \Gamma^{-1} \tilde{\theta}.
+\end{equation} 
+The function \(V\) is bounded above and below by
+\[
+  \frac{1}{2} \min\left\{1, \frac{1}{\overline{\Gamma}}, \underline{m}\right\} \|z\|^2 \le V(t,z) \le \frac{1}{2} \max\left\{1, \frac{1}{\underline{\Gamma}}, \overline{m}\right\} \|z\|^2,
+\]
+where \( 0 < \underline{m} I \le M(q) \le \overline{m} I \) for all \( q \) and \( 0 < \underline{\Gamma} I \le \Gamma(t) \le \overline{\Gamma} I \) for all \( t \geq 0 \). The Lie derivative along the trajectories is
+\begin{equation}
+  L_{f,t}V(t,f) = -k_e e^\top \alpha e - r^\top k_r r - \frac{1}{2} \tilde{\theta}^\top \frac{Y_f^\top Y_f}{1 + \left\lVert Y_f \right\rVert^2} \tilde{\theta} - \frac{\beta}{2} \tilde{\theta}^\top \Gamma^{-1} \tilde{\theta}.
+\end{equation}
+
+\begin{exercise}
+  Conclude the analysis to show that the signals \( \dot{q}, \ddot{q}, \tilde{\theta}, \dot{\tilde{\theta}}, e, \dot{e}, r, u, u_f, Y_f \in \mathcal{L}_\infty \) and \( r, \dot{r}, \tilde{\theta}, Y_f\tilde{\theta} \to 0 \).
+\end{exercise}
+
+\end{example}
+
+\section{Persistent excitation (PE)}
+
+The conclusion above shows that the tracking errors converge to zero, but the parameter estimates do not necessarily converge to the true parameters. We now show that under a \textbf{persistent excitation} condition, the parameter estimates do converge.
+
+\begin{theorem}[Parameter convergence under PE]\label{thm:PE_param_conv}
+If \( \frac{Y_f}{m} \), where \( m = \sqrt{1 + \left\lVert Y_f \right\rVert^2} \), is persistently exciting (PE), i.e.,
+\begin{equation}
+  \exists\, T, \underline{\rho} > 0 \text{ such that } \forall\, t \geq 0, \quad \int_t^{t+T} \frac{Y_f^\top(\sigma) Y_f(\sigma)}{m^2(\sigma)} \diff\sigma \geq \underline{\rho} I,
+\end{equation}
+then \( \tilde{\theta} \to 0 \).
+\end{theorem}
+
+Before proving this theorem, we establish a useful lemma.
+
+\begin{lemma}\label{lem:integral_convergence}
+If \( \lim_{t \to \infty} f(t) = 0 \), then for all \( T \geq 0 \),
+\[
+  \lim_{t\to\infty}\int_t^{t+T} f(\sigma) \diff\sigma = 0.
+\]
+\end{lemma}
+
+\begin{proof}
+The case \( T = 0 \) is trivial. For \( T > 0 \): Since \( \lim_{t \to \infty} f(t) = 0 \), for all \( T, \varepsilon > 0 \), there exists \( \bar{s} \geq 0 \) such that for all \( t \geq \bar{s} \), \( |f(t)| < \varepsilon / T \). Now consider
+\[
+  \left\lvert I(t,T) \right\rvert = \left\lvert \int_t^{t+T} f(\sigma) \diff\sigma \right\rvert \leq \int_t^{t+T} |f(\sigma)| \diff\sigma.
+\]
+For all \( t \geq \bar{s} \), \( |I(t,T)| \leq \int_t^{t+T} \frac{\varepsilon}{T} \diff\sigma = \varepsilon \). So, for all \( T > 0 \), \( \varepsilon > 0 \), there exists \( \bar{s} \geq 0 \) such that for all \( t \geq \bar{s} \), \( |I(t,T)| \leq \varepsilon \), which implies \( \lim_{t \to \infty} I(t,T) = 0 \).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:PE_param_conv}]
+Define
+\begin{equation}
+  P(s,t) \coloneqq \int_s^t \frac{Y_f^\top(\sigma) Y_f(\sigma)}{m^2(\sigma)} \diff\sigma.
+\end{equation}
+Note that \( P(s,s) = 0 \) and \( \frac{\partial P(s,t)}{\partial t} = \frac{Y_f^\top(t) Y_f(t)}{m^2(t)} \). Consider the integral and apply integration by parts:
+\begin{align}
+  \int_s^t \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \diff\tau &= \tilde{\theta}^\top(t) P(s,t) \tilde{\theta}(t) - \cancelto{0}{\tilde{\theta}^\top(s) P(s,s) \tilde{\theta}(s)} \nonumber\\
+  &\quad - \int_s^t \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \diff\tau - \int_s^t \tilde{\theta}^\top(\tau) \frac{Y_f^\top(\tau) Y_f(\tau)}{m^2(\tau)} \tilde{\theta}(\tau) \diff\tau.
+\end{align}
+Rearranging with \( t = s + T \), we obtain
+\begin{equation}
+  \tilde{\theta}^\top(s+T) P(s, s+T) \tilde{\theta}(s+T) = 2 \int_s^{s+T} \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \diff\tau + \int_s^{s+T} \frac{\tilde{\theta}^\top(\tau) Y_f^\top(\tau) Y_f(\tau) \tilde{\theta}(\tau)}{m^2(\tau)} \diff\tau.
+\end{equation}
+Using the persistent excitation condition, \( P(s, s+T) \geq \underline{\rho} I \), so
+\begin{equation}
+  \underline{\rho} \left\lVert \tilde{\theta}(s+T) \right\rVert^2 \leq \tilde{\theta}^\top(s+T) P(s,s+T) \tilde{\theta}(s+T).
+\end{equation}
+We can bound the integrals as
+\begin{align}
+  \left\lvert \int_s^{s+T} \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \diff\tau \right\rvert &\leq M_1 \int_s^{s+T} \left\lVert \dot{\tilde{\theta}}(\tau) \right\rVert \diff\tau, \\
+  \left\lvert \int_s^{s+T} \frac{\tilde{\theta}^\top(\tau) Y_f^\top(\tau) Y_f(\tau) \tilde{\theta}(\tau)}{m^2(\tau)} \diff\tau \right\rvert &\leq M_2 \int_s^{s+T} \left\lVert Y_f(\tau) \tilde{\theta}(\tau) \right\rVert^2 \diff\tau,
+\end{align}
+where \( M_1 \) is a constant such that \( \left\lVert \tilde{\theta}^\top(\tau) P(s,\tau) \right\rVert \leq M_1 \) for all \( s \geq 0 \) and all \( \tau \in [s, s+T] \), and \( M_2 \) is a constant such that \( \frac{Y_f^\top(t) Y_f(t)}{m^2(t)} \leq M_2 I \) for all \( t \geq 0 \).
+
+Therefore,
+\begin{equation}\label{eq:PE_bound}
+  \left\lVert \tilde{\theta}(s+T) \right\rVert^2 \leq \frac{2M_1}{\underline{\rho}} \int_s^{s+T} \left\lVert \dot{\tilde{\theta}}(\tau) \right\rVert \diff\tau + \frac{M_2}{\underline{\rho}} \int_s^{s+T} \left\lVert Y_f(\tau) \tilde{\theta}(\tau) \right\rVert^2 \diff\tau.
+\end{equation}
+
+From the Lyapunov analysis, we know that \( \left\lVert \dot{\tilde{\theta}} \right\rVert \to 0 \) and \( \left\lVert Y_f \tilde{\theta} \right\rVert \to 0 \). By Lemma~\ref{lem:integral_convergence}, the integrals on the right-hand side of \eqref{eq:PE_bound} converge to zero as \( s \to \infty \). Therefore,
+\begin{equation*}
+  \lim_{t \to \infty} \left\lVert \tilde{\theta}(t) \right\rVert^2 = 0. \qedhere
+\end{equation*}
+\end{proof}
+Note that this analysis is for a single trajectory of the system. For a given initial condition \((t_0,z_0)\), if the filtered regressor is persistently exciting with parameters \(T,\underline{\rho}\) along a given trajectory of the closed loop system, then for that initial condition, the parameter estimates converge to the true parameters. However, different initial conditions may lead to different trajectories, and the filtered regressor may be persistently exciting with different parameters \(T,\underline{\rho}\), resulting in a different convergence rate, or it may not be persistently exciting at all, in which case parameter convergence is not guaranteed. In particular, we are unable to make any statements about stability of the origin of the closed-loop system beyond just Lyapunov stability.
+
+If we can guarantee that the filtered regressor is \emph{uniformly persistently exciting} i.e., persistently exciting with the same parameters \(T,\underline{\rho}\) for all initial conditions, then we can conclude global uniform asymptotic stability of the origin of the closed-loop system.
+
+\section{Desired compensation adaptive law (DCAL)}
+The uniform persistent excitation condition is quite strong and practically impossible to verify. For trajectory tracking problems, we can set things up in a way that the regressor that needs to be persistently exciting depends on the desired trajectory, not the actual trajectory, making the PE condition verifiable (still difficult, but at least possible).
+
+\begin{example}[DCAL for Euler-Lagrange systems]
+Consider the Euler-Lagrange system as before. The key idea of DCAL is to use the desired trajectory to construct the regressor for the parameter update law. That is, the update law is designed as (for simplicity, we use the basic gradient update law, with a constant adaptation gain \(\Gamma\)):
+\[
+  \dot{\hat{\theta}} = \Gamma Y_d^\top r + \Gamma Y_{df}^\top \left( u_f - Y_{df} \hat{\theta} \right),
+\]
+where \(u_f\) is the same as Example \ref{ex:EL_IIR} and \(Y_{df}\) is the filtered regressor constructed using the desired trajectory as 
+\[
+  Y_{df}(t) = f * Y_1(q_d(t),\dot{q}_d(t)) + Y_2(t,q_d(t),\dot{q}_d(t)),\qquad f(t) = \beta \e^{-\beta t},
+\]
+where \(Y_1\) and \(Y_2\) are defined in Example \ref{ex:EL_IIR}. Letting \(Y_{1d}(t) = Y_1(q_d(t),\dot{q}_d(t))\) and \(Y_{2d}(t) = Y_2(t,q_d(t),\dot{q}_d(t))\), we have
+\[  Y_{df} = f * Y_{1d} + Y_{2d}. \]
+
+Note that
+\[
+  u_f - Y_{df} \hat{\theta} = Y_f\theta - Y_{df} \hat{\theta} \pm Y_{df}\theta = Y_{df} \tilde{\theta} - \tilde{Y}_f\theta
+\]
+where, by linearity of the convolution operator,
+\[
+  \tilde{Y}_f := Y_{df} - Y_f = f * Y_{1d} + Y_{2d} - (f * Y_1 + Y_2) = f * \tilde{Y}_{1}+\tilde{Y}_{2} = \tilde{Y}_{1f}+\tilde{Y}_{2},
+\] 
+where \(\tilde{Y}_{1} := Y_{1d} - Y_1\), \(\tilde{Y}_{2} := Y_{2d} - Y_2\), and \(\tilde{Y}_{1f} := f * \tilde{Y}_{1} \). The resulting parameter estimation error dynamics are
+\[
+  \dot{\tilde{\theta}} = -\Gamma Y^\top r - \Gamma Y_{df}^\top Y_{df} \tilde{\theta} + \Gamma Y_{df}^\top \tilde{Y}_f \theta.
+\]
+
+To analyze the controller, we need to add \(\tilde{Y}_{1f} \) to the state vector, i.e., \( z = [e^\top, r^\top, \tilde{\theta}^\top, \mathrm{vec}(\tilde{Y}_{1f})^\top]^\top \). The dynamics of \(\mathrm{vec}(\tilde{Y}_{1f})\) are given by 
+\[
+  \mathrm{vec}(\dot{\tilde{Y}}_{1f}) = -\beta \mathrm{vec}(\tilde{Y}_{1f}) + \beta \mathrm{vec}(\tilde{Y}_{1}).
+\]
+The closed-loop system under a slightly modified controller (\(-k_e e\) instead of \(- e\) for a scalar constant \(k_e > 0\)) 
+\[
+  \dot{z} = \begin{bmatrix}
+    \dot{e} \\
+    \dot{r} \\
+    \dot{\tilde{\theta}} \\
+    \mathrm{vec}(\dot{\tilde{Y}}_{1f})
+  \end{bmatrix}=
+\begin{bmatrix}
+  r - \alpha e \\
+  M^{-1}(Y\theta - Y_d\hat{\theta} - V_m r - k_r r - k_e e) \\
+  -\Gamma Y_d^\top r - \Gamma Y_{df}^\top Y_{df} \tilde{\theta} + \Gamma Y_{df}^\top \tilde{Y}_f \theta\\
+   -\beta \mathrm{vec}(\tilde{Y}_{1f}) + \beta \mathrm{vec}(\tilde{Y}_{1}) 
+\end{bmatrix}= g(t,z).
+\]
+Note that by adding and subtracting \(Y_d\theta\), the dynamics of \(r\) can be rewritten as
+\[
+  M\dot{r} = Y_d\tilde{\theta} - V_m r - k_r r - k_e e + (Y\theta - Y_d\theta) = Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y} \theta,
+\]
+where \(\tilde{Y} := Y_d - Y\).
+
+Consider the candidate Lyapunov function
+\[  V(t,z) = \frac{k_e}{2} e^\top e + \frac{1}{2} r^\top M r + \frac{1}{2} \tilde{\theta}^\top \Gamma^{-1} \tilde{\theta} + \frac{1}{2} \mathrm{vec}(\tilde{Y}_{1f})^\top \mathrm{vec}(\tilde{Y}_{1f}). \]
+The Lie derivative along the trajectories of the closed-loop system is
+\begin{align*}
+  L_{g,t}V(t,z) &= k_e e^\top (r - \alpha e) + r^\top (Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y} \theta) + \frac{1}{2} r^\top \dot{M} r\\
+  &\quad + \tilde{\theta}^\top \Gamma^{-1}(-\Gamma Y^\top r - \Gamma Y_{df}^\top Y_{df} \tilde{\theta} + \Gamma Y_{df}^\top \tilde{Y}_f \theta)\\
+  &\quad + \mathrm{vec}(\tilde{Y}_{1f})^\top(-\beta \mathrm{vec}(\tilde{Y}_{1f}) + \beta \mathrm{vec}(\tilde{Y}_{1}))\\
+  &= - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \mathrm{vec}(\tilde{Y}_{1f}) \right\rVert^2\\
+  &\quad - r^\top \tilde{Y} \theta + \tilde{\theta}^\top Y_{df}^\top \tilde{Y}_f \theta  + \beta \mathrm{vec}(\tilde{Y}_{1f})^\top \mathrm{vec}(\tilde{Y}_{1}),
+\end{align*}
+where the skew-symmetry property \( r^\top (\dot{M} - 2V_m) r = 0 \) is used to cancel the terms.
+
+Substituting for \(\tilde{Y_f} = \tilde{Y}_{1f}+\tilde{Y}_{2}\), we get
+\begin{align*}
+  L_{f,t}V(t,z) &= - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \mathrm{vec}(\tilde{Y}_{1f}) \right\rVert^2\\
+  &\quad - r^\top \tilde{Y} \theta + \tilde{\theta}^\top Y_{df}^\top \tilde{Y}_{2} \theta + \tilde{\theta}^\top Y_{df}^\top \tilde{Y}_{1f} \theta  + \beta \mathrm{vec}(\tilde{Y}_{1f})^\top \mathrm{vec}(\tilde{Y}_{1})\\
+  &\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \mathrm{vec}(\tilde{Y}_{1f}) \right\rVert^2\\
+  &\quad + {\color{red}\|r\| \|\tilde{Y}\| \|\theta\|} + {\color{blue}\|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{2}\|_{F} \|\theta\|} + {\color{green}\|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{1f}\|_F \|\theta\|}  + {\color{orange}\beta \|\tilde{Y}_{1f}\|_F \|\tilde{Y}_{1}\|_F}.
+\end{align*}
+\begin{tcolorbox}[imp]
+  Note the careful use of the Cauchy-Schwarz inequality above. Since we do not have a \(-\|\tilde\theta\|^2\) term in the Lie derivative, but we do have a \(-\|Y_{df}\tilde{\theta}\|^2\) term, we keep the \(Y_{df}\tilde{\theta}\) terms together when applying the Cauchy-Schwarz inequality.
+\end{tcolorbox}
+Using Young's inequality, we can further bound this as
+\begin{multline*}
+  L_{f,t}V(t,z) \leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \tilde{Y}_{1f} \right\rVert_F^2\\ + {\color{red}\frac{\|\theta\|}{2}\|r\|^2 + \frac{\|\theta\|}{2}\|\tilde{Y}\|^2} + {\color{blue}\frac{1}{4}\|Y_{df}\tilde{\theta}\|^2 + \|\theta\|^2\|\tilde{Y}_{2}\|_{F}^2} + {\color{green}\frac{1}{4}\|Y_{df}\tilde{\theta}\|^2 + \|\theta\|^2\|\tilde{Y}_{1f}\|_F^2} + {\color{orange}\frac{\beta}{2} \|\tilde{Y}_{1f}\|_F^2 + \frac{\beta}{2} \|\tilde{Y}_{1}\|_F^2}
+\end{multline*}
+\begin{tcolorbox}[imp]
+  Note the careful application of the Young's inequality above. We only have a single \(-\|Y_{df}\tilde{\theta}\|^2\) term in the Lie derivative. That term does not have any tunable parameters that we can adjust. Thus, we need to make sure that when we apply Young's inequality, the resulting positive \(\|Y_{df}\tilde{\theta}\|^2\) terms have coefficients that sum to something less than 1. This is why we use
+  \[
+    \|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{2}\|_{F} \|\theta\|\leq + \frac{1}{4}\|Y_{df}\tilde{\theta}\|^2 + \|\theta\|^2\|\tilde{Y}_{1f}\|_F^2
+  \]
+  instead of, for example, 
+  \[
+    \|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{2}\|_{F} \|\theta\|\leq + \|\theta\|\left(\frac{1}{2}\|Y_{df}\tilde{\theta}\|^2 + \frac{1}{2}\|\tilde{Y}_{1f}\|_F^2\right).
+  \]
+  If we used the latter, we cannot guarantee that the positive coefficient \(\frac{\|\theta\|}{2}\) of the \(\|Y_{df}\tilde{\theta}\|^2\) term will be less than 1.
+\end{tcolorbox}
+Rearranging the terms, we get
+\begin{multline*}
+  L_{f,t}V(t,z) = - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \left(\lambda_{\min}(k_r)-\frac{\|\theta\|}{2}\right)\|r\|^2 - \left(\frac{\beta}{2} - \|\theta\|^2\right) \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 - \frac{1}{2}\|Y_{df} \tilde{\theta}\|^2\\
+   + \frac{\|\theta\|}{2}\|\tilde{Y}\|^2 + \|\theta\|^2\|\tilde{Y}_{2}\|_{F}^2 + \frac{\beta}{2} \|\tilde{Y}_{1}\|_F^2.
+\end{multline*}
+
+To deal with the \(\tilde{Y}\), \(\tilde{Y}_2\), and \(\tilde{Y}_1\) terms, we rely on the fact that \(Y\), \(Y_1\), and \(Y_2\) are locally Lipschitz continuous, uniformly in time. To that end, let \(\chi,\epsilon > 0\) be arbitrary constants and consider the compact ball \(\overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{2n+p+np}\), with \(e,r\in \mathbb{R}^n\) and \(\theta \in \mathbb{R}^p\). 
+
+If \(z\in \overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{2n+p+np}\), then \(e\in \overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{n}\) and \(r \in \overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{n}\). Since \(\|\dot{e}\|\leq \|r\|+\|\alpha\|\|e\|\), we have \(\dot{e} \in \overline{B}(0,(\chi+\epsilon)(1+\|\alpha\|))\subset \mathbb{R}^n\). Using the fact that \(q = e + q_d\) and \(\dot{q} = \dot{e} + \dot{q}_d\), we have \(q \in \overline{B}(0,\overline{q_d}+(\chi+\epsilon)(1+\|\alpha\|))\) and \(\dot{q} \in \overline{B}(0,\overline{\dot{q}_d}+(\chi+\epsilon)(1+\|\alpha\|))\), where \(\overline{q_d}\) and \(\overline{\dot{q}_d}\) are bounds on \(q_d\) and \(\dot{q}_d\), respectively.
+
+Letting \(\sigma = \max\{\overline{q_d}+(\chi+\epsilon)(1+\|\alpha\|), \overline{\dot{q}_d}+(\chi+\epsilon)(1+\|\alpha\|)\}\), we conclude that 
+\[
+  z \in \overline{B}(0,\chi+\epsilon) \implies \begin{bmatrix} q \\ \dot{q} \end{bmatrix}, \begin{bmatrix} q_d \\ \dot{q}_d \end{bmatrix} \in \overline{B}(0,\sigma) \subset \mathbb{R}^{2n}.
+\]
+
+We can now use Lipschitz continuity (uniform in \(t\)) of \(Y\), \(Y_1\), and \(Y_2\) on \(\overline{B}(0,\sigma)\) to conclude that there exist constants \(L(\chi), L_1(\chi), L_2(\chi) > 0\) such that for all \(z\in \overline{B}(0,\chi+\epsilon)\) and all \(t\geq 0\),
+\begin{align*}
+  \|\tilde{Y}_1\|^2_F&=\|Y_{1}(q_d,\dot{q}_d) - Y_{1}(q,\dot{q})\|_F^2 \leq L_1(\chi) \left\Vert\begin{bmatrix} e\\\dot{e} \end{bmatrix}\right\Vert^2 = L_1(\chi) \|e\|^2 + L_1(\chi) \|\dot{e}\|^2 \\&\leq L_1(\chi) \|e\|^2 + L_1(\chi) \left(\|r\| + \|\alpha\|\|e\|\right)^2 \\&\leq L_1(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L_1(\chi)(1+\|\alpha\|) \|r\|^2,
+\end{align*}
+where we use \(\|\dot{e}\|^2 \leq \left(\|r\| + \|\alpha\|\|e\|\right)^2\) and apply Young's inequality \(2\|\alpha\|\|e\|\|r\| \leq \|\alpha\|\|e\|^2 + \|\alpha\|\|r\|^2\) to the cross term that comes from expanding the square.
+Similarly,
+\[  \|\tilde{Y}_{2}\|_F^2 = \|Y_2(t,q_d,\dot{q}_d) - Y_2(t,q,\dot{q})\|_F^2 \leq L_2(\chi) (1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L_2(\chi)(1+\|\alpha\|) \|r\|^2 \]
+and
+\[
+  \|\tilde{Y}\|^2_F = \|Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d) - Y(q_d,\dot{q}_d,q_d,\dot{q}_d,\ddot{q}_d)\|_F^2 \leq L(\chi) (1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2.
+\]
+Substituting these bounds into the Lie derivative expression, we get that \textbf{for all \(z\in \overline{B}(0,\chi+\epsilon)\)} and all \(t\geq 0\),
+\begin{align*}
+  L_{f,t}V(t,z) &\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \left(\lambda_{\min}(k_r)-\frac{\|\theta\|}{2}\right)\|r\|^2 - \left(\frac{\beta}{2} - \|\theta\|^2\right) \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 - \frac{1}{2}\|Y_{df} \tilde{\theta}\|^2\\
+  &\quad + \frac{\|\theta\|}{2} \left( L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2 \right)\\
+  &\quad + \|\theta\|^2 \left( L_2(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L_2(\chi)(1+\|\alpha\|) \|r\|^2 \right)\\
+  &\quad + \frac{\beta}{2} \left( L_1(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L_1(\chi)(1+\|\alpha\|) \|r\|^2 \right)\\
+  &= - \left( k_e\lambda_{\min}(\alpha) - (1+\|\alpha\|^2+\|\alpha\|) \left( \frac{\|\theta\|}{2} L(\chi) + \|\theta\|^2 L_2(\chi) + \frac{\beta}{2} L_1(\chi) \right) \right) \left\lVert e \right\rVert^2\\
+  &\quad - \left( \lambda_{\min}(k_r) - \frac{\|\theta\|}{2}-(1+\|\alpha\|) \left( \frac{\|\theta\|}{2} L(\chi) + \|\theta\|^2 L_2(\chi) + \frac{\beta}{2} L_1(\chi) \right) \right) \|r\|^2\\
+  &\quad - \left(\frac{\beta}{2} - \|\theta\|^2\right) \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 - \frac{1}{2}\|Y_{df} \tilde{\theta}\|^2.
+\end{align*}
+
+\begin{tcolorbox}[note]
+  Note that the above bound on the Lie derivative only holds for \(z\in \overline{B}(0,\chi+\epsilon)\). This is because the Lipschitz constants \(L(\chi)\), \(L_1(\chi)\), and \(L_2(\chi)\) are only valid for \(z\in \overline{B}(0,\chi+\epsilon)\). This is the trade off for using desired trajectories insteady of actual trajectories to construct the regressor for the parameter update law. We get a potentially verifiable PE condition, but we lose global convergence guarantees in lieu of local ones.
+\end{tcolorbox}
+
+Thus, if we choose \(\beta > 2\|\theta\|^2\), and if \(k_e\) and \(k_r\) are selected large enough such that
+\begin{align*}
+  k_e &> \frac{(1+\|\alpha\|^2+\|\alpha\|) \left( \|\theta\| L(\chi) + 2\|\theta\|^2 L_2(\chi) + \beta L_1(\chi) \right)}{2\lambda_{\min}(\alpha)},\\
+  \lambda_{\min}(k_r) &> \frac{\|\theta\|}{2}+(1+\|\alpha\|) \left( \frac{\|\theta\|}{2} L(\chi) + \|\theta\|^2 L_2(\chi) + \frac{\beta}{2} L_1(\chi) \right),
+\end{align*}
+then we can use weak Lyapunov theory to compute a set \(\Omega \subset \overline{B}(0,\chi+\epsilon)\) such that for all initial conditions \((t_0,z_0)\) in \([0,\infty) \times \Omega\), the signals \( e, r, \tilde{\theta}, \tilde{Y}_{1f} \in \mathcal{L}_\infty \) and \( e, r, \tilde{Y}_{1f} \to 0 \) as \( t \to \infty \).
+
+\begin{tcolorbox}[note]
+  The above conditions on the control gains \(k_e\) and \(k_r\) represent another trade off. In non-DCAL adaptive control, we get convergence regardless of the gains as long as they are positive (or positive definite in the case of matrix gains). In DCAL, we need to know an upper bound on \(\|\theta\|\) to verify the gain conditions.
+\end{tcolorbox}
+
+In particular, we have \(D = B(0,\chi+\epsilon)\) and
+\[
+  W_1(z) = \frac{1}{2}\min\left\{ k_e, \underline{m}, \frac{1}{\overline{\Gamma}},1 \right\}\|z\|^2, \qquad W_2(z) = \frac{1}{2}\max\left\{ k_e, \overline{m}, \frac{1}{\underline{\Gamma}},1 \right\}\|z\|^2. 
+\]
+The set \(\Omega\) can thus be computed by selecting \(\rho = (1-\epsilon)\min_{\|z\|=\chi} W_1(z) = \frac{\chi^2(1-\epsilon)}{2}\min\left\{ k_e, \underline{m}, \frac{1}{\overline{\Gamma}},1 \right\}\) to get 
+\[
+  \Omega = \left\{ z \in \overline{B}(0,\chi) \mid \|z\|^2 \leq \chi^2 (1-\epsilon)\frac{\min\left\{ k_e, \underline{m}, \frac{1}{\overline{\Gamma}},1 \right\}}{\max\left\{ k_e, \overline{m}, \frac{1}{\underline{\Gamma}},1 \right\}} \right\}.
+\]
+\begin{tcolorbox}[imp]
+  Note that for any given initial condition, we can select \(\chi\) large enough so that the initial condition is in \(\Omega\), as long as we also choose \(k_e\) and \(k_r\) large enough to satisfy the above inequalities. As such, the region of attraction for \(e, r, \tilde{Y}_{1f}\) can be made arbitrarily large by increasing the gains \(k_e\) and \(k_r\). To do this, we need to know an upper bound on \(\|\theta\|\) and we need to be able to estimate the Lipschitz constants \(L(\chi)\), \(L_1(\chi)\), and \(L_2(\chi)\) for arbitrary \(\chi\). Since this is not a local or a global convergence result, we say that the controller achieves \textbf{uniform semiglobal asymptotic tracking}. The term \emph{uniform} refers to the fact that the convergence result is independent of the initial time \(t_0\).
+\end{tcolorbox}
+
+\begin{exercise}
+  Show that if either \(Y_d\) or \(Y_{df}\) is persistently exciting, then \(\tilde{\theta} \to 0\) as \(t \to \infty\) \textbf{and that \(z=0\) is a uniformly semiglobally asymptotically stable equilibrium point} of the closed loop system. How many derivatives of the desired trajectory need to be continuous for this result to hold?
+\end{exercise}
+
+The advantage of DCAL is that the persistent excitation condition now depends on the desired trajectory only, which may be known a priori. Thus, we can verify (not easily) whether the PE condition holds before implementing the controller.
+
+The disadvantages are
+\begin{itemize}
+  \item The stability result is now weaker than before. Without DCAL, we concluded that irrespective of control gains, the tracking error converges to zero starting from all initial conditions. With DCAL, we need to select control gains large enough based on the size of the initial condition to ensure convergence of the tracking error.
+  \item Estimating the Lipschitz constants \(L(\chi)\), \(L_1(\chi)\), and \(L_2(\chi)\) may be difficult in practice.
+\end{itemize}
+\begin{tcolorbox}[imp, title=Summary of results for DCAL with and without persistence of excitation]
+  \begin{tabular}{C{0.10} C{0.45} C{0.45}}
+    \hline
+     & No DCAL & DCAL \\
+    \hline
+    No PE & Uniform global asymptotic tracking (\(e,r\to 0\)) & Uniform semiglobal asymptotic tracking, need to know Lipschitz constants and a bound on \(\|\theta\|\) to select gains large enough based on the initial condition \\
+    \hline
+    PE & Uniform global asymptotic tracking (\(e,r\to 0\)) and \(\tilde{\theta}\to 0\) along any trajectory that makes either \(Y_f\) or \(Y\) PE. & Uniform semiglobal asymptotic stability of the origin of the closed loop system, need to know Lipschitz constants and a bound on \(\|\theta\|\) to select gains large enough based on the initial condition \\
+    \hline
+    u-PE & Uniform global asymptotic stability of the origin of the closed loop system & not applicable \\
+    \hline
+  \end{tabular}
+\end{tcolorbox}
+\end{example}
+\begin{tcolorbox}[note, title={Another approach: DCAL without regressor filtering}]
+  We can also apply DCAL without regressor filtering. Starting from the open loop error system \(M(q)\dot{r} = Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d)\theta - V_m(q,\dot{q})r - \tau\), where \(Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d) = M(q)(\ddot{q}_d + \alpha \dot{e}) + V_m(q,\dot{q})(\dot{q}_d + \alpha e) + g(q)\), we design the control law 
+  \[
+    \tau = Y_d(q_d,\dot{q}_d,\ddot{q}_d)\hat{\theta} - k_r r - k_e e,
+  \]
+  where we are using the desired trajectory to construct the regressor
+  \[
+    Y_d(q_d,\dot{q}_d,\ddot{q}_d) = Y(q_d,\dot{q}_d,q_d,\dot{q}_d,\ddot{q}_d).
+  \]
+  The update law is
+  \[
+    \dot{\hat{\theta}} = \Gamma Y_d^\top r
+  \]
+  The closed-loop system will now include the term \(Y\theta - Y_d\hat{\theta} = -\tilde{Y}\theta + Y_d\tilde{\theta}\), where \(\tilde{Y} = Y_d - Y\). The closed-loop system is
+  \[  
+    \dot{z} = \begin{bmatrix}
+      r - \alpha e \\
+      M^{-1}(Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y}\theta) \\
+      -\Gamma Y_d^\top r
+    \end{bmatrix} = f(t,z).
+  \]
+  The analysis is much easier than the filtered case, since we do not need filter variables in the closed-loop state vector. The candidate Lyapunov function is
+  \[  V(t,z) = \frac{k_e}{2} e^\top e + \frac{1}{2} r^\top M r + \frac{1}{2} \tilde{\theta}^\top \Gamma^{-1} \tilde{\theta}. \]
+  The Lie derivative along the trajectories of the closed-loop system is
+  \begin{align*}
+    L_{f,t}V(t,z) &= k_e e^\top (r - \alpha e) + r^\top (Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y}\theta) + \frac{1}{2} r^\top \dot{M} r\\
+    &\quad + \tilde{\theta}^\top \Gamma^{-1}(-\Gamma Y_d^\top r)\\
+    &= - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - r^\top \tilde{Y}\theta.
+  \end{align*}
+  Using the Lipschitz property of \(Y\), we can conclude that given \(\epsilon > 0\), there exists a constant \(L(\chi)\) such that for all \(q_d,\dot{q}_d,\ddot{q}_d\), and all \(z\in \overline{B}(0,\chi + \epsilon)\),
+  \begin{align*} 
+    \|Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d) - Y(q_d,\dot{q}_d,q_d,\dot{q}_d,\ddot{q}_d)\|_F^2 &\leq L(\chi) \left\Vert\begin{bmatrix} e\\\dot{e} \end{bmatrix}\right\Vert^2 \\&\leq L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2.
+  \end{align*}
+  Using this bound, we have
+  \begin{align*}
+    L_{f,t}V(t,z) &\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 \\&\qquad + \|r\| \|\theta\| \sqrt{L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2}.
+  \end{align*}
+  Using Young's inequality, we can further bound this as
+  \begin{align*}
+    L_{f,t}V(t,z) &\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2\\
+    &\quad + \frac{\|\theta\|}{2}\|r\|^2 + \frac{\|\theta\|}{2} L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + \frac{\|\theta\|}{2} L(\chi)(1+\|\alpha\|) \|r\|^2\\
+    &= - \left( k_e\lambda_{\min}(\alpha) - \frac{\|\theta\|}{2} L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \right) \left\lVert e \right\rVert^2\\
+    &\quad - \left( \lambda_{\min}(k_r) - \frac{\|\theta\|}{2} L(\chi)(1+\|\alpha\|) - \frac{\|\theta\|}{2} \right) \|r\|^2.
+  \end{align*}
+
+  \begin{exercise}
+    Complete this analysis to show that for any given initial condition, we can select \(k_e\) and \(k_r\) large enough so that \(e,r \to 0\) as \(t \to \infty\).
+  \end{exercise}
+
+  \begin{exercise}
+    Show that if \(Y_d\) is persistently exciting, then \(\tilde{\theta} \to 0\) as \(t \to \infty\). How many derivatives of the desired trajectory need to be continuous for this result to hold?
+  \end{exercise}
+\end{tcolorbox}
+
+\section{Memory Regressor Extension or Filtered Concurrent Learning (MRE/FCL)}
+The persistent excitation condition is restrictive and often difficult to verify in practice. In this section, we explore an alternative approach that achieves parameter convergence without requiring persistent excitation.
+
+\subsection{Motivation: Full rank linear regression equations}
+Recall that we have \( u_f = Y_f \theta \), which gives \( Y_f^\top u_f = Y_f^\top Y_f \theta \). If \( n < L \) (where \( n \) is the number of parameters and \( L \) is the dimension of the regressor), then \( Y_f^\top Y_f \) is not invertible, so we cannot simply solve for \( \theta = (Y_f^\top Y_f)^{-1} Y_f^\top u_f \).
+
+What if we use another filter? Note that \( f * Y_f^\top u_f = f * Y_f^\top Y_f \theta \). Can the filtered Gramian
+\[
+  f * Y_f^\top Y_f = \int_0^t \beta \e^{-\beta(t-\tau)} Y_f^\top(\tau) Y_f(\tau) \diff\tau
+\]
+be invertible? The filtered Gramian satisfies \( \dot{Y}_{ff} = -\beta Y_{ff} + \beta Y_f^\top Y_f \), which goes to zero if \( Y_f^\top Y_f \to 0 \), so no, it cannot be guaranteed to be invertible.
+
+What if we just integrate? Consider
+\[
+  \int_0^t \frac{u_f(\sigma)}{m^2(\sigma)} \diff\sigma = \left( \int_0^t \frac{Y_f^\top(\sigma) Y_f(\sigma)}{m^2(\sigma)} \diff\sigma \right) \theta.
+\]
+Can the integral of the normalized Gramian be invertible? Yes, but it is not bounded, even with normalization!
+
+\subsubsection{Option 1: Saturated integrals}
+Define
+\[
+  \dot{\mathcal{U}}(t) = \begin{cases}
+    Y_f^\top(t) u_f(t) & \text{if } \left\lVert \mathcal{Y} \right\rVert \leq \bar{s}, \\
+    0 & \text{otherwise},
+  \end{cases} \qquad \dot{\mathcal{Y}}(t) = \begin{cases}
+    Y_f^\top(t) Y_f(t) & \text{if } \left\lVert \mathcal{Y} \right\rVert \leq \bar{s}, \\
+    0 & \text{otherwise},
+  \end{cases}
+\]
+where \( \bar{s} > 0 \) is a saturation threshold. With this definition, both \( \mathcal{U} \) and \( \mathcal{Y} \) are bounded, and we have
+\[  \mathcal{U}(t) = \mathcal{Y}(t) \theta. \]
+
+\subsubsection{Option 2: Weighted integrals}
+Define
+\[
+  \dot{\mathcal{U}}(t) = \e^{-\beta t} u_f(t), \qquad \dot{\mathcal{Y}}(t) = \e^{-\beta t} Y_f^\top(t) Y_f(t).
+\]
+With this definition, both \( \mathcal{U} \) and \( \mathcal{Y} \) are bounded, and we have
+\[  \mathcal{U}(t) = \mathcal{Y}(t) \theta. \] Boundedness follows from
+\[
+  \left\lVert \mathcal{U}(t) \right\rVert \leq \int_{t_0}^t \e^{-\beta \sigma} \left\lVert u_f(\sigma) \right\rVert \diff\sigma \leq \frac{1}{\beta} \sup_{\sigma \geq t_0} \left\lVert u_f(\sigma) \right\rVert,
+\]
+and similarly for \( \mathcal{Y}(t) \).
+
+\subsection{Convergence of the parameters under interval excitation}
+Continuing the Euler-Lagrange example, we can design a new update law
+\[
+  \dot{\hat{\theta}} = \Gamma Y^\top r + k_{\epsilon}\Gamma Y_f^\top \left(u_f - Y_f\hat{\theta}\right) + k_m\Gamma \left( \mathcal{U} - \mathcal{Y} \hat{\theta} \right) = \Gamma Y^\top r + k_{\epsilon}\Gamma Y_f^\top Y_f\tilde{\theta} + k_m \Gamma \mathcal{Y} \tilde{\theta},
+\]
+where \( z = [e, r, \tilde{\theta}]^\top \).
+
+The new closed-loop system is
+\[  
+  \dot{z} = \begin{bmatrix}
+    r - \alpha e \\
+    M^{-1}(Y\tilde{\theta} - V_m r - k_r r - k_e e) \\
+    -\Gamma Y^\top r - k_{\epsilon}\Gamma Y_f^\top Y_f\tilde{\theta} - k_m \Gamma \mathcal{Y}\tilde{\theta}
+  \end{bmatrix} = g(t,z).
+\]
+The Lie derivative of the Lyapunov function with respect to the closed loop system $\dot{z} = g(t,z)$ becomes
+\[
+  L_{g,t}V(t,z) = -k_e e^\top \alpha e - r^\top k_r r - k_m\tilde{\theta}^\top \mathcal{Y} \tilde{\theta} - k_{\epsilon} \tilde{\theta}^\top Y_f^\top Y_f \tilde{\theta}.
+\]
+From this expression, we can follow the same analysis as before to conclude that
+\begin{enumerate}
+  \item \(z,e,r,\tilde{\theta} \in \mathcal{L}_\infty\)
+  \item \(e,r \to 0\) as \(t \to \infty\)
+  \item \(z=0\) is a uniformly globally stable equilibrium point of the closed loop system
+  \item \(Y_f \tilde{\theta}, Y\tilde{\theta} \to 0\) as \(t \to \infty\) (this conclusion uses Barb\u{a}lat's lemma, which requires uniform continuity of \(Y_f \tilde{\theta}\) and \(Y \tilde{\theta}\) as functions of time, which requires additional regularity conditions on \(Y\) and \(q_d\) as we have seen before). As a result, if either \(Y_f\) or \(Y\) are persistently exciting along a specific trajectory starting from a specific initial condition, then along that trajectory, we have \(\tilde{\theta} \to 0\) as \(t \to \infty\).
+  \item If either \(Y_f\) or \(Y\) are uniformly persistently exciting, then \(z=0\) is a uniformly globally asymptotically stable equilibrium point of the closed loop system.
+\end{enumerate}
+The presence of the \(- k_m\tilde{\theta}^\top \mathcal{Y} \tilde{\theta}\) term allows us to conclude convergence of \(\tilde{\theta}\) to zero under a weaker condition. First, we show that starting from all initital conditions, \(\tilde{\theta}^\top(t) \mathcal{Y}(t) \tilde{\theta}(t) \to 0\) as \(t \to \infty\). We use Barb\u{a}lat's lemma to do this. The existence and finiteness of the integral \(\int_{t_0}^\infty \tilde{\theta}^\top \mathcal{Y} \tilde{\theta} \diff t\) is trivial from the fact that for any \(T\geq 0\), \(\int_{t_0}^T \tilde{\theta}^\top \mathcal{Y} \tilde{\theta} \diff t \leq V(t_0,z_0) - V(T,z(T))\). To show that \(\tilde{\theta}^\top \mathcal{Y} \tilde{\theta}\) is uniformly continuous, we need to show that its time derivative is bounded. We will do this for the \emph{weighted integral} memory regressor extension. We have
+\begin{equation*}
+  \frac{\diff}{\diff t} \tilde{\theta}^\top \mathcal{Y} \tilde{\theta} = 2\tilde{\theta}^\top \mathcal{Y} \dot{\tilde{\theta}} + \tilde{\theta}^\top \dot{\mathcal{Y}} \tilde{\theta} = 2\tilde{\theta}^\top \mathcal{Y} \left( -\Gamma Y^\top r - k_{\epsilon}\Gamma Y_f^\top Y_f\tilde{\theta} - k_m \Gamma \mathcal{Y}\tilde{\theta} \right) + \mathrm{e}^{-\beta t}\tilde{\theta}^\top Y_f^\top Y_f \tilde{\theta}\\
+\end{equation*}
+We have already established that \(z\in\mathcal{L}_{\infty}\). You can verify on your own that \(z\in\mathcal{L}_{\infty}\) implies that all terms on the right hand side of the above expression are bounded, which implies that \(\tilde{\theta}^\top \mathcal{Y} \tilde{\theta}\) is uniformly continuous. Thus, by Barb\u{a}lat's lemma, we have \(\tilde{\theta}^\top(t) \mathcal{Y}(t) \tilde{\theta}(t) \to 0\) as \(t \to \infty\). From here, we can use the following condition to conclude that \(\tilde{\theta} \to 0\) as \(t \to \infty\):
+\begin{definition}[Interval excitation]
+A regressor \(\mathcal{Y}:[t_0,\infty)\to\mathbb{R}^{p\times p}\) satisfies the \textbf{interval excitation (IE)} condition along a given trajectory of the closed loop system if there exists \( \underline{y}, T > t_0 \) such that \(\lambda_{\min}\left\{ \mathcal{Y}(T) \right\} \geq \underline{y}.\)
+\end{definition}
+Since the minimum eigenvalue of \(\mathcal{Y}\) is nonincreasing, the interval excitation condition implies that \(\lambda_{\min}\left\{ \mathcal{Y}(t) \right\} \geq \underline{y}\) for all \( t \geq t_0 + T \). Thus, we add to our list of conclusions the following:
+\begin{enumerate}[resume]
+  \item if a trajectory of the closed loop system satisfies the interval excitation condition, then along that trajectory, we have \(\tilde{\theta} \to 0\) as \(t \to \infty\).
+\end{enumerate}
+We can also strengthen the interval excitation condition to get a stronger conclusion.
+\begin{definition}[Uniform Interval excitation]
+  The closed loop system \(\dot{z}=g(t,z)\) and the regressor \(\mathcal{Y}:[t_0,\infty)\to\mathbb{R}^{p\times p}\) satisfy the \textbf{uniform interval excitation (u-IE)} condition if there exists \( \underline{y}, T > t_0 \) such that for all initial conditions \((t_0, z_0)\), the resulting solutions of the closed loop system satisfy \(\lambda_{\min}\left\{ \mathcal{Y}(T) \right\} \geq \underline{y}.\)
+\end{definition}
+
+To use the uniform interval excitation condition, we construct a fictitious closed loop system \(\dot{\xi} = h(t,\xi)\) where we replace \(\mathcal{Y}\) with an arbitrary function \(t\mapsto \mathcal{Z}(t)\) that satisfies \(\lambda_{\min}\left\{ \mathcal{Z}(t) \right\} \geq \underline{y}, \forall t\geq 0\). We can then show that for this fictitious closed loop system, we have
+\[
+  L_{h,t}V(t,\xi)\leq -k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - k_r \left\lVert r \right\rVert^2 - \underline{y} \left\lVert \tilde{\theta} \right\rVert^2
+\]
+which implies that \(\xi=0\) is a uniformly globally exponentially stable equilibrium point of this fictitious system. In particular, there exist constants \(k \geq 1, \lambda > 0\) such that for all initial conditions \((\tau_0,\xi_0)\), the resulting solutions of the fictitious closed loop system satisfy \(\|z(t)\| \leq k \e^{-\lambda (t-\tau_0)} \|\xi_0\|\) for all \(t \geq \tau_0\). 
+
+Under the uniform interval excitation condition, the actual closed loop system is a particular instance of the fictitious closed loop system with \(\mathcal{Z} = \mathcal{Y}\), \(\tau_0 = t_0+T\) and \(\xi_0 = z(t_0+T)\). We can thus conclude that for all initial conditions \((t_0,z_0)\) and for all \(t\geq t_0+T\), the resulting solutions of the actual closed loop system satisfy \(\|z(t)\| \leq k \e^{-\lambda (t-t_0-T)} \|z(t_0+T)\|\). Using the fact that \(\|z(t)\|\leq\sqrt{\frac{\max\{k_e,\underline{m},\frac{1}{\overline{\Gamma}},1\}}{\min\{k_e,\underline{m},\frac{1}{\overline{\Gamma}},1\}}}\|z_0\|\) for all \(t\geq t_0\), we can conclude that for all initial conditions \((t_0,z_0)\) and for all \(t\geq t_0\), the resulting solutions of the actual closed loop system satisfy \(\|z(t)\| \leq k \sqrt{\frac{\max\{k_e,\underline{m},\frac{1}{\overline{\Gamma}},1\}}{\min\{k_e,\underline{m},\frac{1}{\overline{\Gamma}},1\}}}\e^{-\lambda (t-t_0-T)} \|z_0\|\). Thus, we have shown that
+\begin{enumerate}[resume]
+  \item if the closed loop system satisfies the u-IE condition, then \(z=0\) is a uniformly globally exponentially stable equilibrium point of the closed loop system.
+\end{enumerate}
+
+\section{Alertness} MRE/FCL methods give us parameter convergence under a weaker condition than persistent excitation and it works extremely well in pract ice in generating an estimate of the unknown parameters. However, when the parameters change, MRE/FCL methods can fail to adapt due to the integral terms \(\mathcal{U}\) and \(\mathcal{Y}\) retaining information about the old parameters. For example, in the case of the two-link robot tracking a simple sinusoidal signal, we get the results described in Figures \ref{fig:alert_e} and \ref{fig:alert_theta}. The simulations are set up to change the parameters abruptly at \(t=30\) seconds. We can see from the figures that the MRE/FCL controller clearly outperforms the non-memory controller before the parameter change, but after the parameter change, the MRE/FCL controller fails to adapt to the new parameters and the tracking error and parameter estimation error remain large, while the non-memory controller is able to recover the tracking performance 
+
+\begin{figure}[!ht]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.8\linewidth,
+      height=0.3\linewidth,
+      xlabel={$t$ (s)},
+      ymode=log,
+      ylabel={$\log_{10}\|e(t)\|$},
+      legend pos=south west,
+      legend style={font=\scriptsize},
+      grid=major,
+    ]
+      \addplot +[thick,mark=none] table [x index=0, y index=1, col sep=space] {data/alertness_error_comparison.dat};
+      \addplot +[thick,mark=none,dashed] table [x index=0, y index=2, col sep=space] {data/alertness_error_comparison.dat};
+      \legend{{Memory},{Non-memory}}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Tracking error $\|e(t)\|$.\label{fig:alert_e}}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.8\linewidth,
+      height=0.3\linewidth,
+      xlabel={$t$ (s)},
+      ymode=log,
+      ylabel={$\log_{10}\lVert\tilde{\theta}(t)\rVert$},
+      legend pos=south west,
+      legend style={font=\scriptsize},
+      grid=major,
+    ]
+      \addplot +[thick,mark=none] table [x index=0, y index=1, col sep=space] {data/alertness_theta_tilde_comparison.dat};
+      \addplot +[thick,mark=none,dashed] table [x index=0, y index=2, col sep=space] {data/alertness_theta_tilde_comparison.dat};
+      \legend{{Memory},{Non-memory}}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Parameter estimation error $\lVert\tilde{\theta}(t)\rVert$.\label{fig:alert_theta}}
+\end{figure}
+
+The ability of a controller to adapt to parameter deviations online is known as \emph{alertness}.
+
+Seemingly easy solutions to recover alertness, such as the use of a sliding window integral, fail because integrating past the interval where excitation is available can make \(\mathcal{Y}\) lose rank, preventing parameter convergence. Ideally, we would like to be able to forget old data that are no longer informative while retaining data that are useful for parameter convergence, while also relying on weaker conditions than persistent excitation. Development of \emph{alert} adaptive controllers that can achieve parameter convergence under weak conditions remains an open research problem.
+
+One promising apporach is data selection, where we store a set of data points that are informative for parameter convergence and discard uninformative data points online. This approach is known as \textbf{concurrent learning}, which we will explore in the next section.
+
+\subsection{Concurrent learning}
+Instead of storing integrals of the regressor, in concurrent learning we select time instants \( t_1(t), \ldots, t_N(t) \), where \( N > L - n \), and store the data \( \{u_f(t_i(t)),\,Y_f(t_i(t))\}_{i=1}^N \). Since \(u_f(t_i(t)) = Y_f(t_i(t))\theta\) for all \(t\) and all \(i\), we have
+\[
+  \sum_{i=1}^N Y_f^\top(t_i(t))u_f(t_i(t)) = \left( \sum_{i=1}^N Y_f^\top(t_i(t)) Y_f(t_i(t)) \right) \theta.
+\]
+Defining
+\[
+  \mathcal{U}(t) \coloneqq \sum_{i=1}^N Y_f^\top(t_i(t)) u_f(t_i(t)), \qquad \mathcal{Y}(t) \coloneqq \sum_{i=1}^N Y_f^\top(t_i(t)) Y_f(t_i(t)),
+\]
+we get \(\mathcal{U} = \mathcal{Y}\theta\). The update law and the control design remains identical to MRE/FCL, with the same conclusion as before under the following excitation conditions.
+
+\begin{definition}[Discrete interval excitation]
+  A trajectory \(z(\cdot)\) and the regressor \(\mathcal{Y}\) satisfy the \textbf{discrete interval excitation (d-IE)} condition if there exist \( \underline{y} > 0 \) and \( T > t_0 \), and time instants \( t_1(t), \ldots, t_N(t) \in [t_0, T] \) such that for all \( t \geq t_0+T \), \(\lambda_{\min}\left\{ \mathcal{Y}(t) \right\} \geq \underline{y}.\)
+\end{definition}
+
+\begin{definition}[Discrete uniform interval excitation]
+The closed-loop system and the regressor \(\mathcal{Y}\) satisfy the \textbf{discrete uniform interval excitation (du-IE)} condition if there exist \( \underline{y} > 0 \) and \( T > t_0 \) such that for all initial conditions \((t_0, z_0)\), there exist \( t_1(t), \ldots, t_N(t) \in [t_0, T] \) such that for all \( t \geq t_0+T \), the resulting solutions of the closed loop system satisfy \(\lambda_{\min}\left\{ \mathcal{Y}(t) \right\} \geq \underline{y}.\)
+\end{definition}
+
+\begin{tcolorbox}[imp]
+  Note that u-PE, u-IE, and du-IE are all properties of the closed loop system as a whole, whereas PE, IE, and d-IE are properties of a specific trajectory of the closed loop system.
+\end{tcolorbox}
+
+The next question is \textbf{how to select the data.} We need a data-selection scheme that satisfies two objectives. One is to maintain alertness and the other is to maintain piecewise continuity of the closed loop in \(t\) by making sure that \(\mathcal{Y}\) does not jump infinitely often in a finite amount of time (avoid zeno behavior). 
+
+See Algorithm \ref{alg:cl_data_selection} for one possible solution. In Algorithm \ref{alg:cl_data_selection} we are assuming that the second objective to avoid Zeno behavior is automatically met due to a sampling rate. We get new data every \(t_s\) seconds, so no two jumps of \(\mathcal{Y}\) can occur within \(t_s\) seconds of each other.
+
+The first objective is achieved by the following logic. If the eigenvalue target \(\underline{y}\) is already met, then we favor new data by searching from the oldest to the newest data point for a datum that can be replaced by the new datum while still meeting the eigenvalue target. If the eigenvalue target is not met, then we search for the oldest datum that can be replaced by the new datum while improving the minimum eigenvalue by at least a factor of \(\delta\).
+
+\begin{algorithm}[ht]
+\caption{Concurrent Learning Data Selection}
+\label{alg:cl_data_selection}
+\begin{algorithmic}[1]
+\Require Number of data points \( N \), target \( \underline{y} > 0 \), improvement threshold \( \delta \geq 1 \)
+\State Store the first \( N \) data: \( \{u_{fi}, Y_{fi}\}_{i=1}^N \)
+\For{each new datum \( (u_f(t), Y_f(t)) \)}
+    \State \( \mathcal{Y} \gets \sum_i Y_{fi}^\top Y_{fi} \) \Comment{Current memory-regressor}
+    \If{\( \lambda_{\min}\{\mathcal{Y}\} \geq \underline{y} \)} \Comment{Favor new data if eigenvalue target is already met}
+        \For{\( j = 1 \) to \( N \)} \Comment{Search from oldest to newest}
+            \State \( \mathcal{Y}_j \gets \sum_{i \neq j} Y_{fi}^\top Y_{fi} + Y_f^\top(t) Y_f(t) \)
+            \If{\( \lambda_{\min}\{\mathcal{Y}_j\} \geq \underline{y} \)}
+                \For{\( k = j \) to \(N-1\)} \Comment{Shift data to make room for new datum}
+                    \State \( Y_{fk} \gets Y_{f(k+1)} \), \( u_{fk} \gets u_{f(k+1)} \)
+                \EndFor
+                \State \( Y_{fN} \gets Y_f(t) \), \( u_{fN} \gets u_f(t) \)
+                \State \textbf{break}
+            \EndIf
+        \EndFor
+    \Else \Comment{If the target is not met, then maximize minimum eigenvalue}
+        \For{\( j = 1 \) to \( N \)}
+            \State \( \mathcal{Y}_j \gets \sum_{i \neq j} Y_{fi}^\top Y_{fi} + Y_f^\top(t) Y_f(t) \)
+            \If{\( \lambda_{\min}\{\mathcal{Y}_j\} > \delta \cdot \lambda_{\min}\{\mathcal{Y}\} \)}
+                \For{\( k = j \) to \(N-1\)} \Comment{Shift data to make room for new datum}
+                    \State \( Y_{fk} \gets Y_{f(k+1)} \), \( u_{fk} \gets u_{f(k+1)} \)
+                \EndFor
+                \State \( Y_{fN} \gets Y_f(t) \), \( u_{fN} \gets u_f(t) \)
+                \State \textbf{break}
+            \EndIf
+        \EndFor
+    \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+If \( \delta = 1 \) and the discrete uniform interval excitation condition is met and \( \underline{y} \) is small enough, then this algorithm is guaranteed to find the appropriate \( t_1, \ldots, t_N \). In practice, \( \delta \) gives flexibility.
+
+\paragraph{Advantage: Alertness!} The integrators in filtered CL store everything and delete nothing. So, even if the parameters change, the estimates do not. The ``favor new data'' part of CL will delete old data and store new data as long as the \( \underline{y} \) condition is met. Not perfect, but better. Needs careful (read finicky and not easy!) tuning of \( N \), \( \underline{y} \), and \( \delta \). Can be improved by selecting the oldest possible datum to replace when checking the \( \underline{y} \) condition.
+
+\paragraph{Disadvantage compared to FCL:} Harder to implement, needs to store data points, needs to compute eigenvalues online. There is a way to modify MRE/FCL to achieve alertness using a variable forgetting factor, which we explore next.
+
+\subsection{MRE with a variable forgetting factor}
+Since \( u_f = Y_f \theta \), consider the following ODEs:
+\begin{align}
+  \dot{\mathcal{U}} &= -\beta(t) \mathcal{U} + Y_f^\top(t) u_f(t), \quad \mathcal{U}(t_0) = 0, \\
+  \dot{\mathcal{Y}} &= -\beta(t) \mathcal{Y} + Y_f^\top(t) Y_f(t), \quad \mathcal{Y}(t_0) = 0,
+\end{align}
+where \( \beta(t) \geq 0 \) is a time-varying forgetting factor. Note that
+\[
+  \frac{\diff}{\diff t}[\mathcal{Y}\theta] = -\beta(t) \mathcal{Y}\theta + Y_f^\top(t) Y_f(t) \theta = -\beta(t) \mathcal{Y}\theta + Y_f^\top(t) u_f(t), \quad [\mathcal{Y}\theta](t_0) = 0.
+\]
+Since \( \mathcal{U} \) and \( \mathcal{Y}\theta \) satisfy the same ODE with the same initial condition, we have
+\[
+  \mathcal{U}(t) = \mathcal{Y}(t)\theta, \forall t\geq t_0
+\]
+
+To achieve alertness, we select thresholds \( \underline{y}_1, \underline{y}_2 > 0 \) with \( \underline{y}_1 < \underline{y}_2 \), and a maximum forgetting factor \( \beta_{\max} > 0 \). We then define \( \beta \) as a function of \( \lambda_{\min}\{\mathcal{Y}\} \):
+\begin{equation*}
+  \beta(t) = \frac{\beta_{\max}}{2} \left( \min\left( 1, \max\left( -1, \frac{\lambda_{\max}\{\mathcal{Y}(t)\} - \frac{\overline{y}_1 + \overline{y}_2}{2}}{\frac{\overline{y}_2 - \overline{y}_1}{2}} \right) \right) + 1 \right).
+\end{equation*}
+This function smoothly transitions \( \beta \) from \( 0 \) when \( \lambda_{\min}\{\mathcal{Y}\} \leq \underline{y}_1 \) to \( \beta_{\max} \) when \( \lambda_{\min}\{\mathcal{Y}\} \geq \underline{y}_2 \), as illustrated in Figure~\ref{fig:variable_forgetting_factor}.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    % Axes
+    \draw[->] (-0.3,0) -- (5.5,0) node[right] {\(\lambda_{\min}\{\mathcal{Y}\}\)};
+    \draw[->] (0,-0.3) -- (0,3) node[above] {\(\beta\)};
+    
+    % Parameters
+    \def\yone{1.5}
+    \def\ytwo{3.5}
+    \def\amax{2.2}
+    
+    % Piecewise function
+    % Flat at 0 from origin to y1
+    \draw[red, line width=2pt] (0,0) -- (\yone,0);
+    % Linear ramp from y1 to y2
+    \draw[red, line width=2pt] (\yone,0) -- (\ytwo,\amax);
+    % Flat at alpha_max from y2 onwards
+    \draw[red, line width=2pt] (\ytwo,\amax) -- (5.2,\amax);
+    
+    % Dashed lines for thresholds
+    \draw[dashed, gray] (\yone,0) -- (\yone,0.15);
+    \draw[dashed, gray] (\ytwo,0) -- (\ytwo,\amax);
+    \draw[dashed, gray] (0,\amax) -- (\ytwo,\amax);
+    
+    % Labels on axes
+    \node[below] at (\yone,0) {\(\underline{y}_1\)};
+    \node[below] at (\ytwo,0) {\(\underline{y}_2\)};
+    \node[left] at (0,\amax) {\(\beta_{\max}\)};
+    
+    % Tick at origin
+    \node[below left] at (0,0) {\(0\)};
+  \end{tikzpicture}
+  \caption{Variable forgetting factor \(\beta\) as a function of \(\lambda_{\min}\{\mathcal{Y}\}\).}
+  \label{fig:variable_forgetting_factor}
+\end{figure}
+
+\paragraph{Question:} The forgetting factor is set to zero if \( \lambda_{\min}\{\mathcal{Y}(t)\} \leq \underline{y}_1 \). Does \( \mathcal{Y} \) remain bounded?
+
+\paragraph{Answer:} NO! see the counterexample below.
+\begin{tcolorbox}[note]
+  Let \(Y_f(t) = \begin{bmatrix} 1 + \sin(t)e^{-t} & 1 + \cos(3t)e^{-t} \end{bmatrix}\). Verify on your own (theoretically or by running a MATLAB script) that this regressor satisfies the interval excitation condition with, for example, \(T = 1s\) and \(\underline{y} = 0.15\). We select the variable forgetting factor using the equation \(\beta(\mathcal{Y}) = \frac{\beta_{\max}}{2} \left( \min\left( 1, \max\left( -1, \frac{\lambda_{\min}\{\mathcal{Y}\} - \frac{\underline{y}_1 + \underline{y}_2}{2}}{\frac{\underline{y}_2 - \underline{y}_1}{2}} \right) \right) + 1 \right)\), with \(\beta_{\max} = 10\), \(\underline{y}_1 = 0.05\), and \(\underline{y}_2 = 0.2\). We then compute \(\mathcal{Y}\) by solving \(\dot{\mathcal{Y}} = -\beta(\mathcal{Y}) \mathcal{Y} + Y_f^{\top}Y_f, \qquad \mathcal{Y}(0) = 0\). 
+  
+  This example shows that even when \(\underline{y}_1 < \underline{y}\), \(Y_f\) satisfies IE, and \(Y_f\in\mathcal{L}_{\infty}\), \(\mathcal{Y}\) may grow unbounded. 
+  
+  This issue may be mitigated by using a projection operator to keep \(\mathcal{Y}\) bounded, or by setting the forgetting factor to \(\beta_{\max}\) whenever the norm of \(\mathcal{Y}\) exceeds a certain threshold. As of now, it is an open question whether this issue can be resolved while still guaranteeing alertness and parameter convergence under weak excitation conditions.
+\end{tcolorbox}
+
+The analysis for stability and parameter convergence is similar to that of filtered concurrent learning, with the same excitation condition.
+\paragraph{Pros:} Alertness and easier to implement than concurrent learning.
+\paragraph{Cons:} Have to carefully (try it, you will see why this is a con!) tune \( \underline{y}_1 \), \( \underline{y}_2 \), and \( \beta_{\max} \). Also, the variable forgetting factor can lead to unbounded \(\mathcal{Y}\) even when the regressor is bounded and satisfies the interval excitation condition, which can lead to unbounded adaptation gains, causing numerical issues.
+
+See \href{https://doi.org/10.1002/rnc.4541}{https://doi.org/10.1002/rnc.4541} for more details and \href{https://doi.org/10.1109/LCSYS.2024.3364588}{https://doi.org/10.1109/LCSYS.2024.3364588} for a summary of memory-based adaptive control methods.
+
+\begin{exercise}
+  Prove that the concurrent learning adaptive controller and the variable forgetting factor adaptive controller, applied to fully actuated Euler-Lagrange systems, have the following properties:
+  \begin{enumerate}
+  \item \(z,e,r,\tilde{\theta} \in \mathcal{L}_\infty\)
+  \item \(e,r \to 0\) as \(t \to \infty\)
+  \item \(z=0\) is a uniformly globally stable equilibrium point of the closed loop system
+  \item \(Y_f \tilde{\theta}, Y\tilde{\theta} \to 0\) as \(t \to \infty\) (this conclusion uses Barb\u{a}lat's lemma, which requires uniform continuity of \(Y_f \tilde{\theta}\) and \(Y \tilde{\theta}\) as functions of time, which requires additional regularity conditions on \(Y\) and \(q_d\) as we have seen before). As a result, if either \(Y_f\) or \(Y\) are PE along a specific trajectory starting from a specific initial condition, then along that trajectory, we have \(\tilde{\theta} \to 0\) as \(t \to \infty\).
+  \item If either \(Y_f\) or \(Y\) are u-PE, then \(z=0\) is a uniformly globally asymptotically stable equilibrium point of the closed loop system.
+  \item if a trajectory of the closed loop system satisfies the interval excitation condition, then along that trajectory, we have \(\tilde{\theta} \to 0\) as \(t \to \infty\).
+  \item if the closed loop system satisfies the u-IE condition, then \(z=0\) is a uniformly globally exponentially stable equilibrium point of the closed loop system.
+\end{enumerate}
+\end{exercise}
+
+To prove property 6 for concurrent learning, you may need the following generalized version of a Barb\u{a}lat-like lemma.
+\begin{tcolorbox}[imp]
+\begin{lemma}[Barbalat-type lemma with dwell time and jumps]
+    If $f:[0,\infty)\to\mathbb{R}$ is right-continuous, $\{t_k\}_{k\in\mathbb{N}}$ is a strictly increasing sequence of jump times with minimum dwell time \(t_{k+1}-t_k \ge \tau>0\) for all \(k\), \(f\) is absolutely continuous on each interval \((t_k,t_{k+1})\), wherever \(\dot{f}\) exists, it is bounded by some constant $M\ge 0$, and if \(\lim_{T\to\infty} \int_0^T |f(t)|\,\mathrm{d}t\) exists and is finite, then \( \lim_{t\to\infty} f(t)=0.\)
+\end{lemma}
+\begin{proof}
+Assume, for contradiction, that $f(t)\not\to 0$. Then there exist $\varepsilon>0$ and a sequence $s_n\to\infty$ such that
+\[
+|f(s_n)|\ge \varepsilon \quad \text{for all }n.
+\]
+Fix such an $\varepsilon$ and define
+\[
+\delta :=
+\begin{cases}
+\varepsilon/(2M), & M>0,\\
+1, & M=0,
+\end{cases}
+\qquad
+\ell := \min\{\delta,\tau\}.
+\]
+For each $n$, let $k(n)$ be such that $s_n\in [t_{k(n)},t_{k(n)+1})$. Consider the flow interval
+\[
+I_n := (t_{k(n)},t_{k(n)+1}),
+\]
+on which $f$ is absolutely continuous and $|f'|\le M$ a.e. Hence for any $t\in I_n$,
+\[
+|f(t)-f(s_n)|
+\le \int_{s_n}^{t} |f'(\xi)|\,d\xi
+\le M|t-s_n|.
+\]
+If $M>0$ and $|t-s_n|\le \delta$, this yields
+\[
+|f(t)| \ge |f(s_n)| - |f(t)-f(s_n)|
+\ge \varepsilon - M\delta
+= \varepsilon/2.
+\]
+(If $M=0$, then $f$ is a.e. constant on each $I_n$, so the same conclusion holds with any $\delta>0$.)
+
+Now define the measurable set
+\[
+E_n := I_n \cap (s_n-\delta,\; s_n+\delta).
+\]
+Let $a:=s_n - t_{k(n)}\ge 0$ and $b:=t_{k(n)+1}-s_n>0$, so that $a+b = t_{k(n)+1}-t_{k(n)}\ge\tau$. Then $\mu(E_n) = \min(a,\delta)+\min(b,\delta)\ge \min(a+b,\,\delta)\ge \min(\tau,\delta)=\ell$, i.e.,
+\[
+\mu(E_n) \ge \ell,
+\]
+where $\mu(\cdot)$ denotes Lebesgue measure. On $E_n$ we have $|t-s_n|<\delta$, hence $|f(t)|\ge \varepsilon/2$ for all $t\in E_n$. Therefore,
+\[
+\int_{E_n} |f(t)|\,dt \ge \frac{\varepsilon}{2}\,\mu(E_n)
+\ge \frac{\varepsilon}{2}\,\ell
+=: c>0.
+\]
+
+Next, extract a subsequence $\{s_{n_j}\}_{j\in\mathbb{N}}$ as follows: set $n_1:=1$ and, given $n_j$, let $n_{j+1}$ be the smallest index $m>n_j$ such that $s_m > s_{n_j}+2\delta$. Such an index always exists because $s_n\to\infty$. By construction, $s_{n_{j+1}}-s_{n_j}>2\delta$ for every $j$, and $|f(s_{n_j})|\ge\varepsilon$ since every term of the original sequence satisfies this bound. Let $E_j':=E_{n_j}$. Because $E_j'\subset(s_{n_j}-\delta,\,s_{n_j}+\delta)$ and the intervals $(s_{n_j}-\delta,\,s_{n_j}+\delta)$ are pairwise disjoint, the sets $E_j'$ are pairwise disjoint. Hence
+\[
+\int_0^\infty |f(t)|\,dt
+\ge \sum_{j=1}^\infty \int_{E_j'} |f(t)|\,dt
+\ge \sum_{j=1}^\infty c
+= \infty,
+\]
+contradicting the assumption that $f\in L^1([0,\infty))$. Therefore $f(t)\to 0$ as $t\to\infty$.
+\end{proof}
+\end{tcolorbox}
+
+\begin{exercise}
+  Can you combine CL or MRE/FCL with DCAL to get parameter convergence under conditions imposed on the desired trajectory instead of the actual trajectory?
+\end{exercise}
+
+\section{Dynamic Regressor Extension and Mixing (DREM)}
+\paragraph{Problem:} \( \Gamma \) is huge, too many parameters to tune, all coupled.
+
+\paragraph{Regressor mixing:} While \( \left\lVert \tilde{\theta} \right\rVert \to 0 \), individual \( \tilde{\theta}_j \) may increase. Starting from the linear regression equation \( \mathcal{U} = \mathcal{Y}\theta \), we can decouple the parameters by premultiplying by the adjugate matrix:
+\[
+  \operatorname{adj}(\mathcal{Y}) \mathcal{U} = \operatorname{adj}(\mathcal{Y}) \mathcal{Y} \theta \quad \Rightarrow \quad \operatorname{adj}(\mathcal{Y}) \mathcal{U} = \Delta_{\mathcal{Y}} \theta,
+\]
+where \( \Delta_{\mathcal{Y}} = \det(\mathcal{Y}) \) is a \textbf{scalar}. 
+
+For prediction-error-only learning, the DREM update law is
+\[\dot{\hat{\theta}} = \Gamma \Delta_{Y_f^\top Y_f}\left(\text{adj}(Y_f^\top Y_f)u_f - \Delta_{Y_f^\top Y_f} \hat{\theta}\right)\]
+The error dynamics become
+\[
+  \dot{\tilde{\theta}} = -\Gamma \Delta_{Y_f^\top Y_f}^2 \tilde{\theta}.
+\]
+
+For memory-only learning, the DREM update law is
+\[
+  \dot{\hat{\theta}} = \Gamma \Delta_{\mathcal{Y}}\left( \operatorname{adj}(\mathcal{Y}) \mathcal{U} - \Delta_{\mathcal{Y}} \hat{\theta} \right).
+\]
+The error dynamics become
+\[
+  \dot{\tilde{\theta}} = -\Gamma \Delta_{\mathcal{Y}}^2 \tilde{\theta}.
+\] 
+
+For the Euler-Lagrange system, a composite DREM update law with memory takes the form
+\[
+  \dot{\hat{\theta}} = \Gamma Y^\top r + k_{\varepsilon} \Gamma \Delta_{Y_f^\top Y_f}\left(\text{adj}(Y_f^\top Y_f)u_f - \Delta_{Y_f^\top Y_f} \hat{\theta}\right) + k_m \Gamma \Delta_{\mathcal{Y}}\left( \operatorname{adj}(\mathcal{Y}) \mathcal{U} - \Delta_{\mathcal{Y}} \hat{\theta} \right).
+\]  
+The error dynamics become
+\[
+  \dot{\tilde{\theta}} = -\Gamma Y^\top r - k_{\varepsilon} \Gamma \Delta_{Y_f^\top Y_f}^2 \tilde{\theta} - k_m \Gamma \Delta_{\mathcal{Y}}^2 \tilde{\theta}.
+\]
+Under the u-IE condition, we can show that \( \Delta(t)^2 > \underline{\Delta} > 0 \) for all \( t \geq t_0+T \) and all initial conditions \( (t_0, z_0) \). The Lie derivative of the candidate Lyapunov function then becomes
+\[
+  L_{f,t}V(t,z) = \begin{cases}
+    -e^\top \alpha e - r^\top K r & t \geq t_0, \\
+    -e^\top \alpha e - r^\top K r - \underline{\Delta} \left\lVert \tilde{\theta} \right\rVert^2 & t \geq t_0 + T,
+  \end{cases}
+\]
+which leads to the same UGES conclusion as before.
+
+In fact, we can also guarantee parameter convergence under the weaker condition that the determninant is \emph{not square integrable}. See \href{https://ieeexplore.ieee.org/abstract/document/9121700}{https://ieeexplore.ieee.org/abstract/document/9121700} and related references for details.

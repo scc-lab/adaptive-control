@@ -1,0 +1,341 @@
+\chapter{Iterative learning control}
+\begin{itemize}
+    \item So far, we discussed structured uncertainty of the form $Y(x)\theta$.
+    \item Rest of the semester: unstructured uncertainty / model-free methods.
+    \item Only use where needed. If you have a model, use it!
+\end{itemize}
+
+\section{Iterative Learning Control}
+In a periodic system, use experience from the previous period to apply corrections in the current period.
+
+Iterative learning control was developed circa 1990, still very popular in manufacturing / packaging.
+
+Consider an error system of the form
+\[
+\dot{e} = f(t,e) + B(t,e)\bigl(\omega(t) - \hat{\omega}(t)\bigr) \eqqcolon g(t,e).
+\]
+where we place the usual assumptions on $f:\mathbb{R}_\geq 0 \times \mathbb{R}^n \to \mathbb{R}^n$ and $B:\mathbb{R}_\geq 0 \times \mathbb{R}^n \to \mathbb{R}^{n \times m}$ to ensure existence and uniqueness of solutions. In the dynamics above, \(e\in\mathbb{R}^n\) denotes an error variable that we want to drive to zero, \(\omega\in\mathbb{R}^m\) is a bounded, periodic signal with period \(T\) that we cannot measure, and \(\hat{\omega}\in\mathbb{R}^m\) is a correction term that we will design to drive \(e\) to zero.
+
+We also assume the following (these will make more sense when we apply this to Euler--Lagrange systems later):
+\begin{enumerate}
+    \item $\exists\; V \in \mathcal{C}^1(\mathbb{R}_{\geq 0} \times \mathbb{R}^n,\, \mathbb{R})$
+    s.t.
+    \[
+    \frac{\partial V}{\partial t}(t,e) + \frac{\partial V}{\partial e}(t,e)g(t,e)
+    \leq -e^{\top} Q(t) e + e^{\top} R(t)\bigl(\omega(t) - \hat{\omega}(t)\bigr)
+    \]
+    for some $Q = Q^{\top} > 0$ and $R$ of appropriate dimensions. The matrices \(Q\) and \(R\) can be time-varying, in which case, \(Q\) needs to be PD, uniformly in \(t\), i.e., \(\exists \underline{q} > 0 \) s.t. \(Q(t) \geq \underline{q} I\) for all \(t\).  
+    \item \(\exists \overline{\alpha}_V, \underline{\alpha}_V \in \mathcal{K}_\infty\) s.t. $\underline{\alpha}_V(\|e\|) \leq V(t,e) \leq \overline{\alpha}_V(\|e\|)$.
+
+    \item The unknown term \(\omega\) is periodic: $\exists\; T$ s.t. $\forall\; t \geq T$, $\quad \omega(t) = \omega(t-T)$
+
+    \item The unknown term \(\omega\) is bounded: for all \(i=1,\ldots,m\), $\exists\; \beta_i \geq 0$ s.t. $\forall\; t \geq 0$,
+    $\quad |\omega_i(t)| \leq \beta_i$
+\end{enumerate}
+The objective is to design $\hat{\omega}$ such that $\displaystyle\lim_{t\to\infty} e(t) = 0$.
+
+\subsection{A first attempt to solve the problem}
+
+We start with the candidate Lyapunov function
+\[
+W(t,e) = V(t,e) \int_{t-T}^{t} \tilde{\omega}^{\top}(\sigma)\tilde{\omega}(\sigma)\,d\sigma
+\]
+
+We design the correction term as
+\[
+\hat{\omega}(t) = \hat{\omega}(t-T) + \kappa R^{\top} e(t)
+\implies
+\tilde{\omega}(t) = \omega(t) - \hat{\omega}(t-T) - \kappa R^{\top} e(t)
+= \tilde{\omega}(t-T) - \kappa R^{\top}(t) e(t)
+\]
+where \(\kappa > 0\) is a design parameter. Note that this design is causal since \(\hat{\omega}(t)\) depends on \(\hat{\omega}(t-T)\) and \(e(t)\), both of which are available at time \(t\).
+
+The Lie derivative of this candidate Lyapunov function along the trajectories of the system is given by
+\begin{align*}
+    L_{g,t}W(t,e) &= \frac{\partial V}{\partial t}(t,e) + \frac{\partial V}{\partial e}(t,e)g(t,e) + \frac{d}{dt}\frac{1}{2\kappa}
+    \int_{t-T}^{t}\tilde{\omega}^{\top}(\sigma)\tilde{\omega}(\sigma)\,d\sigma\\
+    &= -e^{\top} Q(t) e + e^{\top} R(t)\tilde{\omega}(t)
+    + \frac{1}{2\kappa}\tilde{\omega}^{\top}(t)\tilde{\omega}(t)
+    - \frac{1}{2\kappa}\tilde{\omega}^{\top}(t-T)\tilde{\omega}(t-T)
+\end{align*}
+
+With this design, the Lie derivative becomes
+\begin{align*}
+L_{g,t}W(t,e) &= -e^{\top} Q(t) e + e^{\top} R(t)\tilde{\omega}(t)
++ \frac{1}{2\kappa}\tilde{\omega}^{\top}(t)\tilde{\omega}(t)
+- \frac{1}{2\kappa}\bigl(\tilde{\omega}(t) + \kappa R^{\top}(t) e(t)\bigr)^{\top}
+\bigl(\tilde{\omega}(t) + \kappa R^{\top}(t) e(t)\bigr) \\
+&= -e^{\top} Q(t) e + e^{\top} R(t)\tilde{\omega}(t)
++ \frac{1}{2\kappa}\tilde{\omega}^{\top}(t)\tilde{\omega}(t)
+- \frac{1}{2\kappa}\tilde{\omega}^{\top}(t)\tilde{\omega}(t)
+- e^{\top} R(t) \tilde{\omega}(t)
+- \frac{\kappa}{2}e^{\top} R(t) R^{\top}(t) e \\
+&= -e^{\top} Q(t) e - \frac{\kappa}{2}e^{\top} R(t) R^{\top}(t) e
+\end{align*}
+
+From this bound, we can conclude that \(\lim_{t\to\infty} e(t) = 0\) using, for example, Barb\u{a}lat's lemma, but we cannot show that \(\hat{\omega}\) remains bounded.
+
+\subsection{Saturation to bound the compensation term}
+To fix this issue, we can saturate the compensation term to ensure that $\hat{\omega}$ is bounded. In particular, we can design $\hat{\omega}$ as follows:
+\[
+\hat{\omega}(t) = \mathrm{Sat}_\beta\!\bigl(\hat{\omega}(t-T)\bigr) + \kappa R^{\top} e(t),
+\qquad \]
+where
+\[
+\mathrm{Sat}_\beta(s) =
+\begin{bmatrix} \mathrm{Sat}_{\beta_1}(s_1) \\ \vdots \\ \mathrm{Sat}_{\beta_m}(s_m)
+\end{bmatrix},
+\qquad
+\mathrm{Sat}_{\beta_i}(s_i) =
+\begin{cases}
+s_i & \text{if } |s_i| \leq \beta_i \\
+\mathrm{sgn}(s_i)\,\beta_i & \text{otherwise}
+\end{cases}
+\]
+Note that due to the saturation, if \(e \in \mathcal{L}_\infty \) then \(\hat{\omega} \in \mathcal{L}_\infty\).
+
+To analyze the closed-loop system with this design, we need the following lemma.
+\begin{lemma} \label{lem:sat_lemma}
+$(\omega - \hat{\omega})^{\top}(\omega - \hat{\omega}) \geq
+(\omega_\beta - \hat{\omega}_\beta)^{\top}(\omega_\beta - \hat{\omega}_\beta)$ if $|\omega| \preccurlyeq \beta$ and $\hat{\omega} \in \mathbb{R}^m$, where $\preccurlyeq$ denotes elementwise inequality and $\omega_\beta = \mathrm{Sat}_\beta(\omega)$, $\hat{\omega}_\beta = \mathrm{Sat}_\beta(\hat{\omega})$.
+\end{lemma}
+
+\begin{exercise}
+Prove Lemma \ref{lem:sat_lemma}.
+\end{exercise}
+
+\noindent Note that
+\[
+\tilde{\omega} = \omega - \hat{\omega}_{\beta,T} - \kappa R^{\top} e
+= \omega_\beta - \hat{\omega}_{\beta,T} - \kappa R^{\top} e
+= \omega_{\beta,T} - \hat{\omega}_{\beta,T} - \kappa R^{\top} e
+= \tilde{\omega}_{\beta,T} - \kappa R^{\top} e \tag{$*$}
+\]
+where $\omega_\beta(t) = \mathrm{Sat}_\beta(\omega(t))$, $\hat{\omega}_{\beta,T}(t) = \mathrm{Sat}_\beta(\hat{\omega}(t-T))$, and $\tilde{\omega}_{\beta,T}(t) = \omega_\beta(t) - \hat{\omega}_{\beta,T}(t)$.
+
+Using a similar candidate Lyapunov function as before, we have
+\[
+W(t,e) = V(t,e)
++ \frac{1}{2\kappa}\int_{t-T}^{t}\tilde{\omega}_\beta^{\top}(\sigma)\tilde{\omega}_\beta(\sigma)\,d\sigma,
+\]
+we get the Lie derivative
+\[
+L_{g,t}W(t,e) = -e^{\top} Q(t) e + e^{\top} R(t)\tilde{\omega}(t)
++ \frac{1}{2\kappa}\tilde{\omega}_\beta^{\top}(t)\tilde{\omega}_\beta(t)
+- \frac{1}{2\kappa}\tilde{\omega}_{\beta,T}^{\top}(t)\tilde{\omega}_{\beta,T}(t)
+\]
+
+\noindent Using $(*)$:
+\begin{align*}
+L_{g,t}W(t,e)
+&= -e^{\top} Q(t) e + e^{\top} R(t)\tilde{\omega}(t)
++ \frac{1}{2\kappa}\tilde{\omega}_\beta^{\top}(t)\tilde{\omega}_\beta(t)
+- \frac{1}{2\kappa}\tilde{\omega}_{\beta,T}^{\top}(t)\tilde{\omega}_{\beta,T}(t) \\
+&= -e^{\top} Q(t) e + e^{\top} R(t)\tilde{\omega}(t)
++ \frac{1}{2\kappa}\tilde{\omega}_\beta^{\top}(t)\tilde{\omega}_\beta(t)
+- \frac{1}{2\kappa}\tilde{\omega}^{\top}(t)\tilde{\omega}(t)
+- e^{\top} R(t)\tilde{\omega}(t)
+- \frac{\kappa}{2}e^{\top} R(t) R^{\top}(t) e \\
+&= -e^{\top}\!\left(Q(t) + \frac{\kappa}{2} R(t) R^{\top}(t)\right)e
++ \frac{1}{2\kappa}\left(\tilde{\omega}_\beta^{\top}(t)\tilde{\omega}_\beta(t)
+- \tilde{\omega}^{\top}(t)\tilde{\omega}(t)\right) \\
+&\leq -e^{\top}\!\left(Q(t) + \frac{\kappa}{2} R(t) R^{\top}(t)\right)e \leq -\underline{q}\|e\|^2,
+\end{align*}
+where \(\underline{q}\coloneqq \inf_{t \geq 0}\min\left\{\mathrm{eig}\left(Q(t) + \frac{\kappa}{2} R(t) R^{\top}(t)\right)\right\}\), and the last inequality follows from Lemma \ref{lem:sat_lemma}, since
+$\tilde{\omega}_\beta^{\top}(t)\tilde{\omega}_\beta(t) \leq \tilde{\omega}^{\top}(t)\tilde{\omega}(t)$ gives
+$\frac{1}{2\kappa}(\tilde{\omega}_\beta^{\top}(t)\tilde{\omega}_\beta(t) - \tilde{\omega}^{\top}(t)\tilde{\omega}(t))
+\leq 0$.
+
+The analysis from here on out needs to be done carefully. Note that given our definition of \(W\), we cannot come up with class \(\mathcal{K}\) functions \(\underline{\alpha}_W, \overline{\alpha}_W\) such that \(\underline{\alpha}_W(\|e\|) \leq W(t,e) \leq \overline{\alpha}_W(\|e\|)\), since \(W\) also depends on the integral of \(\tilde{\omega}_\beta^{\top}(\sigma)\tilde{\omega}_\beta(\sigma)\). Since all our Lyapunov theorems require such bounds, we cannot use any of them here.
+
+Instead, we use a Barbalat's lemma argument. First, we need to show that the solutions of the closed loop system exist for all time and are bounded. To that end, note that since the Lie derivative is negative semidefinite on \(\mathbb{R}^n\), we know that any sublevel set \(\Omega_\delta= \{(t,e) : W(t,e) \leq \delta>0\}\) of \(W\) is forward invariant. Since \(W\) is time-varying, we need to find a time-invariant compact set that contains \(\Omega_\delta(t)\) for all \(t\). If we have such a compact set, then we know that any trajectory that starts in \(\Omega_\delta(0)\) will remain in that compact set for all time, and as a result, will exist and be bounded for all time.
+
+We want a time-invariant compact set that contains $\Omega_\delta(t)$ for all $t$. To that end, note that we have an trivial lower bound on the candidate Lyapunov function \(W\), given by
+\[\underline{\alpha}_V(\|e\|) \leq W(t,e)\]
+
+So, whenever \(e\) is such that \(W(t,e) \leq \delta\), we know that \(\underline{\alpha}_V(\|e\|) \leq \delta\). In other words,
+\[\Omega_\delta(t,e)\subseteq \{e : \underline{\alpha}_V(\|e\|) \leq \delta\},\forall t \geq 0.\] 
+Since \(\underline{\alpha}_V \in \mathcal{K}_\infty\), the set \(\{e : \underline{\alpha}_V(\|e\|) \leq \delta\}\) is compact. As a result, any trajectory that starts in \(\Omega_\delta(0)\) will remain in this compact set for all time, and as a result, will exist and be bounded for all time.
+
+Fix one such trajectory \(t\mapsto e(t)\). Along this trajectory, we know that \(\hat{\omega} \in \mathcal{L}_\infty\). Furthermore, we have 
+\[
+  \int_{0}^{T} \underline{\lambda} \|e(t)\|^2 dt \leq \int_{0}^{T} L_{g,t}W(t,e(t)) dt = W(T,e(T)) - W(0,e(0)) \leq W(0,e(0)),
+\]
+which, by the monotone convergence theorem, gives us \(\lim_{T\to\infty} \int_{0}^{T} \|e(t)\|^2 dt < \infty\). 
+
+Furthermore, we have \(\dot{e} = f(t,e) + B(t,e)(\omega(t) - \hat{\omega}(t))\). Since \(\hat{\omega} \in \mathcal{L}_\infty\), provided that the functions \(f\) and \(B\) are LLC in \(e\), \emph{uniformly in \(t\)}, \(t\mapsto f(t,0)\in \mathcal{L}_\infty\), and \(t\mapsto B(t,0)\in \mathcal{L}_\infty\), we can show that \(\dot{e}\) is bounded. With \(\|e\|^2\) integrable and \(\dot{e}\) bounded, we can apply Barbalat's lemma to conclude that \(\displaystyle\lim_{t\to\infty} e(t) = 0\). 
+
+\section{Application to Euler-Lagrange Systems}
+
+In this section, we instantiate the abstract repetitive-learning setup from the previous section on a mechanical system. The key idea is to isolate a periodic term that plays the role of the unknown signal \(\omega\), then inject an adaptive/repetitive correction term to cancel its effect in the filtered error dynamics.
+
+Consider an Euler--Lagrange system of the form
+\[
+M(q)\ddot{q} + V_m(q,\dot{q})\dot{q} + G(q,\dot{q})  = \tau
+\]
+where \(q \in \mathbb{R}^n\) is the configuration variable, \(M(q)\) is the inertia matrix, \(V_m(q,\dot{q})\) is the Coriolis matrix, \(G(q,\dot{q})\) is the friction/gravity vector, and \(\tau\) is the control input. We assume that \(M(q)\) is uniformly positive definite on \(\mathbb{R}^n\). All functions are assumed to be locally Lipschitz in their arguments. We also assume bounds of the form
+\[\|V_m(q,\dot{q})\| \leq c_1\|\dot{q}\|,\qquad \|G(q,\dot{q})\| \leq c_2 + c_3\|\dot{q}\|.\]
+
+To achieve tracking of a desired trajectory \(q_d \in \mathcal{C}^3([0,\infty),\mathbb{R}^n)\), we define the tracking error and filtered tracking error as follows:
+\[
+  e = q_d - q\qquad
+  r = \dot{e} + \alpha e 
+\]
+The dynamics of the filtered tracking error \(r\) are given by
+\begin{align*}
+    M(q)\dot{r} &= M(q)\ddot{e} + M(q)\alpha\dot{e}\\
+    &= M(q)[\ddot{q}_d + \alpha\dot{e}] + V_m(q,\dot{q})\dot{q} + G(q,\dot{q})
+    - \tau \;\pm\; V_m(q,\dot{q})\,r\\
+    &= -V_m r - \tau + M[\ddot{q}_d + \alpha\dot{e}] + V_m[\dot{q}_d + \alpha e] + G
+\end{align*}
+
+We now separate the dynamics into a desired-trajectory-induced term and a residual term that depends on tracking errors. This decomposition will let us expose a periodic component explicitly.
+
+Let
+\[
+\omega = M(q_d)\ddot{q}_d + V_m(q_d,\dot{q}_d)\dot{q}_d + G(q_d,\dot{q}_d)
+\]
+and
+\[
+\chi = M(q)[\ddot{q}_d + \alpha\dot{e}] + V_m(q,\dot{q})[\dot{q}_d + \alpha e] + G(q,\dot{q})
+- \omega
+\]
+If $q_d$ is periodic, then $\omega$ is also periodic.
+$\exists\, T$ s.t. $\forall\, t \geq 0$, $\omega(t) = \omega(t-T)$. The term \(\chi\) captures the residual dynamics that depend on the tracking errors. 
+
+\begin{exercise}
+    Show that we can bound \(\chi\) as follows:
+\[
+    \|\chi\| \leq \rho(\|z\|)\|z\|
+\]
+where \(z = \begin{bmatrix} e \\ r \end{bmatrix}\) and \(\rho : \mathbb{R}_{\geq 0} \to \mathbb{R}_{\geq 0}\) is a nondecreasing function that captures the growth of the residual dynamics with respect to the tracking errors.
+\end{exercise}
+
+The dynamics of the filtered tracking error can now be written as
+\[
+M\dot{r} = -V_m r + \chi + \omega - \tau
+\]
+
+We design 
+\[
+\tau = k_r r + k_n \rho^2(\|z\|)r + e + \hat{\omega}
+\]
+to get the closed-loop dynamics
+\[
+\dot{z} = \begin{bmatrix} \dot{e} \\ \dot{r} \end{bmatrix} = \begin{bmatrix} r - \alpha e \\ M^{-1}(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi + \omega - \hat{\omega}) \end{bmatrix}
+\]
+which we can write in the abstract form \(\dot{z} = f(t,z) + B(t,z)(\omega - \hat{\omega})\) as in the previous section, with
+\[
+f(t,z) = \begin{bmatrix} r - \alpha e \\ M^{-1}(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi) \end{bmatrix},\qquad
+B(t,z) = \begin{bmatrix} 0_{n\times n} \\ M^{-1}(q) \end{bmatrix}
+\]
+This development places the Euler--Lagrange model in the same framework as the previous section: \(\omega\) is bounded and periodic but unknown, and we design a repetitive compensation signal to reject it.
+
+The design for this case is same as before,
+\[
+  \hat{\omega}\coloneqq \hat{\omega}_{\beta,T} + \kappa R^\top z
+\]
+where we select \(R^\top = \begin{bmatrix} 0_{n\times n} & I_{n\times n} \end{bmatrix}\), i.e., 
+\[
+\hat{\omega} = \hat{\omega}_{\beta,T} + \kappa r
+\]
+We also have the error term 
+\[
+\tilde{\omega} = \tilde{\omega}_{\beta,T} - \kappa r
+\]
+
+This is exactly analogous to the scalar/vector derivation above: the term \(\kappa r\) introduces a useful quadratic damping term in \(r\), while the saturated delayed term keeps the repetitive estimate bounded.
+
+Using the fact that 
+\[
+  \omega - \hat{\omega} = \omega - \hat{\omega}_{\beta,T} + \kappa r = \omega_{\beta,T} - \hat{\omega}_{\beta,T} + \kappa r = \tilde{\omega}_{\beta,T} - \kappa r = \tilde{\omega},
+\]
+the closed-loop dynamics are given by
+\[
+  \dot{z} = \begin{bmatrix} r - \alpha e \\ M^{-1}(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi + \tilde{\omega}) \end{bmatrix} = g(t,z).
+\]
+
+Consider the candidate Lyapunov function
+\[
+  V(t,z) =
+  \frac{e^{\top} e}{2} + \frac{r^{\top} M(q(t))\,r}{2}
+  + \frac{1}{2\kappa}\int_{t-T}^{t}\tilde{\omega}_\beta^{\top}(\sigma)\tilde{\omega}_\beta(\sigma)\,d\sigma
+\]
+
+The Lyapunov function combines the standard Euler--Lagrange terms with the same moving-window integral used in the repetitive-learning proof. 
+
+The Lie derivative of this candidate Lyapunov function along the trajectories of the closed-loop system is given by
+\begin{align*}
+  L_{g,t}V(t,z)
+  &= e^{\top}r - e^{\top}\alpha e \\
+  &\quad + r^{\top}\!\bigl(-k_r r - k_n\rho^2(\|z\|)r - e - V_m r + \chi
+  + Y\tilde{\theta} + \tilde{\omega}\bigr)
+  + r^{\top}\frac{\dot{M}(q)}{2}r \\
+  &\quad + \frac{1}{2\kappa}\tilde{\omega}_\beta^{\top}\tilde{\omega}_\beta
+  - \frac{1}{2\kappa}\tilde{\omega}_{\beta,T}^{\top}\tilde{\omega}_{\beta,T}
+\end{align*}
+
+Using skew-symmetry of $(\dot{M} - 2V_m)$, we get
+\begin{align*}
+  &= -e^{\top}\alpha e - r^{\top} k_r r - k_n\rho^2(\|z\|)r^{\top} r + r^{\top}\chi + r^{\top}\tilde{\omega}
+  + \frac{1}{2\kappa}\tilde{\omega}_\beta^{\top}\tilde{\omega}_\beta
+  - \frac{1}{2\kappa}(\tilde{\omega} + \kappa r)^{\top}(\tilde{\omega} + \kappa r) \\
+  &= -e^{\top}\alpha e - r^{\top} k_r r - k_n\rho^2(\|z\|)\|r\|^2 + r^{\top}\chi
+  + \frac{1}{2\kappa}\tilde{\omega}_\beta^{\top}\tilde{\omega}_\beta
+  - \frac{1}{2\kappa}\tilde{\omega}^{\top}\tilde{\omega}
+  - \frac{\kappa}{2}r^{\top} r - \tilde{\omega}^{\top} r + r^{\top}\tilde{\omega} \\
+  &= -e^{\top}\alpha e - r^{\top} k_r r - k_n\rho^2(\|z\|)\|r\|^2 + r^{\top}\chi
+  + \frac{1}{2\kappa}\!\left(\tilde{\omega}_\beta^{\top}\tilde{\omega}_\beta
+  - \tilde{\omega}^{\top}\tilde{\omega}\right) - \frac{\kappa}{2}r^{\top} r
+\end{align*}
+
+Using Lemma \ref{lem:sat_lemma} ($\tilde{\omega}_\beta^{\top}\tilde{\omega}_\beta \leq \tilde{\omega}^{\top}\tilde{\omega}$) and the bound $\|r^{\top}\chi\| \leq \rho(\|z\|)\|z\|\|r\|$:
+
+\begin{align*}
+  \dot{V}
+  &\leq -e^{\top}\alpha e - r^{\top}\!\left(k_r + \frac{\kappa}{2}\right)r
+  - k_n\rho^2(\|z\|)\|r\|^2 + \rho(\|z\|)\|z\|\|r\| \\
+  &= -e^{\top}\alpha e - r^{\top}\!\left(k_r + \frac{\kappa}{2}\right)r
+  - k_n\!\left(\rho(\|z\|)\|r\| - \frac{\|z\|}{2k_n}\right)^2 + \frac{\|z\|^2}{4k_n} \\
+  &\leq -\min\!\left\{\alpha,\, k_r + \frac{\kappa}{2}\right\}\|z\|^2 + \frac{\|z\|^2}{4k_n} \\
+  &= -\left(\min\!\left\{\alpha,\, k_r + \frac{\kappa}{2}\right\} - \frac{1}{4k_n}\right)\|z\|^2
+\end{align*}
+
+Provided $\min\!\left\{\alpha,\, k_r + \dfrac{\kappa}{2}\right\} > \dfrac{1}{4k_n}$, we have a negative definite Lie derivative. The remainder of the analysis is similar to the previous section.
+
+\begin{exercise}
+    Complete the analysis to show that \(\lim_{t\to\infty} z(t) = 0\) and that all signals, including \(\hat{\omega}\), remain bounded for all time.
+\end{exercise}
+
+\begin{exercise}
+  If we know a linear parameterization of a part of the dynamics, i.e., if we can write
+\[
+  M(q) = Y_M(q,\dot{q})\theta,\qquad V_m(q,\dot{q}) = Y_V(q,\dot{q})\theta,
+\]
+for some known regressors \(Y_M\) and \(Y_V\) and unknown parameters \(\theta\), then we can use standard adaptive control techniques to estimate \(\theta\) and use iterative learning control to estimate the remaining part of the dynamics under a periodic desired trajectory.
+
+We start with
+\[
+  M\dot{r} = -V_m r - \tau + M[\ddot{q}_d + \alpha\dot{e}] + V_m[\dot{q}_d + \alpha e] + G = -V_m r - \tau + Y\theta + G
+\]
+we then let 
+\[
+  \omega = G(q_d,\dot{q}_d)
+\]
+and 
+\[
+  \chi = G - \omega
+\]
+to get 
+\[
+  M\dot{r} = -V_m r - \tau + Y\theta + \chi + \omega
+\]
+Complete the design and analysis to show that we can achieve tracking of the desired trajectory, i.e., \(\lim_{t\to\infty} z(t) = 0\), while keeping all signals bounded for all time.
+\end{exercise}
+
+\begin{exercise}[will be on the exam]
+How to design ILC for
+\[
+M(q)\ddot{q} + V_m(q,\dot{q})\dot{q} + G(q,\dot{q}) + Y(q,\dot{q})\theta + T_d = \tau
+\] where $T_d$ is a bounded, periodic disturbance with period $T_1$ which cannot be measured, the desired trajectory is periodic with period $T_2$ with necessary smoothness, and $\theta$ is a vector of unknown parameters. Assume that $Y$ is known, LLC in all its arguments, and that $\theta$ is constant but unknown.
+\end{exercise}

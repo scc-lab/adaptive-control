@@ -1,0 +1,559 @@
+\chapter{Modular Adaptive Control}
+
+\section{Objectives and counterexamples}
+The objective here is to design a controller and a set of ``properties'' such that as long as the update law satisfies the ``properties'', the closed-loop meets the given performance criteria. \hfill {\footnotesize (Example from notes by Dr.\ Liberzon)}
+
+In general, non-memory update laws allow us to conclude that \(\tilde{\theta}\in\mathcal{L}_\infty\). Best case, with memory, we get \(\tilde{\theta}\to 0\).
+
+\paragraph{Question:} If \(u\) is stabilizing with \(\tilde{\theta}=0\) and the update law ensures \(\tilde{\theta}\in\mathcal{L}_\infty\), then does \(x\) remain bounded?
+
+\begin{example}
+  \(\dot{x} = \theta x + u\), \quad \(u = -\hat{\theta}x - x\), \quad \(\dot{x} = \tilde{\theta}x - x\).
+
+  If \(\tilde{\theta} = 2\), then \(\dot{x} = 2x - x = x\), so \(x \to \infty\). \textbf{So the answer is No!}
+\end{example}
+
+\paragraph{Question:} If \(u\) is stabilizing with \(\tilde{\theta}= 0\) and the update law guarantees \(\tilde{\theta}\to 0\), then does \(x\to 0\)? 
+
+\begin{example}
+  \(\dot{x} = \theta x^2 + u\), \quad \(u = -\hat{\theta}x^2 - x\), \quad \(\dot{x} = \tilde{\theta}x^2 - x\).
+
+  If \(\tilde{\theta} = \e^{-t}\tilde{\theta}_0\), then the closed-loop dynamics are \(\dot{x} = -x + \e^{-t}\tilde{\theta}_0 x^2\).
+
+  Let \(y\) be a solution of \(\dot{y} = -y + 2y^2\).
+  
+  \begin{exercise}
+    Show that \(\exists\, y_0, T\) s.t.\ \(\lim_{t\to T} y(t;y_0) = \infty\).
+  \end{exercise}
+  
+  Select \(\tilde{\theta}_0\) s.t.\ \(\e^{-t}\tilde{\theta}_0 \geq 2\) \(\forall\, t \in [0,T]\). Then, \(\dot{x} \geq -x + 2x^2\). By the comparison lemma, \(\forall\, t \in [0,T]\), \(x(t,y_0) \geq y(t,y_0)\) \(\Rightarrow\) \(\lim_{t\to T} x(t) = \infty\). 
+  \textbf{So the answer, again, is NO!} 
+\end{example}
+
+To get modularity, we need \textbf{input-to-state stability (ISS)}.
+
+\section{Input-to-state stability}
+  \begin{definition}[Input-to-state stability]
+    A system \(\dot{x} = f(t,x,u)\) is called \textbf{(uniformly) input-to-state stable (ISS)} if there exist \(\beta\in\mathcal{KL}\) and \(\gamma\in\mathcal{K}\) such that for all \((t_0,x_0)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\),
+    \[
+      \left\lVert x(t)\right\rVert \leq \beta\!\left(\left\lVert x_0\right\rVert,\, t - t_0\right) + \gamma\!\left(\sup_{t_0 \leq s \leq t}\left\lVert u(s)\right\rVert\right).
+    \]
+  \end{definition}
+  UISS has a nice Lyapunov characterization (i.e., a necessary and sufficient condition for UISS in terms of the existence of a Lyapunov function) in the so-called \textbf{implication form}.
+  \begin{theorem}[Sufficiency is Theorem~4.19 in Khalil]\label{thm:ISS_Lyapunov}
+    If \(f:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m \to \mathbb{R}^n\) is PC in the first argument and LLC in the other arguments, then \(\dot{x} = f(t,x,u)\) is UISS with respect to \(u\) (with \(\gamma = \alpha_1^{-1}\circ\alpha_2\circ\rho\)) \textbf{if and only if} there exist functions \(V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})\), \ \(\alpha_1\in\mathcal{K}_\infty(\mathbb{R},\mathbb{R})\), \(\alpha_2\in\mathcal{K}_\infty(\mathbb{R},\mathbb{R})\), \(\alpha_3 \in\mathcal{K}(\mathbb{R},\mathbb{R})\), and \(\rho\in\mathcal{K}(\mathbb{R},\mathbb{R})\) such that \(\forall (t,x,u)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m,\)
+    \begin{gather*}
+      \alpha_1(\Vert x \Vert)\leq V(t,x)\leq \alpha_2(\Vert x \Vert)\quad\text{and}\\
+      \Vert x\Vert \geq \rho(\Vert u \Vert) \implies \frac{\partial V}{\partial t}(t,x)+\frac{\partial V}{\partial x}(t,x) f(t,x,u) \leq - \alpha_3(\Vert x \Vert).
+    \end{gather*}
+  \end{theorem}
+
+  An alternative \textbf{sufficient, but not necessary, condition} for UISS is the following \textbf{dissipation inequality}, which is easier to verify in some cases.
+  \begin{theorem}\label{thm:ISS_dissipation}
+    If \(f:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m \to \mathbb{R}^n\) is PC in the first argument and LLC in the other arguments, then \(\dot{x} = f(t,x,u)\) is UISS with respect to \(u\) if there exist functions \(V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})\), \(\alpha_1\in\mathcal{K}_\infty(\mathbb{R},\mathbb{R})\), \(\alpha_2\in\mathcal{K}_\infty(\mathbb{R},\mathbb{R})\), \(\alpha_3 \in\mathcal{K}_\infty(\mathbb{R},\mathbb{R})\), and \(\sigma\in\mathcal{K}_\infty(\mathbb{R},\mathbb{R})\) such that \(\forall (t,x,u)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m,\)
+    \begin{gather*}
+      \alpha_1(\Vert x \Vert)\leq V(t,x)\leq \alpha_2(\Vert x \Vert)\quad\text{and}\\
+      \frac{\partial V}{\partial t}(t,x)+\frac{\partial V}{\partial x}(t,x) f(t,x,u) \leq - \alpha_3(\Vert x \Vert) + \sigma(\Vert u \Vert).
+    \end{gather*}
+  \end{theorem}
+
+  \textbf{Proof (sketch):}
+  \begin{align*}
+    \dot{V}(t,x,u) &\leq -\tfrac{1}{2}\alpha_3(\left\lVert x\right\rVert) - \tfrac{1}{2}\!\left(\alpha_3(\left\lVert x\right\rVert) - 2\sigma(\left\lVert u\right\rVert)\right) \\
+    &\leq -\tfrac{1}{2}\alpha_3(\left\lVert x\right\rVert) \quad\text{if}\quad \left\lVert x\right\rVert \geq \alpha_3^{-1}\!\left(2\sigma(\left\lVert u\right\rVert)\right).
+  \end{align*}
+  Apply Theorem~\ref{thm:ISS_Lyapunov} with \(\alpha_3 = \tfrac{1}{2}\alpha_3\) and \(\rho(r) = \alpha_3^{-1}(2\sigma(r))\). \(\square\)
+
+  \textbf{Note:} For the definition of \(\rho\) to make sense, we need \(\alpha_3^{-1}(2\sigma(r))\) to be well-defined for all \(r\geq 0\). In particular, we need \(2\sigma(r)\) to be in the range of \(\alpha_3\), which is guaranteed if \(\alpha_3\) is a \(\mathcal{K}_\infty\) function. Furthermore, since we can always majorize \(\sigma\) by a \(\mathcal{K}_\infty\) function, there is no loss of generality in requiring \(\sigma\) to be a \(\mathcal{K}_\infty\) function in Theorem~\ref{thm:ISS_dissipation}.
+
+  \textbf{Note:} If \(f\) and \(V\) are time-invariant, \(f = f(x,u)\) and \(V = V(x)\), then the implication and dissipation forms are equivalent, and as such, are both necessary and sufficient for ISS of \(\dot{x} = f(x,u)\).
+
+  For further reading, see \href{https://ieeexplore.ieee.org/abstract/document/912246}{Edwards, Lin, and Wang, IEEE CDC, 2000} and \href{https://www.sciencedirect.com/science/article/pii/S0005109819301128}{Haimovich and Mancilla-Aguilar, Automatica, 2019}.
+  
+UISS implies several nice properties that are useful for modular adaptive control design.
+\begin{tcolorbox}[imp]
+  \(\dot{x} = f(t,x,u)\) is UISS \(\Rightarrow\)
+  \begin{itemize}
+    \item If \(u = 0\) then \(\dot{x} = f(t,x,0)\) is UGAS at \(x=0\) (or \(\dot{x} = f(t,x,u)\) is 0-UGAS at \(x=0\)).
+    \item If \(u\in\mathcal{L}_\infty\) then \(x\in\mathcal{L}_\infty\): \textbf{Bounded-input--bounded-state (BIBS)}.
+    \item \begin{exercise}
+      If \(u\to 0\) then \(x\to 0\): \textbf{Convergent-input--convergent-state (CICS)}.
+    \end{exercise}
+  \end{itemize}
+\end{tcolorbox}
+Along similar lines, the following relations hold for 0-GAS systems:
+\begin{tcolorbox}[imp]
+  \begin{itemize}
+    \item 0-UGAS, \(x\in\mathcal{L}_\infty\), and \(u\to 0\) \(\Rightarrow\) \(x\to 0\): \textbf{Bounded-state CICS}.
+    \item For linear, time-invariant systems: 0-GAS \(\Rightarrow\) ISS. \textcolor{red}{\textbf{Not true for nonlinear systems!}}
+  \end{itemize}
+\end{tcolorbox}
+\begin{example}
+  \(\dot{x} = \theta x^2 + u\), \quad \(u = -x - \hat{\theta}x^2 - x^3\) \(\Rightarrow\) \(\dot{x} = \tilde{\theta}x^2 - x - x^3 = f(x,\tilde{\theta})\).
+
+  \(V(x) = \frac{x^2}{2}\),
+  \[
+    \frac{\partial V}{\partial x}(x)f(x,\tilde{\theta}) = \tilde{\theta}x^3 - x^2 - x^4 \leq -x^2 - \left\lvert x\right\rvert^3\!\left(\left\lvert x\right\rvert - \left\lvert\tilde{\theta}\right\rvert\right) \leq -x^2 \quad\text{if}\quad \left\lvert x\right\rvert \geq \left\lvert\tilde{\theta}\right\rvert.
+  \]
+  Use Theorem~\ref{thm:ISS_Lyapunov} with \(\alpha_1(r) = \alpha_2(r) = \frac{r^2}{2}\), \(\rho(r) = r\), and \(\alpha_3(r) = r^2\):
+  \[
+    \Rightarrow \quad \dot{x} = f(x,\tilde{\theta}) = \tilde{\theta}x^2 - x - x^3 \text{ is ISS with input } \tilde{\theta} \text{ with } \gamma = \rho.
+  \]
+\end{example}
+
+\paragraph{Conclusion:} If \(\tilde{\theta}\in\mathcal{L}_\infty\), then \(x\in\mathcal{L}_\infty\). If \(\tilde{\theta}\to 0\), then \(x\to 0\).
+
+\begin{tcolorbox}[note, title={A remark on terminology}]
+  We are viewing \(\tilde{\theta}\) as an external input. However, once the tuning law which generates \(\hat{\theta}\) is in place, it is more accurate to think of \(\tilde{\theta}\) as an \emph{output} of the overall adaptive system, and not as an input. This is because \(\tilde{\theta}\) is determined by \(\theta\) and \(\hat{\theta}\), which are the internal system parameters. Then, a more accurate term is \emph{output-to-state stability (OSS)}, which is a form of detectability (small output implies small state, etc.) This doesn't change much as far as the theory goes, but it's helpful for achieving conceptual clarity.
+\end{tcolorbox}
+
+Requiring the update law to satisfy \(\tilde{\theta}\to 0\) is strong; we need at least interval excitation to get this to work. In the time-invariant setting, things work out if \(Y\tilde{\theta}\to 0\) instead.
+
+We start with the fact that while 0-GAS \(\not\Rightarrow\) ISS in general, 0-GAS does give us an ISS-like bound for small control inputs.
+
+\begin{theorem}[Theorem 2, Sontag, TAC, 1990, Further facts about ISS]\label{thm:sontag_small_ISS}
+    If \(f:\mathbb{R}^n\times\mathbb{R}^m\to\mathbb{R}^n\) is LLC and if \(\dot{x} = f(x,u)\) is 0-GAS at \(x=0\), then there exist \(\beta\in\mathcal{KL}\), \(\gamma\in\mathcal{K}\), \(\sigma\in\mathcal{C}^0(\R_{\geq 0},\R_{\geq 0})\) with \(\sigma(s) > 0\) for \(s > 0\) such that for all \(w\in\mathcal{C}^0\cap\mathcal{L}_\infty\), \(x_0\in\R^n\), \(t_0\in\R_{\geq 0}\) and \(t\geq t_0\),
+    \begin{equation}
+      \sup_{t_0\leq\tau\leq t}\left\lVert w(\tau)\right\rVert \leq \sigma\!\left(\left\lVert x(t_0)\right\rVert\right) \implies \left\lVert x(t)\right\rVert \leq \beta\!\left(\left\lVert x(t_0)\right\rVert,\, t - t_0\right) + \gamma\!\left(\sup_{t_0\leq\tau\leq t}\left\lVert w(\tau)\right\rVert\right).
+    \end{equation}
+  \end{theorem}
+\paragraph{Proof (sketch):} 0-GAS of \(\dot{x} = f(x,w)\) at \(x=0\) \(\Rightarrow\) \(\exists\, V\in\mathcal{C}_+^1(\R^n,\R)\) and \(W\in\mathcal{C}_+^0(\R^n,\R)\) such that \(V\) is radially unbounded and \(\frac{\partial V}{\partial x}(x)f(x,0) \leq -W(x)\) for all \(x\in\R^n\). Select \(r > 0\) and let \(L_{f,r}\) be the Lipschitz constant of \(f\) on \(\overline{B}(0,r)\) and let \(\overline{\nabla V} \coloneqq \sup_{x\in\overline{B}(0,r)}\left\lVert\frac{\partial V}{\partial x}(x)\right\rVert\). Then, for all \(x\in\overline{B}(0,r)\), we have
+\begin{align*}
+  \frac{\partial V}{\partial x}(x) f(x,w) &= \frac{\partial V}{\partial x}(x) f(x,0) + \frac{\partial V}{\partial x}(x)\!\left(f(x,w) - f(x,0)\right) \\
+  &\leq -W(x) + L_{f,r}\,\overline{\nabla V}\left\lVert w\right\rVert.
+\end{align*}
+Theorem~4.18 does the rest.
+
+\begin{exercise}
+  Complete this proof. \emph{Hint:} See proof of Theorem~4.18 in Khalil.
+\end{exercise}
+
+The theorem leads to the following useful result.
+
+\begin{tcolorbox}[imp]
+\begin{lemma}[Lemma 5.3, Krstic et al.]\label{lem:modular_convergence}
+  Suppose a control law \(u = \alpha(x,\theta)\) ensures that the system
+  \[
+    \dot{x} = f(x) + Y(x)\theta + g(x)\alpha(x,\theta)
+  \]
+  is \textbf{ISS with respect to the input} \(v = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\), where \(f\), \(Y\), \(g\), and \(\alpha\) are locally Lipschitz continuous. If \(x\in\mathcal{L}_\infty(\R_{\geq 0},\R^n)\), \(\dot{\hat{\theta}}\in\mathcal{C}^0(\R_{\geq 0},\R^p)\), and if \(\lim_{t\to\infty}Y(x(t))\tilde{\theta}(t) = 0\) and \(\lim_{t\to\infty}\dot{\hat{\theta}}(t) = 0\), then \(\lim_{t\to\infty}x(t) = 0\).
+\end{lemma}
+\end{tcolorbox}
+\begin{proof}
+  ISS with respect to \(v\) implies 0-GAS, i.e., GAS whenever \(\hat{\theta} = \theta\) and \(\dot{\hat{\theta}} = 0\), so \(\dot{x} = f(x) + Y(x)\theta + g(x)\alpha(x,\theta)\) is GAS at \(x=0\). Therefore, by Theorem~\ref{thm:sontag_small_ISS}, there exist \(\beta\in\mathcal{KL}\), \(\gamma\in\mathcal{K}\), \(\sigma\in\mathcal{C}^0(\R_{\geq 0},\R_{\geq 0})\) with \(\sigma(s) > 0\) for \(s > 0\) such that for all inputs \(w\in\mathcal{C}^0\cap\mathcal{L}_\infty\), \(x_0\in\R^n\), \(t_0\in\R_{\geq 0}\) and \(t\geq t_0\),
+  \[
+    \sup_{t_0\leq\tau\leq t}\left\lVert w(\tau)\right\rVert \leq \sigma\!\left(\left\lVert x(t_0)\right\rVert\right) \implies \left\lVert x(t)\right\rVert \leq \beta\!\left(\left\lVert x(t_0)\right\rVert,\, t - t_0\right) + \gamma\!\left(\sup_{t_0\leq\tau\leq t}\left\lVert w(\tau)\right\rVert\right).
+  \]
+  In particular, consider the input \(w(t) = \begin{bmatrix} Y(x(t))\tilde{\theta}(t) \\ \dot{\hat{\theta}}(t) \end{bmatrix}\). By hypotheses of the lemma, \(w\in\mathcal{C}^0\cap\mathcal{L}_\infty\) and \(w \to 0\). We want to show that \(x \to 0\).
+  
+  For the sake of contradiction, assume \(x\not\to 0\). Then there exist \(\varepsilon > 0\) and a sequence \(T_k\to\infty\) such that \(\left\lVert x(T_k)\right\rVert \geq \varepsilon\) for all \(k\). 
+  
+  Let \(M>0\) be such that \(\|x\| \leq M\) for all \(t\geq 0\). Let \(\underline{\sigma} = \min\{\sigma(r)\mid \varepsilon \leq r \leq M\} > 0\), which exists because \(\sigma\) is continuous and strictly positive on the compact interval \([\varepsilon, M]\). Since \(w\to 0\) we can always select \(k\) large enough that
+  \[
+    \sup_{\tau\geq T_k}\left\lVert w(\tau)\right\rVert \leq \underline{\sigma} \leq \sigma\!\left(\left\lVert x(T_k)\right\rVert\right).
+  \]
+  Applying Theorem~\ref{thm:sontag_small_ISS} with \(t_0 = T_k\) gives, for all \(t\geq T_k\),
+  \[
+    \left\lVert x(t)\right\rVert \leq \beta\!\left(\left\lVert x(T_k)\right\rVert,\, t - T_k\right) + \gamma\!\left(\sup_{T_k\leq\tau\leq t}\left\lVert w(\tau)\right\rVert\right).
+  \]
+  Therefore,
+  \[
+    \limsup_{t\to\infty}\left\lVert x(t)\right\rVert \leq \gamma\!\left(\sup_{\tau\geq T_k}\left\lVert w(\tau)\right\rVert\right).
+  \]
+  Because \(w(t)\to 0\), the right-hand side can be made arbitrarily small by taking \(k\) large enough. Therefore, \(x(t)\to 0\), which is a contradiction.
+\end{proof}
+
+\section{ISS adaptive controld design}
+How do we design controllers that are ISS with respect to \(y\coloneqq\begin{bmatrix}\tilde{\theta} \\ \dot{\hat{\theta}}\end{bmatrix}\)? If \(g\) has a right-pseudoinverse, this is easy.
+\begin{example}
+  Consider the system \(\dot{x} = f(x) + Y(x)\theta + g(x)u\) where there exists a right-pseudoinverse \(g^{\dagger}\) of \(g\) such that for all \(x\), \(g(x)g^{\dagger}(x) = I_n\). Note that the existence of such a right-pseudoinverse implies that \(g\) has full row rank, so \(g\) is necessarily "fat" (i.e., more columns than rows), which means that the system has to be fully actuated or overactuated, i.e., \(m\geq n\).
+  
+  Assume further that we know a function \(\overline{y}\in\mathcal{C}^{1}(\mathbb{R}^n,\,\mathbb{R})\) such that for all \(x\in\mathbb{R}^n\), \(\overline{y}(x) \geq \left\lVert Y(x)\right\rVert\). If we do not need the control law to be continuosly differentiable, we can just select \(\overline{y}(x) = \left\lVert Y(x)\right\rVert\).
+  
+  Let \(u = \alpha(x,\hat{\theta}) = -g^{\dagger}(x)\!\left[f(x) + Y(x)\hat{\theta} + kx + x\overline{y}(x)\right]\), where \(k=k^\top > 0\) is a constant. Then, the closed-loop dynamics are
+  \[
+    \dot{x} = -kx - x\overline{y}(x) + Y(x)\tilde{\theta} = f(x,\tilde{\theta},\dot{\hat{\theta}}).
+  \]
+  Let \(V(x) = x^{\top}x\). Then, the Lie derivative of \(V\) along the closed-loop dynamics is
+  \begin{align*}
+    \frac{\partial V}{\partial x}(x)f(x,\tilde{\theta},\dot{\hat{\theta}}) &= 2x^{\top}\left(-kx - x\overline{y}(x) + Y(x)\tilde{\theta}\right) \\
+    &= -2x^{\top}kx - 2\|x\|^2\overline{y}(x) + 2x^{\top}Y(x)\tilde{\theta}\\
+    &\leq-2\underline{k}\|x\|^2 - 2\|x\|\overline{y}(x)\left(\|x\| - \frac{\|Y(x)\|}{\overline{y}(x)}\|\tilde{\theta}\|\right).
+  \end{align*}
+  That is, 
+  \[
+    \|x\| \geq \|\tilde{\theta}\| \implies \frac{\partial V}{\partial x}(x)f(x,\tilde{\theta},\dot{\hat{\theta}}) \leq -2\underline{k}\|x\|^2.
+  \]
+  Since \(\|x\| \geq \left\|\begin{bmatrix}\tilde{\theta} \\ \dot{\hat{\theta}}\end{bmatrix}\right\| \implies \|x\|\geq \|\tilde{\theta}\|\), we have
+  \[
+    \|x\| \geq \left\|\begin{bmatrix}\tilde{\theta} \\ \dot{\hat{\theta}}\end{bmatrix}\right\| \implies \frac{\partial V}{\partial x}(x)f(x,\tilde{\theta},\dot{\hat{\theta}}) \leq -2\underline{k}\|x\|^2.
+  \]
+  Therefore, by Theorem~\ref{thm:ISS_Lyapunov} with \(\alpha_1(r) = \alpha_2(r) = r^2\), \(\rho(r) = r\), and \(\alpha_3(r) = 2\underline{k}r^2\), the closed-loop system is ISS with respect to \(\begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\).
+\end{example}
+
+\section{ISS backstepping}
+We can now apply the backstepping design procedure to get ISS with respect to \(\left(\tilde{\theta},\dot{\hat{\theta}}\right)\) for more general systems. For simplicity, we will consider the case where \(x\) is a scalar, but the same procedure works for the vector case as well provided \(g\) is invertible and a pointwise bound on \(\|Y\|\) is available.
+
+% Example from Krstic et al.: ISS-Backstepping
+\begin{lemma}[Krstic et al., Lemma 5.4]\label{lem:ISS_backstepping}
+    If the system
+    \begin{equation}
+        \label{eq:5.43}
+        \dot{x} = f(x) + F(x)\theta + g(x)u
+    \end{equation}
+    is input-to-state stabilizable with respect to
+    $y = \begin{bmatrix}
+                \tilde{\theta} \\ \dot{\hat{\theta}}
+            \end{bmatrix}$ using $\alpha \in C^1$,
+    and $\tilde{\theta}$ is bounded, then the augmented system
+    \begin{equation}
+        \label{eq:5.44}
+        \begin{aligned}
+            \dot{x} &= f(x) + F(x)\theta + g(x)\xi \\
+            \dot{\xi} &= u
+        \end{aligned}
+    \end{equation}
+    is also input-to-state stabilizable with respect to $y$.
+\end{lemma}
+
+\begin{proof}
+    Since \eqref{eq:5.43} is input-to-state stabilizable with respect to
+    $y = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}$ using a control law $\alpha \in C^1(\mathbb{R}^n \times \mathbb{R}^p, \mathbb{R}^m)$, there exist functions $\rho\in\mathcal{K}_\infty$, $V\in\mathcal{C}^1(\mathbb{R}^n,\mathbb{R})$, and $\mu\in\mathcal{K}$ such that
+    \begin{equation}
+        \label{eq:5.45}
+        |x| \geq \rho\!\left(
+            \left\|
+            y
+            \right\|
+        \right)
+        \implies
+        \frac{\partial V}{\partial x}(x)
+            \bigl[f(x)+F(x)\theta+g(x)\alpha(x,\hat{\theta})\bigr]
+        \leq -\mu(|x|).
+    \end{equation}
+    In fact, without loss of generality we can assume that $\mu$ is class
+    $\mathcal{K}_\infty$. It was shown by Sontag (TAC, 1989, coprime
+    factorization) that if $\mu$ is only in class $\mathcal{K}$, the given
+    Lyapunov function $V$ can be modified so that the new $\mu$ be in class
+    $\mathcal{K}_\infty$. For $\mu \in \mathcal{K}_\infty$, it was shown by
+    Sontag and Wang (Systems and Control Letters, 1994, Further facts) that
+    \eqref{eq:5.45} is equivalent to the following `dissipation' type of
+    characterization:
+    \begin{equation}
+        \label{eq:5.46}
+        \frac{\partial V}{\partial x}(x)
+            \bigl[f(x)+F(x)\theta+g(x)\alpha(x,\hat{\theta})\bigr]
+        \leq -\mu(|x|)+\pi\!\left(
+            \left\|
+            y
+            \right\|
+        \right),
+    \end{equation}
+    where $\pi$ is a class $\mathcal{K}$ function.
+    % Since the proof of the affine case considered here is simple, we give
+    % it for completeness. It is clear that \eqref{eq:5.46} implies
+    % \eqref{eq:5.45}. To see the converse, one only needs to consider the
+    % case $|x| \leq \rho\!\left(\left\|\begin{bmatrix}\tilde{\theta}\\
+    % \dot{\hat{\theta}}\end{bmatrix}\right\|\right)$. Since
+    % $\dot{\hat{\theta}}$ is bounded, with Young's inequality one obtains
+    % \begin{align}
+    %     \label{eq:5.47}
+    %     &\frac{\partial V}{\partial x}
+    %         \bigl[f(x)+F(x)\hat{\theta}+g(x)\alpha(x,\hat{\theta})\bigr]
+    %     +\frac{\partial V}{\partial x}F(x)\tilde{\theta}
+    %     +\frac{\partial V}{\partial \hat{\theta}}\dot{\hat{\theta}}
+    %     +\mu(|x|)
+    %     \notag\\
+    %     &\quad\leq
+    %     \frac{\partial V}{\partial x}
+    %         \bigl[f(x)+F(x)\hat{\theta}+g(x)\alpha(x,\hat{\theta})\bigr]
+    %     +\mu(|x|)
+    %     +\frac{1}{4}
+    %     \left\|
+    %     \begin{bmatrix}
+    %         \dfrac{\partial V}{\partial x}F(x),\,
+    %         \dfrac{\partial V}{\partial \hat{\theta}}
+    %     \end{bmatrix}^{\top}
+    %     \right\|^2
+    %     +
+    %     \left\|
+    %     \begin{bmatrix}
+    %         \tilde{\theta} \\ \dot{\hat{\theta}}
+    %     \end{bmatrix}
+    %     \right\|^2
+    %     \notag\\
+    %     &\quad\leq
+    %     \bar{\mu}(|x|)
+    %     +
+    %     \left\|
+    %     \begin{bmatrix}
+    %         \tilde{\theta} \\ \dot{\hat{\theta}}
+    %     \end{bmatrix}
+    %     \right\|^2
+    %     \leq
+    %     \bar{\mu}\circ\rho\!\left(
+    %         \left\|
+    %         \begin{bmatrix}
+    %             \tilde{\theta} \\ \dot{\hat{\theta}}
+    %         \end{bmatrix}
+    %         \right\|
+    %     \right)
+    %     +
+    %     \left\|
+    %     \begin{bmatrix}
+    %         \tilde{\theta} \\ \dot{\hat{\theta}}
+    %     \end{bmatrix}
+    %     \right\|^2
+    %     \notag\\
+    %     &\quad\triangleq
+    %     \pi\!\left(
+    %         \left\|
+    %         \begin{bmatrix}
+    %             \tilde{\theta} \\ \dot{\hat{\theta}}
+    %         \end{bmatrix}
+    %         \right\|
+    %     \right),
+    % \end{align}
+    % where $\bar{\mu}$ is a class $\mathcal{K}_\infty$ function. This
+    % completes the proof of \eqref{eq:5.46}.
+    We will now use \eqref{eq:5.46} to show that with \(z = \begin{bmatrix}
+        x \\ \xi
+    \end{bmatrix}\), the control law
+    \begin{align}
+        \label{eq:5.49}
+        u = \alpha_1(z,\hat{\theta})
+        &= -\frac{\partial V}{\partial x}g
+        - (\xi-\alpha)
+        + \frac{\partial \alpha}{\partial x}
+            \bigl(f+F\hat{\theta}+g\xi\bigr)
+        \notag\\
+        &\quad
+        - \left\|
+            \begin{bmatrix}
+                \dfrac{\partial \alpha}{\partial x}F(x),\,
+                \dfrac{\partial \alpha}{\partial \hat{\theta}}
+            \end{bmatrix}^{\top}
+        \right\|^2
+        (\xi - \alpha)
+    \end{align}
+    makes the closed-loop system
+    \[
+      \dot{z} = \begin{bmatrix}
+        \dot{x}\\\dot{\xi}
+      \end{bmatrix} = \begin{bmatrix}
+        f(x) + F(x)\theta + g(x)\xi \\
+        \alpha_1(z,\hat{\theta})
+      \end{bmatrix} = f_1(z,y)
+    \]
+    ISS with respect to \(y\). 
+    We show ISS using the candidate ISS Lyapunov function
+    \begin{equation}
+        \label{eq:5.48}
+        V_1(t,z)
+        = V(x)
+        + \frac{1}{2}\bigl(\xi - \alpha(x,\hat{\theta}(t))\bigr)^2
+    \end{equation}
+    The total derivative of \(V_1\) along the closed-loop dynamics is
+    \begin{multline}
+        \label{eq:5.50}
+        \frac{\partial V_1}{\partial z}(t,z)f_1(z,y) + \frac{\partial V_1}{\partial t}(t,z)=
+        \left(\frac{\partial V}{\partial x}(x) - (\xi - \alpha(x,\hat{\theta}(t))) \frac{\partial \alpha}{\partial x}(x,\hat{\theta}(t)) \right)
+            \bigl[f(x)+F(x)\theta+g(x)\xi\bigr]\\
+        +(\xi-\alpha(x,\hat{\theta}(t)))\alpha_1(z,\hat{\theta}(t)) + (\xi-\alpha(x,\hat{\theta}(t)))\frac{\partial \alpha}{\partial \hat{\theta}}(x,\hat{\theta}(t))\dot{\hat{\theta}}.
+    \end{multline}
+    Simplifying the right-hand side of \eqref{eq:5.50}, dropping functional dependencies for brevity, and adding and subtracting \(\frac{\partial V}{\partial x}g\alpha\) and \(-(\xi-\alpha)\frac{\partial \alpha}{\partial x}F\hat{\theta}\) we get
+    \begin{multline}
+        \frac{\partial V_1}{\partial z}(t,z)f_1(z,y) + \frac{\partial V_1}{\partial t}(t,z)=\frac{\partial V}{\partial x}
+            \bigl[f+F\theta+g\alpha\bigr]
+        +(\xi-\alpha)\left(
+            u
+            +\frac{\partial V}{\partial x}g
+            -\frac{\partial \alpha}{\partial x}
+                (f+F\hat{\theta}+g\xi)
+        \right)
+        \\
+        -(\xi-\alpha)\frac{\partial \alpha}{\partial x}F\tilde{\theta}
+        -(\xi-\alpha)
+            \frac{\partial \alpha}{\partial \hat{\theta}}\dot{\hat{\theta}}.
+    \end{multline}
+    Substituting \eqref{eq:5.49} and using the Lyapunov bound from the first inequality \eqref{eq:5.46}, we get
+    \begin{align}
+        \frac{\partial V_1}{\partial z}(t,z)f_1(z,y) + \frac{\partial V_1}{\partial t}(t,z)&\leq
+        -\mu(\|x\|)
+        +\pi\!\left(
+            \left\|
+            y
+            \right\|
+        \right)
+        +(\xi-\alpha)\left(
+            u
+            +\frac{\partial V}{\partial x}g
+            -\frac{\partial \alpha}{\partial x}
+                (f+F\hat{\theta}+g\xi)
+        \right)
+        \notag\\
+        &\quad
+        -(\xi-\alpha)\frac{\partial \alpha}{\partial x}F\tilde{\theta}
+        -(\xi-\alpha)
+            \frac{\partial \alpha}{\partial \hat{\theta}}\dot{\hat{\theta}}
+        \notag\\
+        &\leq
+        -\mu(\|x\|)
+        +\pi\!\left(
+            \left\|
+            y
+            \right\|
+        \right)
+        -(\xi-\alpha)^2
+        -\left|
+            \begin{bmatrix}
+                \dfrac{\partial \alpha}{\partial x}F,\,
+                \dfrac{\partial \alpha}{\partial \hat{\theta}}
+            \end{bmatrix}^{\top}
+        \right|^2
+        (\xi-\alpha)^2
+        \notag\\
+        &\quad
+        -(\xi-\alpha)
+        \begin{bmatrix}
+            \dfrac{\partial \alpha}{\partial x}F,\,
+            \dfrac{\partial \alpha}{\partial \hat{\theta}}
+        \end{bmatrix}
+        y
+        \notag\\
+        &\leq
+        -\mu(\|x\|)
+        +\pi\!\left(
+            \left\|
+            y
+            \right\|
+        \right)
+        -(\xi-\alpha)^2
+        +\frac{1}{4}
+        \left\|
+        \begin{bmatrix}
+            \tilde{\theta} \\ \dot{\hat{\theta}}
+        \end{bmatrix}
+        \right\|^2,
+    \end{align}
+    where the last step uses the Young's inequality. Denoting $\pi_1(r) = \pi(r) + \frac{1}{4}r^2$ and picking a class
+    $\mathcal{K}_\infty$ function $\mu_1(r) \leq \min\{\mu(r), r^2\}$, we get
+    \begin{equation*}
+        \frac{\partial V_1}{\partial z}(t,z)f_1(z,y) + \frac{\partial V_1}{\partial t}(t,z)
+        \leq
+        -\mu_1\!\left(
+            \left\|
+            \begin{bmatrix}
+                x \\ \xi - \alpha(x,\hat{\theta})
+            \end{bmatrix}
+            \right\|
+        \right)
+        +\pi_1\!\left(
+            \left\|
+            y
+            \right\|
+        \right)
+        \end{equation*}
+        Because \(\hat{\theta}\) is bounded, we can select\footnote{For example, let \(\mu_2(\|z\|) = \mu_1\left(\min\left\{\|z\|,\min_{\hat{\theta}\in \Theta} \left\|\begin{bmatrix}
+          x \\ \xi - \alpha(x,\hat{\theta})
+        \end{bmatrix}\right\|\right\}\right)\), where \(\Theta\) is a compact set such that \(\hat{\theta}(t)\in\Theta\) for all \(t\).} a class \(\mathcal{K}_\infty\) function \(\mu_2\) that satisfies \(\mu_1\left(\left\|\begin{bmatrix}
+          x \\ \xi - \alpha(x,\hat{\theta})
+        \end{bmatrix}\right\|\right) \geq \mu_2(\|z\|) \) for all \(z\), and as a result, we have
+        \begin{equation}
+        \label{eq:5.51}
+        \frac{\partial V_1}{\partial z}(t,z)f_1(z,y) + \frac{\partial V_1}{\partial t}(t,z)\leq
+        -\mu_2\!\left(
+            \left\|
+            z
+            \right\|
+        \right)
+        +\pi_1\!\left(
+            \left\|
+            y
+            \right\|
+        \right),
+    \end{equation}
+    where $\mu_2$ is a class $\mathcal{K}_\infty$ function. Thus, $V_1$ is
+    an ISS-Lyapunov function. By applying Theorem~\ref{thm:ISS_dissipation} to
+    \eqref{eq:5.51} with $\rho = \mu_2^{-1} \circ 2\pi_1$, we prove that
+    system \eqref{eq:5.44} with control law \eqref{eq:5.49} is ISS with
+    respect to $y$.
+\end{proof}
+
+\begin{example}[Backstepping example]
+  Consider
+  \[
+    \dot{x}_1 = Y(x_1)\theta + x_2,\qquad \dot{x}_2 = u,
+  \]
+  where \(\gamma:\R\to\R\) is locally Lipschitz and \(\theta\in\R\) is an unknown constant. Let \(\tilde{\theta} = \theta - \hat{\theta}\).
+
+  \textbf{Step 1 (virtual control):} Design a virtual control \(x_{2d} = k_0(x_1,\hat{\theta})\) so that the desired closed-loop \(x_1\)-subsystem \(\dot{x}_1 = Y(x_1)\theta + k_0(x_1,\hat{\theta}) \eqqcolon f_0(x_1,\tilde{\theta})\) is ISS with respect to \(\tilde{\theta}\). For example, select
+  \[
+    x_{2d} = k_0(x_1,\hat{\theta}) \coloneqq -x_1 - Y(x_1)\hat{\theta} - \frac{x_1 Y^2(x_1)}{2}
+  \]
+   For \(V_0(x_1) = \frac{1}{2}x_1^2\), the Lie derivative of \(V_0\) along the closed-loop dynamics is
+  \[
+    \frac{\partial V_0}{\partial x_1}f_0(x_1,\tilde{\theta}) = x_1Y(x_1)\tilde{\theta} - x_1^2 - \frac{(x_1Y(x_1))^2}{2}
+    \leq -x_1^2 + \frac{\tilde{\theta}^2}{2},
+  \]
+  so the desired closed-loop \(x_1\)-subsystem is ISS with respect to \(\tilde{\theta}\). The real closed-loop \(x_1\)-subsystem is
+  \begin{equation}
+    \dot{x}_1 = Y(x_1)\theta +x_{2d} + (x_2 - x_{2d}) = Y(x_1)\tilde{\theta} - x_1 - \frac{x_1 Y^2(x_1)}{2} + \eta, \label{eq:real_x_1}
+  \end{equation}
+  where \(\eta = x_2 - x_{2d}\) is the virtual control error.
+  \textbf{Step 2 (\(\eta\)-dynamics):} Express the \(\eta\)-dynamics in terms of \(x_1\), \(\eta\), \(\tilde{\theta}\), and \(\dot{\hat{\theta}}\):
+  \begin{align*}
+    \dot{\eta}
+    &= \dot{x}_2 - \dot{x}_{2d} \\
+    &= u + Y(x_1)\dot{\hat{\theta}} + g(x_1,\hat{\theta})\dot{x}_1,
+  \end{align*}
+  where
+  \[
+    g(x_1,\hat{\theta}) \coloneqq 1 + Y'(x_1)\hat{\theta} + (x_1Y(x_1))\bigl(Y(x_1) + x_1Y'(x_1)\bigr),
+  \]
+  and \(Y'\) is the derivative of \(Y\) with respect to \(x_1\). Substituting \(\dot{x}_1\) from \eqref{eq:real_x_1}, separating known and unknown terms, and removing the functional dependencies for brevity, we get
+  \[
+    \dot{\eta} = u + Y\dot{\hat{\theta}} + gY\tilde{\theta} + g\left(\eta - x_1 - \frac{x_1Y^2}{2}\right).
+  \]
+  Choose
+  \[
+    u = -\eta - x_1 - g(x_1,\hat{\theta})\!\left(\eta - x_1 - \frac{x_1Y^2(x_1)}{2}\right)  - \eta\frac{Y^2(x_1)}{2} - \eta\frac{g(x_1,\hat{\theta})^2Y(x_1)^2}{2}.
+  \]
+  Then
+  \[
+    \dot{\eta} = -\eta - x_1 - \eta\frac{Y^2}{2} - \eta\frac{g^2Y^2}{2} + Y\dot{\hat{\theta}} + gY\tilde{\theta}.
+  \]
+  The closed loop system with state \(z = \begin{bmatrix}
+    x_1 \\ \eta
+  \end{bmatrix}\) is then given by
+  \[
+    \dot{z} = \begin{bmatrix}
+      Y(x_1)\tilde{\theta} - x_1 - \frac{x_1 Y^2(x_1)}{2} + \eta \\
+      -\eta - x_1 - \eta\frac{Y^2(x_1)}{2} - \eta\frac{g^2(x_1,\hat{\theta})Y^2(x_1)}{2} + Y(x_1)\dot{\hat{\theta}} + g(x_1,\hat{\theta})Y(x_1)\tilde{\theta}
+    \end{bmatrix} = f_1(z,y),
+  \]
+  where \(y = \begin{bmatrix}
+      \tilde{\theta} \\
+      \dot{\hat{\theta}}
+    \end{bmatrix}\).
+
+  \textbf{Step 3 (full closed-loop system):} Now we show that the closed-loop system is ISS with respect to \(y\)
+  With \(V_1(z) = V_0(x_1) + \frac{1}{2}\eta^2\),  we get
+  \begin{align*}
+    \frac{\partial V_1}{\partial z}f_1(z,y) &= x_1\left(Y\tilde{\theta} - x_1 - \frac{x_1 Y^2}{2} + \eta\right) + \eta\left(-\eta - x_1 - \eta\frac{Y^2}{2} - \eta\frac{g^2Y^2}{2} + Y\dot{\hat{\theta}} + gY\tilde{\theta}\right)\\
+    &=  - x_1^2 - \eta^2 + ({\color{red}x_1Y\tilde{\theta}} - \frac{x_1^2 Y^2}{2}) + ({\color{red}\eta Y\dot{\hat{\theta}}} - \eta^2\frac{Y^2}{2}) + ({\color{red}\eta gY\tilde{\theta}} - \eta^2\frac{g^2Y^2}{2})
+  \end{align*}
+  Using Young's inequality on the red terms, we get
+ \[
+    \frac{\partial V_1}{\partial z}f_1(z,y) \leq -x_1^2 - \eta^2 + \tilde{\theta}^2 + \frac{1}{2}\dot{\hat{\theta}}^2.
+  \]
+  Using Theorem \ref{thm:ISS_dissipation}, we conclude that the closed-loop system \(\dot{z} = f_1(z,y)\) is ISS with respect to \(y\).
+
+  \begin{exercise}
+    Design an adaptive law that guarantees \(Y(x_1(t))\tilde{\theta}(t) \to 0\) and \(\dot{\hat{\theta}}(t) \to 0\). Does this convergence property imply \(x_1(t) \to 0\) and \(\eta(t) \to 0\)?
+  \end{exercise}
+\end{example}
+
+For a slight generalization of the above procedure and a not-so-slight generalization to systems with more than one integrator, see Krstic, Kanellakopoulos, and Kokotovic, Nonlinear and Adaptive Control Design, 1995, Sections 5.2 and 5.3.
+
+For a different approach to modularity (without using ISS), see \href{https://ieeexplore.ieee.org/abstract/document/1268059/}{https://ieeexplore.ieee.org/abstract/document/1268059/}, \href{https://ieeexplore.ieee.org/abstract/document/5586643/}{https://ieeexplore.ieee.org/abstract/document/5586643/}, and the more recent \href{https://ieeexplore.ieee.org/abstract/document/9432951/}{https://ieeexplore.ieee.org/abstract/document/9432951/}.

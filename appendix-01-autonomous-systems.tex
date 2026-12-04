@@ -1,0 +1,77 @@
+\chapter{Summary: autonomous systems}
+  \clearpage
+  \section*{Definitions: }
+  
+  The equilibrium point $ x=0 $ of a dynamical system $ \dot{x} = f\left(x\right) $ is:
+  
+  \bgroup
+  \def\arraystretch{1.5}
+  \begin{tabular}{|C{0.2}|C{0.2}|C{0.2}|C{0.2}|C{0.2}|}
+    \hline 
+    Stable iff & Asymptotically Stable iff & Globally Asymptotically Stable iff & Exponentially Stable iff & Globally Exponentially Stable iff\tabularnewline
+    \hline	
+    $ \forall \epsilon > 0, \exists \delta > 0 \mid $ \\ $ x^{o} \in \B\left(0,\delta\right) \implies \phi\left(t,x^{o}\right) \in \B\left(0,\epsilon\right), $ \\ $ \forall t\in\R_{\geq 0} $ & Stable and\\ $ \exists r > 0 \mid x^{o} \in \B\left(0,r\right) \implies \lim_{t\to\infty}\left\Vert \phi\left(t,x^{o}\right) \right\Vert = 0 $ & Stable and\\ $ \forall x^{o} \in \R^{n}, $ \\ $ \lim_{t\to\infty}\left\Vert \phi\left(t,x^{o}\right) \right\Vert = 0 $ & $ \exists \alpha > 0, \beta > 0, \delta > 0 \mid x^{o} \in \B\left(0,\delta\right) \implies \left\Vert \phi\left(t,x^{o}\right) \right\Vert \leq \alpha \left\Vert x^{o} \right\Vert \e^{-\beta t} $ & $ \exists \alpha > 0, \beta > 0 \mid \forall x^{o} \in \R^{n}, $ \\ $ \left\Vert \phi\left(t,x^{o}\right) \right\Vert \leq \alpha \left\Vert x^{o} \right\Vert \e^{-\beta t} $ \tabularnewline
+    \hline
+  \end{tabular}
+  \egroup
+  \clearpage
+  \section*{Lyapunov Theorems:}(\begingroup\footnotesize PD = positive definite, PSD = positive semidefinite, ND = negative definite, NSD = negative semidefinite, \(L_fV(x) = \frac{\partial V}{\partial x} f(x)\)\endgroup)
+  
+  If
+  \begin{enumerate}[nosep]
+    \item $ D\subset\R^{n} $ open, connected, and $ 0\in D $,
+    \item $ f:D\to\R^{n} $ locally Lipschitz continuous, $ f\left(0\right)=0 $, and
+    \item $ V:D\to\R $ is differentiable and PD on $ D $,
+  \end{enumerate}
+  then the equilibrium point of $ \dot{x}=f\left(x \right) $ at the origin is (write $ L_{f}V\left(x\right) $ instead of $ L_{f}V\left(x\right) $ to save space):
+  
+  \bgroup
+  \def\arraystretch{1.5}
+  \begin{tabular}{|C{0.2}|C{0.2}|C{0.2}|C{0.2}|C{0.2}|}
+    \hline
+    \textbf{Stable if} & \textbf{Asymptotically Stable if} & \textbf{Globally Asymptotically Stable if} & \textbf{Exponentially Stable if} & \textbf{Globally Exponentially Stable if} \tabularnewline 
+    \hline 
+    \multirow[t]{2}{=}{\begin{enumerate}[nosep,start=4,left-margin=1.25em]
+        \item $L_{f}V$ is NSD on $D$
+    \end{enumerate}}  & \begin{enumerate}[nosep,start=4,left-margin=1.25em]
+      \item $L_{f}V$ is ND on $D$,
+    \end{enumerate}\begin{center}
+      \textbf{OR}
+    \end{center} & \smallskip\begin{enumerate}[nosep,start=4,left-margin=1.25em]
+      \item $L_{f}V$ is ND on $D$
+      \item $ D=\R^{n} $
+      \item $\left\Vert x \right\Vert \to\infty\implies V\left(x\right)\to\infty$,
+    \end{enumerate} \begin{center}
+        \textbf{OR}
+      \end{center} & \multirow[t]{2}{=}{\begin{enumerate}[nosep,start=4,left-margin=1.25em]
+        \item there exist positive constants $ \underline{v} $, $ \overline{v} $, $ v $, and $ a $ such that\begin{enumerate}[item-label=\roman*.,nosep,left-margin=1.25em]
+          \item $ \underline{v}\left\Vert x \right\Vert^{a}\leq V\left(x\right)\leq \overline{v}\left\Vert x \right\Vert^{a} $, for all $ x\in D $, and 
+          \item $ L_{f}V\left(x\right)\leq v\left\Vert x \right\Vert^{a} $, for all $ x\in D $,
+        \end{enumerate}
+    \end{enumerate}} & \multirow[t]{2}{=}{\begin{enumerate}[nosep,start=4,left-margin=1.25em]
+        \item there exist positive constants $ \underline{v} $, $ \overline{v} $, $ v $, and $ a $ such that\begin{enumerate}[item-label=\roman*.,nosep,left-margin=1.25em]
+          \item $ \underline{v}\left\Vert x \right\Vert^{a}\leq V\left(x\right)\leq \overline{v}\left\Vert x \right\Vert^{a} $, for all $ x\in D $, and 
+          \item $ L_{f}V\left(x\right)\leq v\left\Vert x \right\Vert^{a} $, for all $ x\in D $,
+        \end{enumerate}
+        \item $ D=\R^{n} $
+    \end{enumerate}} \tabularnewline 
+    \cline{2-3}
+    & \begin{center}
+      Invariance Principle
+    \end{center}\begin{enumerate}[nosep,start=4,left-margin=1.25em]
+      \item $L_{f}V$ is NSD on $D$
+      \item The only trajectory that can start and stay in the set $ E\coloneqq\left\{x\in D\mid L_{f}V\left(x\right)=0\right\} $ for all time is the trivial trajectory $ \phi\left(t,x^{0}\right)=0,\,\,\forall t\in\R_{\geq 0} $ 
+    \end{enumerate} & \begin{center}
+      Invariance Principle
+    \end{center}\begin{enumerate}[nosep,start=4,left-margin=1.25em]
+      \item $L_{f}V$ is NSD on $D$
+      \item The only trajectory that can start and stay in the set $ E\coloneqq\left\{x\in D\mid L_{f}V\left(x\right)=0\right\} $ for all time is the trivial trajectory $ \phi\left(t,x^{0}\right)=0,\,\,\forall t\in\R_{\geq 0} $
+      \item $ D=\R^{n} $
+      \item All sublevel sets of $ V $ are compact
+    \end{enumerate} &  &  \tabularnewline 
+    \hline 
+  \end{tabular} 
+  \egroup
+\end{landscape}
+\clearpage
+\begin{landscape}

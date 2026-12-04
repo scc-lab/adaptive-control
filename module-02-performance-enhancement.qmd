@@ -131,10 +131,10 @@ $$
 -\lambda_{\min}\{Y_f^{\top}Y_f\}\|\tilde{\theta}\|^2,
 $$
 
-but $Y_f$ is time-varying, so we cannot guaranty that $\lambda_{\min}\{Y_f^{\top}Y_f\}$ will be nonzero. In fact, if $L>n$ then $\lambda_{\min}\{Y_f^{\top}Y_f\}$ is guaranteed to be zero! So, the bound is not negative definite; it is negative semidefinite. What can we say using a negative semidefinite bound?
+but $Y_f$ is time-varying, so we cannot guarantee that $\lambda_{\min}\{Y_f^{\top}Y_f\}$ will be nonzero. In fact, if $L>n$ then $\lambda_{\min}\{Y_f^{\top}Y_f\}$ is guaranteed to be zero! So, the bound is not negative definite; it is negative semidefinite. What can we say using a negative semidefinite bound?
 
 ::: {.callout-important}
-At this juncture, you may be tempted to invoke Theorem 8.4 from Khalil (2002). A direct application requires care because $[x^\top,\tilde\theta^\top]^\top$ may not be the full state of the closed-loop system.
+At this juncture, you may be tempted to invoke Theorem 8.4 from Khalil (2002). A direct application is not possible because $[x^\top,\tilde\theta^\top]^\top$ may not be the full state of the closed-loop system.
 
 For instance, a typical way to generate $u_f$ and $Y_f$ is to use filters of the form
 
@@ -142,7 +142,7 @@ $$
 \begin{aligned}
 \dot{\zeta} &= A_u\zeta + B_u g_u(x,u),\\
 u_f &= C_u\zeta + D_u g_u(x,u),\\
-\dot{\eta} &= A_Y\eta + B_Y g_Y(x),\\
+\dot{\eta} &= A_Y\eta + B_Y g_Y(x,u),\\
 Y_f &= C_Y\eta + D_Y g_Y(x),
 \end{aligned}
 $$
@@ -168,9 +168,9 @@ $$
 -\tilde{\theta}(t)^\top Y_f(t)^\top Y_f(t)\tilde{\theta}(t)
 \le 0
 $$
-for almost all $t\in[t_0,t_0+T)$. Thus, $V(z(t))$ is non-increasing and bounded above by $V(z(t_0))$. From the definition of $V$, we conclude that $x$ and $\tilde{\theta}$, and as a result, $\hat{\theta}$ adn $u$ are also uniformly bounded on $[t_0,t_0+T)$.
+for almost all $t\in[t_0,t_0+T)$. Thus, $t\mapsto V(z(t))$ is non-increasing and bounded above by $V(z(t_0))$ on $[t_0,t_0+T)$. From the definition of $V$, we conclude that $x$ and $\tilde{\theta}$, and as a result, $\hat{\theta}$ and $u$ are also uniformly bounded on $[t_0,t_0+T)$.
 
-By our assumptions on $u_f$ and $Y_f$,, we conclude that $u_f$, $Y_f$, and $\dot{Y}_f$ are uniformly bounded on $[t_0,t_0+T)$. If $T$ were finite, our continuation assumption would allow the solution to be continued beyond $t_0+T$, contradicting maximality. Hence, $T=\infty$.
+By our assumptions on $u_f$ and $Y_f$, we conclude that $u_f$, $Y_f$, and $\dot{Y}_f$ are uniformly bounded on $[t_0,t_0+T)$. If $T$ were finite, our continuation assumption would allow the solution to be continued beyond $t_0+T$, contradicting maximality. Hence, $T=\infty$.
 
 We now resort to Barbalat's lemma. We start by showing that the limit
 $$
@@ -218,7 +218,7 @@ $$
 $$
 exists and is finite.
 
-Furthermore, almost everywhere,
+Furthermore, for almost every $t\geq t_0$,
 $$
 \begin{aligned}
 \frac{\mathrm{d}}{\mathrm{d}t}
@@ -245,18 +245,12 @@ $$
 -\Gamma Y^\top(t,x)x
 -\Gamma Y_f^\top Y_f\tilde{\theta}
 $$
-implies that $\dot{\tilde{\theta}}$ is bounded, since $Y(t,x(t))$, $x$, $Y_f$, and $\tilde{\theta}$ are bounded. Thus, the right-hand sides of both derivative equations are essentially bounded. As a result,
-$$
-t\mapsto
-\lambda_{\min}\{k\}\|x(t)\|^2
-+
-\|Y_f(t)\tilde{\theta}(t)\|^2
-$$
-is uniformly continuous. By Barbalat's lemma, we conclude that $x(t)\to0$ and $\|Y_f(t)\tilde{\theta}(t)\|^2\to0$ as $t\to\infty$.
+implies that $\dot{\tilde{\theta}}$ is bounded, since $Y(t,x(t))$, $x$, $Y_f$, and $\tilde{\theta}$ are bounded. Thus, the right-hand sides of both derivative equations are essentially bounded. As a result, $t\mapsto
+\lambda_{\min}\{k\}\|x(t)\|^2+\|Y_f(t)\tilde{\theta}(t)\|^2$ is uniformly continuous. By Barbalat's lemma, we conclude that $x(t)\to0$ and $\|Y_f(t)\tilde{\theta}(t)\|^2\to0$ as $t\to\infty$.
 
 ::: {.callout-important}
 
-In fact, we also proved that $t\mapsto Y_f(t)\tilde{\theta}(t)\in\mathcal{L}_2$. So, not only does $Y_f(t)\tilde{\theta}(t)\to 0$, but it also converges to zero fast enough so that it is square is integrable. This is a stronger result than what we saw in the previous module, and it is because of the composite adaptation.
+In fact, we also proved that $t\mapsto Y_f(t)\tilde{\theta}(t)\in\mathcal{L}_2$. So, not only does $Y_f(t)\tilde{\theta}(t)\to 0$, but it also converges to zero fast enough so that it is square integrable. This is a stronger result than what we saw in the previous module, and it is because of the composite adaptation.
 
 :::
 
@@ -301,10 +295,8 @@ $$
 
 which shows that $\dot{x}$ is globally Lipschitz continuous on $[0,\infty)$ and hence, uniformly continuous.
 
-Furthermore,
-$\lim_{T\to\infty}\int_0^T\dot{x}(\tau)\,\mathrm{d}\tau
-=\lim_{T\to\infty}x(T)-x(0)=-x(0)$
-exists and is finite. By Barbălat's lemma, we conclude that $\dot{x}(t)\to 0$ as $t\to\infty$. Finally, since $\dot{x}=Y(t,x)\tilde{\theta}-kx$ and $x(t)\to0$, we have $Y(t,x(t))\tilde{\theta}(t)\to0$ as $t\to\infty$ as well. Notice that we **did not show** $t\mapsto Y(t,x(t))\tilde{\theta}(t)\in\mathcal{L}_2$, only that it converges to zero.
+Furthermore, $\lim_{T\to\infty}\int_{t_0}^T\dot{x}(\tau)\,\mathrm{d}\tau
+=\lim_{T\to\infty}x(T)-x(t_0)=-x(t_0)$ exists and is finite. By Barbălat's lemma, we conclude that $\dot{x}(t)\to 0$ as $t\to\infty$. Finally, since $\dot{x}=Y(t,x)\tilde{\theta}-kx$ and $x(t)\to0$, we have $Y(t,x(t))\tilde{\theta}(t)\to0$ as $t\to\infty$ as well. Notice that we **did not show** $t\mapsto Y(t,x(t))\tilde{\theta}(t)\in\mathcal{L}_2$, only that it converges to zero.
 
 :::::
 
@@ -555,9 +547,7 @@ $$
 
 :::
 
-::: {.callout-note}
-
-**Some common abuses of notation:**
+::: {.callout-note title="Some common abuses of notation"}
 
 1. $f*\begin{bmatrix}a&b\\c&d\end{bmatrix}
    \triangleq
@@ -1015,7 +1005,7 @@ $$
 :::: {.callout-tip appearance="minimal"}
 ::: {#exr-fir-el}
 
-Show that if $M:\mathbb{R}^n\to\mathbb{R}^{n\times n}$ is **continuously differentiable**, $\overline{N}$ is continuous, and if $q,\dot{q},\tau\in\mathcal{L}_\infty$ then $Y_f,u_f,\dot{Y}_f\in\mathcal{L}_\infty$.
+Show that if $M:\mathbb{R}^n\to\mathbb{R}^{n\times n}$ is **continuously differentiable** and **uniformly positive definite**, $\overline{N}$ is continuous, and if $q,\dot{q},\tau\in\mathcal{L}_\infty$ then $Y_f,u_f,\dot{Y}_f\in\mathcal{L}_\infty$.
 
 :::
 ::::
@@ -1358,7 +1348,7 @@ $$
 :::
 ::::
 
-**However, just the forgetting factor is not enough to ensure that $\Gamma$ is bounded away from zero. We need to more modifications to the cost function. Also, the forgetting factor can make $\Gamma$ grow without bound if, for example, $Y_f$ goes to zero. To address these issues, we can use normalization and saturation or projection.**
+**However, just the forgetting factor is not enough to ensure that $\Gamma$ is bounded away from zero. We need more modifications to the cost function. Also, the forgetting factor can make $\Gamma$ grow without bound if, for example, $Y_f$ goes to zero. To address these issues, we can use normalization and saturation or projection.**
 
 #### Normalization to get lower bound on the eigenvalues of $\Gamma$
 
@@ -1452,9 +1442,9 @@ $$
 
 which allows us to bound candidate Lyapunov functions that use $\Gamma^{-1}$ above and below by class $\mathcal{K}$ functions.
 
-::::: {.callout-important}
+::::: {.callout-important title="Projection operator"}
 
-**The projection operator:** Another way to ensure boundedness of $\Gamma$ is to use the projection operator. Given a differential equation of the form $\dot{\gamma}=\gamma_d(t,\gamma)$, a convex and continuously differentiable function $g:\mathbb{R}^p\to\mathbb{R}$, and the sublevel set
+Another way to ensure boundedness of $\Gamma$ is to use the projection operator. Given a differential equation of the form $\dot{\gamma}=\gamma_d(t,\gamma)$, a convex and continuously differentiable function $g:\mathbb{R}^p\to\mathbb{R}$, and the sublevel set
 $S_g:=\{\gamma\in\mathbb{R}^p:g(\gamma)\le0\}$,
 the objective is to design an operator
 $\operatorname{Proj}_g:\mathbb{R}^p\times\mathbb{R}^p\to\mathbb{R}^p$
@@ -1662,7 +1652,7 @@ If $g$ is convex and continuously differentiable, then
    $\dot{\gamma}=\operatorname{Proj}_g(\gamma,\gamma_d(t,\gamma))$
    with $\gamma(0)\in S_{g,\delta}$ satisfies
    $\gamma(t)\in S_{g,\delta}$ for all $t\ge0$.
-4. For all $\gamma$ such that $g(\gamma)<=\delta$ and $\nu$ such that
+4. For all $\gamma$ such that $g(\gamma)\le\delta$ and $\nu$ such that
    $g(\nu)\le0$, we have
    $(\gamma-\nu)^\top\operatorname{Proj}_g(\gamma,\gamma_d)
    \le(\gamma-\nu)^\top\gamma_d$.
@@ -1870,7 +1860,7 @@ r^\top(Y\tilde{\theta}-k_rr-k_ee-V_mr)\\
 \Gamma\frac{Y_f^\top}{1+\|Y_f\|^2}\varepsilon
 \right)\\
 &\quad+
-\frac12r^\top\dot{M}(q,\dot{q}\theta)r
+\frac12r^\top\dot{M}(q,\dot{q},\theta)r
 +
 \frac12\tilde{\theta}^\top\dot{\Gamma}^{-1}\tilde{\theta}\\
 &=
@@ -1940,7 +1930,7 @@ Re-do the analysis for the case where we use projection instead of saturation. Y
 
 :::::
 
-::: {.callout-note}
+::: {.callout-note title="A question to ponder"}
 
 Can we get $\tilde{\theta}$ to converge to zero?
 

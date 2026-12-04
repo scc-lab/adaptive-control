@@ -1,0 +1,1244 @@
+\chapter{Neural Networks in Adaptive Control}
+\section{Introduction}
+Early adaptive control methods utiliuzed the single-hidden-layer neural network architecture to approximate unknown nonlinearities in the system dynamics. 
+
+\subsection{Single-hidden-layer network}
+
+Consider the system $\dot{x}=f(x)+u$ where $f$ is \emph{completely unknown} (no known regressor $Y(x)$).
+We approximate $f$ using a neural network.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  x=1.6cm, y=1.1cm,
+  >=latex',
+  neuron/.style={circle, draw, thick, minimum size=9mm, inner sep=0pt},
+  bias/.style={circle, draw, thick, minimum size=7mm, inner sep=0pt, fill=white},
+  lbl/.style={font=\small},
+  wlbl/.style={font=\scriptsize, sloped, above, inner sep=1pt},
+  blbl/.style={font=\scriptsize, right, inner sep=2pt},
+]
+  % ------- Input layer (pink background) -------
+  \begin{scope}
+    \fill[red!15, rounded corners=6pt] (-0.55,-1.7) rectangle (0.55,1.7);
+    \node[neuron] (x1) at (0, 1.2) {$x_1$};
+    \node[neuron] (x2) at (0, 0)   {$x_2$};
+    \node[neuron] (x3) at (0,-1.2) {$x_3$};
+    \node[lbl, below=3pt] at (0,-1.7) {\textcolor{red!70!black}{\textbf{input layer}}};
+  \end{scope}
+
+  % ------- Hidden layer (blue background) -------
+  \begin{scope}
+    \fill[blue!12, rounded corners=6pt] (1.45,-2.1) rectangle (2.55,2.1);
+    \node[neuron] (h1) at (2, 1.5)  {$\sigma$};
+    \node[neuron] (h2) at (2, 0.5)  {$\sigma$};
+    \node[neuron] (h3) at (2,-0.5)  {$\sigma$};
+    \node[neuron] (h4) at (2,-1.5)  {$\sigma$};
+    % bias thresholds inside hidden neurons shown as theta labels
+    \node[lbl, font=\scriptsize, red] at (2.38, 1.5)  {$\theta_1$};
+    \node[lbl, font=\scriptsize, red] at (2.38, 0.5)  {$\theta_2$};
+    \node[lbl, font=\scriptsize, red] at (2.38,-0.5)  {$\theta_3$};
+    \node[lbl, font=\scriptsize, red] at (2.38,-1.5)  {$\theta_4$};
+    \node[lbl, below=3pt] at (2,-2.1) {\textcolor{blue!70!black}{\textbf{hidden layer}}};
+  \end{scope}
+
+  % ------- Output layer (green background) -------
+  \begin{scope}
+    \fill[green!15, rounded corners=6pt] (3.45,-1.0) rectangle (4.55,1.0);
+    \node[neuron] (y1) at (4, 0.5) {$\hat{f}_1(x)$};
+    \node[neuron] (y2) at (4,-0.5) {$\hat{f}_2(x)$};
+    \node[lbl, below=3pt] at (4,-1.0) {\textcolor{green!50!black}{\textbf{output layer}}};
+    % output biases
+    \node[lbl, font=\scriptsize, anchor=west] at (4.5, 0.5) {$b_1$};
+    \node[lbl, font=\scriptsize, anchor=west] at (4.5,-0.5) {$b_2$};
+  \end{scope}
+
+  % ------- Input -> Hidden weights -------
+  \foreach \src/\dst/\lbl in {
+      x1/h1/$v_{11}$, x1/h2/$v_{12}$, x1/h3/$v_{13}$,
+      x2/h1/$v_{21}$, x2/h3/$v_{23}$,
+      x3/h3/$v_{33}$, x3/h4/$v_{34}$}{
+    \draw[gray!70, thin] (\src) -- (\dst);
+  }
+  % draw the rest without labels to avoid clutter
+  \foreach \src in {x1,x2,x3}{
+    \foreach \dst in {h1,h2,h3,h4}{
+      \draw[gray!50, thin] (\src) -- (\dst);
+    }
+  }
+  % representative weight labels
+  \draw[gray!80] (x1) -- node[wlbl]{$v_{11}$} (h1);
+  \draw[gray!80] (x2) -- node[wlbl, below]{$v_{21}$} (h2);
+
+  % ------- Hidden -> Output weights -------
+  \foreach \src in {h1,h2,h3,h4}{
+    \foreach \dst in {y1,y2}{
+      \draw[gray!50, thin] (\src) -- (\dst);
+    }
+  }
+  % representative output weight labels
+  \draw[gray!80] (h1) -- node[wlbl]{$w_{11}$} (y1);
+  \draw[gray!80] (h4) -- node[wlbl, below]{$w_{42}$} (y2);
+
+  % annotation: sigma: IR -> IR
+  \node[lbl, anchor=west] at (4.65, 1.5) {$\sigma:\mathbb{R}\to\mathbb{R}$};
+\end{tikzpicture}
+\caption{Single-hidden-layer network with $n=3$ inputs, $L=4$ hidden neurons, and $m=2$ outputs.}
+\label{fig:shallow_nn}
+\end{figure}
+
+The output of the $i$-th component of $\hat{f}$ is
+\begin{equation}
+  \hat{f}_i(x) = \sum_{j=1}^{L} w_{ji}\,\sigma\!\left(\sum_{k=1}^{n} v_{kj}\,x_k + \theta_j\right) + b_i,
+\end{equation}
+where $v_{kj}$ are the \emph{hidden-layer weights}, $\theta_j$ are the \emph{thresholds (biases)} of the hidden neurons, $w_{ji}$ are the \emph{output-layer weights}, and $b_i$ are the \emph{output biases}.
+
+\paragraph{Matrix notation.}
+For a vector $x=[x_1\cdots x_n]^\top$, let $\sigma(x)\coloneqq[\sigma(x_1)\cdots\sigma(x_n)]^\top$ and
+\[
+  \bar{x}=[x_1,x_2,\ldots,x_n,1]^\top, \qquad
+  \bar{\sigma}(x)\coloneqq[\sigma(x_1),\sigma(x_2),\ldots,\sigma(x_n),1]^\top.
+\]
+Define the weight matrices
+\begin{equation}
+  W=\begin{bmatrix}w_{11}&w_{12}&\cdots&w_{1m}\\\vdots&\vdots&\ddots&\vdots\\w_{L1}&w_{L2}&\cdots&w_{Lm}\\b_1&b_2&\cdots&b_m\end{bmatrix}\in\R^{(L+1)\times m},
+  \qquad
+  V=\begin{bmatrix}v_{11}&v_{12}&\cdots&v_{1L}\\\vdots&\vdots&\ddots&\vdots\\v_{n1}&v_{n2}&\cdots&v_{nL}\\\theta_1&\theta_2&\cdots&\theta_L\end{bmatrix}\in\R^{(n+1)\times L}.
+\end{equation}
+Then the network output is
+\begin{equation}
+  \hat{f}(x) = W^\top \bar{\sigma}\!\left(V^\top \bar{x}\right) \in \R^m,
+\end{equation}
+where $\hat{f}(x)\in\R^{m\times 1}$, $W\in\R^{(L+1)\times m}$, $\bar{\sigma}(\cdot)\in\R^{(L+1)\times 1}$, $V^\top\in\R^{L\times(n+1)}$, and $\bar{x}\in\R^{(n+1)\times 1}$.
+
+\subsection{Historical Perspective}
+\emph{Who better to write notes on the history of AI than AI?}
+\subsubsection{Early Foundations (1940s)}
+Neural networks were first introduced in 1944 through a mathematical model of neurons based on threshold logic. These early models demonstrated that networks of simple units could represent logical functions.
+
+From a control perspective, this introduced a key conceptual idea:
+\begin{quote}
+Complex input-output mappings can be constructed from simple interconnected units.
+\end{quote}
+
+Although not immediately used in control systems, this idea laid the groundwork for later viewing neural networks as \textit{function approximators} for unknown system dynamics.
+
+\subsubsection{Perceptrons and Limitations (1960s--1970s)}
+The perceptron was one of the first trainable neural network models. However, it was later shown that single-layer perceptrons could not represent certain nonlinear functions (e.g., XOR).
+
+This led to a decline in neural network research during the 1970s.
+
+During this same period, adaptive control developed independently using:
+\begin{itemize}
+    \item Model Reference Adaptive Control (MRAC)
+    \item Self-tuning regulators
+\end{itemize}
+
+These approaches relied on \textit{parametric uncertainty}, where the structure of the system is known but parameters are unknown.
+
+\paragraph{Key Limitation}
+Classical adaptive control assumes:
+\[
+f(x,\theta) \quad \text{with unknown } \theta
+\]
+but cannot easily handle:
+\[
+f(x) \quad \text{completely unknown nonlinear function}
+\]
+
+\subsubsection{Resurgence via Backpropagation (1980s)}
+Interest in neural networks was revived with the development of multilayer networks and the backpropagation algorithm.
+
+A major theoretical result followed:
+
+\paragraph{Universal Approximation Property}
+A feedforward neural network can approximate any continuous function on a compact set:
+\[
+f(x) \approx \hat{f}(x, W)
+\]
+where $W$ are the network weights.
+
+\paragraph{Impact on Adaptive Control}
+This result was transformative because it allowed:
+\begin{itemize}
+    \item Replacement of unknown nonlinear dynamics with neural approximators
+    \item Extension of adaptive control beyond parametric models
+\end{itemize}
+
+\subsubsection{1990s--2000s: Integration into Nonlinear Control}
+
+Neural networks became standard tools for:
+\begin{itemize}
+    \item Direct adaptive control
+    \item Indirect adaptive control
+    \item Feedback linearization with unknown dynamics
+\end{itemize}
+
+\paragraph{Key Advantage}
+Ability to handle:
+\begin{quote}
+Uncertain systems with unknown nonlinear structure
+\end{quote}
+
+\paragraph{Key Challenge}
+Approximation error:
+\[
+\varepsilon(x) \neq 0
+\]
+requires robust control modifications.
+
+\subsubsection{Modern Era (21st Century)}
+
+Key drivers of re-resurgence are
+\begin{itemize}
+    \item High-performance computing (GPUs)
+    \item Large datasets
+    \item Deep neural networks
+\end{itemize}
+Neural networks are now used in:
+\begin{itemize}
+    \item Learning-based control
+    \item Reinforcement learning
+    \item Model predictive control with learned models
+\end{itemize}
+
+\subsubsection{Emerging Directions}
+\begin{center}
+\begin{tabular}{c|c}
+\textbf{Classical Adaptive Control} & \textbf{Deep Learning} \\
+\hline
+Stability guarantees & High performance \\
+Lyapunov-based design & Data-driven training \\
+Structured models & Black-box models
+\end{tabular}
+\end{center}
+Current research focuses on combining:
+\begin{itemize}
+    \item Neural networks (expressivity)
+    \item Adaptive control (stability guarantees)
+\end{itemize}
+
+\subsection{Universal Function Approximation}
+The usefulness of neural networks lies in their ability to approximate arbitrary continuous functions. 
+\begin{theorem}[The Universal Approximation Theorem]
+  For all $m,n\in\N$, compact sets $K\subseteq\R^n$, functions
+$f\in C^0(K,\R^m)$, and $\varepsilon>0$, there exist
+$L\in\N$, $W\in\R^{(L+1)\times m}$, and
+$V\in\R^{(n+1)\times L}$ such that
+\begin{equation}
+\sup_{x\in K}\left\lVert f(x) - W^\top\bar{\sigma}\!\left(V^\top\bar{x}\right)\right\rVert \leq \varepsilon,
+\end{equation}
+if and only if $\sigma\in C^0(\R,\R)$ is non-polynomial, where, $\bar{x}\coloneqq \begin{bmatrix}x\\1\end{bmatrix}$ and
+\begin{equation}
+\bar{\sigma}(z) \coloneqq \begin{bmatrix}
+\sigma(z_1)\\
+\vdots\\
+\sigma(z_L)\\
+1
+\end{bmatrix},\qquad z\in\R^L.
+\end{equation}
+\end{theorem}
+
+The above result is adapted from Pinkus (\emph{Acta Numerica}, 1999, ``Approximation Theory of the MLP Model in Neural Networks,'' \url{https://doi.org/10.1017/S0962492900002919}).
+
+\subsection{Deep Neural Networks}
+Let the input be $x\in\R^n$ and the output be
+$\hat{f}(x)\in\R^m$. Consider a network with $k$ hidden layers and
+layer widths $L_0,L_1,\ldots,L_k$ with $L_k=m$.
+Define the augmented input
+\begin{equation}
+\bar{x}\coloneqq
+\begin{bmatrix}
+x\\
+1
+\end{bmatrix}\in\R^{n+1}.
+\end{equation}
+
+Define
+\begin{equation}
+\Phi_j(x) \coloneqq
+\begin{cases}
+V_0^\top\bar{x}, & j=0,\\[0.5ex]
+V_j^\top\,\phi_j\!\left(\Phi_{j-1}(x)\right), & j=1,\ldots,k,
+\end{cases}
+\end{equation}
+with
+\begin{equation}
+V_0\in\R^{(n+1)\times L_0},\qquad
+V_j\in\R^{(L_{j-1}+1)\times L_j},\quad j=1,\ldots,k,
+\end{equation}
+where $\Phi_{j-1}(x)\in\R^{L_{j-1}}$ for $j=1,\ldots,k$ and for any $y\in\R^{\ell}$, \(\phi_j\) is defined as
+\begin{equation}
+\phi_j(y)\coloneqq
+\begin{bmatrix}
+\phi_{j,1}(y_1)\\
+\vdots\\
+\phi_{j,\ell}(y_{\ell})\\
+1
+\end{bmatrix}\in\R^{\ell+1}.
+\end{equation}
+Hence, for $j\ge 1$, $\phi_j(\Phi_{j-1}(x))\in\R^{L_{j-1}+1}$, so
+$V_j^\top\phi_j(\Phi_{j-1}(x))\in\R^{L_j}$ is dimensionally consistent.
+The network output is
+\begin{equation}
+\hat{f}(x)=\Phi_k(x).
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  x=1.25cm,
+  y=0.92cm,
+  >=latex',
+  neuron/.style={circle, draw, inner sep=0pt, minimum size=5.2mm},
+  bias/.style={rectangle, rounded corners=1pt, draw, inner sep=1pt, minimum size=4.2mm},
+  lbl/.style={font=\scriptsize, align=center}
+]
+  % Input (augmented) layer: \bar{x} = [x;1]
+  \node[neuron] (in1) at (0,2) {$x_1$};
+  \node[neuron] (in2) at (0,1) {$x_2$};
+  \node at (0,0) {$\vdots$};
+  \node[neuron] (in3) at (0,-1) {$x_n$};
+  \node[bias] (inb) at (0,-2) {$1$};
+  \node[lbl] at (0,2.9) {$\bar{x}\in\R^{n+1}$};
+
+  % First linear map output: \Phi_0
+  \node[neuron] (l01) at (2,2) {};
+  \node[neuron] (l02) at (2,1) {};
+  \node at (2,0) {$\vdots$};
+  \node[neuron] (l03) at (2,-1) {};
+  \node[bias] (l0b) at (2,-2) {$1$};
+  \node[lbl] at (2,2.9) {$\Phi_0\in\R^{L_0}$};
+  \node[lbl] at (2,-2.75) {$\phi_1(\Phi_0)$};
+
+  % First hidden layer output: \Phi_1
+  \node[neuron] (l11) at (4,2) {};
+  \node[neuron] (l12) at (4,1) {};
+  \node at (4,0) {$\vdots$};
+  \node[neuron] (l13) at (4,-1) {};
+  \node[bias] (l1b) at (4,-2) {$1$};
+  \node[lbl] at (4,2.9) {$\Phi_1\in\R^{L_1}$};
+
+  % Omitted intermediate hidden layers
+  \node at (5.4,0.2) {$\cdots$};
+  \node at (6.1,0.2) {$\cdots$};
+
+  % Final output layer: \Phi_k = \hat f(x)
+  \node[neuron] (out1) at (8,1.5) {};
+  \node at (8,0.5) {$\vdots$};
+  \node[neuron] (out2) at (8,-0.5) {};
+  \node[lbl] at (8,2.6) {$\Phi_k=\hat f(x)\in\R^m$};
+
+  % Dense connections (representative)
+  \foreach \i in {in1,in2,in3,inb}{
+    \foreach \j in {l01,l02,l03}{
+      \draw[gray!60,thin] (\i) -- (\j);
+    }
+  }
+  \foreach \i in {l01,l02,l03,l0b}{
+    \foreach \j in {l11,l12,l13}{
+      \draw[gray!60,thin] (\i) -- (\j);
+    }
+  }
+  \foreach \i in {l11,l12,l13,l1b}{
+    \foreach \j in {out1,out2}{
+      \draw[gray!60,thin] (\i) -- (\j);
+    }
+  }
+
+  % Layerwise operators
+  \node[lbl] at (1,2.35) {$V_0^\top$};
+  \node[lbl] at (3,2.35) {$V_1^\top\,\phi_1(\cdot)$};
+  \node[lbl] at (6.2,2.35) {$V_k^\top\,\phi_k(\cdot)$};
+
+  % Direction of computation
+  \draw[->,semithick] (-0.7,3.25) -- (8.7,3.25);
+  \node[lbl, anchor=west] at (8.72,3.25) {forward pass};
+\end{tikzpicture}
+\caption{Layered neural-network view of $\hat f(x)=\Phi_k(x)$ with bias augmentation at each stage.}
+\label{fig:deep_nn_notation}
+\end{figure}
+
+\tikzset{
+  basisplot/.style={x=0.62cm,y=0.62cm},
+  basisaxis/.style={->,>=latex',black},
+  basiscurve/.style={red!80!black,thick},
+  basisylbl/.style={font=\scriptsize,anchor=east}
+}
+
+\subsection{Common Basis Functions}
+Common choices of scalar basis (activation) functions include the following, and in practice their main tradeoff is that smooth saturating functions (sigmoid, tanh, softplus) are easy to analyze but can suffer from vanishing gradients, while piecewise-linear functions (ReLU, leaky ReLU) train efficiently but are nonsmooth and can create dead units, and highly localized functions (Gaussian) capture local features well but may generalize poorly outside sampled regions.
+
+\newcommand{\basisitem}[3]{%
+  % #1 = name, #2 = formula block, #3 = tikzpicture block
+  \item \textbf{#1}\par\smallskip
+  \noindent
+  \begin{minipage}[c]{0.58\linewidth}
+    #2
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.38\linewidth}\centering
+    #3
+  \end{minipage}\par\smallskip
+}
+
+\begin{enumerate}
+
+  \basisitem{Hard limit}{%
+    $\displaystyle\sigma(x)=\begin{cases}0,&x<0,\\1,&x\ge0.\end{cases}$
+  }{%
+    \begin{tikzpicture}[basisplot]
+      \draw[basisaxis] (-3.2,0) -- (3.4,0);
+      \draw[basisaxis] (0,-1.3) -- (0,1.3);
+      \draw[basiscurve] (-3,0) -- (0,0);
+      \draw[basiscurve] (0,1) -- (3.2,1);
+      \filldraw[red!80!black] (0,1) circle (1.2pt);
+      \draw[red!80!black,fill=white] (0,0) circle (1.2pt);
+      \node[basisylbl] at (-0.1,1) {$1$};
+      \node[basisylbl] at (-0.1,0) {$0$};
+    \end{tikzpicture}
+  }
+
+  \basisitem{Symmetric hard limit}{%
+    $\displaystyle\sigma(x)=\begin{cases}-1,&x<0,\\0,&x=0,\\1,&x>0.\end{cases}$
+  }{%
+    \begin{tikzpicture}[basisplot]
+      \draw[basisaxis] (-3.2,0) -- (3.4,0);
+      \draw[basisaxis] (0,-1.3) -- (0,1.3);
+      \draw[basiscurve] (-3,-1) -- (0,-1);
+      \draw[basiscurve] (0,1) -- (3.2,1);
+      \filldraw[red!80!black] (0,0) circle (1.2pt);
+      \draw[red!80!black,fill=white] (0,-1) circle (1.2pt);
+      \draw[red!80!black,fill=white] (0,1) circle (1.2pt);
+      \node[basisylbl] at (-0.1,1) {$1$};
+      \node[basisylbl] at (-0.1,0) {$0$};
+      \node[basisylbl] at (-0.1,-1) {$-1$};
+    \end{tikzpicture}
+  }
+
+  \basisitem{Linear threshold (saturated linear)}{%
+    $\displaystyle\sigma(x)=\begin{cases}-1,&x<-1,\\x,&-1\le x\le1,\\1,&x>1.\end{cases}$
+  }{%
+    \begin{tikzpicture}[basisplot]
+      \draw[basisaxis] (-3.2,0) -- (3.4,0);
+      \draw[basisaxis] (0,-1.3) -- (0,1.3);
+      \draw[basiscurve] (-3,-1) -- (-1,-1);
+      \draw[basiscurve] (-1,-1) -- (1,1);
+      \draw[basiscurve] (1,1) -- (3.2,1);
+      \node[basisylbl] at (-0.1,1) {$1$};
+      \node[basisylbl] at (-0.1,0) {$0$};
+      \node[basisylbl] at (-0.1,-1) {$-1$};
+    \end{tikzpicture}
+  }
+
+  \basisitem{Sigmoid}{%
+    $\displaystyle\sigma(x)=\dfrac{1}{1+e^{-x}}$
+  }{%
+    \begin{tikzpicture}[basisplot]
+      \draw[basisaxis] (-3.2,0) -- (3.4,0);
+      \draw[basisaxis] (0,-0.2) -- (0,1.25);
+      \draw[basiscurve,samples=100,smooth,domain=-3:3] plot (\x,{1/(1+exp(-\x))});
+      \node[basisylbl] at (-0.1,1) {$1$};
+      \node[basisylbl] at (-0.1,0.5) {$0.5$};
+      \node[basisylbl] at (-0.1,0) {$0$};
+    \end{tikzpicture}
+  }
+
+  \basisitem{Symmetric sigmoid}{%
+    $\displaystyle\sigma(x)=\dfrac{1-e^{-x}}{1+e^{-x}}$
+  }{%
+    \begin{tikzpicture}[basisplot]
+      \draw[basisaxis] (-3.2,0) -- (3.4,0);
+      \draw[basisaxis] (0,-1.3) -- (0,1.3);
+      \draw[basiscurve,samples=100,smooth,domain=-3:3] plot (\x,{(1-exp(-\x))/(1+exp(-\x))});
+      \node[basisylbl] at (-0.1,1) {$1$};
+      \node[basisylbl] at (-0.1,0) {$0$};
+      \node[basisylbl] at (-0.1,-1) {$-1$};
+    \end{tikzpicture}
+  }
+
+  \basisitem{Hyperbolic tangent}{%
+    $\displaystyle\sigma(x)=\dfrac{e^x-e^{-x}}{e^x+e^{-x}}$
+  }{%
+    \begin{tikzpicture}[basisplot]
+      \draw[basisaxis] (-3.2,0) -- (3.4,0);
+      \draw[basisaxis] (0,-1.3) -- (0,1.3);
+      \draw[basiscurve,samples=100,smooth,domain=-3:3] plot (\x,{tanh(\x)});
+      \node[basisylbl] at (-0.1,1) {$1$};
+      \node[basisylbl] at (-0.1,0) {$0$};
+      \node[basisylbl] at (-0.1,-1) {$-1$};
+    \end{tikzpicture}
+  }
+
+  \basisitem{Gaussian}{%
+    $\displaystyle\sigma(x)=e^{-x^2}$
+  }{%
+    \begin{tikzpicture}[basisplot]
+      \draw[basisaxis] (-3.2,0) -- (3.4,0);
+      \draw[basisaxis] (0,-0.2) -- (0,1.25);
+      \draw[basiscurve,samples=100,smooth,domain=-3:3] plot (\x,{exp(-\x*\x)});
+      \node[basisylbl] at (-0.1,1) {$1$};
+      \node[basisylbl] at (-0.1,0) {$0$};
+    \end{tikzpicture}
+  }
+
+  \basisitem{Rectified linear unit (ReLU)}{%
+    $\displaystyle\sigma(x)=\max\{x,\,0\}$
+  }{%
+    \begin{tikzpicture}[basisplot]
+      \draw[basisaxis] (-3.2,0) -- (3.4,0);
+      \draw[basisaxis] (0,-0.4) -- (0,2.3);
+      \draw[basiscurve] (-3,0) -- (0,0);
+      \draw[basiscurve] (0,0) -- (2.2,2.2);
+      \node[basisylbl] at (-0.1,1) {$1$};
+      \node[basisylbl] at (-0.1,0) {$0$};
+    \end{tikzpicture}
+  }
+
+  \basisitem{Softplus}{%
+    $\displaystyle\sigma(x)=\ln(1+e^x)$
+  }{%
+    \begin{tikzpicture}[basisplot]
+      \draw[basisaxis] (-3.2,0) -- (3.4,0);
+      \draw[basisaxis] (0,-0.4) -- (0,2.3);
+      \draw[basiscurve,samples=100,smooth,domain=-3:3] plot (\x,{ln(1+exp(\x))});
+      \node[basisylbl] at (-0.1,0.69) {$\ln 2$};
+      \node[basisylbl] at (-0.1,0) {$0$};
+    \end{tikzpicture}
+  }
+
+  \basisitem{Leaky ReLU}{%
+    $\displaystyle\sigma(x)=\max\{x,\,\alpha x\},\quad 0\le\alpha<1$
+  }{%
+    \begin{tikzpicture}[basisplot]
+      \draw[basisaxis] (-3.2,0) -- (3.4,0);
+      \draw[basisaxis] (0,-1.3) -- (0,2.3);
+      \draw[basiscurve] (-3,-0.6) -- (0,0);
+      \draw[basiscurve] (0,0) -- (2.2,2.2);
+      \node[basisylbl] at (-0.1,1) {$1$};
+      \node[basisylbl] at (-0.1,0) {$0$};
+      \node[basisylbl] at (-0.1,-1) {$-1$};
+    \end{tikzpicture}
+  }
+
+\end{enumerate}
+
+\section{Linear in the parameters approximation}
+The simplest approach to neural network adaptive control is to use a linear-in-the-parameters approximation of the unknown function. Such approximation is justified by the Stone-Weierstrass theorem, which states that any subalgebra of continuous functions on a compact Housdorff space that separates points and contains a nonzero constant function is dense in the space of continuous functions. 
+
+A consequence of the Stone-Weierstrass theorem is that given any continuous function $f:\mathbb{R}^n \to\mathbb{R}^m$, a constant \(\bar{\varepsilon}>0\), a compact set \(\mathcal{X}\subset\mathbb{R}^n\), and a family of continuous basis functions \(\{\sigma_i:\mathbb{R}^n\to\mathbb{R}\}_{i=1}^\infty\) that separates points on \(\mathcal{X}\), there exists an integer \(L\) and a parameter matrix \(W\in\mathbb{R}^{L\times m}\) such that 
+\[
+f(x) = W^\top \sigma\!\left(x\right) + \epsilon(x),\quad \sigma(x) = \begin{bmatrix}\sigma_1(x)\\\sigma_2(x)\\\vdots\\\sigma_L(x)\end{bmatrix},
+\]
+with
+\begin{equation}
+  \sup_{x\in\mathcal{X}} \lVert \epsilon(x) \rVert \le \bar{\epsilon}.
+\end{equation}
+
+One way to select the basis functions is to use the outputs of a single-hidden-layer neural network with fixed hidden-layer weights and thresholds, i.e.,
+\begin{equation}
+  \sigma_i(x) = \phi\!\left(v_i^\top x\right),\quad i=1,\ldots,L-1, \qquad \sigma_L(x) = 1,
+\end{equation}
+where \(v_i \in\mathbb{R}^{n}\) are constants either randomly selected or taken from a pre-trained network using data recorded from the system.
+
+Another common choice is to use polynomial basis functions, such as monomials up to a given degree. For example, for \(n=2\) and degree \(d=2\), the basis functions would be
+\[\sigma(x) = \begin{bmatrix}1&x_1&x_2&x_1^2&x_1x_2&x_2^2\end{bmatrix}^{\top}.\]
+
+The linear-in-the-parameters approximation is particularly convenient for adaptive control because the design and analysis is exactly the same as the section on locally bounded disturbances, where the approximation error \(\epsilon\) is treated as a locally bounded disturbance. The only difference is that instead of a parameter vector \(\theta\) and a regressor matrix \(Y\), we now have a parameter matrix \(W\) and a regressor vector \(\sigma\). The adaptive law can be designed using the same Lyapunov-based approach, and the stability analysis follows similarly, with the approximation error \(\epsilon\) appearing as an additional disturbance term in the closed-loop dynamics.
+
+For example, consider the system
+\begin{equation}
+  \dot{x} = f(x) + u,
+\end{equation}
+where \(f\) is completely unknown and locally Lipschitz. The objective is to track a desired trajectory \(x_d \in \mathcal{C}^2(\mathbb{R}_{\geq 0},\mathbb{R}^n)\).
+Using the linear-in-the-parameters approximation, we can write
+\begin{equation}
+  \dot{e} = \dot{x}_d - W^\top \sigma\!\left(x\right) - \epsilon(x) - u,
+\end{equation}
+where \(e = x_d - x\) is the tracking error. We can then design an adaptive control law and an update law for \(W\) to ensure that the tracking error \(e\) converges to a neighborhood of zero, with the size of the neighborhood depending on the approximation error \(\bar{\epsilon}\). To that end, note that
+\begin{equation}
+  W^\top \sigma\!\left(x\right) = (I_n \otimes \sigma(x)^\top)\mathrm{vec}(W),
+\end{equation}
+so we can rewrite the closed-loop dynamics as
+\begin{equation}
+  \dot{e} = \dot{x}_d - (I_n \otimes \sigma(x)^\top)\mathrm{vec}(W) - \epsilon(x) - u,
+\end{equation}
+where \(I_n \otimes \sigma(x)^\top\) denotes the Kronecker product of the identity matrix \(I_n\) and the row vector \(\sigma(x)^\top\). Recall that the Kronecker product \(A \otimes B\) of matrices \(A\) and \(B\) is defined as the block matrix obtained by multiplying each element of \(A\) by the entire matrix \(B\). In this case, since \(I_n\) is the identity matrix, the Kronecker product simply replicates the row vector \(\sigma(x)^\top\) \(n\) times to form a block diagonal matrix.
+
+With the regressor matrix \(Y(x) = I_n \otimes \sigma(x)^\top \in \mathbb{R}^{n\times nL} \) and the parameter vector \(\theta = \mathrm{vec}(W) \in \mathbb{R}^{nL} \), and the disturbance \(d(t,x) = -\epsilon(x)\), the system is in the same form as the one considered in the section on locally bounded disturbances, and we can apply the same adaptive control design and stability analysis.
+
+
+\section{Lyapunov-based learning for single-hidden-layer NNs}
+As a consequence of the universal approximation theorem, given a compact set $\mathcal{X}\subset\R^n$ and $\varepsilon>0$, there exist
+$L\in\N$, $W\in\R^{(L+1)\times m}$, and $V\in\R^{(n+1)\times L}$ such that
+\begin{equation}
+  f(x) = W^\top \bar{\sigma}\!\left(V^\top \bar{x}\right) + \epsilon(x),
+\end{equation}
+with
+\begin{equation}
+  \sup_{x\in\mathcal{X}} \lVert \epsilon(x) \rVert \le \bar{\epsilon}.
+\end{equation}
+
+In the analysis below, we assume that the ideal parameters $W$ and $V$ are unique. With this approximation, the same example as above yields
+\begin{equation}
+  \dot{e} = \dot{x}_d - W^\top \bar{\sigma}\!\left(V^\top\bar{x}\right) - \epsilon(x) - u.
+\end{equation}
+This closed loop cannot be expressed in the linear-in-the-parameters form, with a locally bounded disturbance like before, so we need a different approach.
+
+The control design is similar, 
+\[
+  u = \dot{x}_d + k_e e - \hat{W}^\top \bar{\sigma}\!\left(\hat{V}^\top\bar{x}\right),
+\]
+resulting in the closed-loop dynamics
+\begin{equation}
+  \dot{e} = -k_e e - W^\top \bar{\sigma}\!\left(V^\top\bar{x}\right) + \hat{W}^\top \bar{\sigma}\!\left(\hat{V}^\top\bar{x}\right) - \epsilon(x).
+\end{equation}
+To derive update laws, we want to express the terms involving \(\hat{W}\) as \(\tilde{W}^\top \times \text{(known function of } x)\) and the terms involving \(\hat{V}\) as \(\tilde{V}^\top \times \text{(known function of } x)\), where \(\tilde{W} = W - \hat{W}\) and \(\tilde{V} = V - \hat{V}\) are the parameter estimation errors. The former is straightforward, we add and subtract \(W^\top \bar{\sigma}\!\left(\hat{V}^\top\bar{x}\right)\) to get
+\begin{equation}
+  \dot{e} = -k_e e - \tilde{W}^\top \bar{\sigma}\!\left(\hat{V} ^\top\bar{x}\right) - W^\top \tilde{\sigma}(V,\hat{V},x) - \epsilon(x),
+\end{equation}
+where
+\begin{equation}
+  \tilde{\sigma}(V,\hat{V},x)
+  \coloneqq \bar{\sigma}(V^\top\bar{x})-\bar{\sigma}(\hat{V}^\top\bar{x}).
+\end{equation}
+
+The latter is more challenging, we will need to use the smoothness of \(\sigma\) to express the term \(\tilde{\sigma}(V,\hat{V},x)\) in terms of \(\tilde{V}\).
+
+\subsection{Error bounds for neural network adaptive control}
+We use the following local asymptotic notation (as \(h\to 0\)): for vector-valued functions
+\(r(h)\) and \(g(h)\) with \(g(h)\neq 0\) near \(h=0\),
+\begin{align}
+  r(h) = o\!\left(\|g(h)\|\right)
+  &\iff \lim_{h\to 0}\frac{\|r(h)\|}{\|g(h)\|}=0,\\
+  r(h) = O\!\left(\|g(h)\|\right)
+  &\iff \exists\,c,\delta>0\ \text{s.t.}\ \|r(h)\|\le c\|g(h)\|\ \forall\,\|h\|<\delta.
+\end{align}
+We also use the notation \(\bar\sigma^\prime\) to denote the Jacobian matrix of \(\bar\sigma\).
+
+If $\sigma$ is differentiable, then for sufficiently small $\tilde{V}$,
+\begin{equation}
+  \tilde{\sigma}(V,\hat{V},x)
+  = \bar{\sigma}(V^\top\bar{x})-\bar{\sigma}(\hat{V}^\top\bar{x})
+  = \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x}
+  + o\!\left(\lVert \tilde{V}^\top\bar{x} \rVert\right).
+\end{equation}
+\begin{tcolorbox}[math, title={Short proof (little-oh)}]
+Set $a\coloneqq \hat{V}^\top\bar{x}$ and $h\coloneqq \tilde{V}^\top\bar{x}$.
+Since each component of $\bar{\sigma}:\mathbb{R}^L\to\mathbb{R}^{L+1}$ is differentiable, $\bar{\sigma}$ is Fr\'{e}chet differentiable at $a$:
+\[
+\bar{\sigma}(a+h)-\bar{\sigma}(a)-\bar{\sigma}'(a)h = r(a,h),
+\quad
+\frac{\lVert r(a,h)\rVert}{\lVert h\rVert}\to 0
+\ \text{as } \lVert h\rVert\to 0,
+\]
+where $\bar{\sigma}'(a)\in\mathbb{R}^{(L+1)\times L}$ is the Jacobian of $\bar{\sigma}$ at $a$. Therefore,
+\[
+\bar{\sigma}(V^\top\bar{x})-\bar{\sigma}(\hat{V}^\top\bar{x})
+= \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x}
++ o\!\left(\lVert \tilde{V}^\top\bar{x}\rVert\right).
+\]
+\end{tcolorbox}
+
+If $\sigma$ is twice continuously differentiable, then for sufficiently small $\tilde{V}$,
+\begin{equation}
+  \tilde{\sigma}(V,\hat{V},x)
+  = \bar{\sigma}(V^\top\bar{x})-\bar{\sigma}(\hat{V}^\top\bar{x})
+  = \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x}
+  + O\!\left(\lVert \tilde{V}^\top\bar{x} \rVert^2\right).
+\end{equation}
+\begin{tcolorbox}[math, title={Short proof (big-oh)}]
+Again let $a\coloneqq \hat{V}^\top\bar{x}\in\mathbb{R}^L$ and $h\coloneqq \tilde{V}^\top\bar{x}\in\mathbb{R}^L$.
+Since $\bar{\sigma}_i(z)=\sigma(z_i)$ for $i=1,\ldots,L$ and $\bar{\sigma}_{L+1}(z)=1$, applying scalar Taylor's theorem with Lagrange remainder to $\sigma$ gives, for each $i=1,\ldots,L$, some $c_i\in(0,1)$ such that
+\[
+\sigma(a_i+h_i) = \sigma(a_i)+\sigma'(a_i)\,h_i
++\tfrac{1}{2}\,\sigma''(a_i+c_i h_i)\,h_i^2.
+\]
+On a compact neighborhood, continuity of $\sigma''$ gives $|\sigma''(\xi)|\le M$ for some $M>0$. Since $\bar{\sigma}_{L+1}$ is constant, stacking components gives
+\[
+\big\|\bar{\sigma}(a+h)-\bar{\sigma}(a)-\bar{\sigma}'(a)h\big\|
+= \tfrac{1}{2}\sqrt{\textstyle\sum_{i=1}^{L}\sigma''(a_i+c_ih_i)^2h_i^4}
+\le \tfrac{M}{2}\lVert h\rVert^2
+= O\!\left(\lVert h\rVert^2\right),
+\]
+where the last inequality uses $\sum_i h_i^4\le\bigl(\sum_i h_i^2\bigr)^2=\|h\|^4$. Substituting $h=\tilde{V}^\top\bar{x}$ gives the result.
+\end{tcolorbox}
+
+If the basis functions satisfy additional bounds (which most of them do), we get a more useful bound: 
+\begin{lemma}
+  Let $R(V,\hat{V},x) \coloneqq \tilde{\sigma}(V,\hat{V},x)
+  - \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x}$. If $\sigma\in\mathcal{C}^2(\mathbb{R},\mathbb{R})$ satisfies, for all $z\in\mathbb{R}$,
+  \[
+  |\sigma(z)| \le b_1|z| + b_0,\quad |\sigma^\prime(z)|\le c_0,\quad |\sigma^{\prime\prime}(z)| \le d_0,
+  \] and $\mathcal{V} \subset \mathbb{R}^{(n+1)L}$ is a compact, convex set, then for all $x\in\mathbb{R}^n$  and $\operatorname{vec}(\hat{V})\in\mathcal{V}$,
+  \begin{equation}
+    \left\lVert R(V,\hat{V},x) \right\rVert
+    \le \varphi\!\left(\lVert x \rVert\right)\lVert \tilde{V} \rVert^2,
+  \end{equation}
+  where $\varphi(\|x\|) = a_2 \|x\|^2 + a_1 \|x\| + a_0$ for some non-negative constants $a_0, a_1, a_2$. (see \url{https://arxiv.org/abs/2503.21007}).
+\end{lemma}
+
+
+\subsection{Update law design}
+We will use the last bound from above to design our update laws. We start with
+\begin{equation}
+  \dot{e} = -k_e e - \tilde{W}^\top \bar{\sigma}\!\left(\hat{V} ^\top\bar{x}\right) - W^\top \tilde{\sigma}(V,\hat{V},x) - \epsilon(x).
+\end{equation}
+Writing $\tilde{\sigma}(V,\hat{V},x) = \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x} + R(V,\hat{V},x)$, we get
+\begin{equation}
+  \dot{e} = -k_e e - \tilde{W}^\top \bar{\sigma}\!\left(\hat{V} ^\top\bar{x}\right) - W^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x} - W^\top R(V,\hat{V},x) - \epsilon(x).
+\end{equation}
+Adding and subtracting $\hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x}$ gives
+\begin{equation}
+  \dot{e} = -k_e e - \tilde{W}^\top \bar{\sigma}\!\left(\hat{V} ^\top\bar{x}\right) - \hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x} - \tilde{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x} - W^\top R(V,\hat{V},x) - \epsilon(x).
+\end{equation}
+The second and the third term are almost in the form we want, where the parameter estimation errors are multiplied by known stuff. The first term gives us the desired \(-\|e\|^2\). The remaining terms are treated as disturbances, which are locally bounded as functions of \(z \coloneqq \begin{bmatrix}
+e\\\operatorname{vec}(\tilde{W})\\\operatorname{vec}(\tilde{V})
+\end{bmatrix}\).
+
+Using the same Kronecker product trick as before, we can write the second term as
+\begin{equation}
+  \tilde{W}^\top \bar{\sigma}\!\left(\hat{V}^\top \bar{x}\right) = I_n \otimes \bar{\sigma}^\top\left(\hat{V} ^\top\bar{x}\right)\mathrm{vec}(\tilde{W}).
+\end{equation}
+
+Using the identity \(X^\top b = (I_q\otimes b^\top)\operatorname{vec}(X)\) for any \(X\in\mathbb{R}^{p\times q}\) and \(b\in\mathbb{R}^p\), with \(X = \tilde{V}\) and \(b = \bar{x}\), we can write the third term as
+\begin{equation}
+  \hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x}
+  = \hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right) (I_L \otimes \bar{x}^\top) \operatorname{vec}(\tilde{V})
+\end{equation}
+where \(I_L\) is the \(L\times L\) identity matrix. Putting the two together, we can express the closed-loop dynamics as
+\begin{align*}
+  \dot{e} &= -k_e e - \begin{bmatrix}
+    I_n \otimes \bar{\sigma}^\top\left(\hat{V} ^\top\bar{x}\right) & \hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right) (I_L \otimes \bar{x}^\top)
+  \end{bmatrix} \begin{bmatrix}
+    \mathrm{vec}(\tilde{W}) \\ \operatorname{vec}(\tilde{V})
+  \end{bmatrix} + d(t,z),\\
+  &= -k_e e - Y(x,\hat{W},\hat{V}) \tilde{\theta} + d(t,z),
+\end{align*}
+where $d(t,z) = -\tilde{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x} - W^\top R(V,\hat{V},x) - \epsilon(x)$ is the disturbance term, and
+\[
+  Y(x,\hat{W},\hat{V}) = \begin{bmatrix}
+  I_n \otimes \bar{\sigma}^\top\left(\hat{V} ^\top\bar{x}\right) & \hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right) (I_L \otimes \bar{x}^\top)
+\end{bmatrix}\] is the regressor matrix and \(\tilde{\theta} = \begin{bmatrix}
+  \mathrm{vec}(\tilde{W}) \\ \operatorname{vec}(\tilde{V})
+\end{bmatrix}\) is the parameter estimation error vector. The disturbance term is locally bounded as a function of \(z\).
+
+This expression looks similar to what we had in the linear-in-the-parameters case, except that the \textbf{regressor matrix and the disturbance terms now depend on the parameter estimates}. This dependence does not cause any issues for the stability analysis, \textbf{as long as we include projection in the update laws to ensure that the parameter estimates remain in a compact set irrespective of the initial conditions (the initial values, of course, need to be in the same compact set)}.
+
+In class, we will complete the design using parameter projection. Let \(g(y) = \|y\|^2 - \bar{\theta}^2\), where \(\bar{\theta}\) is a positive constant such that \(\|W\|_F^2 + \|V\|_F^2 < \bar{\theta}^2\). The desired update law is given by
+\[
+  \phi_d(t,e,\hat{W},\hat{V}) = - \Gamma Y^\top(x,\hat{W},\hat{V}) e,
+\]
+with the actual projected update law
+\[
+ \dot{\hat{\theta}} = \operatorname{proj}_g(\hat{\theta}, \phi_d(t,e,\hat{W},\hat{V}), \Gamma).
+\]
+The analysis proceeds similarly to the linear-in-the-parameters case, with the same Lyapunov function \(V(z) = \frac{1}{2}e^2\).
+
+\subsection{Composite adaptive control}
+If we want composite adaptive control, we can proceed as follows (I have not seen this specific way of doing composite adaptive control published anywhere).
+
+We start with the system dynamics
+\begin{equation}
+  \dot{x} = f(x) + u = W^\top \bar{\sigma}\!\left(V^\top\bar{x}\right) + \epsilon(x) + u.
+\end{equation}
+Add and subtract \(W^\top \bar{\sigma}\!\left(\hat{V}^\top\bar{x}\right)\) to get
+\begin{equation}
+  \dot{x} = W^\top \bar{\sigma}\!\left(\hat{V}^\top\bar{x}\right) + W^\top \tilde{\sigma}(V,\hat{V},x) + \epsilon(x) + u.
+\end{equation}
+Substituting the remainder term \(R(V,\hat{V},x)\) gives
+\begin{equation}
+  \dot{x} = W^\top \bar{\sigma}\!\left(\hat{V}^\top\bar{x}\right) + W^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x} + W^\top R(V,\hat{V},x) + \epsilon(x) + u.
+\end{equation}
+Adding and subtracting \(\hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x}\) gives
+\begin{equation}
+  \dot{x} = W^\top \bar{\sigma}\!\left(\hat{V}^\top\bar{x}\right) + \hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x} + \tilde{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x} + W^\top R(V,\hat{V},x) + \epsilon(x) + u.
+\end{equation}
+That is, 
+\begin{equation}
+  \dot{x} = W^\top \bar{\sigma}\!\left(\hat{V}^\top\bar{x}\right) + \hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)V^\top\bar{x} - \hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\hat{V}^\top\bar{x} + \tilde{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x} + W^\top R(V,\hat{V},x) + \epsilon(x) + u.
+\end{equation}
+ Using the Kronecker product trick on the first two terms,
+\begin{equation}
+  \dot{x} = Y(x,\hat{W},\hat{V}) \theta - \hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\hat{V}^\top\bar{x}  + u + d(t,z),
+\end{equation}
+where \(Y = \begin{bmatrix} I_n \otimes \bar{\sigma}^\top(\hat{V}^\top\bar{x}) & \hat{W}^\top \bar{\sigma}'(\hat{V}^\top\bar{x})\,(I_L \otimes \bar{x}^\top) \end{bmatrix}\) is as defined above, \(\theta = \begin{bmatrix}
+  \mathrm{vec}(W) \\ \operatorname{vec}(V)
+\end{bmatrix}\) is the vector of ideal parameters, and \(d(t,z) = \tilde{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\tilde{V}^\top\bar{x} + W^\top R(V,\hat{V},x) + \epsilon(x)\) is the disturbance term, which is locally bounded as a function of \(z\).
+
+We can now use either FIR or IIR filters to get our affine regression equation. If we use IIR filter \(f(t) = \mathrm{e}^{-\beta t}\), we get
+\begin{equation}
+  u_f = Y_f \theta + d_f,
+\end{equation}
+where 
+\[
+  u_f = f * (\dot{x} + \hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\hat{V}^\top\bar{x} - u),
+\]
+\[
+  Y_f = f*(Y(x,\hat{W},\hat{V})), \quad \text{and} \quad d_f = f*d(t,z).
+\]
+This is sufficient to design composite adaptive update laws, for example,
+\begin{align*}
+  \phi_d(t,e,\hat{W},\hat{V}) &= -\Gamma Y^\top(x,\hat{W},\hat{V}) e + k_\varepsilon \Gamma Y_f^\top (u_f - Y_f\hat{\theta}),\\
+  \dot{\hat{\theta}} &= \operatorname{proj}_g(\hat{\theta}, \phi_d(t,e,\hat{W},\hat{V}), \Gamma).
+\end{align*}
+The stability analysis proceeds similarly to the linear-in-the-parameters case, with the same Lyapunov function \(V(z) = \frac{1}{2}e^2\) provided that we include projection in the update laws to ensure that the parameter estimates remain in a compact set irrespective of the initial conditions (the initial values, of course, need to be in the same compact set). The only difference is that the regressor matrix and the disturbance terms now depend on the parameter estimates, but this does not cause any issues for the stability analysis as long as we have projection.
+
+\subsection{Memory regressor extension}
+Memory modification in neural network adaptive control is an active area of research. If we assume that we can either measure or estimate \(\dot{x}\), then we can do memory modification directly, without needing to use filters to get an affine regression equation. For instance, we can express the dynamics above as
+\begin{equation}
+  \dot{x} + \hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\hat{V}^\top\bar{x} -u = Y(x,\hat{W},\hat{V}) \theta  + d(t,z).
+\end{equation}
+If we can guarantee that we get estimates \(\dot{\hat{x}}\) that satisfy \begin{equation}
+  \lVert \dot{\hat{x}} - \dot{x} \rVert \le \bar{\epsilon}_{\dot{x}},
+\end{equation}
+for all \(t\), uniformly with respect to initial conditions on a compact set, then we get the affine regression equation
+\begin{equation}
+  \dot{\hat{x}} + \hat{W}^\top \bar{\sigma}'\!\left(\hat{V}^\top\bar{x}\right)\hat{V}^\top\bar{x} -u = Y(x,\hat{W},\hat{V}) \theta  + d(t,x,\hat{W},\hat{V}) + \tilde{d}(t),
+\end{equation}
+where \(\tilde{d}(t) = \dot{\hat{x}} - \dot{x}\) is an additional disturbance term that is uniformly bounded irrespective of the initial conditions.
+
+We can now use concurrent learning, i.e., we get the memory regressor extension
+\begin{equation}
+  \mathcal{U} = \mathcal{Y}\theta + \mathcal{D},
+\end{equation}
+where
+\begin{equation}
+  \mathcal{U}(t) = \sum_{i=1}^N \dot{\hat{x}}(t_i) + \hat{W}^\top(t) \bar{\sigma}'\!\left(\hat{V}^\top(t)\bar{x}(t_i)\right)\hat{V}^\top(t)\bar{x}(t_i) - u(t_i)
+\end{equation}
+and
+\begin{equation}
+  \mathcal{Y}(t) = \sum_{i=1}^N Y(x(t_i),\hat{W}(t),\hat{V}(t)),
+\end{equation}
+with the residual 
+\begin{equation}
+  \mathcal{D}(t) = \sum_{i=1}^N d(x(t_i),\hat{W}(t),\hat{V}(t)) + \tilde{d}(t_i).
+\end{equation}
+Notice that the regressor depends on the parameter estimates. Here, we are using historical values of the state, but the current values of the parameter estimates. 
+
+For a deep learning version of the technique described above, see \url{https://doi.org/10.1109/LCSYS.2025.3646130}.
+
+If we use historical values of the parameter estimates instead of the current values, then we can still get a linear regression equation, but since the historical parameter estimates are likely to be inaccurate, the resulting residual bound remains large even if we get better estimates as time progresses, so the performance of the resulting update law is likely to be poor.
+
+The fact that the regressor matrix and the disturbance terms depend on the parameter estimates is a common feature of adaptive control with nonlinear function approximators, and it makes memory regressor extension difficult to apply in a way that does not require estimation of the state derivative (i.e., using IIR or FIR filters and saturated/weighted integrals). Lyapunov-based adaptive control using deep neural networks and memory modification without having to estimate the state derivative is an open problem (as of April, 2026).
+
+\section{Lyapunov-based learning for deep NNs}
+The notes in this section rely heavily on the material given to me by Dr. Omkar S. Patil \url{https://www.omkarsudhirpatil.com/}.
+\subsection{Regressor as the partial derivative with respect to parameters}
+Consider the following fact about differentiation:
+\begin{lemma}
+  For matrices $A$, $B$, $C$ of compatible dimensions, we have
+  \begin{equation}
+    \frac{\partial}{\partial \operatorname{vec}(B)} \operatorname{vec}(ABC) = (C^\top \otimes A).
+  \end{equation}
+\end{lemma}
+
+In the single hidden layer case, we get
+\begin{multline*}
+  \frac{\partial}{\partial \operatorname{vec}(W)} (W^\top \bar{\sigma}(V^\top \bar{x})) = \frac{\partial}{\partial \operatorname{vec}(W)} \operatorname{vec} (W^\top \bar{\sigma}(V^\top \bar{x})) = \frac{\partial}{\partial \operatorname{vec}(W)} \operatorname{vec} (I_n W^\top \bar{\sigma}(V^\top \bar{x}))\\
+  = \frac{\partial}{\partial \operatorname{vec}(W)} \operatorname{vec} (\bar{\sigma}^\top(V^\top \bar{x}) W I_n ).
+\end{multline*}
+Applying the lemma with \(A = \bar{\sigma}^\top(V^\top \bar{x})\), \(B = W\), and \(C = I_n\) gives
+\begin{equation}
+  \frac{\partial}{\partial \operatorname{vec}(W)} (W^\top \bar{\sigma}(V^\top \bar{x})) = C^\top \otimes A = I_n \otimes \bar{\sigma}^\top(V^\top \bar{x}).
+\end{equation}
+Similarly, we have
+\begin{multline*}
+  \frac{\partial}{\partial \operatorname{vec}(V)} (W^\top \bar{\sigma}(V^\top \bar{x})) = W^\top \frac{\partial}{\partial \operatorname{vec}(V)} (\bar{\sigma}(V^\top \bar{x})) = W^\top \bar{\sigma}^\prime(V^\top \bar{x}) \frac{\partial}{\partial \operatorname{vec}(V)} (V^\top \bar{x}) \\
+  = W^\top \bar{\sigma}^\prime(V^\top \bar{x}) \frac{\partial}{\partial \operatorname{vec}(V)} (\bar{x}^\top V I_L).
+\end{multline*}
+Applying the lemma with \(A = \bar{x}^\top\), \(B = V\), and \(C = I_L\) gives
+\begin{equation}
+  \frac{\partial}{\partial \operatorname{vec}(V)} (W^\top \bar{\sigma}(V^\top \bar{x})) = W^\top \bar{\sigma}^\prime(V^\top \bar{x}) (I_L \otimes \bar{x}^\top).
+\end{equation}
+Putting the two together, with \(\theta = \begin{bmatrix}
+  \mathrm{vec}(W) \\ \operatorname{vec}(V)
+\end{bmatrix}\), we have
+\begin{equation}
+  \frac{\partial}{\partial \theta} (W^\top \bar{\sigma}(V^\top \bar{x})) = \begin{bmatrix}
+  I_n \otimes \bar{\sigma}^\top(V^\top \bar{x}) & W^\top \bar{\sigma}^\prime(V^\top \bar{x}) (I_L \otimes \bar{x}^\top)
+\end{bmatrix}.
+\end{equation}
+
+Notice that the regressor matrix \(Y(x,\hat{W},\hat{V})\) defined above is exactly the Jacobian of the neural network output with respect to the parameters, evaluated at the current parameter estimates, i.e.,
+\begin{equation}
+  Y(x,\hat{W},\hat{V}) = \left.\frac{\partial}{\partial \theta} (W^\top \bar{\sigma}(V^\top \bar{x})) \right|_{W=\hat{W}, V=\hat{V}}.
+\end{equation}
+The adaptive update law is thus
+\[
+ \phi_d(t,e,\hat{W},\hat{V}) = - \Gamma \left.\frac{\partial}{\partial \theta} (W^\top \bar{\sigma}(V^\top \bar{x})) \right|_{W=\hat{W}, V=\hat{V}}^\top e.
+\]
+
+It turns out that when expressed like this, the update law admits a nice generalization to deep neural networks.
+
+\subsection{Generalization to deep neural networks}
+Consider the augmented input
+\begin{equation}
+\bar{x}\coloneqq
+\begin{bmatrix}
+x\\
+1
+\end{bmatrix}\in\R^{n+1}.
+\end{equation}
+and the approximation \(f(x) = \Phi_k(x,\theta) + \varepsilon(x) \), defined recursively as
+\begin{equation}
+\Phi_j(x,\theta) \coloneqq
+\begin{cases}
+V_0^\top\bar{x}, & j=0,\\[0.5ex]
+V_j^\top\,\phi_j\!\left(\Phi_{j-1}(x,\theta)\right), & j=1,\ldots,k,
+\end{cases}
+\end{equation}
+with parameters \(\theta = \begin{bmatrix} \mathrm{vec}(V_0)^\top & \mathrm{vec}(V_1)^\top & \cdots & \mathrm{vec}(V_k)^\top \end{bmatrix}^\top\), where
+\begin{equation}
+V_0\in\R^{(n+1)\times L_0},\qquad
+V_j\in\R^{(L_{j-1}+1)\times L_j},\quad j=1,\ldots,k.
+\end{equation}
+The vector of basis functions $\Phi_{j-1}(x,\theta)\in\R^{L_{j-1}}$ for $j=1,\ldots,k$ and for any $y\in\R^{\ell}$, \(\phi_j\) is defined as
+\begin{equation}
+\phi_j(y)\coloneqq
+\begin{bmatrix}
+\phi_{j,1}(y_1)\\
+\vdots\\
+\phi_{j,\ell}(y_{\ell})\\
+1
+\end{bmatrix}\in\R^{\ell+1}.
+\end{equation}
+
+For a dynamical system $\dot{x} = f(x) + u$, we can express the dynamics as
+\begin{equation}
+  \dot{x} = \Phi_k(x,\theta) + \varepsilon(x) + u.
+\end{equation}
+which, by adding and subtracting $\Phi_k(x,\hat{\theta})$, we can rewrite as
+\begin{equation}
+  \dot{x} = \Phi_k(x,\hat{\theta}) + u + \varepsilon(x) + \left(\Phi_k(x,\theta) - \Phi_k(x,\hat{\theta})\right). 
+\end{equation}
+Using the residual bound as before (see \url{https://arxiv.org/abs/2503.21007}), we can express the dynamics as
+\begin{align*}
+  \dot{x} &= \Phi_k(x,\hat{\theta}) + u + \varepsilon(x) + \left.\frac{\partial}{\partial \theta} \Phi_k(x,\theta)\right|_{\theta=\hat{\theta}} \tilde{\theta} + R(x,\theta,\hat{\theta})\\
+  &=\Phi_k(x,\hat{\theta}) + u + \varepsilon(x) + Y(x,\hat{\theta}) \tilde{\theta} + R(x,\theta,\hat{\theta})
+\end{align*}
+where \(Y(x,\hat{\theta}) = \left.\frac{\partial}{\partial \theta} \Phi_k(x,\theta)\right|_{\theta=\hat{\theta}}\) and \(R(x,\theta,\hat{\theta})\) is the residual term
+\begin{lemma}\label{lem:residual}
+  If the basis functions satisfy
+  \begin{equation}
+    \|\phi_j(x)\| \leq b_1\|x\| + b_0, \quad \|\phi_j^\prime(x)\| \leq c_0, \quad \text{and} \quad \|\phi_j^{\prime\prime}(x)\| \leq d_0,
+  \end{equation} 
+  for all \(j = 1,\ldots,k\), for all \(x \in\mathbb{R}^n\) and for some non-negative constants \(b_0, b_1, c_0, d_0\), then the residual term \(R(x,\theta,\hat{\theta})\) satisfies the bound \(\|R(x,\theta,\hat{\theta})\| \le \varphi(\|x\|)\|\tilde{\theta}\|^2\), for all \(x\in\mathbb{R}^n\), and for all \(\theta,\theta^* \in \Theta\), where \(\Theta\) is a compact, convex set. The function \(\varphi\) is given by \(\varphi(\|x\|) = a_2\|x\|^2 + a_1\|x\| + a_0\) for some non-negative constants \(a_0, a_1, a_2\). (see \url{https://arxiv.org/abs/2503.21007}).
+\end{lemma}
+
+For the trajectory tracking problem, we get the error dynamics
+\begin{equation}
+  \dot{e} = \dot{x}_d - \Phi_k(x,\hat{\theta}) - u - \varepsilon(x) - Y(x,\hat{\theta}) \tilde{\theta} - R(x,\theta,\hat{\theta}).
+\end{equation}
+With the control design
+\begin{equation}
+  u = \dot{x}_d - \Phi_k(x,\hat{\theta}) + k_e e,
+\end{equation}we get
+\begin{equation}  \dot{e} = -k_e e  - Y(x,\hat{\theta}) \tilde{\theta} - R(x,\theta,\hat{\theta}) - \varepsilon(x).
+\end{equation}
+We can now design a simple gradient-based update law
+\begin{equation}
+  \phi_d(t,e,\hat{\theta}) = -\Gamma Y^\top(x,\hat{\theta}) e, \quad \dot{\hat{\theta}} = \operatorname{proj}_g(\hat{\theta}, \phi_d(t,e,\hat{\theta}), \Gamma),
+\end{equation}
+or a composite adaptive update law as described in the previous section. The stability analysis is the same as any other adaptive control design with locally bounded disturbances (this fact is only due to the projection algorithm ensuring that the parameter estimates remain in a compact set irrespective of the initial conditions provided they start in the same compact set). If we do not use projection (i.e., we use \(\sigma-\)modification or dead-zone), then the dependence of the regressor matrix and the disturbance terms on the parameter estimates will need careful consideration in the analysis, similar to the discussion on locally bounded disturbances in the previous modules.
+
+\subsection{Computation of the gradient}
+
+In this subsection, we derive the Jacobian
+\[
+Y(x,\theta) \coloneqq \frac{\partial\Phi_k(x,\theta)}{\partial\theta}
+\]
+in a lecture-style sequence: first for two hidden layers, then for general \(k\). We use the same notation as above and reuse the identity
+\[
+\frac{\partial}{\partial\operatorname{vec}(B)}\operatorname{vec}(ABC)=C^\top\otimes A.
+\]
+
+\paragraph{Two-hidden-layer case.}
+Set \(k=2\). Then
+\begin{equation}
+\Phi_2(x,\theta)=V_2^\top\phi_2\!\left(V_1^\top\phi_1\!\left(V_0^\top\bar{x}\right)\right),
+\label{eq:grad_k2_arch}
+\end{equation}
+with
+\(V_0\in\R^{(n+1)\times L_0}\),
+\(V_1\in\R^{(L_0+1)\times L_1}\),
+\(V_2\in\R^{(L_1+1)\times L_2}\),
+and \(L_2=m\). The parameter vector is
+\begin{equation}
+\theta\coloneqq
+\begin{bmatrix}
+\mathrm{vec}(V_0)^\top & \mathrm{vec}(V_1)^\top & \mathrm{vec}(V_2)^\top
+\end{bmatrix}^\top.
+\label{eq:grad_k2_theta}
+\end{equation}
+Hence
+\begin{equation}
+\frac{\partial\Phi_2(x,\theta)}{\partial\theta}
+=
+\left[
+\frac{\partial\Phi_2}{\partial\mathrm{vec}(V_0)}\;\;
+\frac{\partial\Phi_2}{\partial\mathrm{vec}(V_1)}\;\;
+\frac{\partial\Phi_2}{\partial\mathrm{vec}(V_2)}
+\right].
+\label{eq:grad_k2_blocks}
+\end{equation}
+
+The activation Jacobians are denoted by
+\(\phi_j'\), where
+\(\phi_j'(y)=\frac{\partial \phi_j(y)}{\partial y}\).
+Because the last entry of \(\phi_j\) is the appended bias \(1\), the last row of \(\phi_j'\) is zero.
+
+\paragraph{Output-layer block \(\partial\Phi_2/\partial\mathrm{vec}(V_2)\).}
+Write
+\begin{align}
+\frac{\partial\Phi_2}{\partial\mathrm{vec}(V_2)}
+&=
+\frac{\partial}{\partial\mathrm{vec}(V_2)}
+V_2^\top\phi_2\!\left(V_1^\top\phi_1\!\left(V_0^\top\bar{x}\right)\right)\nonumber\\
+&=
+\frac{\partial}{\partial\mathrm{vec}(V_2)}
+\operatorname{vec}\!\left(
+V_2^\top\phi_2\!\left(V_1^\top\phi_1\!\left(V_0^\top\bar{x}\right)\right)
+\right)\nonumber\\
+&=
+\frac{\partial}{\partial\mathrm{vec}(V_2)}
+\operatorname{vec}\!\left(
+\phi_2^\top\!\left(V_1^\top\phi_1\!\left(V_0^\top\bar{x}\right)\right)
+V_2 I_{L_2}
+\right).
+\label{eq:grad_k2_v2_steps}
+\end{align}
+Applying the identity with
+\(A=\phi_2^\top(\cdot)\), \(B=V_2\), and \(C=I_{L_2}\), we obtain
+\begin{equation}
+\frac{\partial\Phi_2}{\partial\mathrm{vec}(V_2)}
+= I_{L_2}\otimes
+\phi_2^\top\!\left(V_1^\top\phi_1\!\left(V_0^\top\bar{x}\right)\right).
+\label{eq:grad_k2_v2}
+\end{equation}
+
+\paragraph{Middle-layer block \(\partial\Phi_2/\partial\mathrm{vec}(V_1)\).}
+By the chain rule,
+\begin{align}
+\frac{\partial\Phi_2}{\partial\mathrm{vec}(V_1)}
+&=
+V_2^\top\phi_2'\!\left(V_1^\top\phi_1\!\left(V_0^\top\bar{x}\right)\right)
+\frac{\partial}{\partial\mathrm{vec}(V_1)}
+\left(V_1^\top\phi_1\!\left(V_0^\top\bar{x}\right)\right).
+\label{eq:grad_k2_v1_chain}
+\end{align}
+Using the same vectorization rearrangement as above for the inner derivative,
+\begin{equation}
+\frac{\partial}{\partial\mathrm{vec}(V_1)}
+\left(V_1^\top\phi_1\!\left(V_0^\top\bar{x}\right)\right)
+=
+I_{L_1}\otimes\phi_1^\top\!\left(V_0^\top\bar{x}\right).
+\label{eq:grad_k2_v1_inner}
+\end{equation}
+Substituting \eqref{eq:grad_k2_v1_inner} into \eqref{eq:grad_k2_v1_chain} gives
+\begin{equation}
+\frac{\partial\Phi_2}{\partial\mathrm{vec}(V_1)}
+=
+V_2^\top\phi_2'\!\left(V_1^\top\phi_1\!\left(V_0^\top\bar{x}\right)\right)
+\left(I_{L_1}\otimes\phi_1^\top\!\left(V_0^\top\bar{x}\right)\right).
+\label{eq:grad_k2_v1}
+\end{equation}
+
+\paragraph{Input-layer block \(\partial\Phi_2/\partial\mathrm{vec}(V_0)\).}
+Applying the chain rule once more,
+\begin{align}
+\frac{\partial\Phi_2}{\partial\mathrm{vec}(V_0)}
+&=
+V_2^\top\phi_2'\!\left(V_1^\top\phi_1\!\left(V_0^\top\bar{x}\right)\right)
+V_1^\top\phi_1'\!\left(V_0^\top\bar{x}\right)
+\frac{\partial(V_0^\top\bar{x})}{\partial\mathrm{vec}(V_0)}\nonumber\\
+&=
+V_2^\top\phi_2'\!\left(V_1^\top\phi_1\!\left(V_0^\top\bar{x}\right)\right)
+V_1^\top\phi_1'\!\left(V_0^\top\bar{x}\right)
+\left(I_{L_0}\otimes\bar{x}^\top\right).
+\label{eq:grad_k2_v0}
+\end{align}
+
+Combining \eqref{eq:grad_k2_v2}, \eqref{eq:grad_k2_v1}, and \eqref{eq:grad_k2_v0} in
+\eqref{eq:grad_k2_blocks} gives the full Jacobian for two hidden layers.
+
+\paragraph{Generalization to \(k\) hidden layers.}
+Now consider
+\begin{equation}
+\Phi_j(x,\theta)=
+\begin{cases}
+V_0^\top\bar{x}, & j=0,\\[0.5ex]
+V_j^\top\phi_j\!\left(\Phi_{j-1}(x,\theta)\right), & j=1,\ldots,k,
+\end{cases}
+\label{eq:grad_k_recursive}
+\end{equation}
+with
+\(\theta=[\mathrm{vec}(V_0)^\top,\ldots,\mathrm{vec}(V_k)^\top]^\top\).
+The Jacobian decomposes as
+\begin{equation}
+\frac{\partial\Phi_k(x,\theta)}{\partial\theta}
+=
+\left[
+\frac{\partial\Phi_k}{\partial\mathrm{vec}(V_0)}\;\;
+\frac{\partial\Phi_k}{\partial\mathrm{vec}(V_1)}\;\;
+\cdots\;\;
+\frac{\partial\Phi_k}{\partial\mathrm{vec}(V_k)}
+\right].
+\label{eq:grad_k_full_blocks}
+\end{equation}
+
+For a fixed \(j\in\{1,\ldots,k\}\), repeated chain-rule application yields
+\begin{align}
+\frac{\partial\Phi_k}{\partial\mathrm{vec}(V_j)}
+&=
+V_k^\top\phi_k'\!\left(\Phi_{k-1}\right)
+\cdots
+V_{j+1}^\top\phi_{j+1}'\!\left(\Phi_j\right)
+\frac{\partial}{\partial\mathrm{vec}(V_j)}
+\left(V_j^\top\phi_j\!\left(\Phi_{j-1}\right)\right).
+\label{eq:grad_k_chain_j}
+\end{align}
+Using the same vectorization argument as in
+\eqref{eq:grad_k2_v2_steps},
+\begin{equation}
+\frac{\partial}{\partial\mathrm{vec}(V_j)}
+\left(V_j^\top\phi_j\!\left(\Phi_{j-1}\right)\right)
+= I_{L_j}\otimes\phi_j^\top\!\left(\Phi_{j-1}\right).
+\label{eq:grad_k_inner_j}
+\end{equation}
+Substituting \eqref{eq:grad_k_inner_j} into \eqref{eq:grad_k_chain_j} gives
+\begin{equation}
+\frac{\partial\Phi_k}{\partial\mathrm{vec}(V_j)}
+=
+V_k^\top\phi_k'\!\left(\Phi_{k-1}\right)
+\cdots
+V_{j+1}^\top\phi_{j+1}'\!\left(\Phi_j\right)
+\left(I_{L_j}\otimes\phi_j^\top\!\left(\Phi_{j-1}\right)\right),
+\quad j=1,\ldots,k.
+\label{eq:grad_k_block_j}
+\end{equation}
+
+For \(j=0\), the same argument gives
+\begin{equation}
+\frac{\partial\Phi_k}{\partial\mathrm{vec}(V_0)}
+=
+V_k^\top\phi_k'\!\left(\Phi_{k-1}\right)
+\cdots
+V_1^\top\phi_1'\!\left(\Phi_0\right)
+\left(I_{L_0}\otimes\bar{x}^\top\right).
+\label{eq:grad_k_block_0}
+\end{equation}
+
+Equations \eqref{eq:grad_k_block_j} and \eqref{eq:grad_k_block_0} are the recursive Jacobian formulae. Equivalently, using a right-to-left product,
+\begin{equation}
+\frac{\partial\Phi_k}{\partial\mathrm{vec}(V_j)}
+=
+\left(\overset{\curvearrowleft}{\prod_{l=j+1}^{k}}V_l^\top\phi_l'\!\left(\Phi_{l-1}\right)\right)
+\left(I_{L_j}\otimes\eta_j^\top\right),
+\label{eq:grad_k_compact}
+\end{equation}
+where
+\(\eta_0\coloneqq\bar{x}\),
+\(\eta_j\coloneqq\phi_j(\Phi_{j-1})\) for \(j\ge 1\),
+and the empty-product convention is identity.
+
+Finally, the regressor used in the update laws is exactly
+\begin{equation}
+Y(x,\hat\theta)
+=
+\left.\frac{\partial\Phi_k(x,\theta)}{\partial\theta}\right|_{\theta=\hat\theta}.
+\label{eq:grad_regressor_eval}
+\end{equation}
+We will end this discussion with a control design example for second-order control-affine systems, a class of systems that includes the two-link robot manipulator we have been working with in these notes.
+
+\subsection{Composite deep neural network adaptive control for second-order control-affine systems}
+\begin{example}
+Consider the second order nonlinear system 
+\begin{eqnarray}
+\ddot{x} & = & f(x,\dot{x})+g(x,\dot{x})u,\label{eq: dynamic system}
+\end{eqnarray}
+where $x,\dot{x}\in\mathbb{R}^{n}$ denote the states with available
+measurements, $\ddot{x}\in\mathbb{R}^{n}$ is the unknown state-derivative,
+$f:\mathbb{R}^{n}\times\mathbb{R}^{n}\rightarrow\mathbb{R}^{n}$ denotes
+an unknown continuously differentiable drift function, $g:\mathbb{R}^{n}\times\mathbb{R}^{n}\rightarrow\mathbb{R}^{n\times m}$
+denotes a known locally Lipschitz control effectiveness matrix, and
+$u\in\mathbb{R}^{m}$ denotes the control input. Let the tracking
+error $e\in\mathbb{R}^{n}$ be defined as 
+\begin{eqnarray}
+e & \triangleq & x_{d}(t) - x,\label{eq: e}
+\end{eqnarray}
+where $x_{d}:\mathbb{R}_{\ge0}\rightarrow\mathbb{R}^{n}$ denotes
+a smooth reference trajectory that is designed to satisfy $\left\Vert x_{d}(t)\right\Vert \leq\overline{x_{d}}$,
+$\left\Vert \dot{x}_{d}(t)\right\Vert \leq\overline{\dot{x}_{d}}$,
+and $\left\Vert \ddot{x}_{d}(t)\right\Vert \leq\overline{\ddot{x}_{d}}$
+where $\overline{x_{d}},\overline{\dot{x}_{d}},\overline{\ddot{x}_{d}}\in\mathbb{R}_{>0}$
+are known constants. The control objective is to design a DNN-based
+adaptive controller that yields UUB tracking and parameter estimation
+errors. To aid the subsequent development, the following assumption
+is made.
+\begin{assumption}
+\label{assm:Function g} The function $g$ is full row rank, and its
+right pseudoinverse $g^{+}:\mathbb{R}^{n}\times\mathbb{R}^{n}\rightarrow\mathbb{R}^{m\times n}$
+given by $g^{+}(x,\dot{x})\triangleq g(x,\dot{x})^{\top}\left(g(x,\dot{x})g(x,\dot{x})^{\top}\right)^{-1}$
+is assumed to be bounded.
+\end{assumption}
+\begin{tcolorbox}[note]
+Note that any fully actuated Euler-Lagrange system can be expressed in the form of \eqref{eq: dynamic system}, and in such cases, Assumption \ref{assm:Function g} is the same as the assumption of positive definiteness of the inertia matrix. The controllers designed using the model structure in \eqref{eq: dynamic system} can therefore be applied to fully actuated Euler-Lagrange systems. However, if you are working with a fully actuated Euler-Lagrange system, using the Euler-Lagrange structure, with the associated skew-symmetric property, will likely result in better-performing conrtrollers. Also, in contrast with this example, where the inertia matrix needs to be known (we assume \(g\) is known), using the Euler-Lagrange structure allows us to accommodate uncertanties in the inertia matrix.
+\end{tcolorbox}
+Using the DNN approximation, we write the system dynamics as
+\begin{equation}
+\ddot{x} = \Phi_k(X,\theta) + \varepsilon(X) + g(x,\dot{x})u,
+\end{equation}
+where $X\coloneqq\begin{bmatrix}x\\
+\dot{x}
+\end{bmatrix}$, $\Phi_k(X,\theta)$ is the DNN approximation of the unknown function $f(x,\dot{x})$, $\varepsilon(X)$ is the DNN approximation error, and $\theta\in\mathbb{R}^{p}$ is the vector of DNN parameters. By adding and subtracting $\Phi_k(X,\hat{\theta})$, we can rewrite the system dynamics as
+\begin{equation}
+\ddot{x} = \Phi_k(X,\hat{\theta}) + g(x,\dot{x})u + \varepsilon(X) + \left(\Phi_k(X,\theta) - \Phi_k(X,\hat{\theta})\right).
+\end{equation}
+Using the residual bound as before, we can express the dynamics as
+\begin{align*}
+  \ddot{x} &= \Phi_k(X,\hat{\theta}) + Y(X,\hat{\theta}) \tilde{\theta} + g(x,\dot{x})u + d(x,\dot{x},\tilde{\theta}),\\
+  &=\Phi_k(X,\hat{\theta}) + Y(X,\hat{\theta}) \theta - Y(X,\hat{\theta}) \hat{\theta} + g(x,\dot{x})u + d(x,\dot{x},\tilde{\theta})
+\end{align*}
+where \(Y(X,\hat{\theta}) = \left.\frac{\partial}{\partial \theta} \Phi_k(X,\theta)\right|_{\theta=\hat{\theta}}\), \(d(x,\dot{x},\tilde{\theta}) = \varepsilon(X) + R(X,\theta,\hat{\theta})\) is treated as a disturbance, where \(\varepsilon\) is the DNN approximation error, and \(R\) is the residual term, which, under the assumptions of Lemma \ref{lem:residual} satisfies the bound \(\|R(X,\theta,\hat{\theta})\| \le \varphi(\|X\|)\|\tilde{\theta}\|^2\) for some non-decreasing function \(\varphi\).
+
+We can now construct an affine regression equation using convolution as before, which gives
+\begin{equation}
+  h*\ddot{x} = h*\left(Y(X,\hat{\theta})\right) \theta + h*\left(\Phi_k(X,\hat{\theta}) - Y(X,\hat{\theta}) \hat{\theta} + g(x,\dot{x})u\right) + h* d(x,\dot{x},\tilde{\theta}),
+\end{equation}
+Assuming \(h(t) = \beta \mathrm{e}^{-\beta t}\) for some \(\beta > 0\), we have
+\begin{equation}
+h*\ddot{x} = h(0)\dot{x} - h(t)\dot{x}(0) + h*(-\beta\dot{x})
+\end{equation}
+As a result, we get
+\begin{equation}
+  h(0)\dot{x} - h(t)\dot{x}(0) + h * \left(-\beta\dot{x}-\Phi_k(X,\hat{\theta}) + Y(X,\hat{\theta}) \hat{\theta} - g(x,\dot{x})u\right) = h*\left(Y(X,\hat{\theta})\right) \theta + h* d(x,\dot{x},\tilde{\theta}).
+\end{equation}
+That is, we can write \(u_f = Y_f\theta + d_f\), with
+\begin{align*}
+  u_f &= h(0)\dot{x} - h(t)\dot{x}(0) + h * \left(-\beta\dot{x}-\Phi_k(X,\hat{\theta}) + Y(X,\hat{\theta}) \hat{\theta} - g(x,\dot{x})u\right),\\
+  Y_f &= h*\left(Y(X,\hat{\theta})\right), \text{ and }\\
+  d_f &= h* d(x,\dot{x},\tilde{\theta})
+\end{align*}
+
+Using the filtered tracking error \(r = \dot{e} + \alpha e\), we get
+\begin{equation}
+  \dot{r} = \ddot{x}_d - \Phi_k(X,\hat{\theta}) - Y(X,\hat{\theta}) \tilde{\theta} - g(x,\dot{x})u - d(x,\dot{x},\tilde{\theta}) + \alpha \dot{e}.
+\end{equation}
+We can now design a controller
+\begin{equation}
+  u = g^+(x,\dot{x})\left(\ddot{x}_d + \alpha \dot{e} - \Phi_k(X,\hat{\theta}) + k_r r + k_e e\right)
+\end{equation}
+to get the closed loop dynamics
+\begin{equation}
+  \dot{r} = -k_r r - k_e e - Y(X,\hat{\theta}) \tilde{\theta} - d(x,\dot{x},\tilde{\theta}).
+\end{equation}
+
+The update law can now be designed as before: 
+\begin{equation}
+  \phi_d(t,e,r,\hat{\theta}) = -\Gamma Y^\top(X,\hat{\theta}) r + k_\epsilon \Gamma Y_f^\top (u_f - Y_f \hat{\theta}), \quad \dot{\hat{\theta}} = \operatorname{proj}_\zeta(\hat{\theta}, \phi_d(t,e,r,\hat{\theta}), \Gamma),
+\end{equation}
+where the projection operator uses the function \(\zeta(\theta) = \|\zeta^2\| - \overline{\theta}^2 \) to ensure that the parameter estimates remain in the compact, convex set \(\Theta = \overline{B}(0,\overline{\theta})\).
+
+The analysis is the same as any other robust gradient/composite adaptive control design with locally bounded disturbances.
+\end{example}

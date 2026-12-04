@@ -1,0 +1,137 @@
+\chapter{Summary: nonautonomous systems}
+  \clearpage
+\section*{Definitions} (For the equilibrium point $ x=0 $ of $ \dot{x}=f\left(t,x\right) $):
+
+\begin{tabular}{|C{0.1}|C{0.15}|C{0.13}|C{0.17}|C{0.16}|C{0.14}|C{0.15}|}
+	\hline 
+	& Stability & Global stability & Asymptotic stability & GAS & Exponential stability & GES \tabularnewline 
+	\hline 
+	Nonuniform & $\forall\epsilon>0$, $ \forall t_{0}\in \R_{\geq 0} $,  $\exists\delta>0$ s.t. $\forall t\geq t_{0}$, $\left\Vert x^{o}\right\Vert <\delta\implies{\left\Vert \phi_{f}\left(t,t_0,x^{o}\right) \right\Vert}<\epsilon$. &  & stability and $ \forall t_{0}\in \R_{\geq 0} $, $\exists c>0$ s.t. $\forall$ $ \epsilon>0 $, $ \exists T \geq 0 $ s.t. $\forall t\geq t_{0}+T $, $\left\Vert x^{o}\right\Vert < c\implies\left\Vert \phi_{f}\left(t,t_0,x^{o}\right) \right\Vert<\epsilon.$  & AS and $ \forall t_{0}\in \R_{\geq 0} $, $ c>0 $ and $ \epsilon>0 $, $ \exists T \geq 0 $ s.t. $\forall t\geq t_{0} + T $, $\left\Vert x^{o} \right\Vert<c\implies\left\Vert \phi_{f}\left(t,t_0,x^{o}\right) \right\Vert<\epsilon$. &  &  \tabularnewline
+	\hline
+	Uniform &  $\forall\epsilon>0$ $\exists\delta>0$ {\color{red}($ \delta $ is independent of $ t_{0} $)} s.t. $ \forall t_{0}\in \R_{\geq 0} $ and $\forall t\geq t_{0}$, $\left\Vert x^{o}\right\Vert <\delta\implies \left\Vert \phi_{f}\left(t,t_0,x^{o}\right) \right\Vert<\epsilon$. & US and $ \delta $ can be selected s.t. $ \lim_{\epsilon\to\infty}\delta\left(\epsilon\right)=\infty $ & US and $\exists c>0$ {\color{red}($ c $ is independent of $ t_{0} $)} s.t. $\forall$ $ \epsilon>0 $, $ \exists T \geq 0 $ {\color{red}($ T $ is independent of $ t_{0} $)} s.t. $ \forall t_{0}\in \R_{\geq 0} $ and $\forall t\geq t_{0}+T $, $\left\Vert x^{o}\right\Vert < c\implies\left\Vert \phi_{f}\left(t,t_0,x^{o}\right) \right\Vert<\epsilon$.  & UGS and $\forall$ $ c>0 $ and $\forall$ $ \epsilon>0 $, $ \exists T \geq 0 $ {\color{red}($ T $ is independent of $ t_{0} $)} s.t. $ \forall t_{0}\in \R_{\geq 0} $ and $\forall t\geq t_{0}+T $, $\left\Vert x^{o} \right\Vert< c\implies\left\Vert \phi_{f}\left(t,t_0,x^{o}\right) \right\Vert<\epsilon$. & $\exists$ $ k,\lambda,c>0 $ s.t. $\forall$ $ t_{0}\in\R_{\geq 0} $ and $ \forall t\geq t_{0} $, $ \left\Vert x^{o} \right\Vert< c \implies \left\Vert\phi_{f}\left(t,t_0,x^{o}\right)\right\Vert\leq k\left\Vert x^{o} \right\Vert\e^{-\lambda(t-t_{0})}$. & $\exists$ $ k,\lambda >0$ s.t. $\forall$ $ t_{0}\in\R_{\geq 0} $, $ \forall t\geq t_{0}$, and $ \forall x^{o}\in\R^{n} $, $\left\Vert\phi_{f}\left(t,t_0,x^{o}\right)\right\Vert\leq k\left\Vert x^{o} \right\Vert\e^{-\lambda(t-t_{0})}$. \tabularnewline
+	\hline
+	Uniform, using comparison functions& $ \exists $ $ c>0 $ and $ \alpha\in\mathcal{K}\left(\ropen{0,c},\R\right) $ s.t. $ \forall t_{0}\in\R_{\geq 0} $ and $ \forall t\geq t_{0} $, $ \left\Vert x^{o} \right\Vert <c\implies\left\Vert \phi_{f}\left(t,t_{0},x^{o}\right) \right\Vert<\alpha\left(\left\Vert x^{o} \right\Vert\right)$.& & $\exists c>0 $ and $ \beta\in \mathcal{KL}\left(\ropen{0,c}\times\R_{\geq 0},\R\right) $ such that $ \forall t_{0}\in\R_{\geq 0} $ and $ \forall t\geq t_{0} $, $ \left\Vert x^{o} \right\Vert <c\implies\left\Vert \phi_{f}\left(t,t_{0},x^{o}\right) \right\Vert<\beta\left(\left\Vert x^{o} \right\Vert,t-t_{0}\right)$. & $\exists $ $ \beta\in \mathcal{KL} \left(\R\times\R_{\geq 0},\R\right) $ such that $ \forall t_{0}\in\R_{\geq 0} $, $ \forall t\geq t_{0} $, and $ \forall x^{o}\in\R^{n} $, $\left\Vert \phi_{f}\left(t,t_{0},x^{o}\right) \right\Vert<\beta\left(\left\Vert x^{o} \right\Vert,t-t_{0}\right)$. & & \tabularnewline
+	\hline 
+\end{tabular}\newpage
+\section*{Lyapunov Theorems:}
+(\begingroup\footnotesize PD = positive definite, PSD = positive semidefinite, \(L_{f,t} V(t,x) \coloneqq \frac{\partial V}{\partial x}(t,x) f(t,x) + \frac{\partial V}{\partial t}(t,x)\)\endgroup)
+
+If \begin{enumerate}
+	\item $D\subset\R^{n}$ is an open and connected set containing the origin,
+	\item $ f:\R_{\geq 0}\times D\to\R $ is piecewise continuous in $ t $, for all $ x $, and locally Lipschitz continuous in $ x $, for all $ t $,
+	\item $x=0$ is an equilibrium point of $\dot{x}=f\left(t,x\right)$, and
+	\item $V\in\mathcal{C}^{1}\left(\R_{\geq 0}\times D,\R\right)$,
+\end{enumerate}
+then the origin is
+
+\begin{tabular}{|C{0.2}|C{0.2}|C{0.2}|C{0.2}|C{0.2}|}
+	\hline 
+	\textbf{US} if & \textbf{UAS} if & \textbf{UGAS} if & \textbf{UES} if & \textbf{UGES} if \tabularnewline
+	\hline
+	\begin{enumerate}[start=5,left-margin=1.5em]
+		\item $W_{1},W_{2}\in\mathcal{C}^{0}\left(D,\R\right)$ are PD
+		\item $\forall\left(t,x\right)\in \R_{\geq 0}\times D$, $ W_{1}\left(x\right)\leq V\left(t,x\right)\leq W_{2}\left(x\right) $ 
+		\item $\forall\left(t,x\right)\in \R_{\geq 0}\times D$, $ L_{f,t} V(t,x)\leq0 $ \end{enumerate}  & \begin{enumerate}[start=5,left-margin=1.5em]
+		\item $W_{1},W_{2}\in\mathcal{C}^{0}\left(D,\R\right)$ are PD
+		\item $\forall\left(t,x\right)\in \R_{\geq 0}\times D$, $W_{1}\left(x\right)\leq V\left(t,x\right)\leq W_{2}\left(x\right) $ 
+		\item there exists a PD function $W_{3}\in \mathcal{C}^{0}\left(D,\R\right)$ such that $\forall\left(t,x\right)\in \R_{\geq 0}\times D$, $
+		L_{f,t} V(t,x)\leq-W_{3}\left(x\right)$	
+	\end{enumerate} & \begin{enumerate}[start=5,left-margin=1.5em]
+		\item $W_{1},W_{2}\in\mathcal{C}^{0}\left(D,\R^{n}\right)$ are PD
+		\item $\forall\left(t,x\right)\in \R_{\geq 0}\times D$, $W_{1}\left(x\right)\leq V\left(t,x\right)\leq W_{2}\left(x\right) $
+		\item there exists a PD function $W_{3}\in \mathcal{C}^{0}\left(D,\R\right)$ such that $\forall\left(t,x\right)\in \R_{\geq 0}\times D$, $
+		L_{f,t} V(t,x)\leq-W_{3}\left(x\right)$
+		\item $ D=\R^{n} $
+		\item $x\mapsto W_{1}\left(x\right)$ is radially unbounded
+	\end{enumerate} & \begin{enumerate}[start=5,left-margin=1.5em]
+		\item $ \exists \underline{v},\overline{v},v,a>0 $ such that $\forall\left(t,x\right)\in \R_{\geq 0}\times D$,
+		\begin{enumerate}
+			\item $ \underline{v}\left\Vert x \right\Vert^{a}\leq V\left(t,x\right)\leq \overline{v}\left\Vert x \right\Vert^{a} $, and 
+			\item $ L_{f,t} V(t,x)\leq v\left\Vert x \right\Vert^{a} $
+		\end{enumerate}
+	\end{enumerate} & \begin{enumerate}[start=5,left-margin=1.5em]
+		\item $ \exists \underline{v},\overline{v},v,a>0 $ such that $\forall\left(t,x\right)\in \R_{\geq 0}\times D$,
+		\begin{enumerate}[start=5,left-margin=1.5em]
+			\item $ \underline{v}\left\Vert x \right\Vert^{a}\leq V\left(t,x\right)\leq \overline{v}\left\Vert x \right\Vert^{a} $, and 
+			\item $ L_{f,t} V(t,x)\leq v\left\Vert x \right\Vert^{a} $
+		\end{enumerate}
+		\item $D=\R^{n}$
+	\end{enumerate} \tabularnewline
+	\hline
+\end{tabular}\newpage
+\section*{Weak Lyapunov Theorems:}
+
+The following results are based on Barb{\u{a}}lat's lemma.
+\begin{lemma*}[Barb{\u{a}}lat's Lemma]
+	If $g:\R_{\geq0}\to\R$ is uniformly continuous and if $\lim_{t\to\infty}\int\limits_{0}^{t}g\left(\tau\right)\diff\tau$ exists and is bounded then $\lim_{t\to\infty}g\left(t\right)=0$.
+\end{lemma*}
+\textbf{Theorem:}
+
+If (PD and PSD denote positive definite and positive semidefinite, respectively)
+\begin{enumerate}
+	\item $D\subset\R^{n}$ is an open and connected set containing the origin,
+	\item $ f:\R_{\geq 0}\times D\to\R $ is piecewise continuous in $ t $ for all $ x\in D $,
+	\item {\color{red}$ f:\R_{\geq 0}\times D\to\R $ is locally Lipschitz continuous in $ x $, uniformly in $ t $ on $ \R_{\geq 0}\times D $},
+	\item {\color{red}$ t\mapsto f(t,0) $ is uniformly bounded over $ \R_{\geq 0} $},
+	\item $V\in\mathcal{C}^{1}\left(\R_{\geq 0}\times D\right)$,
+	\item $W_{1},W_{2}\in\mathcal{C}^{0}\left(D,\R\right)$ are PD functions such that $ \forall \left(t,x\right)\in\R_{\geq 0}\times D $, $ W_{1}\left(x\right)\leq V\left(t,x\right)\leq W_{2}\left(x\right)$,
+	\item {\color{red}there exists a \textbf{PSD} function $W_{3}\in \mathcal{C}^{0}\left(D,\R\right)$ such that $\forall\left(t,x\right)\in \R_{\geq 0}\times D$, $
+		L_{f,t} V(t,x)\leq-W_{3}\left(x\right)$,}
+\end{enumerate}
+
+\begin{tabular}{|C{0.5}|C{0.5}|}
+	\hline
+	\begin{enumerate}[start=8,left-margin=1.5em]
+		\item $r$ is chosen such that $\overline{\B}\left(0,r\right)\subset D$, and 
+		\item $ \rho $ is chosen such that $ \rho<\min_{\left\Vert x \right\Vert=r}W_{1}\left(x\right) $, 
+	\end{enumerate} then  & 
+	\begin{enumerate}[start=8,left-margin=1.5em]
+		\item $D = \R^{n}$, and 
+		\item $x\mapsto W_{1}\left(x\right)$ is radially unbounded,
+	\end{enumerate}
+	then
+	\tabularnewline
+	\hline
+	$x^{o}\in\left\{ x\in\overline{\B}\left(0,r\right)\mid W_{2}\left(x\right)\leq \rho\right\} $ implies that for all $ t_{0} \in \R_{\geq 0} $,
+	\begin{equation*}
+		\lim_{t\to\infty}W_{3}\left(\phi_{f}\left(t,t_{0},x^{o}\right)\right)=0.
+	\end{equation*} & $ \forall \left(t_{0},x^{o}\right)\in \R_{\geq 0} \times \R^{n} $, $ \lim_{t\to\infty}W_{3}\left(\phi_{f}\left(t,t_{0},x^{o}\right)\right)=0$.
+	\tabularnewline
+	\hline
+\end{tabular}\newpage
+\section*{Trajectory-dependent Lyapunov Theorems:}
+
+If
+\begin{enumerate}
+	\item $D\subset\R^{n}$ is an open and connected set containing the origin,
+	\item $ f:\R_{\geq 0}\times D\to\R $ is piecewise continuous in $ t $ for all $ x\in D $,
+	\item {\color{red}$ f:\R_{\geq 0}\times D\to\R $ is locally Lipschitz in $ x $, on $ \R_{\geq 0}\times D $},
+	\item {\color{red}$ x = 0 $ is an equilibrium point of $ \dot{x} = f\left(t,x\right) $ at $ t=0 $},
+	\item $V\in\mathcal{C}^{1}\left(\R_{\geq 0}\times D\right)$,
+	\item $W_{1},W_{2}\in\mathcal{C}^{0}\left(D,\R\right)$ are PD functions such that $ \forall \left(t,x\right)\in\R_{\geq 0}\times D $, $ W_{1}\left(x\right)\leq V\left(t,x\right)\leq W_{2}\left(x\right)$,
+	\item {\color{red}$\forall \left(t,x\right)\in\R_{\geq 0}\times D$, $ L_{f,t} V(t,x)\leq 0 $,} and
+	\item {\color{red}there exist $ \lambda\in\left(0,1\right) $ and $ \delta>0 $ such that for all $ \left(t,x\right)\in\R_{\geq 0}\times D $, we have $ V\left(t+\delta,\phi_{f}\left(t+\delta,t,x\right)\right)-V\left(t,x\right)\leq-\lambda V\left(t,x\right)$},
+\end{enumerate}
+then the origin is
+
+\begin{tabular}{|C{0.25}|C{0.25}|C{0.25}|C{0.25}|}
+	\hline
+	\textbf{UAS} & \textbf{UGAS} if & \textbf{UES} if & \textbf{UGES} if
+	\tabularnewline
+	\hline
+	&
+	\begin{enumerate}[start=9,left-margin=1.5em]
+		\item $D=\R^{n}$, and
+		\item $x\mapsto W_{1}\left(x\right)$ is radially unbounded.
+	\end{enumerate} &
+	\begin{enumerate}[start=9,left-margin=1.5em]
+		\item there exist constants $ k_{1},k_{2},c>0 $ such that for all $ x\in D $ $ W_{1}\left(x\right)\geq k_{1}\left\Vert x \right\Vert^{c} $ and $ W_{2}\left(x\right)\leq k_{2}\left\Vert x \right\Vert^{c} $.
+	\end{enumerate}&
+	\begin{enumerate}[start=9,left-margin=1.5em]
+		\item there exist constants $ k_{1},k_{2},c>0 $ such that for all $ x\in D $ $ W_{1}\left(x\right)\geq k_{1}\left\Vert x \right\Vert^{c} $ and $ W_{2}\left(x\right)\leq k_{2}\left\Vert x \right\Vert^{c} $, and 
+		\item $D=\R^{n}$.
+	\end{enumerate}
+	\tabularnewline
+	\hline
+\end{tabular}
+\end{landscape}

@@ -1261,7 +1261,9 @@ error derivative is the negative of the stated estimate derivative. -->
 
 ## Matching conditions and integrator backstepping (unmatched uncertainty)
 
-::: {#exm-backstepping-matching}
+### Integrator backstepping for set point regulation
+
+::::: {#exm-backstepping-matching}
 
 ### Adaptive backstepping for regulation
 
@@ -1318,10 +1320,6 @@ k_r
 $$
 
 Since the designer selects $A_m,B_m$ while $a,b$ are unknown, these matching conditions are unlikely to hold. The alternative is *integrator backstepping*.
-
-:::
-
-### Integrator backstepping for set point regulation
 
 The core idea is to design a *virtual control* for the $x_1$ subsystem by treating $x_2$ as a pseudo-input, then design the actual control $u$ to force $x_2$ toward this virtual target.
 
@@ -1601,8 +1599,6 @@ $$
 -\Gamma_2Y_2^\top(x_1,x_2,\hat{\theta}_1)\eta.
 $$
 
-<!-- Review: Y_2 is a row regressor; this update requires Y_2^top. -->
-
 The resultant Lie derivative is
 
 $$
@@ -1622,6 +1618,8 @@ $$
 $$
 
 so $x_2\to x_{2d}$ as $t\to\infty$. Thus, the backstepping design achieves regulation of the original unmatched system without requiring matching conditions to hold.
+
+:::::
 
 ### Tracking and adaptive backstepping
 

@@ -1,0 +1,984 @@
+\chapter{Introduction}
+\section{A brief history of adaptive control}
+\subsection*{Early motivation: Autopilot design}
+\begin{itemize}
+  \item High-performance aircraft encounter a wide range of operating conditions.
+  \item Develop controllers that adapt their parameters online (mass, drag, etc.).
+\end{itemize}
+
+\subsection*{Early adaptive control (1950s)}
+
+MIT rule:
+\begin{equation}
+  \dot{\hat{\theta}} = -k e \frac{\partial e}{\partial \hat{\theta}}
+\end{equation}
+
+
+Heuristic, not backed by analytical guarantees.
+
+
+Dual objectives: learning and control---need balance between exploration and exploitation.
+
+\subsection*{Stability theory (1960s--1990s)}
+
+Instabilities in MIT-rule adaptations were identified. Lyapunov's method for stability enabled:
+\begin{itemize}
+  \item Gradient adaptation,
+  \item Least squares,
+  \item Model Reference Adaptive Control (MRAC) and Self-Tuning Regulators (STR).
+\end{itemize}
+
+\subsection*{X-15-3 crash in 1967}
+\begin{itemize}
+  \item 50~ft long, 22~ft wings---rocket-powered.
+  \item Highest speed for crewed, powered aircraft.
+  \item Rapid transitions through flight regimes.
+  \item Controller changed gains to keep control surfaces in a limit cycle.
+  \item Well-tuned controller, corner-case failure.
+\end{itemize}
+
+\subsection*{Robustness theory (1990s--2010)}
+
+Instabilities in the presence of ``unstructured uncertainty'':
+\begin{itemize}
+  \item Parameter projection and modification,
+  \item Persistent excitation,
+  \item Nonlinear adaptive control and neural networks,
+  \item Reinforcement Learning (RL) and Adaptive Dynamic Programming (ADP).
+\end{itemize}
+
+\subsection*{Performance improvements (2010s--now)}
+\begin{itemize}
+  \item Relaxed persistent excitation (PE),
+  \item Dynamic regressor extension and mixing (DREM),
+  \item Loop transfer recovery,
+  \item Bounding the transients (\(\mathcal{L}_1\) adaptive control, etc.),
+  \item Deep neural networks,
+  \item Adaptive optimal control.
+\end{itemize}
+
+\subsection*{This class}
+\begin{itemize}
+  \item Balance focus between learning and control (not ML in a CS sense; ignorance-based learning).
+  \item Balance between theory and design.
+  \item Lyapunov theory underpins everything in this class.
+  \item Structured (unknown parameters) and unstructured (unknown functions) uncertainty.
+  \item Algorithms, analysis tools, and pros/cons---not ``best methods.''
+  \item Lots of comparisons in theory and in simulation; critical skill for graduate students.
+  \item Brush up on MATLAB skills, in particular ODE solvers.
+  \item Adaptive optimal control if time permits.
+\end{itemize}
+
+\subsection*{Logistics}
+\begin{itemize}
+  \item Approximately 4--6 homework assignments and 2 exams; all take-home.
+  \item Collaboration encouraged on projects; work in groups but submit your own work.
+  \item Do \emph{not} co-pilot code! Ask me, classmates, or GPT for help, but write your own code in the end.
+  \item Start early and ask questions often.
+  \item No collaboration on exams.
+\end{itemize}
+
+\section{Motivation for adaptive control}
+\subsection*{Early motivation: PI control}
+
+
+\begin{example}
+    Consider the system
+    \begin{equation}
+        \dot{x} = x + \theta + u, \qquad \theta \text{ constant, unknown.}
+    \end{equation}
+If we knew \(\theta\), a stabilizing controller would be
+\[
+  u = -k x - \theta
+  \quad\Rightarrow\quad
+  \dot{x} = -(k-1)x
+  \ \text{(stable if $k>1$).}
+\]
+Since we do not know \(\theta\), we estimate it with \(\hat{\theta}(t)\) and use the certainty-equivalence controller
+\[
+  u = -k x - \hat{\theta},
+  \qquad
+  \tilde{\theta} := \theta - \hat{\theta},
+\]
+and design \(\dot{\hat{\theta}} = g(x,\hat{\theta})\), where \(g\) is a function to be designed, so that
+\begin{equation}
+  \dot{z} = \begin{bmatrix} \dot{x} \\ \dot{\tilde{\theta}} \end{bmatrix} = \begin{bmatrix} -(k-1)x + \tilde{\theta} \\ -g(x,\hat{\theta}) \end{bmatrix} = f(z).
+\end{equation}
+Select the candidate Lyapunov function
+\begin{equation}\label{eq:lyap_intro}
+  V(z) = \frac{x^2}{2} + \frac{\tilde{\theta}^2}{2k_I},
+\end{equation}
+where \(k_I>0\) is a design parameter. Its Lie derivative along the trajectories is
+\begin{align}
+  L_fV(z) =
+  &= x\bigl(-(k-1)x + \tilde{\theta}\bigr)
+   + \frac{\tilde{\theta}}{k_I}\dot{\tilde{\theta}} \\\
+  &= -(k-1)x^2 + x\tilde{\theta} + \frac{\tilde{\theta}}{k_I}\dot{\tilde{\theta}}.
+\end{align}
+
+We then design the adaptation law to cancel the cross term \(x\tilde{\theta}\) as
+\begin{equation}\label{eq:adapt_law_intro}
+  \dot{\hat{\theta}} = k_I x
+  \quad\Rightarrow\quad
+  \dot{\tilde{\theta}} = -k_I x
+  \quad\Rightarrow\quad
+  L_fV(z) = -(k-1)x^2 \le 0.
+\end{equation}
+How do we proceed from here?
+\begin{tcolorbox}[imp, title={Weak Lyapunov theorem (Theorem 8.4, Khalil)}]
+If 
+\begin{enumerate}
+  \item $D\subset\mathbb{R}^n$ be an open and connected set containing $z=0$,
+  \item $(t,z)\mapsto f(t,z)$ is piecewise continuous in $t$ and locally Lipschitz in $z$, uniformly in $t$, on $[0,\infty)\times D$,
+  \item $f(t,0)$ is uniformly bounded for all $t\ge 0$,
+  \item $V:[0,\infty)\times D\to\mathbb{R}$ be continuously differentiable such that
+    \begin{equation}
+      W_1(z)\le V(t,z)\le W_2(z), \qquad
+      L_{f,t}V(t,z) \coloneqq \frac{\partial V}{\partial t}(t,z) + \frac{\partial V}{\partial z}(t,z) f(t,z) \le -W_3(z),
+    \end{equation}
+  where $W_1,W_2$ are continuous positive definite and $W_3$ is continuous positive semidefinite on $D$, and
+  \item $r>0$ is selected such that $B_r\subset D$ and $\rho<\min_{\|z\|=r}W_1(z)$,
+\end{enumerate} 
+then for all \((t_0,z_0) \in [0,\infty) \times \{z\in B_r\mid W_2(z)\le \rho\}\), all solutions \(t\mapsto z(t)\) of $\dot{z}=f(t,z)$ starting from \((t_0,z_0)\) are bounded and satisfy $W_3(z(t))\to 0$ as $t\to\infty$. If the assumptions hold globally and $W_1$ is radially unbounded, the conclusion holds for all $z_0\in\mathbb{R}^n$.
+\end{tcolorbox}
+We can now use the above theorem with
+\begin{enumerate}
+  \item \(D = \mathbb{R}^2\),
+  \item \(f(z)\) as defined above,
+  \item \(f(t,0)=0\),
+  \item \(V\) as in \eqref{eq:lyap_intro}, \(W_1 = W_2 = V\), \(W_3(z) = (k-1)x^2\), and
+  \item arbitrary \(r>0\) and \(\rho>0\)
+\end{enumerate}
+to conclude that starting from any initial condition, the solution of \(\dot{z}=f(z)\), denoted by \(t\mapsto z(t)\) satisfies \(x(t)\to 0\) as \(t\to\infty\), and \(x,\tilde{\theta},\dot{\tilde{\theta}},u\in\mathcal{L}_\infty\).
+Note that the controller
+\begin{equation}\label{eq:PI_controller}
+  u = -k x - \hat{\theta}
+    = -k x - \int_0^t k_I x(\sigma)\, \mathrm{d}\sigma
+\end{equation}
+is a PI controller!
+
+As a side note, we can also show that \(x\in\mathcal{L}_2\). To show this, we first note that along any trajectory of the closed-loop system, the Lyapunov function is nonincreasing, i.e., \(V(z(t))\le V(z(0))\) for all \(t\ge 0\). From the expression for the Lie derivative in \eqref{eq:adapt_law_intro}, we have
+\[
+\int_0^t x^2(\sigma)\,\mathrm{d}\sigma = \frac{V(z(0)) - V(z(t))}{k-1} \le \frac{V(z(0))}{k-1}
+\]
+which implies that \(x \in \mathcal{L}_2\).
+
+**Does $\hat{\theta}$ converge to $\theta$?** In this example, yes! We can see this using LaSalle's invariance principle.
+
+\begin{corollary}{A corollary of LaSalle's invariance principle}
+	\label{cor:LaSalle Corollary}If 
+  \begin{enumerate}
+		\item $ D\subset\R^{n}$ is open, connected, and contains the origin
+		\item $ f:\R^{n}\to\R^{n} $ is locally Lipschitz continuous on $ D $ and $ f\left(0\right)=0 $,
+		\item $V\in\mathcal{C}^{1}\left(D,\R\right)$ and positive definite,
+		\item $ L_{f}V\left(x\right) \leq0,\forall x\in D$, and
+		\item the only solution that can start in $ E $ and stay in $ E\coloneqq\left\{ x\in D\mid L_{f}V\left(x\right)=0\right\} $ for all $t$ is the trivial solution $\phi\left(t,x^{o}\right)=0,\forall t$,
+	\end{enumerate} then the origin is an asymptotically stable equilibrium point of the system $\dot{z}=f(z)$. In addition, if \begin{enumerate}[resume]
+	\item $D=\R^{n}$ and
+	\item $V$ is radially unbounded,
+\end{enumerate}then the origin is globally asymptotically stable.
+\end{corollary}
+We can use the above corollary with
+\begin{enumerate}
+  \item $D = \mathbb{R}^2$,
+  \item $f(z)$ as defined above with $f(0)=0$,
+  \item $V$ as in @eq-lyap-intro, which is positive definite and radially unbounded, and
+  \item $L_{f}V\left(z\right)$ as in @eq-adapt-law-intro, and
+  \item from the dynamics of the closed loop system, 
+  $$
+   \dot{x}=-(k-1)x+\tilde{\theta},
+   \qquad
+   \dot{\tilde{\theta}}=-k_I x,
+   $$
+   the only solution that can start in $E$ and stay in $E$ for all $t$ is the trivial solution $\phi\left(t,z^{o}\right)=0,\forall t$.
+\end{enumerate}
+
+to conclude that the origin is a globally asymptotically stable equilibrium of the closed-loop system, which implies that $\tilde{\theta}\to 0$ as $t\to\infty$.
+
+\end{example}
+
+Let us look at another linear systems example to get some more intuition. This time, we will solve a trajectory tracking problem.
+\begin{example}
+Consider the system
+\begin{equation}\label{eq:ex1_model}
+  \dot{x} = \theta x + u, \qquad \theta, x, u \in \mathbb{R}.
+\end{equation}
+We want $x \to x_d$ as $t\to\infty$ starting from any $x(0)$, Where the desired trajectory $x_d$ is such that $x_d,\dot{x}_d\in\mathcal{L}_\infty$.
+We define the tracking error
+\[
+e := x_d - x, \qquad
+\dot{e} = \dot{x}_d - \dot{x}, \qquad
+\ddot{e} = \ddot{x}_d - \ddot{x}.
+\]
+A controller that achieves the goal is given by
+\begin{equation}\label{eq:ex1_controller}
+  u = k e + \dot{x}_d - \hat{\theta} x, \qquad
+  \dot{\hat{\theta}} = - e x.
+\end{equation}
+Note that the adaptive law modulates the ``gain'' $\hat{\theta}$ of the controller based on observations. This is easy to see when $x_d\equiv 0$. In that case, $\dot{\hat{\theta}}=x^2$ and the ``gain'' gets larger the longer the system is away from the origin.
+
+The Closed-loop dynamics are
+\begin{align}\label{eq:ex1_closed_loop}
+  \dot{z} = \begin{bmatrix} \dot{e} \\ \dot{\tilde{\theta}} \end{bmatrix} = \begin{bmatrix} \dot{x}_d - (\theta x + u) \\ -\dot{\hat{\theta}} \end{bmatrix} = \begin{bmatrix} -k e - \tilde{\theta} x \\ e x \end{bmatrix} = f(t,z),
+\end{align}
+Using the candidate Lyapunov function
+\begin{equation}\label{eq:ex1_lyap}
+  V(t,z) = \frac{\mathrm{e}^2}{2} + \frac{\tilde{\theta}^2}{2}, 
+\end{equation}
+we get the Lie derivative \begin{equation}
+  L_{f,t} V(t,z) \coloneqq \frac{\partial V}{\partial z}(t,z) f(t,z) + \frac{\partial V}{\partial t}(t,z)
+  = -k \mathrm{e}^2 \le 0.
+\end{equation}
+Similar to the example above, we use the weak Lyapunov theorem with
+\begin{enumerate}
+  \item \(D = \mathbb{R}^2\),
+  \item \(f(t,z)\) as defined in \eqref{eq:ex1_closed_loop},
+  \item \(f(t,0)=0\),
+  \item \(V\) as in \eqref{eq:ex1_lyap}, \(W_1 = W_2 = V\), \(W_3(z) = k \mathrm{e}^2\), and
+  \item arbitrary \(r>0\) and \(\rho>0\)
+\end{enumerate}
+to conclude that starting from any initial condition, the solution of \(\dot{z}=f(t,z)\), denoted by \(t\mapsto z(t)\) satisfies \(e(t)\to 0\) as \(t\to\infty\) and $e,\tilde{\theta},\dot{\tilde{\theta}},u\in\mathcal{L}_\infty$. Also, 
+\[
+\lim_{t\to\infty} e(t) = 0
+\quad\Rightarrow\quad
+\lim_{t\to\infty} \dot{\hat{\theta}}(t) = 0.
+\]
+
+This begs the question whether \(\hat{\theta}\) converges to some constant. The answer is yes, \textbf{but not because \(\dot{\hat{\theta}}(t) \to 0\)}.
+
+\begin{tcolorbox}[imp, title={A counterexample}]
+  Note that there are functions \(g:\mathbb{R}_{\ge 0}\to\mathbb{R}\) such that \(\lim_{t\to\infty} g'(t) = 0\) but \(g\) does not converge. An example is
+  \[
+    g(t) = \sin(\ln t) \quad\Rightarrow\quad g'(t) = \frac{\cos(\ln t)}{t} \to 0 \text{ while } g(t) \text{ does not converge.}
+  \]
+\end{tcolorbox}
+
+To show that $\hat{\theta}$ converges to a constant, we need the Monotone Convergence Theorem. Since $t\mapsto V(t,z(t))$ is monotonically decreasing and bounded below by $0$, the Monotone Convergence Theorem tells us that
+\[
+\lim_{t\to\infty} V(t,z(t)) = V_\infty,
+\]
+for some constant \(V_\infty \geq 0\). Since \(e\) converges to \(0\), we have
+\[
+\lim_{t\to\infty}\frac{\tilde{\theta}(t)^2}{2} = V_\infty,
+\]
+which means that \(\hat{\theta}\) converges to \(\theta - \sqrt{2V_\infty}\).
+\end{example}
+
+So far, we have
+\[
+  e \in \mathcal{L}_2 \cap \mathcal{L}_\infty,\quad u,\ \hat{\theta},\ \dot{\hat{\theta}},\ x,\ \dot{x} \in \mathcal{L}_\infty,\quad e\to 0,\ \tilde{\theta}\to \text{constant},\ \dot{\hat{\theta}} \to 0.
+\]
+
+We can go a bit further. Since
+\[
+\ddot{e}
+= -k\,\dot{e} - \dot{\tilde{\theta}}\,x - \tilde{\theta}\,\dot{x}
+= -k\,\dot{e} - e\,x^2 - \tilde{\theta}\,\dot{x},
+\] 
+it is easy to see that $\ddot{e}\in\mathcal{L}_\infty$, which means that $\dot{e}$ is uniformly continuous. Also,
+\[
+\lim_{t\to\infty}\int_0^{t}\dot{e}(\sigma)\,\mathrm{d}\sigma
+= \lim_{t\to\infty}\big(e(t)-e(0)\big) = -e(0).
+\]
+exists and is finite. Thus, by Barbalat's Lemma $\dot{e}\to 0$, and from $\dot{e} = -k e - \tilde{\theta} x$ it follows that $\tilde{\theta} x \to 0$. 
+
+So, the parameter estimation error may not go to zero, but $\tilde{\theta} x \to 0$. If our desired trajectory is such that $|x_d(t)|\geq c > 0$ for all sufficiently large $t\ge 0$, then $x(t)\to x_d(t)$ implies that $x$ is eventually bounded away from zero. In that case, we would be able to show that $\tilde{\theta}(t)\to 0$. This condition on the desired trajectory is known as \textbf{persistent excitation}, and we will study it in detail later.
+
+\begin{tcolorbox}[imp, title={Key observations}]
+\begin{itemize}
+\item Note that the controller is a dynamical system with ``internal state'' $\hat{\theta}$:
+\begin{align*}
+  \dot{\hat{\theta}} &= -ex \\
+  u &= ke + \dot{x}_d - \hat{\theta}x
+\end{align*}
+\item The controller regulates \textbf{ALL PLANTS} of the form
+\begin{equation*}
+  \dot{e} = \dot{x}_d -\theta x - u \qquad 
+  \theta \in \mathbb{R}, \ x, x_d,\dot{x}_d \in \mathcal{L}_\infty
+\end{equation*}
+  \item Plant is linear, closed loop is not
+  \item Control law is dynamic
+  \item Weak Lyapunov theory is needed
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[note, title={Alternative way to prove convergence}]
+With \(k=1\) and \(x_d \equiv 0\), we have the closed-loop system
+\[
+\dot{x} = (\theta-1-\hat{\theta})\,x, \qquad \dot{\hat{\theta}}=x^{2}.
+\]
+Let \(t\mapsto x(t),\ t\mapsto \hat{\theta}(t) \) be a maximal solution of the closed loop system with the interval of existence \(\mathcal{I}\). Such a solution is guaranteed to exist by the Picard Lindel\"{o}f theorem. 
+
+Differentiating \(V(x) = \frac{x^{2}}{2}\) with respect to time along this solution, we get
+\[
+\frac{\mathrm{d}V}{\mathrm{d}t}(t,x(t)) = x(t)\dot{x}(t) = (\theta-\hat{\theta}(t)-1)x^{2}(t)
+= (\theta-1)\dot{\hat{\theta}}(t) - \hat{\theta}(t)\,\dot{\hat{\theta}}(t)
+= \frac{\mathrm{d}}{\mathrm{d}t}\!\left((\theta-1)\hat{\theta}(t) - \frac{1}{2}\hat{\theta}^{2}(t)\right).
+\]
+Integrating,
+\begin{equation}\label{eq:star}
+\frac{x^{2}(t)}{2} = (\theta-1)\hat{\theta}(t) - \frac{1}{2}\hat{\theta}^{2}(t) + C \qquad (*)
+\end{equation}
+Both of the equations above hold for all \(t\in\mathcal{I}\).
+
+Note that \(\hat{\theta}\) is monotonically nondecreasing (since \(\dot{\hat{\theta}}=x^{2}\ge 0\)); thus either \(\hat{\theta}\to\) constant or \(\hat{\theta}\to\infty\). If \(\hat{\theta}\to\infty\), the RHS of \eqref{eq:star} becomes negative (quadratic term dominates), a contradiction with \(x^{2}(t)/2\ge 0\).
+Hence \(\hat{\theta}(t)\le M<\infty\), and from \eqref{eq:star} \(x(t)\) is bounded. As a result, the solution \((x,\hat{\theta})\) is pre-compact, and as a result, complete, i.e., \(\mathcal{I} = [0,\infty)\).
+
+From \(\dot{\hat{\theta}}=x^{2}\), we have
+\[
+\int_{0}^{t} x^{2}(\tau)\,\mathrm{d}\tau
+= \hat{\theta}(t) - \hat{\theta}(0) \le M - \hat{\theta}(0) \quad \forall t.
+\]
+The map \(t\mapsto \int_{0}^{t} x^{2}(\tau)\,\mathrm{d}\tau\) is monotonically increasing, so by the Monotone Convergence Theorem,
+\(
+\int_{0}^{\infty} x^{2}(\tau)\,\mathrm{d}\tau\) exists and is finite. Since \(x\) and \(\hat{\theta}\) are bounded, \(\dot{x}=(\theta-1-\hat{\theta})x\) is also bounded. By Barbalat's Lemma, \(x(t)\to 0\) as \(t\to\infty\).
+\end{tcolorbox}
+
+\section{Universal regulators and Nussbaum gains}
+
+The general idea here is, given $\dot{x} = f(x, u, \theta)$, we want to design two functions, $g$ and $h$ such that the dynamic controller
+\begin{equation*}
+  \dot{y} = g(x, y), \qquad
+  u = h(x, y)
+\end{equation*}
+drives $x$ to zero irrespective of $\theta$. Such controllers are called \textbf{universal regulators}.
+
+\begin{example}
+Consider the plant
+\begin{equation}
+\dot{x} = a x + b u, \qquad a\in\mathbb{R},\ b\neq 0.
+\end{equation}
+The goal is to design a universal regulator that drives \(x(t)\to 0\) for all such plants.
+
+\paragraph{Case 1: sign of \(b\) known:}
+
+Assume \(b\neq 0\) but \(\operatorname{sgn}(b)\) is known. We want a dynamic control law of the form
+\[
+\dot{y} = f(x,y), \qquad u = g(x,y),
+\]
+where \(f,g\) are to be designed and \(y\) is the internal state of the controller. Define
+\[
+e := a - |b|\,y,
+\]
+to get the closed-loop system
+\[
+\dot{z} = \begin{bmatrix} \dot{x} \\ \dot{e} \end{bmatrix}
+= \begin{bmatrix} a x + b u \\ -|b|\,f(x,y) \end{bmatrix}
+= \begin{bmatrix} a x + b g(x,y) \\ -|b|\,f(x,y) \end{bmatrix} =: h(z).
+\]
+The Lie derivative of the candidate Lyapunov function
+\[ V(z) = \frac{x^2}{2} + \frac{\mathrm{e}^2}{2|b|}.\] along the trajectories of the closed-loop system is
+\[
+L_hV(z) = x(a x + b g(x,y)) - e f(x,y).
+\]
+We design
+\[
+g(x,y) = -\operatorname{sgn}(b) xy - \operatorname{sgn}(b) x
+\]
+to get
+\[
+L_hV(z) =ax^2 -|b| x^2 - |b|x^2y - e f(x,y) = -|b|x^2 + x^2(a - |b|y) - e f(x,y).
+\]
+With the design
+\[
+  f(x,y) = x^2
+\]
+we get
+\[
+  L_hV(z) = -|b|x^2.
+\]
+Using the weak Lyapunov theorem, for all initial conditions \((z_0)\in\mathbb{R}^2\),
+\[
+x(t)\to 0 \quad \text{as } t\to\infty.
+\]
+\tagpdfsetup{sec/end=paragraph}
+
+\paragraph{Case 2: sign of \(b\) unknown:} When \(\operatorname{sgn}(b)\) is unknown, no rational static choice of \(f,g\) stabilizes the plant (cf.~Liberzon, §3.1.2). The key idea is to use \textbf{Nussbaum gains}.
+
+Consider the controller
+\begin{equation}
+\begin{cases}
+\dot{y} = x^2 \\
+u = -y N(y) x
+\end{cases}
+\end{equation}
+where \(N\) is a Nussbaum function to be designed.
+
+The closed-loop system is
+\[
+  \dot{z} = \begin{bmatrix} \dot{x} \\ \dot{y} \end{bmatrix}
+= \begin{bmatrix} a x + b u \\ x^2 \end{bmatrix}
+= \begin{bmatrix} a x - b y N(y) x \\ x^2 \end{bmatrix}
+= h(z).
+\]
+
+For analysis, we need to use a trajectory-based approach. Let \(t\mapsto x(t),\ t\mapsto y(t)\) be a maximal solution of the closed loop system with the interval of existence \(\mathcal{I}\). Such a solution is guaranteed to exist by the Picard Lindel\"{o}f theorem. The time derivative of \(V(x) = \frac{x^{2}}{2}\) along this solution is
+\begin{equation}\label{eq:nussbaum_V}
+\dot{V}(x(t)) = (a - b y(t) N(y(t))) x^2 = (a - b y(t) N(y(t))) \dot{y}(t).
+\end{equation}
+
+The idea is to apply Barbalat's lemma. First, we will show that \(y\) remains bounded as long as $N$ is designed properly. Integrating \eqref{eq:nussbaum_V} from \(0\) to \(t\in\mathcal{I}\),
+\[
+\frac{x^2(t)}{2}
+= \int_0^t (a - b\,y(\sigma)N(y(\sigma)))\,\dot{y}(\sigma)\,\mathrm{d}\sigma + C.
+\]
+Let \(s = y(\sigma)\). Then \(\mathrm{d}s = \dot{y}(\sigma)\,\mathrm{d}\sigma\) and
+\begin{equation}\label{eq:nussbaum_star}
+\frac{x^2(t)}{2} = a \big(y(t)-y(0)\big) - b \int_{y(0)}^{y(t)} s\,N(s)\,\mathrm{d}s + C. 
+\end{equation}
+(Equivalently, replace the lower limit by \(0\) and absorb the term
+\( b\int_0^{y(0)} sN(s)\,\mathrm{d}s\) into \(C\).)
+
+We select \(N\) such that
+\begin{equation}
+\sup_{y>0} \frac{1}{y}\int_0^{y} s N(s)\,\mathrm{d}s = +\infty,
+\qquad
+\inf_{y>0} \frac{1}{y}\int_0^{y} s N(s)\,\mathrm{d}s = -\infty.
+\end{equation}
+Such functions are called \textbf{Nussbaum functions}.
+
+\textbf{Examples:} \(N(s)=s\cos s\) or \(N(s)=s^2\cos(s^2)\).
+\begin{center}
+
+\begin{tikzpicture}[x=0.45cm,y=0.9cm]
+
+% axes
+\draw[green!60!black, very thick] (0,0) -- (21,0);
+\draw[green!60!black, very thick] (0,-2) -- (21,-2);
+\draw[green!60!black, very thick] (0,-2.7) -- (0,0.7);
+
+% tick marks and labels (top axis)
+\foreach \x in {0,...,20} {
+  \draw[green!60!black] (\x,0.1) -- (\x,-0.1);
+  \node[blue!70!black, below] at (\x,-0.25) {\scriptsize \x};
+  \draw[green!60!black] (\x,-1.9) -- (\x,-2.1);
+}
+
+% labels
+\node[green!60!black] at (-1,0.45) {$+1$};
+\node[green!60!black] at (-1,-2.45) {$-1$};
+\node[green!60!black, right] at (21,0.1) {$s$};
+
+% red segments (top row)
+\foreach \a/\b in {1/2,4/6,9/12,16/20} {
+  \draw[red, line width=2pt] (\a,0.4) -- (\b,0.4);
+  \fill[red] (\a,0.4) circle (2pt);
+  \fill[red] (\b,0.4) circle (2pt);
+}
+\node[red] at (16.7,0.4) {$\cdots$};
+
+% red segments (bottom row)
+\foreach \a/\b in {0/1,2/4,6/9,12/16} {
+  \draw[red, line width=2pt] (\a,-2.4) -- (\b,-2.4);
+  \fill[red] (\a,-2.4) circle (2pt);
+  \fill[red] (\b,-2.4) circle (2pt);
+}
+\node[red] at (15.1,-2.4) {$\cdots$};
+
+\end{tikzpicture}
+
+\end{center}
+With such \(N\), if \(|y|\to\infty\) then the right-hand side of \eqref{eq:nussbaum_star} must become negative at some point (its sign oscillates with unbounded magnitude), which is impossible because the left-hand side is \(\frac{x^2(t)}{2}\ge 0\). Hence \(y\in\mathcal{L}_\infty\). Consequently \(x\in\mathcal {L}_\infty\). As a result, the solution \((x,y)\) is pre-compact, and as a result, complete, i.e., \(\mathcal{I} = [0,\infty)\). Also, since both \(x\) and \(y\) are bounded, \(\dot{x}= (a - b\,yN(y))x\) is bounded. Since \(x\in\mathcal{L}_\infty\) and \(\dot{x}\in\mathcal{L}_\infty\), \(\dot{y}=x^2\) is uniformly continuous.
+
+Moreover, since \(\dot{y}=x^2\ge 0\) and \(y\in\mathcal{L}_\infty\), there exists a constant \(M>0\) such that for all \(t\ge 0\),
+\[
+\int_0^t x^2(\sigma)\,\mathrm{d}\sigma = y(t)-y(0)\le M \quad 
+\]
+The integral is monotonically increasing and bounded, so by the Monotone Convergence Theorem it converges. By Barbalat’s lemma,
+\[
+  \lim_{t\to\infty} x(t)=0.
+\]
+Thus \(x\in\mathcal{L}_2\cap\mathcal{L}_\infty\) and \(u,y\in\mathcal{L}_\infty\). In conclusion, the controller
+\[
+\boxed{\ \dot{y} = x^2,\qquad u = -\,y\,N(y)\,x\ }
+\]
+regulates all plants
+\[
+\dot{x} = a x + b u, \qquad x\in\mathbb{R},\ b\neq 0,
+\]
+where \(N\) is a Nussbaum function as above.
+
+\tagpdfsetup{sec/end=paragraph}
+
+\textbf{Note:} The same controller works for any SISO, minimum-phase, LTI plant with relative degree \(1\) (see Liberzon, §3.2--3.3).
+\end{example}
+
+Another approach to universal regulation is via \textbf{model reference adaptive control (MRAC)}, which is much easier to generalize to MIMO systems. We will study this next.
+\section{Direct MRAC}
+
+\begin{example}
+
+Consider the plant
+\[
+\dot{x} = a x + b u, 
+\]
+where \(a\) and \(b\) are unknown constants,  \(b\neq 0\), and the sign of \(b\) is known. The objective is to respond to a bounded reference signal \(r\in\mathcal L_\infty\) according to the reference model
+\[
+\dot{x}_m = a_m x_m + b_m r, \qquad a_m < 0.
+\]
+We want \(x(t) \to x_m(t)\) as \(t\to\infty\).
+
+If we knew \(a\) and \(b\), we could use the static controller
+\[
+u = -\mathrm{sgn}(b)\big(k x + \ell r\big)
+\]
+to get the closed-loop system
+\[
+\dot{x} = (a - |b|k)x - |b|\ell r.
+\]
+Matching closed-loop and reference models, we get the gain relations
+\[
+a_m = a - |b|k,\quad b_m = -|b|\ell
+\quad \Longleftrightarrow \quad
+k = \frac{a - a_m}{|b|},\quad \ell = -\frac{b_m}{|b|}.
+\]
+
+That is, for this simple scalar case, we can always find \(k\) and \(\ell\) to match the closed loop and the reference model. These gains are unknown since we do not know \(a\) and \(b\), but they exist.
+
+\begin{tcolorbox}[imp]
+  You can imagine that for more complex plants, where $b$ is a matrix that may not be invertible, such matching may not be possible for any choice of controller parameters. The ability to find such parameters is known as the \textbf{matching condition}, and it is a key assumption in MRAC.
+\end{tcolorbox}
+
+
+The adaptive controller is
+\begin{equation}
+u = -\,\operatorname{sgn}(b)\,\big(\hat{k}\,x + \hat{\ell}\,r\big).
+\end{equation}
+
+
+Define the tracking error and estimation errors:
+\[
+e := x_m - x, \qquad
+\tilde{k} := k - \hat{k},\qquad \tilde{\ell} := \ell - \hat{\ell}.
+\]
+
+
+The error dynamics are 
+\[
+  \dot{e} = \dot{x}_m - \dot{x} = a_m x_m + b_m r - (a - |b|\hat{k})x + |b|\hat{\ell}r.
+\]
+Adding and subtracting $a_m x$ and using the matching conditions, we get
+\[
+  \dot{e} = a_m x_m - |b|l r - (a - |b|\hat{k})x + |b|\hat{\ell}r + (a-|b|k)x - a_m x.
+\]
+Using the definition of \(e\), we get
+\[
+  \dot{e} = a_m e - |b|\tilde{\ell} r - |b|\tilde{k} x.
+\]
+The closed loop system is
+\begin{equation}
+  \dot{z} = \begin{bmatrix} \dot{e} \\ \dot{\tilde{k}} \\ \dot{\tilde{\ell}} \end{bmatrix} = \begin{bmatrix} a_m e - |b|\tilde{\ell} r - |b|\tilde{k} x \\ -\dot{\hat{k}} \\ -\dot{\hat{\ell}} \end{bmatrix} = f(t,z).
+\end{equation}
+
+We select the Lyapunov function
+\[\
+V(z)
+= \frac{1}{2}\left(\frac{\mathrm{e}^2}{|b|} + \frac{\tilde{k}^2}{\Gamma_k} + \frac{\tilde{\ell}^2}{\Gamma_\ell}\right),
+\]
+where \(\Gamma_k\) and \(\Gamma_\ell\) are positive design parameters. The Lie derivative is
+\begin{align*}
+L_{f,t}V(t,z)
+&= \frac{e}{|b|}\big(a_m e - |b|\,\tilde{\ell}\,r - |b|\,\tilde{k}\,x\big)
+  - \frac{\tilde{k}}{\Gamma_k}\,\dot{\hat{k}}
+  - \frac{\tilde{\ell}}{\Gamma_\ell}\,\dot{\hat{\ell}} \\
+&= \frac{a_m}{|b|} \mathrm{e}^2 - e\tilde{\ell} r - e\tilde{k} x - \frac{\tilde{k}}{\Gamma_k}\,\dot{\hat{k}}
+  - \frac{\tilde{\ell}}{\Gamma_\ell}\,\dot{\hat{\ell}}.
+\end{align*}
+
+We select the adaptation laws
+\begin{equation}
+\dot{\hat{k}} = -\Gamma_k e x,\qquad
+\dot{\hat{\ell}} = -\Gamma_\ell e r
+\end{equation}
+to cancel the cross terms to get
+\[
+L_{f,t}V(t,z) = \frac{a_m}{|b|} \mathrm{e}^2 \le 0 \qquad (\text{since } a_m<0).
+\]
+
+By the weak Lyapunov theorem and the Monotone Convergence Theorem, we conclude that
+\begin{itemize}
+  \item All signals \(e,\tilde{k},\tilde{\ell},u,\hat{k},\hat{\ell}\) are bounded,
+  \item \(e\in\mathcal{L}_2\cap\mathcal{L}_\infty\),
+  \item \(\lim_{t\to\infty} e(t) = 0\), i.e., \(x(t) \to x_m(t)\),
+  \item \(\dot{\hat{k}},\dot{\hat{\ell}}\to 0\).
+\end{itemize}
+\end{example}
+
+\section{Euler--Lagrange example: adaptive tracking for a pendulum}
+
+\begin{example}
+Consider the pendulum with dynamics
+\begin{equation}
+m\ell^{2}\ddot{q} + c\,\dot{q} + mg\ell \sin q = u,
+\end{equation}
+where \(q,\dot{q}\) are measurable but the parameters \(m,\ell,c\) are unknown.
+
+
+\textbf{Goal:} Design an adaptive controller such that \(q(t)\) tracks a bounded reference \(q_d(t)\), where \(q_d,\dot{q}_d,\ddot{q}_d,\dddot{q_d}\in\mathcal{L}_\infty\).
+
+
+Define the tracking error and filtered tracking error
+\[
+e := q_d - q,\qquad r := \dot{e} + \alpha e,\quad \alpha>0.
+\]
+Differentiating \(r\) and using the pendulum dynamics, we have
+\begin{align*}
+m\ell^2 \dot{r}
+&= m\ell^2 \ddot{e} + m\ell^2 \alpha \dot{e}
+ = m\ell^2 \ddot{q}_d - m\ell^2 \ddot{q} + m\ell^2 \alpha \dot{e} \\
+&= m\ell^2 \ddot{q}_d + c\dot{q} + mg\ell \sin q - u + m\ell^2 \alpha \dot{e}.
+\end{align*}
+We can rewrite this in the regressor form
+\[
+m\ell^2 \dot{r} = Y(q,\dot{q},\dot{e},\ddot{q}_d)\,\theta - u,
+\]
+where the regressor and parameter vector are
+\[
+Y(q,\dot{q},\dot{e},\ddot{q}_d) := \big[\ \ddot{q}_d+\alpha\dot{e}\ \ \ \dot{q}\ \ \ \sin q\ \big],\qquad
+\theta := \begin{bmatrix} m\ell^2 \\ c \\ mg\ell \end{bmatrix}.
+\]
+
+
+Choose the adaptive controller
+\begin{equation}
+u = Y(q,\dot{q},\dot{e},\ddot{q}_d)\,\hat{\theta} + k r + e,\qquad k>0,
+\end{equation}
+with the adaptation law
+\begin{equation}
+\dot{\hat{\theta}} = \Gamma\,Y^\top r,\qquad \Gamma=\Gamma^\top>0.
+\end{equation}
+
+
+Let \(\tilde{\theta} := \theta - \hat{\theta}\). The closed-loop error dynamics become
+\begin{equation}
+\dot{\xi} = \begin{bmatrix} \dot{e} \\ \dot{r} \\ \dot{\tilde{\theta}} \end{bmatrix} = \begin{bmatrix} r - \alpha e \\ \frac{1}{m\ell^2}(Y\tilde{\theta} - kr - e) \\ -\Gamma Y^\top r \end{bmatrix} = f(t,\xi),
+\end{equation}
+where \(\xi = [e,\, r,\, \tilde{\theta}]^\top\).
+
+
+Choose the candidate Lyapunov function
+\[
+V(\xi) = \frac{\mathrm{e}^2}{2} + \frac{m\ell^2 r^2}{2}
++ \frac{1}{2}\,\tilde{\theta}^{\top}\Gamma^{-1}\tilde{\theta}.
+\]
+Its Lie derivative is
+\begin{align*}
+L_{f,t}V(t,\xi)
+&= e\dot{e} + m\ell^2 r\dot{r} + \tilde{\theta}^{\top}\Gamma^{-1}\dot{\tilde{\theta}} \\
+&= e(r-\alpha e) + r(Y\tilde{\theta} - k r - e) - \tilde{\theta}^{\top}\Gamma^{-1}\dot{\hat{\theta}} \\
+&= -\alpha \mathrm{e}^2 - k r^2 + r\,Y\tilde{\theta} - \tilde{\theta}^{\top} Y^\top r \\
+&= -\alpha \mathrm{e}^2 - k r^2 \le 0.
+\end{align*}
+
+
+By the weak Lyapunov theorem, the signals \(e,r,\tilde{\theta} \in \mathcal{L}_\infty\) and \(e,r\in\mathcal{L}_2\). Moreover,
+\[
+\lim_{t\to\infty} e(t)=0,\qquad \lim_{t\to\infty} r(t)=0,\qquad
+\lim_{t\to\infty} \dot{\hat{\theta}}(t)=0.
+\]
+Since \(q_d,\dot{q}_d\in\mathcal{L}_\infty\) and \(e,r\in\mathcal{L}_\infty\), we also have \(q,\dot{q},u\in\mathcal{L}_\infty\). Because \(r=\dot{e}+\alpha e\) with \(e,r\in\mathcal{L}_\infty\), it follows that \(\dot{e}\in\mathcal{L}_\infty\). The dynamics of the pendulum can then be used to show that \(\ddot{q},\ddot{e}\in\mathcal{L}_\infty\).
+
+Differentiating \(\dot{r}\), we get
+\[
+  \ddot r=
+  \frac{1}{m\ell^2}
+  \left(
+  \dot Y\,\tilde{\theta}
+  +Y\dot{\tilde{\theta}}
+  -k\dot r-\dot e
+  \right).
+\]
+Since $Y$ is continuously differentiable and all signals in the above equation are bounded, it follows that \(\ddot{r}\in\mathcal{L}_\infty\). Furthermore, 
+\[ 
+  \lim_{t\to\infty} \int_{0}^{t} \dot{r}(\tau) \mathrm{d}\tau = \lim_{t\to\infty} r(t) - r(0) = -r(0).
+\]
+Since $\ddot{r}$ is bounded and the limit $\lim_{t\to\infty} \int_{0}^{t} \dot{r}(\tau) \mathrm{d}\tau$ exists and is finite, we can invoke Barb\u{a}lat's lemma to conclude that \(\dot{r}(t)\to 0\) as \(t\to\infty\).
+
+Finally, from \(m\ell^2\dot{r}=Y\tilde{\theta}-k r-e\), we get \(Y\,\tilde{\theta}\to 0\).
+
+\end{example}
+\begin{tcolorbox}[note, title={Generalization to control-affine systems}]
+Consider the nonlinear system
+\[
+\dot{x} = f(x) + g(x)\,u.
+\]
+Assume (matching condition) that:
+\begin{enumerate}
+\item A static controller of the form
+\[
+u(x) = u_0(x) + Y(x)\,\theta
+\]
+makes the origin of
+\[
+\dot{x} = f_*(x,\theta) := f(x) + g(x)\big(u_0(x) + Y(x)\,\theta\big)
+\]
+globally asymptotically stable (GAS).
+\item The GAS can be established using a Lyapunov function \((x,\theta)\mapsto V(x,\theta)\) that is continuously differentiable, positive definite and radially unbounded in $x$, such that
+\[
+g^{\top}\Big(\frac{\partial V}{\partial x}\Big)^{\top}
+\quad\text{is locally Lipschitz in } x \text{ and independent of } \theta.
+\]
+\item The functions $f$, $g$, $u_0$, $Y$ are locally Lipschitz in $x$ and independent of $\theta$.
+\end{enumerate}
+Then the adaptive controller
+\[
+\dot{\hat{\theta}} = -\,\Gamma\,Y(x)^{\top} g(x)^{\top}\Big(\frac{\partial V}{\partial x}(x,\hat{\theta})\Big)^{\top},
+\qquad
+u = u_0(x) + Y(x)\,\hat{\theta},
+\]
+with \(\Gamma=\Gamma^\top>0\) and \(\tilde{\theta}:=\theta-\hat{\theta}\) regulates \(x\to 0\) globally if either
+\begin{enumerate}
+\item[(a)] \(\frac{\partial V}{\partial x}(x,\theta)\,f_*(x,\theta)\) is negative definite, or
+\item[(b)] the closed loop 
+\[
+  \dot{x} = f_*(x,\theta) - g(x)Y(x)\,\tilde{\theta}, \qquad \dot{\tilde{\theta}} = \Gamma Y(x)^{\top} g(x)^{\top}\Big(\frac{\partial V}{\partial x}(x,\hat{\theta})\Big)^{\top}
+\]
+is detectable from the output
+\[
+y := \frac{\partial V}{\partial x}(x,\theta)\,f_*(x,\theta),
+\]
+i.e., if \(y(t)=0\) for all \(t\) then \(\lim_{t\to\infty}\|x(t)\|=0\).
+\end{enumerate}
+\end{tcolorbox}
+\section{Matching conditions and integrator backstepping (unmatched uncertainty)}
+
+\subsection{Integrator backstepping for set point regulation}
+
+\begin{example}[Adaptive backstepping for regulation]
+Consider the second-order system
+\[
+\dot{x}_1 = a x_1 + b x_2,\qquad \dot{x}_2 = u,\qquad b>0,
+\]
+with unknown parameters \(a,b\). Given a 2D reference model \(\dot{z} = A_m z + B_m r\), a natural question is whether static gains \(k_1,k_2,k_r\) exist such that \(u = -k_1 x_1 - k_2 x_2 + k_r r\) stabilizes the error system and matches the reference model. The resulting closed loop is
+\[
+\dot{\xi} = 
+\begin{bmatrix} a & b \\ -k_1 & -k_2 \end{bmatrix}\xi
++ \begin{bmatrix} 0 \\ 1 \end{bmatrix} k_r r,
+\quad \xi = \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}.
+\]
+Matching the reference model requires
+\[
+A_m = \begin{bmatrix} a & b \\ -k_1 & -k_2 \end{bmatrix},\qquad
+B_m = \begin{bmatrix} 0 \\ k_r \end{bmatrix}.
+\]
+Since the designer selects \(A_m,B_m\) while \(a,b\) are unknown, these matching conditions are unlikely to hold. The alternative is \emph{integrator backstepping}.
+
+The core idea is to design a \emph{virtual control} for the \(x_1\) subsystem by treating \(x_2\) as a pseudo-input, then design the actual control \(u\) to force \(x_2\) toward this virtual target. For the first step, rewrite the \(x_1\) dynamics in regressor form,
+\[
+  \dot{x}_1 = b\left(Y_1(x_1)\,\theta_1 + x_2\right), \qquad Y_1(x_1):= x_1,\qquad \theta_1:=\frac{a}{b}.
+\]
+Treating \(x_2\) as the control input for \(\dot{x}_1\), select the virtual control
+\[
+x_{2d} = -Y_1(x_1)\hat{\theta}_1 - k_1 x_1 \coloneqq
+\phi_1(x_1,\hat{\theta}_1),\quad k_1>0,
+\]
+and the update law
+\[
+\dot{\hat{\theta}}_1 = \Gamma_1 Y_1(x_1)\,x_1 \coloneqq \psi_1(x_1,\hat\theta_1),\qquad \Gamma_1=\Gamma_1^\top>0.
+\]
+\begin{tcolorbox}[note, title={Virtual subsystem}]
+If \(x_2 = x_{2d}\), then the resulting closed loop virtual subsystem is
+\[ \dot{z}_1 =\begin{bmatrix} \dot{x}_1 \\ \dot{\tilde{\theta}}_1 \end{bmatrix} = \begin{bmatrix} b(Y_1(x_1)\tilde{\theta}_1 - k_1 x_1) \\  -\Gamma_1 Y_1(x_1)\,x_1 \end{bmatrix} =: f_1(z_1), \]
+where \(z_1 := [x_1,\tilde{\theta}_1]^\top\) and \(\tilde{\theta}_1 := \theta_1 - \hat{\theta}_1\).
+
+A candidate Lyapunov function for this virtual subsystem is
+\[
+V_1(z_1)=\frac{x_1^2}{2b}+\frac{1}{2}\tilde{\theta}_1^\top\Gamma_1^{-1}\tilde{\theta}_1.
+\]
+The Lie derivative of \(V_1\) along the trajectories of the virtual subsystem is
+\begin{align*}
+L_{f_1}V_1(z_1) &= \frac{x_1}{b}\dot{x}_1 - \tilde{\theta}_1^\top\Gamma_1^{-1}\dot{\hat{\theta}}_1\\
+&= \frac{x_1}{b}b\!\left(Y_1(x_1)\theta_1 - Y_1(x_1)\hat{\theta}_1 - k_1 x_1\right) - \tilde{\theta}_1^\top Y_1(x_1)x_1\\
+&= x_1Y_1(x_1)\tilde{\theta}_1 - k_1 x_1^2 - \tilde{\theta}_1 Y_1(x_1)x_1\\
+&= -k_1 x_1^2 \le 0,
+\end{align*}
+ensuring \(x_1\to 0\). 
+\end{tcolorbox}
+However, \(x_2\neq x_{2d}\) in general, so we define the backstepping error
+\[
+\eta := x_2 - x_{2d}.
+\]
+The actual closed loop dynamics are
+\[ \dot{z}_1 =\begin{bmatrix} \dot{x}_1 \\ \dot{\tilde{\theta}}_1 \end{bmatrix} = \begin{bmatrix} b(Y_1(x_1)\tilde{\theta}_1 - k_1 x_1 + \eta) \\  -\Gamma_1 Y_1(x_1)\,x_1 \end{bmatrix} =: f_1(z_1), \]
+and the Lie derivative of \(V_1\) picks up an extra cross term,
+\[
+L_{f_1}V_1(z_1) = -k_1 x_1^2 + x_1 \eta.
+\]
+
+The dynamics of \(\eta\) are
+\[
+  \dot{\eta} = \dot{x}_2 - \dot{x}_{2d} = u - \frac{\partial \phi_1}{\partial x_1}\dot{x}_1 - \frac{\partial \phi_1}{\partial \hat{\theta}_1}\dot{\hat{\theta}}_1.
+\]
+Substituting \(\dot{x}_1\) and \(\dot{\hat{\theta}}_1\), we get
+\[
+  \dot{\eta} = u - \frac{\partial \phi_1}{\partial x_1} \big(ax_1 + b x_2\big) - \frac{\partial \phi_1}{\partial \hat{\theta}_1}\psi_1(x_1,\hat{\theta}_1).
+\]
+Separating the known and unknown terms, we can write
+\[
+  \dot{\eta} = u - Y_2(x_1,x_2,\hat{\theta}_1)\,\theta_2 - \frac{\partial \phi_1}{\partial \hat\theta_1}\psi_1(x_1,\hat\theta_1)
+\]
+where 
+\[
+  Y_2(x_1,x_2,\hat{\theta}_1) := \frac{\partial \phi_1}{\partial x_1} \begin{bmatrix} x_1 & x_2 \end{bmatrix},\qquad \theta_2 := \begin{bmatrix} a \\ b \end{bmatrix}.
+\]
+
+Designing a generic controller
+\[ u = \phi_2(x_1,x_2,\hat{\theta}_1,\hat{\theta}_2), \qquad \dot{\hat{\theta}}_2 = \psi_2(x_1,x_2,\hat{\theta}_1,\hat{\theta}_2), \]
+we get the closed loop
+\[\dot{z}_2 = \begin{bmatrix} \dot{x}_1 \\ \dot{\eta} \\ \dot{\tilde{\theta}}_1 \\ \dot{\tilde{\theta}}_2 \end{bmatrix} = \begin{bmatrix} b(Y_1(x_1)\tilde\theta_1 - k_1 x_1 + \eta) \\ \phi_2 - Y_2(x_1,x_2,\hat{\theta}_1)\theta_2 - \frac{\partial \phi_1}{\partial \hat\theta_1}\psi_1(x_1,\hat\theta_1) \\ -\psi_1(x_1,\hat\theta_1) \\ -\psi_2(x_1,x_2,\hat{\theta}_1,\hat{\theta}_2) \end{bmatrix} =: f_2(t,z_2), \]
+where \(z_2 := [x_1,\eta,\tilde{\theta}_1,\tilde{\theta}_2]^\top\) and \(\tilde{\theta}_2 := \theta_2 - \hat{\theta}_2\).
+
+To design \(\phi_2\) and \(\psi_2\), consider the candidate Lyapunov function
+\[
+V_2(z_2) = V_1(z_1) + \frac{\eta^2}{2} + \frac{1}{2}\tilde{\theta}_2^\top\Gamma_2^{-1}\tilde{\theta}_2,
+\]
+with \(\Gamma_2=\Gamma_2^\top>0\). Its Lie derivative is
+\begin{equation*}
+L_{f_2}V_2(z_2)
+= \big(-k_1 x_1^2 + x_1 \eta\big) + \eta\big(\phi_2 - Y_2(x_1,x_2,\hat{\theta}_1)\theta_2 - \frac{\partial \phi_1}{\partial \hat\theta_1}\psi_1(x_1,\hat\theta_1)\big) - \tilde{\theta}_2^\top\Gamma_2^{-1}\dot{\hat{\theta}}_2.
+\end{equation*}
+We now design the controller as
+\[ u = \phi_2(x_1,x_2,\hat{\theta}_1,\hat{\theta}_2) = -k_2 \eta + Y_2(x_1,x_2,\hat{\theta}_1)\hat{\theta}_2 + \frac{\partial \phi_1}{\partial \hat\theta_1}\psi_1(x_1,\hat\theta_1) - x_1,\quad k_2>0, \]
+with the adaptation law
+\[ \dot{\hat{\theta}}_2 = -\Gamma_2 Y_2^\top(x_1,x_2,\hat{\theta}_1) \eta. \]
+
+The resultant Lie derivative is
+\begin{equation*}
+L_{f_2}V_2(z_2) = -k_1 x_1^2 - k_2 \eta^2 \le 0.
+\end{equation*}
+
+Weak Lyapunov theory then tells us that all signals \(x_1,\eta,\hat{\theta}_1,\hat{\theta}_2,u\) remain bounded, and \(x_1,\eta\in\mathcal{L}_2\cap \mathcal{L}_\infty\). Furthermore,
+\[
+\lim_{t\to\infty} x_1(t) = 0,\qquad \lim_{t\to\infty} \eta(t) = 0,
+\]
+so \(x_2\to x_{2d}\) as \(t\to\infty\). Thus, the backstepping design achieves regulation of the original unmatched system without requiring matching conditions to hold.
+\end{example}
+
+\subsection{Tracking and adaptive backstepping}
+
+\begin{example}[Adaptive backstepping for tracking]
+Consider the same second-order system as before,
+\[
+\dot{x}_1 = a x_1 + b x_2,\qquad \dot{x}_2 = u,\qquad b>0,
+\]
+with unknown parameters \(a,b\), but now suppose \(x_1\) must track a bounded reference \(x_{1d}\) with two bounded time derivatives. Define the tracking error and rewrite in regressor form,
+\[
+e := x_{1d} - x_1, \qquad \dot{e} = b\left(Y_1(x_1,\dot{x}_{1d})\,\theta_1 - x_2\right),
+\]
+where
+\[
+Y_1(x_1,\dot{x}_{1d}) := \begin{bmatrix} -x_1 & \dot{x}_{1d} \end{bmatrix}, \qquad \theta_1 := \begin{bmatrix} \frac{a}{b} \\ \frac{1}{b} \end{bmatrix}.
+\]
+Treating \(x_2\) as the control input for \(\dot{e}\), select the virtual control
+\[
+x_{2d} = Y_1(x_1,\dot{x}_{1d})\hat{\theta}_1 + k_1 e \eqqcolon
+\phi_1(e,\dot{x}_{1d},\hat{\theta}_1),\quad k_1>0,
+\]
+and the update law
+\[
+\dot{\hat{\theta}}_1 = \Gamma_1 Y_1(x_1,\dot{x}_{1d})\,e \coloneqq \psi_1(e,x_{1d},\hat{\theta}_1),\qquad \Gamma_1=\Gamma_1^\top>0.
+\]
+\begin{tcolorbox}[note, title={Virtual subsystem}]
+If \(x_2 = x_{2d}\), then the resulting closed loop virtual subsystem is
+\[ \dot{z}_1 =\begin{bmatrix} \dot{e} \\ \dot{\tilde{\theta}}_1 \end{bmatrix} = \begin{bmatrix} b(Y_1(x_1,\dot{x}_{1d})\tilde{\theta}_1 - k_1 e) \\  -\Gamma_1 Y_1(x_1,\dot{x}_{1d})\,e \end{bmatrix} =: f_1(t,z_1), \]
+where \(z_1 := [e,\tilde{\theta}_1]^\top\) and \(\tilde{\theta}_1 := \theta_1 - \hat{\theta}_1\).
+
+A candidate Lyapunov function for this virtual subsystem is
+\[
+V_1(z_1)=\frac{e^2}{2b}+\frac{1}{2}\tilde{\theta}_1^\top\Gamma_1^{-1}\tilde{\theta}_1.
+\]
+The Lie derivative is
+\begin{align*}
+L_{f_1,t}V_1(t,z_1) &= \frac{e}{b}\dot{e} - \tilde{\theta}_1^\top\Gamma_1^{-1}\dot{\hat{\theta}}_1\\
+&= \frac{e}{b}b\!\left(Y_1(x_1,\dot{x}_{1d})\theta_1 - x_{2d}\right) - \tilde{\theta}_1^\top Y_1(x_1,\dot{x}_{1d})e\\
+&= e\!\left(Y_1(x_1,\dot{x}_{1d})\theta_1 - Y_1(x_1,\dot{x}_{1d})\hat{\theta}_1 - k_1 e\right) - \tilde{\theta}_1^\top Y_1(x_1,\dot{x}_{1d})e\\
+&= eY_1(x_1,\dot{x}_{1d})\tilde{\theta}_1 - k_1 e^2 - \tilde{\theta}_1^\top Y_1(x_1,\dot{x}_{1d})e\\
+&= -k_1 e^2 \le 0,
+\end{align*}
+ensuring \(e\to 0\).
+\end{tcolorbox}
+However, \(x_2\neq x_{2d}\) in general, so we define the backstepping error
+\[
+\eta := x_2 - x_{2d}.
+\]
+The actual closed loop error dynamics become
+\[ \dot{z}_1 =\begin{bmatrix} \dot{e} \\ \dot{\tilde{\theta}}_1 \end{bmatrix} = \begin{bmatrix} b(Y_1(x_1,\dot{x}_{1d})\tilde{\theta}_1 - k_1 e - \eta) \\  -\Gamma_1 Y_1(x_1,\dot{x}_{1d})\,e \end{bmatrix} =: f_1(t,z_1), \]
+and the Lie derivative of \(V_1\) picks up an extra cross term,
+\[
+L_{f_1,t}V_1(t,z_1) = -k_1 e^2 - e \eta.
+\]
+The dynamics of \(\eta\) are
+\[
+  \dot{\eta} = \dot{x}_2 - \dot{x}_{2d} = u - \frac{\partial \phi_1}{\partial e}\dot{e} - \frac{\partial \phi_1}{\partial \hat{\theta}_1}\dot{\hat{\theta}}_1 - \frac{\partial\phi_1}{\partial \dot{x}_{1d}}\ddot{x}_{1d}.
+\]
+Substituting \(\dot{e}\) and \(\dot{\hat{\theta}}_1\), we get
+\[  \dot{\eta} = u - \frac{\partial \phi_1}{\partial e} (\dot x_{1d} - ax_1 - bx_2) - \frac{\partial \phi_1}{\partial \hat{\theta}_1}\psi_1(e,x_{1d},\hat{\theta}_1) - \frac{\partial\phi_1}{\partial \dot{x}_{1d}}\ddot{x}_{1d}. \]
+
+Separating the known and unknown terms, we can write
+\[  \dot{\eta} = u + Y_2(e,x_2,x_{1d},\hat{\theta}_1)\,\theta_2 - \frac{\partial \phi_1}{\partial \hat\theta_1}\psi_1(e,x_{1d},\hat\theta_1) - \frac{\partial \phi_1}{\partial e} \dot{x}_{1d} - \frac{\partial\phi_1}{\partial \dot{x}_{1d}}\ddot{x}_{1d}, \]
+where 
+\[  Y_2(e,x_2,x_{1d},\hat{\theta}_1) := \frac{\partial \phi_1}{\partial e} \begin{bmatrix} x_1 & x_2 \end{bmatrix},\qquad \theta_2 := \begin{bmatrix} a \\ b \end{bmatrix}. \]
+
+Designing a generic controller
+\[ u = \phi_2(e,x_2,x_{1d},\hat{\theta}_1,\hat{\theta}_2), \qquad \dot{\hat{\theta}}_2 = \psi_2(e,x_2,x_{1d},\hat{\theta}_1,\hat{\theta}_2), \]
+we get the closed loop
+\[\dot{z}_2 = \begin{bmatrix} \dot{e} \\ \dot{\eta} \\ \dot{\tilde{\theta}}_1 \\ \dot{\tilde{\theta}}_2 \end{bmatrix} = \begin{bmatrix} b(Y_1(x_1,\dot{x}_{1d})\tilde\theta_1 - k_1 e - \eta) \\ \phi_2 + Y_2(e,x_2,x_{1d},\hat{\theta}_1)\theta_2 - \frac{\partial \phi_1}{\partial \hat\theta_1}\psi_1(e,x_{1d},\hat\theta_1) - \frac{\partial\phi_1}{\partial e}\dot{x}_{1d} - \frac{\partial\phi_1}{\partial \dot{x}_{1d}}\ddot{x}_{1d} \\ -\psi_1(e,x_{1d},\hat\theta_1) \\ -\psi_2(e,x_2,x_{1d},\hat{\theta}_1,\hat{\theta}_2) \end{bmatrix} =: f_2(t,z_2), \]
+where \(z_2 := [e,\eta,\tilde{\theta}_1,\tilde{\theta}_2]^\top\) and \(\tilde{\theta}_2 := \theta_2 - \hat{\theta}_2\).
+
+To design \(\phi_2\) and \(\psi_2\), consider the candidate Lyapunov function
+\[V_2(z_2) = V_1(z_1) + \frac{\eta^2}{2} + \frac{1}{2}\tilde{\theta}_2^\top\Gamma_2^{-1}\tilde{\theta}_2,\]
+with \(\Gamma_2=\Gamma_2^\top>0\). Its Lie derivative is
+\begin{equation*}
+L_{f_2,t}V_2(t,z_2)
+= \big(-k_1 e^2 - e \eta\big) + \eta\big(\phi_2 - Y_2(e,x_2,x_{1d},\hat{\theta}_1)\theta_2 - \frac{\partial \phi_1}{\partial \hat\theta_1}\psi_1(e,x_{1d},\hat\theta_1) - \frac{\partial\phi_1}{\partial e}\dot{x}_{1d} - \frac{\partial\phi_1}{\partial \dot{x}_{1d}}\ddot{x}_{1d}\big) - \tilde{\theta}_2^\top\Gamma_2^{-1}\dot{\hat{\theta}}_2.
+\end{equation*}
+
+We now design the controller as
+\[ u = \phi_2(e,x_2,x_{1d},\hat{\theta}_1,\hat{\theta}_2) = -k_2 \eta + Y_2(e,x_2,x_{1d},\hat{\theta}_1)\hat{\theta}_2 + \frac{\partial \phi_1}{\partial \hat\theta_1}\psi_1(e,x_{1d},\hat\theta_1) + \frac{\partial\phi_1}{\partial e}\dot{x}_{1d} + \frac{\partial\phi_1}{\partial \dot{x}_{1d}}\ddot{x}_{1d} + e,\quad k_2>0, \]
+with the adaptation law
+\[ \dot{\hat{\theta}}_2 = \Gamma_2 Y_2^\top(e,x_2,x_{1d},\hat{\theta}_1) \eta. \]
+
+The resultant Lie derivative is
+\begin{equation*}
+L_{f_2,t}V_2(t,z_2) = -k_1 e^2 - k_2 \eta^2 \le 0.
+\end{equation*}
+Weak Lyapunov theory then tells us that all signals \(e,\eta,x_1,x_2,\hat{\theta}_1,\hat{\theta}_2,u\) remain bounded, and \(e,\eta\in\mathcal{L}_2\cap \mathcal{L}_\infty\). Furthermore,
+\[\lim_{t\to\infty} e(t) = 0,\qquad \lim_{t\to\infty} \eta(t) = 0,\]
+so \(x_1\to x_{1d}\) as \(t\to\infty\). Thus, the backstepping design achieves tracking of the original unmatched system without requiring matching conditions to hold.
+
+\end{example}
+
+\subsection{MRAC-flavored backstepping}
+
+\begin{example}[MRAC with backstepping]
+Another variant of backstepping combines the reference model approach from MRAC with the virtual control idea. Consider the system
+\[
+\dot{x}_1 = a x_1 + b x_2,\qquad \dot{x}_2 = u,\qquad b>0,
+\]
+with a reference model
+\[
+\dot{x}_m = a_m x_m + b_m r,\qquad a_m<0.
+\]
+The objective is to make \(x_1\) track \(x_m\). 
+For the virtual control step, we treat \(x_2\) as the controller for \(\dot{x}_1\) and design it using MRAC. The control design is the same as before:
+\[
+x_{2d} = -\hat{k} x_1 - \hat{\ell} r, \qquad \dot{\hat{k}} = -\Gamma_x x_1 e,\qquad \dot{\hat{\ell}} = -\Gamma_r r e
+\]
+with the ideal gains given by the matching conditions
+\[k = \frac{a - a_m}{b},\qquad \ell = -\frac{b_m}{b}.\]
+
+The error dynamics are
+\[\dot{e} = a_m e - b\tilde{k}x_1 - b\tilde{\ell}r - b\eta,\]
+where \(\eta := x_2 - x_{2d}\), \(e := x_m - x_1\), \(\tilde{k} := k - \hat{k}\), and \(\tilde{\ell} := \ell - \hat{\ell}\).
+To make backstepping easier, we can express the control design and the update laws are as
+\begin{align*}
+x_{2d} &= Y_1(x_1,r)\hat{\theta}_1\coloneqq \phi_1(x_1,r,\hat{\theta}_1), \qquad Y_1 = \begin{bmatrix} -x_1 & -r \end{bmatrix}, \qquad \theta_1 := \begin{bmatrix} k \\ \ell \end{bmatrix} \\
+\dot{\hat{\theta}}_1 &= \begin{bmatrix}
+  -\Gamma_x x_1 e \\
+  -\Gamma_r r e
+\end{bmatrix}\coloneqq \psi_1(x_1,x_m,r).
+\end{align*}
+Letting $z_1 := [e,\tilde{\theta}_1]^\top$, the closed loop virtual subsystem is
+\[ \dot{z}_1 =\begin{bmatrix} \dot{e} \\ \dot{\tilde{\theta}}_1 \end{bmatrix} = \begin{bmatrix} a_m e + b Y_1(x_1,r)\tilde{\theta}_1 - b\eta \\  -\Gamma_1 Y_1^\top(x_1,r)\,e \end{bmatrix} =: f_1(t,z_1), \]
+where \(\tilde{\theta}_1 := \theta_1 - \hat{\theta}_1\) and \(\Gamma_1 = \diag(\Gamma_x, \Gamma_r)\). Note that this is almost the same form as the previous example, with \(a_m e\) in place of \(-b k_1 e\). The rest of the backstepping design can thus be carried out as before.
+\end{example}

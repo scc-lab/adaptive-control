@@ -1,0 +1,497 @@
+\chapter{Robustness}
+
+If there are disturbances, adaptive controllers can perform poorly. Consider the system
+\begin{equation}
+  \dot{x} = Y(t,x)\theta + u + d(t,x),
+\end{equation}
+where \( d : \R_{\geq 0} \times \R^n \to \R \) is an unknown bounded disturbance satisfying \( \left\lvert d(t,x) \right\rvert \leq \bar{d} \) for all \( t \geq 0 \) and \( x \in \R^n \). Define the tracking error \( e \coloneqq x_d - x \), whose dynamics are
+\begin{equation}
+  \dot{e} = \dot{x}_d - \dot{x} = \dot{x}_d - Y(t,x)\theta - u - d.
+\end{equation}
+Design the control law and parameter update law as
+\begin{equation}
+  u = \dot{x}_d + Y(t,x)\hat{\theta} + ke, \qquad \dot{\hat{\theta}} = \Gamma Y^\top(t,x)e,
+\end{equation}
+which yields the closed-loop error dynamics
+\begin{equation}
+  \dot{e} = Y(t,x)\tilde{\theta} - ke - d(t,x).
+\end{equation}
+Consider the Lyapunov function candidate
+\begin{equation}
+  V(e) = \frac{e^\top e}{2} + \frac{\tilde{\theta}^\top \Gamma^{-1} \tilde{\theta}}{2}.
+\end{equation}
+The time derivative along the closed-loop trajectories is
+\begin{equation}
+  \dot{V}(t,e) = -e^\top ke - e^\top d.
+\end{equation}
+Because the sign of \( -e^\top d \) is indefinite, this analysis yields no stability conclusion.
+
+\section{sigma modification}
+\subsection{Globally bounded disturbance}
+  One way to improve the adaptive controller is to add a $\sigma$-modification term to the update law:
+  \begin{equation*}
+    u = \dot{x}_d + Y(t,x)\hat{\theta} + ke, \qquad \dot{\hat{\theta}} = \Gamma Y^\top(t,x)e - \Gamma\sigma\hat{\theta},
+  \end{equation*}
+  where $\sigma > 0$ is the modification gain. The closed-loop dynamics now become 
+  \[
+    \dot{z} = \begin{bmatrix} \dot e \\ \dot{\tilde{\theta}} \end{bmatrix} = \begin{bmatrix} Y(t,x_d(t)-e)\tilde{\theta} - ke - d(t,x_d(t)-e) \\ -\Gamma Y^\top(t,x_d(t)-e)e + \Gamma\sigma(\theta - \tilde{\theta}) \end{bmatrix} = f(t,z).
+  \]
+  Take the candidate Lyapunov function
+  \begin{equation*}
+    V\left(z\right) = \frac{e^\top e}{2} + \frac{\tilde{\theta}^\top \Gamma^{-1} \tilde{\theta}}{2},
+  \end{equation*}
+  to get the Lie derivative
+  \begin{align*}
+    L_{f,t}V(t,z)\coloneqq\frac{\partial V(z)}{\partial z}f(t,z) &= e^\top\!\left(Y\tilde{\theta} - ke - d\right) + \tilde{\theta}^\top \Gamma^{-1}\!\left(-\Gamma Y^\top e + \Gamma\sigma\hat{\theta}\right) \\
+    &= e^\top Y\tilde{\theta} - k\left\Vert e\right\Vert^2 - e^\top d - \tilde{\theta}^\top Y^\top e + \sigma\tilde{\theta}^\top(\theta - \tilde{\theta}).
+  \end{align*}
+  that is,
+  \begin{align*}
+    \frac{\partial V(z)}{\partial z}f(t,z) &= -k\left\Vert e\right\Vert^2 - \sigma\left\Vert\tilde{\theta}\right\Vert^2 + \sigma\tilde{\theta}^\top\theta - e^\top d \\
+    &\leq -\min(k,\sigma)\left\Vert z\right\Vert^2 + z^\top\begin{bmatrix}d(t,x)\\\sigma\theta\end{bmatrix} \\
+    &\leq -\min(k,\sigma)\left\Vert z\right\Vert^2 + \left\Vert\begin{bmatrix}d(t,x)\\\sigma\theta\end{bmatrix}\right\Vert\left\Vert z\right\Vert.
+  \end{align*}
+  We have the bounds
+  \begin{equation*}
+    \frac{1}{2}\min\!\left(1,\frac{1}{\overline{\Gamma}}\right)\left\Vert z\right\Vert^{2} \leq V\left(z\right) \leq \frac{1}{2}\max\!\left(1,\frac{1}{\underline{\Gamma}}\right)\left\Vert z\right\Vert^{2}.
+  \end{equation*}
+  Using the global bound $\left\lvert d(t,x)\right\rvert \leq \bar{d}$, we conclude that
+  \begin{align*}
+    \frac{\partial V(z)}{\partial z}f(t,z) &\leq -\min\!\left(k,\sigma\right)\left\Vert z\right\Vert^{2} + \sqrt{\bar{d}^2 + \sigma^2\left\Vert\theta\right\Vert^2}\left\Vert z\right\Vert \\
+    &= -\frac{1}{2}\min\!\left(k,\sigma\right)\left\Vert z\right\Vert^{2} - \left(\frac{1}{2}\min\!\left(k,\sigma\right)\left\Vert z\right\Vert - \sqrt{\bar{d}^2 + \sigma^2\left\Vert\theta\right\Vert^2}\right)\left\Vert z\right\Vert \\
+    &\leq -\frac{1}{2}\min\!\left(k,\sigma\right)\left\Vert z\right\Vert^{2} \quad\text{if}\quad \left\Vert z\right\Vert \geq \frac{2\sqrt{\bar{d}^2 + \sigma^2\left\Vert\theta\right\Vert^2}}{\min\{k,\sigma\}}.
+  \end{align*}
+  To complete the analysis, we need perturbed Lyapunov theory. For example, the following theorem will suffice.
+  \begin{tcolorbox}[imp]
+    \begin{theorem}[Theorem 4.18, Khalil]\label{thm:UUB-Khalil}
+      Consider a dynamical system described by $\dot{z} = f(t,z)$, where $f:\R_{\geq 0} \times \R^n \to \R^n$ is LLC in $z$ for all $t$ and PC in $t$ for all $z$. Let $D \subset \R^n$ be an open, connected set that contains the origin and $V : [0,\infty) \times D \to \R$ be a continuously differentiable function such that
+      \begin{equation}
+        \alpha_1(\left\Vert z\right\Vert) < V(t,z) < \alpha_2(\left\Vert z\right\Vert) \tag{4.39}
+      \end{equation}
+      \begin{equation}
+        L_{f,t}V(t,z) \leq -W_3(z), \quad \forall\ \left\Vert z\right\Vert \geq \mu > 0 \tag{4.40}
+      \end{equation}
+      $\forall\ t > 0$ and $\forall\ z \in D$, where $\alpha_1$ and $\alpha_2$ are class $\mathcal{K}$ functions and $W_3$ is a continuous positive definite function. Take $r > 0$ such that $\overline{B}(0,r) \subset D$ and suppose that
+      \begin{equation}
+        \mu < \alpha_2^{-1}(\alpha_1(r)) \tag{4.41}
+      \end{equation}
+      Then, there exists a class $\mathcal{KL}$ function $\beta$ and for every initial state $z(t_0)$, satisfying $\left\Vert z(t_0)\right\Vert \leq \alpha_2^{-1}(\alpha_1(r))$, there is $T \geq 0$ (dependent on $z(t_0)$ and $\mu$) such that the solution of (4.32) satisfies
+      \begin{equation}
+        \left\Vert z(t)\right\Vert \leq \beta(\left\Vert z(t_0)\right\Vert, t - t_0), \quad \forall\ t_0 \leq t \leq t_0 + T \tag{4.42}
+      \end{equation}
+      \begin{equation}
+        \left\Vert z(t)\right\Vert \leq \alpha_1^{-1}(\alpha_2(\mu)), \quad \forall\ t \geq t_0 + T \tag{4.43}
+      \end{equation}
+      Moreover, if $D = \R^n$ and $\alpha_1$ belongs to class $\mathcal{K}_\infty$, then (4.42) and (4.43) hold for any initial state $z(t_0)$, with no restriction on how large $\mu$ is.
+    \end{theorem}
+  \end{tcolorbox}
+  Invoking the global version of Theorem \ref{thm:UUB-Khalil} with $\alpha_{1}\!\left(\left\Vert z\right\Vert\right) = \frac{\min\{1,\frac{1}{\overline{\Gamma}}\}}{2}\left\Vert z\right\Vert^{2}$, $\alpha_{2}\!\left(\left\Vert z\right\Vert\right) = \frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{2}\left\Vert z\right\Vert^{2}$, $W_{3}\!\left(z\right) = \frac{1}{2}\min\!\left(k,\sigma\right)\left\Vert z\right\Vert^{2}$, and $\mu = \frac{2\sqrt{\bar{d}^2 + \sigma^2\left\Vert\theta\right\Vert^2}}{\min\{k,\sigma\}}$, we conclude that for all $t \geq t_0 + T$,
+  \begin{equation}\label{eq:sigmaModUltimateBound}
+    \left\Vert \phi_f\!\left(t,t_0,z^o\right)\right\Vert \leq \alpha_{1}^{-1}\!\left(\alpha_{2}\!\left(\mu\right)\right) = \sqrt{\frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{\min\{1,\frac{1}{\overline{\Gamma}}\}}}\left(\frac{2\sqrt{\bar{d}^2 + \sigma^2\left\Vert\theta\right\Vert^2}}{\min\{k,\sigma\}}\right).
+  \end{equation}
+  \textbf{Notice that the ultimate bound cannot be decreased by increasing the gain $k$.} 
+
+  In simulations, you will see that while the bound on \(\|z\|\) does not decrease as $k$ increases, the bound on \(\|e\|\) does. To see this in the analysis, fix any initial condition $(t_0, z^o)$ and let $z(t) = \begin{bmatrix} e(t) \\ \tilde{\theta}(t) \end{bmatrix}$ denote the corresponding solution. Letting $N = \alpha_1^{-1}\!\left(\alpha_2\!\left(\mu\right)\right)$, we conclude that
+  \begin{equation*}
+    \left\Vert e(t)\right\Vert \leq N \quad\text{and}\quad \left\Vert \tilde{\theta}(t)\right\Vert \leq N.
+  \end{equation*}
+  Consider the function $W(e) = \frac{1}{2}e^\top e$. For almost all $t \geq t_0 + T$, we have the bound
+  \begin{align*}
+    \dot{W}(e(t)) &= e^\top(t)\dot{e}(t) = e^\top(t)\!\left(Y(t,x)\tilde{\theta}(t) - ke(t) - d(t,x(t))\right) \\
+    &\leq -k\left\Vert e(t)\right\Vert^2 + \left\Vert e(t)\right\Vert\!\left(\overline{Y}(N)N + \bar{d}\right),
+  \end{align*}
+  where $\overline{Y}(N)$ is a bound on $\left\Vert Y(t,x(t))\right\Vert$, which exists as long as \textbf{\(t\mapsto Y(t,0) \in\mathcal{L}_\infty\) and \(Y\) is locally Lipschitz in \(x\), uniformly in \(t\)}. Using the Young's inequality
+  \begin{equation*}
+    \left(\overline{Y}(N)N + \bar{d}\right)\left\Vert e\right\Vert \leq \frac{k}{2}\left\Vert e\right\Vert^2 + \frac{\left(\overline{Y}(N)N + \bar{d}\right)^2}{2k},
+  \end{equation*}
+  we get that for almost all $t \geq t_0 + T$,
+  \begin{equation*}
+    \dot{W}(e(t)) \leq -kW(e(t)) + \frac{\left(\overline{Y}(N)N + \bar{d}\right)^2}{2k}.
+  \end{equation*}
+  Using the comparison lemma (Khalil, Lemma 3.4), for all $t \geq t_0 + T$,
+  \begin{equation*}
+    W(e(t)) \leq W(e(t_0+T))e^{-k(t-(t_0+T))} + \frac{\left(\overline{Y}(N)N + \bar{d}\right)^2}{2k^2}\!\left(1 - e^{-k(t-(t_0+T))}\right).
+  \end{equation*}
+  Taking limits as $t \to \infty$,
+  \begin{equation*}
+    \limsup_{t\to\infty}\left\Vert e(t)\right\Vert \leq \frac{\overline{Y}(N)N + \bar{d}}{k}.
+  \end{equation*}
+  This bound on the tracking error decreases as $k$ increases. Be careful here, note that the numerator also depends on \(k\) through \(N\). However, since the numerator is nonincreasing in $k$, the conclusion holds.
+
+  In summary,
+  \begin{itemize}
+    \item With just $\dot{\hat{\theta}} = \Gamma Y^\top(t,x)e$ and without the disturbance $d(t,x)$, we get that $\tilde{\theta}(t)$ remains bounded and $e(t) \to 0$. If there is a disturbance, the controller can be \textbf{unstable!}
+    \item With $\dot{\hat{\theta}} = \Gamma Y^\top(t,x)e - \Gamma\sigma\hat{\theta}$ and with the disturbance $d(t,x)$ (addition of the term $\Gamma\sigma\hat{\theta}$ to the update law is called $\sigma$-modification):
+    \begin{itemize}
+      \item The Lyapunov function $V(z) = \frac{e^\top e}{2} + \frac{\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}}{2}$ tells us that $\tilde{\theta}$ and $e$ remain bounded, but the bound is large and cannot be made small using $k$.
+      \item Then, the Lyapunov function $W(e) = \frac{e^\top e}{2}$ tells us that $e$ converges to a ball around $0$ whose radius can be made as small as desired by increasing the control gain $k$. We call such results \emph{practically asymptotic tracking}.
+    \end{itemize}
+  \end{itemize} 
+\subsection{Locally bounded disturbance}
+  If the disturbance is only locally bounded, i.e., for any \(\xi > 0\), there exists \(\bar{d}(\xi) > 0\) such that for all \(t \geq 0\) and \(x \in \overline{B}(0,\xi)\), \(\left\lvert d(t,x) \right\rvert \leq \bar{d}(\xi)\),\footnote{This is the case if, for example, if \(x\mapsto d(t,x)\) is locally Lipschitz continuous, uniformly in \(t\) and \(t\mapsto d(t,0)\in\mathcal{L}_\infty\)} then we can only conclude that the closed-loop system is locally ultimately bounded, and with some stringent restrictions on how large \(\bar{d}\) can be. 
+  
+  In this case, we get the same bound on the Lie derivative of the Lyapunov function as before, but now the bound only holds on a compact set. To be precise, select \(\chi,\epsilon > 0\) and note that if \(z \in \overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{n+p}\), then \(e \in \overline{B}(0,\chi+\epsilon)\subset \mathbb{R}^n\) and as a result, \(x = x_d - e \in \overline{B}(0,\chi + \epsilon + \overline{x}_{d})\), where \(\overline{x}_{d}\) is the bound on the desired trajectory. As a result, we have the bound \(\left\lvert d(t,x) \right\rvert \leq \bar{d}(\chi + \epsilon + \overline{x}_{d})\) for all \(t \geq 0\) and \(z \in \overline{B}(0,\chi + \epsilon)\). 
+  
+  The bound on the Lie derivative of the Lyapunov function we derived before now only holds for \((t,z) \in [0,\infty)\times\overline{B}(0,\chi + \epsilon)\). That is, for all \((t,z) \in [0,\infty)\times\overline{B}(0,\chi + \epsilon)\), we have
+  \[
+    L_{f,t}V(t,z) \leq -\frac{1}{2}\min\!\left(k,\sigma\right)\left\Vert z\right\Vert^{2} \quad\text{if}\quad \left\Vert z\right\Vert \geq \frac{2\sqrt{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\overline{\theta}^2}}{\min\{k,\sigma\}}.
+  \]
+  Note that this equation only holds if \( \frac{2\sqrt{\bar{d}^2(\chi + \epsilon + \overline{x}_{d}) + \sigma^2\overline{\theta}^2}}{\min\{k,\sigma\}} \leq \|z\| \leq \chi + \epsilon \).
+
+  This situation is exactly why the condition \(\mu < \alpha_2^{-1}(\alpha_1(r))\) is needed in Theorem 4.18. Applying Theorem 4.18 with \(D = B(0,\chi+\epsilon)\) and \(r = \chi\) (\(D\) needs to be open, and the closed ball of radius \(r\) needs to be a subset of \(D\), which is managed here by the added \(\epsilon\)), we conclude that provided \(\mu < \alpha_2^{-1}(\alpha_1(r))\), i.e.,
+  \begin{equation}\label{eq:ultimateBoundCondition}
+    2\sqrt{\frac{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2}{\min\{k^2,\sigma^2\}}+\frac{\sigma^2\overline{\theta}^2}{\min\{k^2,\sigma^2\}}} < \chi\sqrt{\frac{\min\{1,\frac{1}{\overline{\Gamma}}\}}{\max\{1,\frac{1}{\underline{\Gamma}}\}}}
+  \end{equation}
+  then there exists a \(\beta\in\mathcal{KL}\) such that for all initial conditions \(z(t_0)\) that satisfy \(\|z(t_0)\| \leq \alpha_2^{-1}(\alpha_1(r))\), i.e.,
+  \begin{equation}
+    \label{eq:initialConditionRestrictions}
+    \left\{ z^{o} : \left\Vert z^{o}\right\Vert \leq \chi\sqrt{\frac{\min\{1,\frac{1}{\overline{\Gamma}}\}}{\max\{1,\frac{1}{\underline{\Gamma}}\}}}\right\},
+  \end{equation}
+  there exists \(T \geq 0\) such that
+  \begin{align*}
+    \left\Vert z(t)\right\Vert &\leq \beta\!\left(\left\Vert z(t_0)\right\Vert, t - t_0\right) \quad \forall\ t_0 \leq t \leq t_0 + T, \\
+    \left\Vert z(t) \right\Vert &\leq \alpha_{1}^{-1}\!\left(\alpha_{2}\!\left(\mu\right)\right) = \sqrt{\frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{\min\{1,\frac{1}{\overline{\Gamma}}\}}}\left(2\sqrt{\frac{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\overline{\theta}^2}{\min\{k^2,\sigma^2\}}}\right).
+  \end{align*}
+  
+  We can then select one such initial condition that satisfies \eqref{eq:ultimateBoundCondition} and analyze \(e\) separately using \(W(e) = \frac{1}{2}e^\top e\) as before to get a bound on the tracking error that can be made arbitrarily small using \(k\), which means we achieve practical asymptotic tracking.
+  
+  Furthermore, given any \(\chi\), we can always satisfy the condition in equation~\eqref{eq:ultimateBoundCondition} by selecting \(k\) large enough. So, given any initial condition, we can select \(\chi\) large enough to satisfy \eqref{eq:initialConditionRestrictions}, and then \(k\) large enough to reduce the first term inside the square root and satisfy \eqref{eq:ultimateBoundCondition}. As a result, we get \emph{semi-global practical asymptotic tracking}.
+  
+\section{Parameter projection}\label{sec:proj}
+  A slightly modified version of the projection operator we already saw can also be used to ensure boundedness of the parameter estimates. The modification is needed to handle the gain matrix \( \Gamma \). 
+\begin{tcolorbox}[imp]
+  Given a convex and continuously differentiable function \(g:\mathbb{R}^p\to\mathbb{R}\), and a compact sublevel set \(S_g := \{\hat{\theta} \in \mathbb{R}^{p} : g(\hat{\theta}) \leq 0\}\), the projection operator \(\operatorname{Proj}_g:\mathbb{R}^p \times \mathbb{R}^p \times \mathbb{R}^{p \times p} \to \mathbb{R}^p\) is given by
+  \[
+    \operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) = \begin{cases}
+      \phi_d & \text{if } (g(\hat{\theta}) < 0) \text{ or } (g(\hat{\theta}) = 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d \leq 0), \\
+      \left(I - \Gamma \frac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta})}{\nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\right) \phi_d & \text{if } (g(\hat{\theta}) = 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d > 0).
+    \end{cases} 
+  \]
+  
+  Given an update law of the form \(\dot{\hat{\theta}} = \phi_d(t,\hat{\theta})\), we can modify it to \(\dot{\hat{\theta}} = \operatorname{Proj}_g(\hat{\theta},\phi_d(t,\hat{\theta}),\Gamma)\) to ensure that \(\hat{\theta}(t) \in S_g\) for all \(t \geq 0\) if \(\hat{\theta}(0) \in S_g\). For example, for gradient update law, if we want the norm of \(\hat{\theta}\) to be bounded in the ball of radius \(\hat{\theta}_{\max}\), we can select, \(g(\hat{\theta}) = \|\hat{\theta}\|^2 - \hat{\theta}_{\max}^2\) and \(\phi_d(t,\hat{\theta}) = \Gamma Y^\top e\). 
+
+  To derive the projection operator, we decompose \(\phi_d\) into a component \(\phi_{d,\nabla}\) along \(\Gamma\nabla g(\hat{\theta})\) and a tangential component \(\phi_{d,\tau}\). If \(\phi_d\) points inside \(S_g\) or is tangent to the boundary (i.e., \(\nabla g^\top(\hat{\theta}) \phi_d \leq 0\)), we keep \(\dot{\hat{\theta}} = \phi_d\). Otherwise, we remove \(\phi_{d,\nabla}\) and set \(\dot{\hat{\theta}} = \phi_{d,\tau}\). The decomposition is chosen to be along \(\Gamma\nabla g(\hat{\theta})\) rather than the outward normal \(\nabla g(\hat{\theta})\) to get favorable properties with respect to the Lyapunov function \(V = \tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}/2\) (see Property~4 in Lemma~\ref{lem:Gamma_projection_properties}).
+
+  To compute the tangential component, we express
+  \[
+    \phi_{d}(t,\hat{\theta}) = c(t)\Gamma\nabla g(\hat{\theta}) + \phi_{d,\tau}(t,\hat{\theta}),
+  \]
+  where \(c(t) \in \mathbb{R}\) is a scalar. Taking the inner product of both sides with \(\nabla g(\hat{\theta})\) and using \(\nabla g^\top(\hat{\theta})\phi_{d,\tau}(t,\hat{\theta}) = 0\), we get
+  \[
+    \nabla g^\top(\hat{\theta}) \phi_{d}(t,\hat{\theta}) = c(t) \nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta}).
+  \]
+  Therefore,
+  \[  c(t) = \frac{\nabla g^\top(\hat{\theta}) \phi_{d}(t,\hat{\theta})}{\nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}.
+  \] As a result, the tangential component is given by
+  \[  \phi_{d,\tau}(t,\hat{\theta}) = \phi_{d}(t,\hat{\theta}) - \Gamma\frac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta}) }{ \nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\phi_{d}(t,\hat{\theta}).
+  \]
+
+  \begin{center}
+  \begin{tikzpicture}[scale=1.2]
+    % Draw the ellipse (constraint set boundary)
+    \draw[red, very thick, fill=red!5] (0,0) ellipse (4cm and 2cm);
+    
+    % Label the interior region
+    \node at (0,0.3) {\Large \(S_g\)};
+    
+    % Label the level set
+    \node[red] at (-2,1.2) {\(g = 0\)};
+    \draw[red, ->, thick] (-1.5,1.2) to[out=350, in=-90] (-1.0,1.9);
+    
+    % Draw a point on the boundary
+    \coordinate (P) at (3.46,1);
+    \filldraw[black] (P) circle (2pt);
+    
+    % Define vector components
+    % Normal component (along gradient, pointing outward)
+    \coordinate (normal) at ($(P) + (0:0.8)$);
+    % Tangential component (parallel to boundary, pointing upward-left along ellipse)
+    \coordinate (tangent) at ($(P) + (140:1.4)$);
+    % Total vector (sum of normal and tangential)
+    \coordinate (total) at ($(P) + (0:0.8) + (140:1.4)$);
+    
+    % Draw vectors
+    % Tangential component
+    \draw[->, very thick, ForestGreen] (P) -- (tangent) node[above left] {\(\phi_{d,\tau}\)};
+    
+    % Normal component (along \(\Gamma\nabla g\))
+    \draw[->, very thick, blue] (P) -- (normal) node[below right] {\(\phi_{d,\nabla}\)};
+    
+    % Total vector
+    \draw[->, very thick, red!70!black] (P) -- (total) node[above] {\(\phi_d\)};
+    
+    % Dashed lines showing decomposition (parallelogram)
+    \draw[dashed, gray, thick] (tangent) -- (total);
+    \draw[dashed, gray, thick] (normal) -- (total);
+    
+    % Gamma-weighted normal direction (for reference)
+    \draw[->, thick, blue!50, densely dotted] (P) -- ++(0:1.3) node[right, blue!50] {\(\Gamma\nabla g\)};
+    
+    % Label the boundary
+    \node[red, align=center] at (5.5,-0.8) {\(\partial S_g\)\\(boundary of \(S_g\))};
+    \draw[red, ->, thick] (5.2,-0.6) to[out=180, in=-20] (2.6,-1.5);
+  \end{tikzpicture}
+  \captionof{figure}[Projection operator geometry]{Decomposition of the desired update direction into tangential and \textbf{weighted normal} components at the boundary of the constraint set.}
+  \label{fig:Gamma_projection_operator}
+  \end{center}
+
+  As written, the projection operator is not continuous at the boundary of \(S_g\). To get continuity, we can use the following approximation:
+  \[
+    \operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) := \begin{cases}
+      \phi_d & \text{if } g(\hat{\theta}) \leq 0 \text{ OR } \nabla g^\top(\hat{\theta}) \phi_d \leq 0 \\
+      \left( I - \sigma(\hat{\theta}) \Gamma\frac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta}) }{ \nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\right)\phi_d & \text{if } 0\leq g(\hat{\theta}) \leq \delta \text{ and } \nabla g^\top(\hat{\theta}) \phi_d > 0,
+    \end{cases}
+  \]
+  where, for example, \(\sigma(\hat{\theta}) = \min\{1,\frac{g(\hat{\theta})}{\delta}\}\) for some small \(\delta > 0\). Instead of \(\hat{\theta}\) being confined to the set \(S_g\), we allow it to be in the slightly larger set \(S_{g,\delta}:=\{\hat{\theta} : g(\hat{\theta}) \le \delta\}\), which allows us to get continuity of the projection operator. The constant \(\delta\) is selected to be small so that \(S_{g,\delta}\) is also compact.
+
+  \begin{lemma}[Lemma E.1 in Nonlinear and adaptive control design by Miroslav Krstic, Ioannis Kanellakopoulos, and Petar V. Kokotovic]
+    \label{lem:Gamma_projection_properties}If \(g\) is convex and continuously differentiable, then
+    \begin{enumerate}
+      \item The projection operator is locally Lipschitz continuous.
+      \item \(\operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma)^\top \Gamma^{-1} \operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) \leq \phi_d^\top \Gamma^{-1} \phi_d\), for all \(\hat{\theta}\in S_{g,\delta}\), \(\phi_d \in \mathbb{R}^p\), and \(\Gamma = \Gamma^\top > 0\).
+      \item The solution of \(\dot{\hat{\theta}} = \operatorname{Proj}_g(\hat{\theta},\phi_d(t,\hat{\theta}),\Gamma)\) with \(\hat{\theta}(0) \in S_{g,\delta}\) satisfies \(\hat{\theta}(t) \in S_{g,\delta}\) for all \(t \ge 0\).
+      \item For all \(\hat{\theta} \in S_{g,\delta}\) and \(\nu\in S_g\), we have \((\hat{\theta} - \nu)^\top \Gamma^{-1} \operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) \le (\hat{\theta} - \nu)^\top \Gamma^{-1} \phi_d\).
+    \end{enumerate}
+  \end{lemma}
+\end{tcolorbox}
+Returning to the same example as before, we apply the projection operator to the update law:
+\begin{align*}
+  u &= \dot{x}_d + Y(t,x)\hat{\theta} + ke, \\
+  \dot{\hat{\theta}} &= \operatorname{Proj}_g\!\left(\hat{\theta},\, \Gamma Y^\top(t,x)e,\, \Gamma\right),
+\end{align*}
+which yields the closed-loop error dynamics
+\[
+  \dot{e} = Y(t,x_d(t)-e)\tilde{\theta}(t) - ke - d(t,x_d(t)-e) = f(t,e).
+\]
+Since $S_{g,\delta} = \{\hat{\theta} : g(\hat{\theta}) \leq \delta\}$ is compact, by Property~3 of Lemma~\ref{lem:Gamma_projection_properties}, there exists $\bar{\theta} > 0$ such that $\left\Vert\hat{\theta}(t)\right\Vert \leq \bar{\theta}$ for all $t \geq 0$.
+
+Consider the candidate Lyapunov function $V(e) = \frac{1}{2}e^\top e$. Its Lie derivative with respect to the closed-loop dynamics is
+\begin{equation*}
+  L_{f,t}V(t,e) = e^\top Y\tilde{\theta} - e^\top ke - e^\top d
+\end{equation*}
+\subsection{Globally bounded disturbance}
+In the case where the disturbance is globally bounded, i.e., there exists $\bar{d} > 0$ such that for all $t \geq 0$ and $x \in \mathbb{R}^n$, $\left\lvert d(t,x) \right\rvert \leq \bar{d}$, the Lie derivative is bounded, for all \(t,x\) by
+\[
+  L_{f,t}V(t,e) \leq -k\left\Vert e\right\Vert^2 + \bar{d}\left\Vert e\right\Vert + \bar{\theta}\left\Vert e\right\Vert\left\Vert Y \right\Vert.
+\]
+Select $\chi > 0$. If $e \in \overline{B}(0,\chi)$, then $x \in \overline{B}(0, \chi + \bar{x}_d)$, where $\bar{x}_d \coloneqq \sup_{t \geq 0}\left\Vert x_d(t)\right\Vert$. Let $L_{Y}(\chi)$ be the Lipschitz constant of $Y$ on the set $\overline{B}(0, \chi + \bar{x}_d)$, and let $M_0 \coloneqq \sup_{t \geq 0}\left\Vert Y(t,0)\right\Vert$. Then, for all $e \in \overline{B}(0,\chi)$,
+\[
+  \left\Vert Y(t,x)\right\Vert \leq \left\Vert Y(t,x) - Y(t,0)\right\Vert + \left\Vert Y(t,0)\right\Vert \leq L_{Y}(\chi)\left\Vert x\right\Vert + M_0 \leq L_{Y}(\chi)\left\Vert e\right\Vert + L_{Y}(\chi)\bar{x}_d + M_0.
+\]
+\textbf{Note:} Unlike $\sigma$-modification, this bound on $Y$ is independent of the initial condition $\hat{\theta}(0)$.
+
+For all $e \in \overline{B}(0,\chi)$ and \(t\geq 0\), we have
+\begin{align*}
+  L_{f,t}V(t,e) &\leq -\underline{k}\left\Vert e\right\Vert^2 + \bar{d}\left\Vert e\right\Vert + \bar{\theta} L_{Y}(\chi)\left\Vert e\right\Vert^2 + \bar{\theta}\!\left(L_{Y}(\chi)\bar{x}_d + M_0\right)\!\left\Vert e\right\Vert \\
+  &\leq -(\underline{k} - \bar{\theta} L_{Y}(\chi))\left\Vert e\right\Vert^2 + \left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\bar{x}_d + M_0)\right)\!\left\Vert e\right\Vert \\
+  &= -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 - \frac{\underline{k}}{2}\left\Vert e\right\Vert\!\left(\left\Vert e\right\Vert - \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\bar{x}_d + M_0)\right)}{\underline{k}}\right) \\
+  &\leq -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 \quad\text{if}\quad \left\Vert e\right\Vert \geq \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\bar{x}_d + M_0)\right)}{\underline{k}}.
+\end{align*}
+Now we apply Theorem \ref{thm:UUB-Khalil} with $D = B(0,\chi)$, $\alpha_1(\left\Vert e\right\Vert) = \alpha_2(\left\Vert e\right\Vert) = \frac{1}{2}\left\Vert e\right\Vert^2$, $W_3(e) = \left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2$, and
+\[
+  \mu = \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\bar{x}_d + M_0)\right)}{\underline{k}};
+\]
+Select some $r < \chi$ such that $\overline{B}(0,r) \subset D$ and select $k$ such that
+\begin{enumerate}
+  \item $\frac{\underline{k}}{2} > \bar{\theta} L_{Y}(\chi)$ (so that $W_3$ is positive definite), and
+  \item $\mu < \alpha_1^{-1}(\alpha_2(r)) = r$, i.e., $\underline{k} > \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\bar{x}_d + M_0)\right)}{r}$.
+\end{enumerate}
+Theorem \ref{thm:UUB-Khalil} can then be invoked to conclude that there exists $T \geq 0$ such that for all $(t_0, e_0) \in [0,\infty) \times \alpha_2^{-1}\left(\alpha_1(r)\right)$ (i.e., $\left\Vert e_0\right\Vert \leq r$) and all $t \geq t_0 + T$,
+\[
+  \left\Vert e(t)\right\Vert \leq \alpha_1^{-1}(\alpha_2(\mu)) = \mu = \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\bar{x}_d + M_0)\right)}{\underline{k}}.
+\]
+Note that $\mu$ can be made as small as desired and $r$ can be made as large as desired by selecting an appropriate matrix $k$. That is, given any arbitrary initial error $\left\Vert e(0)\right\Vert$ and any desired ultimate bound \(\mu_d\), we can select $r = \left\Vert e(0)\right\Vert$ and $\chi > r$. Then, we compute $L_{Y}(\chi)$ and select $k$ such that conditions 1 and 2 above are satisfied and $\mu\leq \mu_d$.
+
+In summary, With $\dot{\hat{\theta}} = \operatorname{Proj}_g(\hat{\theta}, \Gamma Y^\top(t,x)e, \Gamma)$ and with the disturbance $d(t,x)$:
+\begin{itemize}
+  \item Since the projection operator keeps $\hat{\theta}$ in a known compact set, we only need $V(e) = \frac{e^\top e}{2}$ (not the full $V(z)$).
+  \item The tracking error $e$ converges to a ball around $0$ whose radius can be made as small as desired by increasing the control gain $k$, i.e., we get global practical asymptotic tracking.
+\end{itemize}
+
+\begin{exercise}
+  Use Lemma \ref{lem:Gamma_projection_properties} above and the candidate Lyapunov function \(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\) to show that \(z = \begin{bmatrix}
+    e\\\tilde{\theta}
+  \end{bmatrix}\) is globally uniformly ultimately bounded. You will see that the ultimate bound cannot be reduced by increasing gains, just like in the case of \(\sigma\)-modification, but the condition that the disturbance bound needs to be small enough is not needed here.
+\end{exercise}
+
+\subsection{Locally bounded disturbance}
+If the disturbance is only locally bounded, we use the same \(\chi\) we selected to get a bound on \(d\) similar to what we did for \(\sigma-\)modification, i.e., for all $t \geq 0$ and \(e\in \overline{B}(0,\chi)\) (i.e.,$x \in \overline{B}(0, \chi + \bar{x}_d)$), $\left\lvert d(t,x) \right\rvert \leq \bar{d}(\chi + \bar{x}_d)$. Unlike \(\sigma-\)modification, however, the version of \eqref{eq:ultimateBoundCondition} we get here is
+\[
+  \underline{k} > \frac{2\!\left(\bar{d}(\chi + \bar{x}_d) + \bar{\theta}L_{Y}(\chi)\bar{x}_d + \bar{\theta}M_0\right)}{r}, \quad r<\chi.
+\]
+Note that the condition above does not have \(\sigma\) in it. As a result, no matter what \(\chi\) we select and no matter how large \(\bar{d}(\chi + \epsilon + \overline{x}_{d})\) is, we can always select \(k\) large enough to satisfy the condition \(\mu < \alpha_2^{-1}(\alpha_1(r))\). 
+
+% Select $\chi > 0$. If $e \in \overline{B}(0,\chi)$, then $x \in \overline{B}(0, \chi + \bar{x}_d)$, where $\bar{x}_d \coloneqq \sup_{t \geq 0}\left\Vert x_d(t)\right\Vert$. Let $L_{Y}(\chi)$ be the Lipschitz constant of $Y$ on the set $\overline{B}(0, \chi + \bar{x}_d)$, and let $M_0 \coloneqq \sup_{t \geq 0}\left\Vert Y(t,0)\right\Vert$. Then, for all $e \in \overline{B}(0,\chi)$,
+% \[
+%   \left\Vert Y(t,x)\right\Vert \leq \left\Vert Y(t,x) - Y(t,0)\right\Vert + \left\Vert Y(t,0)\right\Vert \leq L_{Y}(\chi)\left\Vert x\right\Vert + M_0 \leq L_{Y}(\chi)\left\Vert e\right\Vert + L_{Y}(\chi)\bar{x}_d + M_0.
+% \]
+% \textbf{Note:} Unlike $\sigma$-modification, this bound on $Y$ is independent of the initial condition $\hat{\theta}(0)$.
+
+% Similarly, since the disturbance is locally bounded, there exists $\bar{d}(\chi + \bar{x}_d) > 0$ such that for all $t \geq 0$ and \(e\in \overline{B}(0,\chi)\) (i.e.,$x \in \overline{B}(0, \chi + \bar{x}_d)$), $\left\lvert d(t,x) \right\rvert \leq \bar{d}(\chi + \bar{x}_d)$.
+
+% As a result, for all $e \in \overline{B}(0,\chi)$ and \(t\geq 0\), we have
+% \begin{equation*}
+%   L_{f,t}V(t,e) \leq -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 \quad\text{if}\quad \left\Vert e\right\Vert \geq \frac{2\!\left(\bar{d}(\chi + \bar{x}_d) + \bar{\theta}(L_{Y}(\chi)\bar{x}_d + M_0)\right)}{\underline{k}}.
+% \end{equation*}
+% Now we apply Theorem~4.18 with $D = B(0,\chi)$, $\alpha_1(\left\Vert e\right\Vert) = \alpha_2(\left\Vert e\right\Vert) = \frac{1}{2}\left\Vert e\right\Vert^2$, $W_3(e) = \left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2$, and
+% \[
+%   \mu = \frac{2\!\left(\bar{d}(\chi + \bar{x}_d) + \bar{\theta}(L_{Y}(\chi)\bar{x}_d + M_0)\right)}{\underline{k}};
+% \]
+% Select some $r < \chi$ such that $\overline{B}(0,r) \subset D$ and select $k$ such that
+% \begin{enumerate}
+%   \item $\frac{\underline{k}}{2} > \bar{\theta} L_{Y}(\chi)$ (so that $W_3$ is positive definite), and
+%   \item $\mu < \alpha_1^{-1}(\alpha_2(r)) = r$, i.e., $\underline{k} > \frac{2\!\left(\bar{d}(\chi + \bar{x}_d) + \bar{\theta}(L_{Y}(\chi)\bar{x}_d + M_0)\right)}{r}$.
+% \end{enumerate}
+% Theorem 4.18 from Khalil can then be invoked to conclude that there exists $T \geq 0$ such that for all $(t_0, e_0) \in [0,\infty) \times \alpha_2^{-1}\left(\alpha_1(r)\right)$ (i.e., $\left\Vert e_0\right\Vert \leq r$) and all $t \geq t_0 + T$,
+% \[
+%   \left\Vert e(t)\right\Vert \leq \alpha_1^{-1}(\alpha_2(\mu)) = \mu = \frac{2\!\left(\bar{d}(\chi + \bar{x}_d) + \bar{\theta}(L_{Y}(\chi)\bar{x}_d + M_0)\right)}{\underline{k}}.
+% \]
+% Note that $\mu$ can be made as small as desired and $r$ can be made as large as desired by selecting an appropriate matrix $k$. That is, given any arbitrary initial error $\left\Vert e(0)\right\Vert$ and any desired ultimate bound \(\mu_d\), we can select $r = \left\Vert e(0)\right\Vert$ and $\chi > r$. Then, we compute $L_{Y}(\chi)$ and select $k$ such that conditions 1 and 2 above are satisfied and $\mu\leq \mu_d$.
+
+In summary, with $\dot{\hat{\theta}} = \operatorname{Proj}_g(\hat{\theta}, \Gamma Y^\top(t,x)e, \Gamma)$ and with a locally bounded disturbance, the tracking error $e$ converges to a ball around $0$ whose radius can be made as small as desired and whose region of attraction can be made as large as desired  by increasing the control gain $k$, i.e., we get semi-global practical asymptotic tracking.
+
+\begin{exercise}
+  Use Lemma \ref{lem:Gamma_projection_properties} above and the candidate Lyapunov function \(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\) to get the best possible stability result you can for \(z = \begin{bmatrix}
+    e\\\tilde{\theta}
+  \end{bmatrix}\).
+\end{exercise}
+
+\section{Memory Modification}
+The memory modification techniques that we used to get convergence of parameters under interval excitation also provide robustness to disturbances. The difference, however, is that the prediction error formulation now inlcudes an error term due to the disturbance. For the dynamical system \(\dot{x} = Y(t,x)\theta + u + d(t,x)\), we can formulate the prediction error using, for example, infinite impulse response (IIR) filters. Using the filter \(f(t) = \beta_f \mathrm{e}^{-\beta_f t}\) for some \(\beta_f > 0\), we use convolution to get \(f*(\dot{x} - u) = f*(Y(t,x)\theta + f*d(t,x))\). Letting \(u_f = f*(\dot{x}-u)\), \(Y_f = f*Y(t,x)\), and \(d_f = f*d(t,x)\), we get the affine regression model \(u_f = Y_f\theta + d_f\). 
+
+We can then apply the same memory modification techniques as before, for example, weighted integrals, to get the memory regression model
+\[\mathcal{U} = \mathcal{Y}\theta + \mathcal{D},\]
+where \(\mathcal{U} = \int_0^t \mathrm{e}^{-\beta_m\tau} Y_f^\top(\tau) u_f(\tau)d\tau\), \(\mathcal{Y} = \int_0^t \mathrm{e}^{-\beta_m\tau} Y_f^\top(\tau) Y_f(\tau)d\tau\), and \(\mathcal{D} = \int_0^t \mathrm{e}^{-\beta_m\tau} Y_f^\top(\tau) d_f(\tau)d\tau\) for some \(\beta_m > 0\). 
+
+If the disturbance \(d\) and the regressor \(Y\) are both locally Lipschitz continuous in \(x\), uniformly in \(t\), with \(t\mapsto Y(t,0) \in \mathcal{L}_\infty\) and \(t\mapsto d(t,0) \in \mathcal{L}_\infty\), then we can show that boundedness of \(u\) and \(x\) implies that \(u_f\), \(Y_f\), \(d_f\), \(\mathcal{U}\), \(\mathcal{Y}\), and \(\mathcal{D}\) are all bounded. Under the unfiorm interval excitation condition, we can then show global uniform ultimate boundedness of the closed loop system. 
+
+Under the same controller as above, \(u = \dot{x}_d + Y(t,x)\hat{\theta} + ke\), and the composite memory-based update law 
+\[
+  \dot{\hat{\theta}} = \Gamma Y^\top e + k_{\varepsilon} \Gamma Y_f^\top\left(u_f - Y_f\hat{\theta}\right) + k_m \Gamma \left(\mathcal{U} - \mathcal{Y}\hat{\theta}\right),
+\]
+the closed-loop dynamics can be expressed in terms of the error coordinates \(z = \begin{bmatrix} e \\ \tilde{\theta} \end{bmatrix}\) as
+\[
+  \dot{z} = \begin{bmatrix} Y(t,x)\tilde{\theta} - ke - d(t,x) \\ -\Gamma Y^\top e - k_{\varepsilon} \Gamma Y_f^\top\left(Y_f\tilde{\theta} + d_f\right) - k_m \Gamma \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right) \end{bmatrix} =: g(t,z).
+\]
+The Lie derivative of the candidate Lyapunov function \(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\) along the closed-loop dynamics can be expressed as
+\begin{align*}
+  L_{g,t}V(t,z) &= e^\top Y(t,x)\tilde{\theta} - e^\top ke - e^\top d(t,x) - \tilde{\theta}^\top Y^\top e - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top\left(Y_f\tilde{\theta} + d_f\right) - k_m \tilde{\theta}^\top \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right) \\
+  &= -e^\top ke - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top Y_f\tilde{\theta} - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} - e^\top d(t,x) - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top d_f - k_m \tilde{\theta}^\top \mathcal{D}.
+\end{align*}
+The way we proceed from here depends on our assumptions on the disturbance \(d\). 
+\subsection{Globally bounded disturbance}
+\paragraph{Bound on \(d_f\):} If the disturbance is uniformly bounded, that is, for all \(t,x\), \(\left\Vert d(t,x)\right\Vert \leq \bar{d}\) for some \(\bar{d} > 0\), then trivially, we can show the existence of a bound \(\overline{d}_f\) such that for all \(t\), \emph{and independent of the closed loop trajectories}, we have \(\left\Vert d_f(t)\right\Vert \leq \overline{d}_f\). 
+
+\paragraph{Bound on \(\mathcal{D}\):} Due to the presence of the \(Y_f\) term in the integral that defines \(\mathcal{D}\), we cannot get a bound on \(\mathcal{D}\) that is independent of the closed loop trajectories. \textbf{However, we do not really need a bound on \(\mathcal{D}\), we need a bound on the inner product \(\tilde{\theta}^\top\mathcal{D}\).} Using Cauchy-Schwarz, we can get a useful bound on \(\tilde{\theta}^\top\mathcal{D}\) as
+\[
+  \|\tilde{\theta}^\top\mathcal{D}(t)\|^2 = \left\Vert \int_0^t \mathrm{e}^{-\beta_m\tau} \tilde{\theta}^\top Y_f^\top(\tau) d_f(\tau)\,d\tau \right\Vert^2 \leq \int_0^t \mathrm{e}^{-\beta_m\tau} \|\tilde{\theta}^\top Y_f^\top(\tau)\|^2 d\tau \int_0^t \mathrm{e}^{-\beta_m\tau} \|d_f(\tau)\|^2 d\tau.
+\]
+Using the fact that \(\|\tilde{\theta}^\top Y_f^\top(\tau)\|^2 = \tilde{\theta}^\top Y_f^\top(\tau) Y_f(\tau)\tilde{\theta}\) and the upper bound \(\int_0^t \mathrm{e}^{-\beta_m\tau} \|d_f(\tau)\|^2 d\tau \leq \frac{\overline{d}_f^2}{\beta_m}\), we can express the bound as
+\[
+  \|\tilde{\theta}^\top\mathcal{D}(t)\|^2 \leq \frac{\overline{d}_f^2}{\beta_m} \int_0^t \mathrm{e}^{-\beta_m\tau} \tilde{\theta}^\top Y_f^\top(\tau) Y_f(\tau)\tilde{\theta} d\tau = \frac{\overline{d}_f^2}{\beta_m} \tilde{\theta}^\top \mathcal{Y}(t)\tilde{\theta}.
+\]
+The Lie derivative now has the bound
+\[
+  L_{g,t}V(t,z) \leq -\underline{k}\|e\|^2 - k_{\varepsilon} \|Y_f\tilde{\theta}\|^2 - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} + \overline{d} \|e\| + k_{\varepsilon}\overline{d}_f \|Y_f\tilde{\theta}\| + \sqrt{\frac{k_m^2\overline{d}_f^2}{\beta_m}} \sqrt{\tilde{\theta}^\top \mathcal{Y}\tilde{\theta}}.
+\] 
+Using Young's inequality, we get
+\[
+  L_{g,t}V(t,z) \leq -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m}{2} \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} +  \frac{k_m\overline{d}_f^2}{2\beta_m}.
+\]
+Under the uniform interval excitation condition, we get
+\[
+  L_{g,t}V(t,z) \leq \begin{cases}
+    -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m \underline{y}}{2} \|\tilde{\theta}\|^2 + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} +  \frac{k_m\overline{d}_f^2}{2\beta_m} & t\geq t_0 + T \\
+    -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m}{2} \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} +  \frac{k_m\overline{d}_f^2}{2\beta_m} & t \geq 0
+  \end{cases}.
+\]
+You will notice a problem. The case after the excitation time \(t_0 + T\) is in a form suitable for invoking Theorem~4.18, but the case before the excitation time is not. This is because before the excitation time, we cannot bound the term \(-\tilde{\theta}^\top \mathcal{Y}\tilde{\theta}\) by \(-\underline{y}\|\tilde{\theta}\|^2\), so we cannot get a positive definite function \(z\mapsto W_3(z)\) that we need to invoke Theorem~4.18. 
+
+There is no clever solution to this problem that I can think of (this particular method is not published in any paper/book to my knowledge). The best I can think of is to use a projection algorithm
+\begin{align*}
+  \phi_d &= \Gamma Y^\top(t,x)e + k_{\varepsilon} \Gamma Y_f^\top\left(u_f - Y_f\hat{\theta}\right) + k_m \Gamma \left(\mathcal{U} - \mathcal{Y}\hat{\theta}\right),\\
+  \dot{\hat{\theta}} &= \operatorname{Proj}_g\!\left(\hat{\theta},\, \phi_d,\, \Gamma\right),
+\end{align*}
+at least during the time interval \([0, t_0 + T)\) to ensure that \(\hat{\theta}\) is bounded. 
+
+\begin{exercise}
+  Use the properties of the projection operator we saw in Lemma \ref{lem:Gamma_projection_properties} to show that the closed-loop with the projection-based update law, given by
+  \begin{equation*}
+    \dot{z} = \begin{bmatrix}
+      Y(t,x)\tilde{\theta} - ke - d(t,x) \\
+      -\operatorname{Proj}_g\!\left(\hat{\theta},\, \phi_d,\, \Gamma\right)
+    \end{bmatrix} ,\quad \phi_d = \Gamma Y^\top e + k_{\varepsilon} \Gamma Y_f^\top\left(u_f - Y_f\hat{\theta}\right) + k_m \Gamma \left(\mathcal{U} - \mathcal{Y}\hat{\theta}\right)
+  \end{equation*}
+  results in globally uniformly ultimately bounded trajectories.
+\end{exercise}
+Then, we invoke Theorem \ref{thm:UUB-Khalil} starting from initial time \(t_0 + T\) to conclude that \(z\) is globally uniformly ultimately bounded. 
+
+\begin{exercise}
+  Fill in the details of the analysis using Theorem \ref{thm:UUB-Khalil} to show that \(z\) is globally uniformly ultimately bounded.
+\end{exercise}
+
+Note that due to the disturbance, we cannot make \(\tilde{\theta}\) arbitrarily small (unless we can make the eigenvalue bound \(\underline{y}\) arbitrarily large, which is typically not possible). So, we will not be able to show practical asymptotic stability of the \(z\) dynamics. 
+
+\begin{exercise}
+  By analyzing the \(e\) dynamics separately using \(W(e) = \frac{1}{2}e^\top e\), show that the controller achieves global practically asymptotic tracking, i.e., for any \(\epsilon > 0\), there exists \(k\) such that for all initial conditions and all \(t\) sufficiently large, we have \(\|e(t)\| \leq \epsilon\).
+\end{exercise}
+
+\subsection{locally bounded disturbance}
+If we only assume that the disturbance is locally bounded, the terms \(d_f\) and \(\mathcal{D}\) depend dynamically on the closed loop state \(z\), so we cannot bound them \emph{independent of the closed loop trajectories} even if we restrict the analysis to a bounded domain. 
+
+\paragraph{Bound on \(d_f\):} The term \(d_f\) is easy to address, we simply add it to the closed-loop state to get
+\[
+  \dot{z} = \begin{bmatrix}
+    \dot{e} \\ \dot{\tilde{\theta}} \\ \dot{d}_f
+  \end{bmatrix} = \begin{bmatrix}
+  Y(t,x)\tilde{\theta} - ke - d(t,x) \\
+  -\Gamma Y^\top e - k_{\varepsilon} \Gamma Y_f^\top\left(Y_f\tilde{\theta} + d_f\right) - k_m \Gamma \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right) \\
+  -\beta_f d_f + \beta_f d(t,x)
+\end{bmatrix} =: g(t,z).
+\]
+Using the candidate Lyapunov function \(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta} + \frac{1}{2} d_f^\top d_f\), we get the Lie derivative
+\begin{multline*}
+  L_{g,t}V(t,z) = -e^\top ke - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top Y_f\tilde{\theta} - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} - \beta_f d_f^\top d_f \\
+  - e^\top d(t,x) - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top d_f - k_m \tilde{\theta}^\top \mathcal{D}  + \beta_f d_f^\top d(t,x)
+\end{multline*}
+Now we can restrict the analysis to a bounded domain \(e\in\overline{B}(0,\chi)\), use the resulting local bound on \(d\), and the negative \(\|d_f\|^2\) term along with Young's inequality to bound the terms involving \(d_f\). Due to the same \(\beta_f\) being present in both the positive and negative \(\|d_f\|\) terms, this approach is restrictive, it will work only if the bound on \(t\mapsto d(t,0)\) is sufficiently small. As a result the complete analysis (using the bound on \(\mathcal{D}\) below), will only give us local uniform ultimate boundedness. 
+
+\begin{exercise}
+  Use the candidate Lyapunov function and the closed-loop system above and the saturation strategy for \(\mathcal{U}\) and \(\mathcal{Y}\) described below to show that the trajectories of the closed-loop system are locally uniformly ultimately bounded.
+\end{exercise}
+
+One way to avoid this restriction is to not have the composite term \(k_{\varepsilon} \Gamma Y_f^\top\left(u_f - Y_f\hat{\theta}\right)\) in the update law, in which case, we do not need to include \(d_f\) in the closed-loop state and the candidate Lyapunov function. With this design, we may be able to recover semi-global uniform ultimate boundedness in the complete analysis. 
+
+\begin{exercise}
+  Use the candidate Lyapunov function \(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\), the closed-loop system with the update law
+  \(
+    \dot{\hat{\theta}} = \Gamma Y^\top e + k_m \Gamma \left(\mathcal{U} - \mathcal{Y}\hat{\theta}\right)
+  \), i.e.,
+  \[
+    \dot{z} = \begin{bmatrix}
+      Y(t,x)\tilde{\theta} - ke - d(t,x) \\
+      -\Gamma Y^\top e - k_m \Gamma \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right)
+    \end{bmatrix},
+  \]
+  and the saturation strategy for \(\mathcal{U}\) and \(\mathcal{Y}\) described below to get the best possible stability result you can under the uniform interval excitation condition.
+\end{exercise}
+Note that due to the disturbance, we cannot make \(\tilde{\theta}\) arbitrarily small (unless we can make the eigenvalue bound \(\underline{y}\) arbitrarily large, which is typically not possible). So, we will not be able to show practical asymptotic stability of the \(z\) dynamics. However, by analyzing the \(e\) dynamics separately, like we did for the \(\sigma\)-modification case, we will be able to show semi-global practically asymptotic stability of the \(e\) dynamics. 
+
+\begin{exercise}
+  By analyzing the \(e\) dynamics separately using \(W(e) = \frac{1}{2}e^\top e\), get the best possible tracking result you can under the uniform interval excitation condition.
+\end{exercise}
+
+\paragraph{Bound on \(\mathcal{D}\):} Unfortunately, the strategy above does not work for the term involving \(\mathcal{D}\). Since \(\mathcal{D}\) depends on \(d_f\) at all past times, we cannot get a bound on \(\mathcal{D}\) even if we restrict the analysis to a bounded domain. Getting a bound on \(\tilde{\theta}^\top \mathcal{D}\) like we did when the disturbance was uniformly bounded is also difficult because we no longer have a bound on \(d_f\) to pull it out of the integral.
+
+This is an open problem in the field of adaptive control. We can come up with solutions that depend on the specific MRE methods used. For example, in the weighted integral MRE, we need to modify the construction of \(\mathcal{U}\) and \(\mathcal{Y}\) to get a bounded-by-design \(\mathcal{D}\) using saturation, i.e.,
+\begin{align*}
+  \dot{\mathcal{U}} &= \begin{cases}
+    \mathrm{e}^{-\beta_m t} Y_f^\top(t) u_f(t) & \text{if } \left\Vert \mathcal{U}(t) \right\Vert \leq \overline{\mathcal{U}} \text{ and } \left\Vert \mathcal{Y}(t) \right\Vert \leq \overline{\mathcal{Y}}\\
+    0 & \text{otherwise}
+  \end{cases}\\
+  \dot{\mathcal{Y}} &= \begin{cases}
+    \mathrm{e}^{-\beta_m t} Y_f^\top(t) Y_f(t) & \text{if } \left\Vert \mathcal{U}(t) \right\Vert \leq \overline{\mathcal{U}} \text{ and } \left\Vert \mathcal{Y}(t) \right\Vert \leq \overline{\mathcal{Y}}\\
+    0 & \text{otherwise}
+  \end{cases} 
+\end{align*}
+where \(\overline{\mathcal{U}}\) and \(\overline{\mathcal{Y}}\) are user-selected constants. This way, we get \(\left\Vert \mathcal{D}(t) \right\Vert \leq \overline{\mathcal{U}} + \overline{\mathcal{Y}}\overline{\theta}\) for all \(t\), \emph{independent of the trajectories of the closed loop system,} and we can proceed with the analysis to show semiglobal uniform ultimate boundedness of the closed-loop system under the uniform interval excitation condition on the regressor \(\mathcal{Y}\), or ultimate boundedness of a specific trajectory under interval excitation of the regressor \(\mathcal{Y}\) along that trajectory. Of course, just like the bounded disturbance case, we will need to use a projection algorithm to ensure that \(\hat{\theta}\) remains bounded during the time interval before the satisfaction of the u-IE (or IE) condition.
