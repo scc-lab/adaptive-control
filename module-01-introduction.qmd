@@ -1,43 +1,8 @@
 ---
-title: "Module 1: Introduction"
-author: "Rushikesh Kamalapurkar"
 jupyter: python3
-format:
-  html:
-    toc: true
-    toc-depth: 3
-    number-sections: true
-    include-in-header:
-      text: |
-        <script>
-        MathJax = {
-          tex: {
-            macros: {
-              coloneqq: ["\\mathrel{\\vcenter{:}}="],
-              eqqcolon: ["=\\mathrel{\\vcenter{:}}"],
-              diag: ["\\operatorname{diag}"]
-            }
-          }
-        };
-        </script>
-  pdf:
-    pdf-engine: lualatex
-    documentclass: report
-    template-partials:
-      - document-metadata.latex
-    fontsize: 12pt
-    geometry: margin=0.75in
-    toc: true
-    number-sections: true
-    include-in-header:
-      text: |
-        \usepackage{mathtools}
-execute:
-  echo: false
-  cache: false
-  error: false
 ---
 
+# Introduction
 
 ## A brief history of adaptive control
 
