@@ -859,7 +859,7 @@ b\int_{y(0)}^{y(t)}sN(s)\,\mathrm{d}s+C.
 <p><strong>Examples:</strong> <span class="math inline">\(N(s)=s\cos s\)</span> or <span class="math inline">\(N(s)=s^2\cos(s^2)\)</span>.</p>
 <div id="cell-fig-nussbaum-intervals" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-nussbaum-intervals" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis." data-fig-align="center">
+<div id="fig-nussbaum-intervals" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nussbaum-intervals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-01-introduction_files/figure-html/fig-nussbaum-intervals-output-1.svg" id="fig-nussbaum-intervals" class="img-fluid quarto-figure quarto-figure-center anchored figure-img" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis.">
@@ -1266,6 +1266,8 @@ error derivative is the negative of the stated estimate derivative. -->
 </section>
 <section id="matching-conditions-and-integrator-backstepping-unmatched-uncertainty" class="level2" data-number="2.6">
 <h2 data-number="2.6" class="anchored" data-anchor-id="matching-conditions-and-integrator-backstepping-unmatched-uncertainty"><span class="header-section-number">2.6</span> Matching conditions and integrator backstepping (unmatched uncertainty)</h2>
+<section id="integrator-backstepping-for-set-point-regulation" class="level3" data-number="2.6.1">
+<h3 data-number="2.6.1" class="anchored" data-anchor-id="integrator-backstepping-for-set-point-regulation"><span class="header-section-number">2.6.1</span> Integrator backstepping for set point regulation</h3>
 <div id="exm-backstepping-matching" class="theorem example">
 <p><span class="theorem-title"><strong>Example 2.6 (Adaptive backstepping for regulation)</strong></span> Consider the second-order system</p>
 <p><span class="math display">\[
@@ -1311,9 +1313,6 @@ k_r
 \end{bmatrix}.
 \]</span></p>
 <p>Since the designer selects <span class="math inline">\(A_m,B_m\)</span> while <span class="math inline">\(a,b\)</span> are unknown, these matching conditions are unlikely to hold. The alternative is <em>integrator backstepping</em>.</p>
-</div>
-<section id="integrator-backstepping-for-set-point-regulation" class="level3" data-number="2.6.1">
-<h3 data-number="2.6.1" class="anchored" data-anchor-id="integrator-backstepping-for-set-point-regulation"><span class="header-section-number">2.6.1</span> Integrator backstepping for set point regulation</h3>
 <p>The core idea is to design a <em>virtual control</em> for the <span class="math inline">\(x_1\)</span> subsystem by treating <span class="math inline">\(x_2\)</span> as a pseudo-input, then design the actual control <span class="math inline">\(u\)</span> to force <span class="math inline">\(x_2\)</span> toward this virtual target.</p>
 <p>For the first step, rewrite the <span class="math inline">\(x_1\)</span> dynamics in regressor form,</p>
 <p><span class="math display">\[
@@ -1556,7 +1555,6 @@ u
 =
 -\Gamma_2Y_2^\top(x_1,x_2,\hat{\theta}_1)\eta.
 \]</span></p>
-<!-- Review: Y_2 is a row regressor; this update requires Y_2^top. -->
 <p>The resultant Lie derivative is</p>
 <p><span class="math display">\[
 L_{f_2}V_2(z_2)=-k_1x_1^2-k_2\eta^2\le 0.
@@ -1569,6 +1567,7 @@ L_{f_2}V_2(z_2)=-k_1x_1^2-k_2\eta^2\le 0.
 \lim_{t\to\infty}\eta(t)=0,
 \]</span></p>
 <p>so <span class="math inline">\(x_2\to x_{2d}\)</span> as <span class="math inline">\(t\to\infty\)</span>. Thus, the backstepping design achieves regulation of the original unmatched system without requiring matching conditions to hold.</p>
+</div>
 </section>
 <section id="tracking-and-adaptive-backstepping" class="level3" data-number="2.6.2">
 <h3 data-number="2.6.2" class="anchored" data-anchor-id="tracking-and-adaptive-backstepping"><span class="header-section-number">2.6.2</span> Tracking and adaptive backstepping</h3>

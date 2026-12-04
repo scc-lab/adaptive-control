@@ -332,7 +332,7 @@ L_{f,t}V(t,z)
 \le
 -\lambda_{\min}\{Y_f^{\top}Y_f\}\|\tilde{\theta}\|^2,
 \]</span></p>
-<p>but <span class="math inline">\(Y_f\)</span> is time-varying, so we cannot guaranty that <span class="math inline">\(\lambda_{\min}\{Y_f^{\top}Y_f\}\)</span> will be nonzero. In fact, if <span class="math inline">\(L&gt;n\)</span> then <span class="math inline">\(\lambda_{\min}\{Y_f^{\top}Y_f\}\)</span> is guaranteed to be zero! So, the bound is not negative definite; it is negative semidefinite. What can we say using a negative semidefinite bound?</p>
+<p>but <span class="math inline">\(Y_f\)</span> is time-varying, so we cannot guarantee that <span class="math inline">\(\lambda_{\min}\{Y_f^{\top}Y_f\}\)</span> will be nonzero. In fact, if <span class="math inline">\(L&gt;n\)</span> then <span class="math inline">\(\lambda_{\min}\{Y_f^{\top}Y_f\}\)</span> is guaranteed to be zero! So, the bound is not negative definite; it is negative semidefinite. What can we say using a negative semidefinite bound?</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -343,13 +343,13 @@ Important
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>At this juncture, you may be tempted to invoke Theorem 8.4 from Khalil (2002). A direct application requires care because <span class="math inline">\([x^\top,\tilde\theta^\top]^\top\)</span> may not be the full state of the closed-loop system.</p>
+<p>At this juncture, you may be tempted to invoke Theorem 8.4 from Khalil (2002). A direct application is not possible because <span class="math inline">\([x^\top,\tilde\theta^\top]^\top\)</span> may not be the full state of the closed-loop system.</p>
 <p>For instance, a typical way to generate <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> is to use filters of the form</p>
 <p><span class="math display">\[
 \begin{aligned}
 \dot{\zeta} &amp;= A_u\zeta + B_u g_u(x,u),\\
 u_f &amp;= C_u\zeta + D_u g_u(x,u),\\
-\dot{\eta} &amp;= A_Y\eta + B_Y g_Y(x),\\
+\dot{\eta} &amp;= A_Y\eta + B_Y g_Y(x,u),\\
 Y_f &amp;= C_Y\eta + D_Y g_Y(x),
 \end{aligned}
 \]</span></p>
@@ -370,8 +370,8 @@ x\\
 \le -\lambda_{\min}\{k\}\|x(t)\|^2
 -\tilde{\theta}(t)^\top Y_f(t)^\top Y_f(t)\tilde{\theta}(t)
 \le 0
-\]</span> for almost all <span class="math inline">\(t\in[t_0,t_0+T)\)</span>. Thus, <span class="math inline">\(V(z(t))\)</span> is non-increasing and bounded above by <span class="math inline">\(V(z(t_0))\)</span>. From the definition of <span class="math inline">\(V\)</span>, we conclude that <span class="math inline">\(x\)</span> and <span class="math inline">\(\tilde{\theta}\)</span>, and as a result, <span class="math inline">\(\hat{\theta}\)</span> adn <span class="math inline">\(u\)</span> are also uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>.</p>
-<p>By our assumptions on <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>,, we conclude that <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\dot{Y}_f\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>. If <span class="math inline">\(T\)</span> were finite, our continuation assumption would allow the solution to be continued beyond <span class="math inline">\(t_0+T\)</span>, contradicting maximality. Hence, <span class="math inline">\(T=\infty\)</span>.</p>
+\]</span> for almost all <span class="math inline">\(t\in[t_0,t_0+T)\)</span>. Thus, <span class="math inline">\(t\mapsto V(z(t))\)</span> is non-increasing and bounded above by <span class="math inline">\(V(z(t_0))\)</span> on <span class="math inline">\([t_0,t_0+T)\)</span>. From the definition of <span class="math inline">\(V\)</span>, we conclude that <span class="math inline">\(x\)</span> and <span class="math inline">\(\tilde{\theta}\)</span>, and as a result, <span class="math inline">\(\hat{\theta}\)</span> and <span class="math inline">\(u\)</span> are also uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>.</p>
+<p>By our assumptions on <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>, we conclude that <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\dot{Y}_f\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>. If <span class="math inline">\(T\)</span> were finite, our continuation assumption would allow the solution to be continued beyond <span class="math inline">\(t_0+T\)</span>, contradicting maximality. Hence, <span class="math inline">\(T=\infty\)</span>.</p>
 <p>We now resort to Barbalat’s lemma. We start by showing that the limit <span class="math display">\[
 \lim_{t\to\infty}
 \int_{t_0}^t
@@ -409,7 +409,7 @@ x\\
 \right]
 \,\mathrm{d}\tau
 \]</span> exists and is finite.</p>
-<p>Furthermore, almost everywhere, <span class="math display">\[
+<p>Furthermore, for almost every <span class="math inline">\(t\geq t_0\)</span>, <span class="math display">\[
 \begin{aligned}
 \frac{\mathrm{d}}{\mathrm{d}t}
 \|Y_f(t)\tilde{\theta}(t)\|^2
@@ -432,12 +432,8 @@ Y(t,x(t))\tilde{\theta}(t)-kx(t)
 =
 -\Gamma Y^\top(t,x)x
 -\Gamma Y_f^\top Y_f\tilde{\theta}
-\]</span> implies that <span class="math inline">\(\dot{\tilde{\theta}}\)</span> is bounded, since <span class="math inline">\(Y(t,x(t))\)</span>, <span class="math inline">\(x\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\tilde{\theta}\)</span> are bounded. Thus, the right-hand sides of both derivative equations are essentially bounded. As a result, <span class="math display">\[
-t\mapsto
-\lambda_{\min}\{k\}\|x(t)\|^2
-+
-\|Y_f(t)\tilde{\theta}(t)\|^2
-\]</span> is uniformly continuous. By Barbalat’s lemma, we conclude that <span class="math inline">\(x(t)\to0\)</span> and <span class="math inline">\(\|Y_f(t)\tilde{\theta}(t)\|^2\to0\)</span> as <span class="math inline">\(t\to\infty\)</span>.</p>
+\]</span> implies that <span class="math inline">\(\dot{\tilde{\theta}}\)</span> is bounded, since <span class="math inline">\(Y(t,x(t))\)</span>, <span class="math inline">\(x\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\tilde{\theta}\)</span> are bounded. Thus, the right-hand sides of both derivative equations are essentially bounded. As a result, <span class="math inline">\(t\mapsto
+\lambda_{\min}\{k\}\|x(t)\|^2+\|Y_f(t)\tilde{\theta}(t)\|^2\)</span> is uniformly continuous. By Barbalat’s lemma, we conclude that <span class="math inline">\(x(t)\to0\)</span> and <span class="math inline">\(\|Y_f(t)\tilde{\theta}(t)\|^2\to0\)</span> as <span class="math inline">\(t\to\infty\)</span>.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -448,7 +444,7 @@ Important
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>In fact, we also proved that <span class="math inline">\(t\mapsto Y_f(t)\tilde{\theta}(t)\in\mathcal{L}_2\)</span>. So, not only does <span class="math inline">\(Y_f(t)\tilde{\theta}(t)\to 0\)</span>, but it also converges to zero fast enough so that it is square is integrable. This is a stronger result than what we saw in the previous module, and it is because of the composite adaptation.</p>
+<p>In fact, we also proved that <span class="math inline">\(t\mapsto Y_f(t)\tilde{\theta}(t)\in\mathcal{L}_2\)</span>. So, not only does <span class="math inline">\(Y_f(t)\tilde{\theta}(t)\to 0\)</span>, but it also converges to zero fast enough so that it is square integrable. This is a stronger result than what we saw in the previous module, and it is because of the composite adaptation.</p>
 </div>
 </div>
 <p>You will conduct numerical simulations as a part of your homework assignments to see if this stronger theoretical result also implies better performance in simulation.</p>
@@ -500,8 +496,8 @@ Important
 M|t_2-t_1|,
 \]</span></p>
 <p>which shows that <span class="math inline">\(\dot{x}\)</span> is globally Lipschitz continuous on <span class="math inline">\([0,\infty)\)</span> and hence, uniformly continuous.</p>
-<p>Furthermore, <span class="math inline">\(\lim_{T\to\infty}\int_0^T\dot{x}(\tau)\,\mathrm{d}\tau
-=\lim_{T\to\infty}x(T)-x(0)=-x(0)\)</span> exists and is finite. By Barbălat’s lemma, we conclude that <span class="math inline">\(\dot{x}(t)\to 0\)</span> as <span class="math inline">\(t\to\infty\)</span>. Finally, since <span class="math inline">\(\dot{x}=Y(t,x)\tilde{\theta}-kx\)</span> and <span class="math inline">\(x(t)\to0\)</span>, we have <span class="math inline">\(Y(t,x(t))\tilde{\theta}(t)\to0\)</span> as <span class="math inline">\(t\to\infty\)</span> as well. Notice that we <strong>did not show</strong> <span class="math inline">\(t\mapsto Y(t,x(t))\tilde{\theta}(t)\in\mathcal{L}_2\)</span>, only that it converges to zero.</p>
+<p>Furthermore, <span class="math inline">\(\lim_{T\to\infty}\int_{t_0}^T\dot{x}(\tau)\,\mathrm{d}\tau
+=\lim_{T\to\infty}x(T)-x(t_0)=-x(t_0)\)</span> exists and is finite. By Barbălat’s lemma, we conclude that <span class="math inline">\(\dot{x}(t)\to 0\)</span> as <span class="math inline">\(t\to\infty\)</span>. Finally, since <span class="math inline">\(\dot{x}=Y(t,x)\tilde{\theta}-kx\)</span> and <span class="math inline">\(x(t)\to0\)</span>, we have <span class="math inline">\(Y(t,x(t))\tilde{\theta}(t)\to0\)</span> as <span class="math inline">\(t\to\infty\)</span> as well. Notice that we <strong>did not show</strong> <span class="math inline">\(t\mapsto Y(t,x(t))\tilde{\theta}(t)\in\mathcal{L}_2\)</span>, only that it converges to zero.</p>
 </div>
 </div>
 <p>We can also do something similar for Euler-Lagrange systems.</p>
@@ -742,11 +738,10 @@ g_f(0)=0.
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Note
+<span class="screen-reader-only">Note</span>Some common abuses of notation
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Some common abuses of notation:</strong></p>
 <ol type="1">
 <li><span class="math inline">\(f*\begin{bmatrix}a&amp;b\\c&amp;d\end{bmatrix}
 \triangleq
@@ -1147,7 +1142,7 @@ u_f(t)=\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma.
 </div>
 <div class="callout-body-container">
 <div id="exr-fir-el" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 3.4</strong></span> Show that if <span class="math inline">\(M:\mathbb{R}^n\to\mathbb{R}^{n\times n}\)</span> is <strong>continuously differentiable</strong>, <span class="math inline">\(\overline{N}\)</span> is continuous, and if <span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty\)</span> then <span class="math inline">\(Y_f,u_f,\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
+<p><span class="theorem-title"><strong>Exercise 3.4</strong></span> Show that if <span class="math inline">\(M:\mathbb{R}^n\to\mathbb{R}^{n\times n}\)</span> is <strong>continuously differentiable</strong> and <strong>uniformly positive definite</strong>, <span class="math inline">\(\overline{N}\)</span> is continuous, and if <span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty\)</span> then <span class="math inline">\(Y_f,u_f,\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
 </div>
 </div>
 </div>
@@ -1465,7 +1460,7 @@ Y_f^\top(\tau)Y_f(\tau)\,\mathrm{d}\tau
 </div>
 </div>
 </div>
-<p><strong>However, just the forgetting factor is not enough to ensure that <span class="math inline">\(\Gamma\)</span> is bounded away from zero. We need to more modifications to the cost function. Also, the forgetting factor can make <span class="math inline">\(\Gamma\)</span> grow without bound if, for example, <span class="math inline">\(Y_f\)</span> goes to zero. To address these issues, we can use normalization and saturation or projection.</strong></p>
+<p><strong>However, just the forgetting factor is not enough to ensure that <span class="math inline">\(\Gamma\)</span> is bounded away from zero. We need more modifications to the cost function. Also, the forgetting factor can make <span class="math inline">\(\Gamma\)</span> grow without bound if, for example, <span class="math inline">\(Y_f\)</span> goes to zero. To address these issues, we can use normalization and saturation or projection.</strong></p>
 <section id="normalization-to-get-lower-bound-on-the-eigenvalues-of-gamma" class="level4" data-number="3.2.2.1">
 <h4 data-number="3.2.2.1" class="anchored" data-anchor-id="normalization-to-get-lower-bound-on-the-eigenvalues-of-gamma"><span class="header-section-number">3.2.2.1</span> Normalization to get lower bound on the eigenvalues of <span class="math inline">\(\Gamma\)</span></h4>
 <p>The first problem is that to show that the forgetting factor works, i.e., the minimum eigenvalue of <span class="math inline">\(\Gamma\)</span> is bounded away from zero, we need to know that <span class="math inline">\(Y_f\)</span> is bounded. To see this, consider the scalar case where <span class="math inline">\(Y_f(t)=y_f(t)\in\mathbb{R}\)</span> and <span class="math inline">\(\Gamma(t)=\gamma(t)\in\mathbb{R}\)</span>. The update law for <span class="math inline">\(\gamma\)</span> is given by</p>
@@ -1555,11 +1550,11 @@ J(t,\theta)
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Important
+<span class="screen-reader-only">Important</span>Projection operator
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>The projection operator:</strong> Another way to ensure boundedness of <span class="math inline">\(\Gamma\)</span> is to use the projection operator. Given a differential equation of the form <span class="math inline">\(\dot{\gamma}=\gamma_d(t,\gamma)\)</span>, a convex and continuously differentiable function <span class="math inline">\(g:\mathbb{R}^p\to\mathbb{R}\)</span>, and the sublevel set <span class="math inline">\(S_g:=\{\gamma\in\mathbb{R}^p:g(\gamma)\le0\}\)</span>, the objective is to design an operator <span class="math inline">\(\operatorname{Proj}_g:\mathbb{R}^p\times\mathbb{R}^p\to\mathbb{R}^p\)</span> such that the solution of the projected system</p>
+<p>Another way to ensure boundedness of <span class="math inline">\(\Gamma\)</span> is to use the projection operator. Given a differential equation of the form <span class="math inline">\(\dot{\gamma}=\gamma_d(t,\gamma)\)</span>, a convex and continuously differentiable function <span class="math inline">\(g:\mathbb{R}^p\to\mathbb{R}\)</span>, and the sublevel set <span class="math inline">\(S_g:=\{\gamma\in\mathbb{R}^p:g(\gamma)\le0\}\)</span>, the objective is to design an operator <span class="math inline">\(\operatorname{Proj}_g:\mathbb{R}^p\times\mathbb{R}^p\to\mathbb{R}^p\)</span> such that the solution of the projected system</p>
 <p><span class="math display">\[
 \dot{\gamma}
 =
@@ -1618,7 +1613,7 @@ c(t)
 \]</span></p>
 <div id="cell-fig-projection-operator" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g." data-fig-align="center">
+<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-02-performance-enhancement_files/figure-html/fig-projection-operator-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
@@ -1677,7 +1672,7 @@ I-
 \operatorname{Proj}_g(\gamma,\gamma_d)
 \le\gamma_d^\top\gamma_d\)</span>.</li>
 <li>The solution of <span class="math inline">\(\dot{\gamma}=\operatorname{Proj}_g(\gamma,\gamma_d(t,\gamma))\)</span> with <span class="math inline">\(\gamma(0)\in S_{g,\delta}\)</span> satisfies <span class="math inline">\(\gamma(t)\in S_{g,\delta}\)</span> for all <span class="math inline">\(t\ge0\)</span>.</li>
-<li>For all <span class="math inline">\(\gamma\)</span> such that <span class="math inline">\(g(\gamma)&lt;=\delta\)</span> and <span class="math inline">\(\nu\)</span> such that <span class="math inline">\(g(\nu)\le0\)</span>, we have <span class="math inline">\((\gamma-\nu)^\top\operatorname{Proj}_g(\gamma,\gamma_d)
+<li>For all <span class="math inline">\(\gamma\)</span> such that <span class="math inline">\(g(\gamma)\le\delta\)</span> and <span class="math inline">\(\nu\)</span> such that <span class="math inline">\(g(\nu)\le0\)</span>, we have <span class="math inline">\((\gamma-\nu)^\top\operatorname{Proj}_g(\gamma,\gamma_d)
 \le(\gamma-\nu)^\top\gamma_d\)</span>.</li>
 </ol>
 </div>
@@ -1842,7 +1837,7 @@ r^\top(Y\tilde{\theta}-k_rr-k_ee-V_mr)\\
 \Gamma\frac{Y_f^\top}{1+\|Y_f\|^2}\varepsilon
 \right)\\
 &amp;\quad+
-\frac12r^\top\dot{M}(q,\dot{q}\theta)r
+\frac12r^\top\dot{M}(q,\dot{q},\theta)r
 +
 \frac12\tilde{\theta}^\top\dot{\Gamma}^{-1}\tilde{\theta}\\
 &amp;=
@@ -1916,7 +1911,7 @@ r^\top k_rr
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Note
+<span class="screen-reader-only">Note</span>A question to ponder
 </div>
 </div>
 <div class="callout-body-container callout-body">
