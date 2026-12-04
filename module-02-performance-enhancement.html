@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-25ee212a0427a77b0f8aa52da5c82a33.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-bb39b611a3ceb1972ebd2ab5b3d9318c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -255,7 +255,16 @@ window.Quarto = {
 <li><span class="math inline">\(t\mapsto Y(t,0)\in\mathcal{L}_\infty\)</span>, that is, there exists <span class="math inline">\(M\)</span> such that <span class="math inline">\(\|Y(t,0)\| \leq M\)</span> for (almost) all <span class="math inline">\(t\geq 0\)</span>.</li>
 </ul>
 <p>The first step is to come up with <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> such that</p>
-<p>C1. <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> are computed causally from the measured signals <span class="math inline">\(x\)</span> and <span class="math inline">\(u\)</span>. C2. <span class="math inline">\(Y_f\)</span> is locally absolutely continuous. C3. The <strong>linear regression equation</strong> <span class="math inline">\(u_f = Y_f\theta\)</span> holds for all <span class="math inline">\(t\geq t_0\)</span>. C4. The closed-loop system admits a unique local solution. A solution defined on <span class="math inline">\([t_0,T)\)</span>, with <span class="math inline">\(T&lt;\infty\)</span>, can be continued beyond <span class="math inline">\(T\)</span> if <span class="math inline">\(x\)</span>, <span class="math inline">\(\hat{\theta}\)</span>, <span class="math inline">\(u\)</span>, <span class="math inline">\(u_f\)</span>, and <span class="math inline">\(Y_f\)</span> are uniformly bounded on <span class="math inline">\([t_0,T)\)</span>. C5. If <span class="math inline">\(x\)</span> and <span class="math inline">\(u\)</span> are uniformly bounded on an interval of existence <span class="math inline">\([t_0,T)\)</span>, then <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\dot{Y}_f\)</span> are also uniformly bounded on that interval, with bounds independent of <span class="math inline">\(T\)</span>.</p>
+<div class="list prefixed-list-1">
+<style>.prefixed-list-1 > ol > li::marker { content: "C" counter(list-item) ". "; font-weight: bold; }</style>
+<ol type="1">
+<li><p><span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> are computed causally from the measured signals <span class="math inline">\(x\)</span> and <span class="math inline">\(u\)</span>.</p></li>
+<li><p><span class="math inline">\(Y_f\)</span> is locally absolutely continuous.</p></li>
+<li><p>The <strong>linear regression equation</strong> <span class="math inline">\(u_f = Y_f\theta\)</span> holds for all <span class="math inline">\(t\geq t_0\)</span>.</p></li>
+<li><p>If <span class="math inline">\(x\)</span> and <span class="math inline">\(u\)</span> are uniformly bounded on an interval of existence <span class="math inline">\([t_0,T)\)</span>, then <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\dot{Y}_f\)</span> are also uniformly bounded on that interval, with bounds independent of <span class="math inline">\(T\)</span>.</p></li>
+<li><p>The closed-loop system admits a unique local solution. A solution defined on <span class="math inline">\([t_0,T)\)</span>, with <span class="math inline">\(T&lt;\infty\)</span>, can be continued beyond <span class="math inline">\(T\)</span> if <span class="math inline">\(x\)</span>, <span class="math inline">\(\hat{\theta}\)</span>, <span class="math inline">\(u\)</span>, <span class="math inline">\(u_f\)</span>, and <span class="math inline">\(Y_f\)</span> are uniformly bounded on <span class="math inline">\([t_0,T)\)</span>.</p></li>
+</ol>
+</div>
 <p><strong>We do not want to use <span class="math inline">\(\dot{x}\)</span> to compute <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>.</strong> Since we have to take one or two derivatives of the measured signals, use of <span class="math inline">\(\dot{x}\)</span> will result in noise amplification.</p>
 <p>We will see how to compute such <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> in the next section. For now, assume that we have them. Given such <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>, let <span class="math inline">\(\varepsilon = u_f - Y_f\hat{\theta}\)</span> be the prediction error. Then,</p>
 <p><span class="math display">\[
@@ -593,11 +602,22 @@ k_e\lambda_{\min}\{\alpha\}\|e\|^2
 -
 \|Y_f\tilde{\theta}\|^2.
 \]</span></p>
-<p><strong>Exercise:</strong> Complete the analysis to show that</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-composite-el-analysis" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.1</strong></span> Complete the analysis to show that</p>
 <ol type="1">
 <li><span class="math inline">\(e\to0\)</span> and <span class="math inline">\(r\to0\)</span> and</li>
 <li><span class="math inline">\(Y_f\tilde{\theta}\in\mathcal{L}_2\)</span>, <span class="math inline">\(Y_f\tilde{\theta}\to0\)</span>, and <span class="math inline">\(Y\tilde{\theta}\to0\)</span>.</li>
 </ol>
+</div>
+</div>
+</div>
+</div>
 </div>
 </section>
 <section id="linear-regression-equation-for-composite-adaptive-control" class="level3" data-number="3.1.2">
@@ -822,54 +842,57 @@ Y_f(t) &amp;=Y_{1f}(t)+Y_2(t,q(t),\dot{q}(t)).
 \end{aligned}
 \]</span></p>
 <p>Now we need to verify the assumptions we made on <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>.</p>
+<div class="list prefixed-list-2">
+<style>.prefixed-list-2 > ol > li::marker { content: "C" counter(list-item) ". "; font-weight: bold; }</style>
 <ol type="1">
 <li><p>Both <span class="math inline">\(Y_f\)</span> and <span class="math inline">\(u_f\)</span> can be computed without knowing <span class="math inline">\(\ddot{q}\)</span> or <span class="math inline">\(\theta\)</span>.</p></li>
 <li><p><span class="math inline">\(Y_f\)</span> is locally absolutely continuous since it is the sum of two locally absolutely continuous functions.</p></li>
 <li><p>The <strong>linear regression equation</strong> <span class="math inline">\(u_f = Y_f\theta\)</span> holds by design for all <span class="math inline">\(t\geq t_0\)</span>.</p></li>
-<li><p>The closed-loop system is <span class="math display">\[
-\dot{\xi}
-=
-\begin{bmatrix}
-\dot{r}\\
-\dot{e}\\
-\dot{\tilde{\theta}}\\
-\dot {Y}_{1f}\\
-\dot{u}_f
-\end{bmatrix}
-=
-\begin{bmatrix}
-M^{-1}(Y\tilde{\theta}-k_rr-k_ee-V_mr)\\
-r-\alpha e\\
--\Gamma Y^\top r-\Gamma Y_f^\top Y_f\tilde{\theta}\\
--\beta Y_{1f}+\beta Y_1(q,\dot{q})\\
--\beta u_f+\beta Y\hat{\theta}+\beta k_rr+\beta k_ee
-\end{bmatrix}
-=
-f(t,\xi).
-\]</span></p>
-<p>For any <span class="math inline">\(\theta\)</span>, since <span class="math inline">\(M(\cdot,\theta)\)</span> is continuously differentiable with locally Lipschitz continuous first derivative, <span class="math inline">\(\dot{M}(\cdot,\cdot,\theta)\)</span> is locally Lipschitz continuous, and so is <span class="math inline">\(Y_1\)</span>. Combined with regularity conditions on the dynamics and the desired trajectory, we conclude that <span class="math inline">\(f\)</span> is locally Lipschitz continuous in <span class="math inline">\(\xi\)</span> uniformly in <span class="math inline">\(t\)</span> and piecewise continuous in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(\xi\)</span>. Also, <span class="math inline">\(f(\cdot,0)\)</span> is uniformly bounded. Hence, from standard theory of ordinary differential equations, the closed-loop system has a unique maximal solution on <span class="math inline">\([t_0,t_0+T)\)</span> for some <span class="math inline">\(T\in(0,\infty]\)</span> and it can be continued beyond <span class="math inline">\(t_0+T\)</span> whenever <span class="math inline">\(\xi\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span> and <span class="math inline">\(T\)</span> is finite.</p></li>
 <li><p>Since <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are states of BIBO stable LTI systems, if <span class="math inline">\(Y_1\)</span> and <span class="math inline">\(\tau\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>, then <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are also uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>. Boundedness of <span class="math inline">\(Y_1\)</span> follows from its continuity, boundedness of <span class="math inline">\(e\)</span>, <span class="math inline">\(r\)</span>, <span class="math inline">\(\tilde{\theta}\)</span>, and boundedness of the desired trajectory and its first derivative. Boundedness of <span class="math inline">\(\tau\)</span> follows from the control design, boundedness of <span class="math inline">\(e\)</span>, <span class="math inline">\(r\)</span>, <span class="math inline">\(\tilde{\theta}\)</span>, continuity of <span class="math inline">\(Y\)</span>, and boundedness of the desired trajectory and its first two derivatives. Hence, <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>.</p>
 <p>Since <span class="math inline">\(Y_2\)</span> is locally Lipschitz continuous in <span class="math inline">\(q\)</span> and <span class="math inline">\(\dot{q}\)</span>, uniformly in <span class="math inline">\(t\)</span>, and <span class="math inline">\(Y_2(\cdot,0,0)\)</span> is uniformly bounded, if <span class="math inline">\(q\)</span> and <span class="math inline">\(\dot{q}\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>, we conclude that <span class="math inline">\(Y_2\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>. Hence, <span class="math inline">\(Y_f = Y_{1f} + Y_2\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>.</p>
 <p>Also,</p>
 <p><span class="math display">\[
-\dot{Y}_f
-=
-\dot{Y}_{1f}+\dot{Y}_2
-=
--\beta Y_{1f}+\beta Y_1+\dot{Y}_2,
+   \dot{Y}_f
+   =
+   \dot{Y}_{1f}+\dot{Y}_2
+   =
+   -\beta Y_{1f}+\beta Y_1+\dot{Y}_2,
 \]</span></p>
 <p>where</p>
 <p><span class="math display">\[
-\dot{Y}_2(t,q,\dot{q})\theta
-=
-\beta M(q,\theta)\ddot{q}
-+
-\beta\dot{M}(q,\dot{q},\theta)\dot{q}
-+
-\beta^2e^{-\beta (t-t_0)}M(q_0,\theta)\dot{q}_0.
+   \dot{Y}_2(t,q,\dot{q})\theta
+   =
+   \beta M(q,\theta)\ddot{q}
+   +
+   \beta\dot{M}(q,\dot{q},\theta)\dot{q}
+   +
+   \beta^2e^{-\beta (t-t_0)}M(q_0,\theta)\dot{q}_0.
 \]</span></p>
 <p>Under the regularity assumptions on the inertia matrix, if <span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty\)</span>, then the RHS is bounded, uniformly in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(\theta\)</span>, and as a result, so is the LHS. Since <span class="math inline">\(\dot{Y}_2(t,q(t),\dot{q}(t))\theta\)</span> bounded for all <span class="math inline">\(\theta\)</span>, we conclude that <span class="math inline">\(t\mapsto\dot{Y}_2(t,q(t),\dot{q}(t))\in\mathcal{L}_\infty\)</span>. In summary, if <span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty\)</span>, then <span class="math inline">\(u_f,Y_f,\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p></li>
+<li><p>The closed-loop system is <span class="math display">\[
+   \dot{\xi}
+   =
+   \begin{bmatrix}
+   \dot{r}\\
+   \dot{e}\\
+   \dot{\tilde{\theta}}\\
+   \dot {Y}_{1f}\\
+   \dot{u}_f
+   \end{bmatrix}
+   =
+   \begin{bmatrix}
+   M^{-1}(Y\tilde{\theta}-k_rr-k_ee-V_mr)\\
+   r-\alpha e\\
+   -\Gamma Y^\top r-\Gamma Y_f^\top Y_f\tilde{\theta}\\
+   -\beta Y_{1f}+\beta Y_1(q,\dot{q})\\
+   -\beta u_f+\beta Y\hat{\theta}+\beta k_rr+\beta k_ee
+   \end{bmatrix}
+   =
+   f(t,\xi).
+\]</span></p>
+<p>For any <span class="math inline">\(\theta\)</span>, since <span class="math inline">\(M(\cdot,\theta)\)</span> is continuously differentiable with locally Lipschitz continuous first derivative, <span class="math inline">\(\dot{M}(\cdot,\cdot,\theta)\)</span> is locally Lipschitz continuous, and so is <span class="math inline">\(Y_1\)</span>. Combined with regularity conditions on the dynamics and the desired trajectory, we conclude that <span class="math inline">\(f\)</span> is locally Lipschitz continuous in <span class="math inline">\(\xi\)</span> uniformly in <span class="math inline">\(t\)</span> and piecewise continuous in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(\xi\)</span>. Also, <span class="math inline">\(f(\cdot,0)\)</span> is uniformly bounded. Hence, from standard theory of ordinary differential equations, the closed-loop system has a unique maximal solution on <span class="math inline">\([t_0,t_0+T)\)</span> for some <span class="math inline">\(T\in(0,\infty]\)</span> and it can be continued beyond <span class="math inline">\(t_0+T\)</span> whenever <span class="math inline">\(\xi\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span> and <span class="math inline">\(T\)</span> is finite.</p></li>
 </ol>
+</div>
 </div>
 <div id="exm-iir-control-affine" class="theorem example">
 <p><span class="theorem-title"><strong>Example 3.4 (Control-affine systems (this includes linear systems))</strong></span> Consider the system</p>
@@ -931,7 +954,18 @@ v_f+\beta x-\beta e^{-\beta t}x(0).
 \]</span></p>
 </div>
 </div>
-<p><strong>Exercise:</strong> Show that if <span class="math inline">\(x,u\in\mathcal{L}_\infty\)</span> then <span class="math inline">\(Y_f,u_f\in\mathcal{L}_\infty\)</span>. In addition, if <span class="math inline">\(h\)</span> and <span class="math inline">\(g\)</span> are locally Lipschitz continuous in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span>, and if <span class="math inline">\(h(\cdot,0,\theta)\)</span>, <span class="math inline">\(g(\cdot,0)\in\mathcal{L}_\infty\)</span>, then <span class="math inline">\(x,u\in\mathcal{L}_\infty\Rightarrow\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-iir-control-affine" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3.2</strong></span> Show that if <span class="math inline">\(Y\)</span> and <span class="math inline">\(g\)</span> are locally Lipschitz continuous in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span> and piecewise continuous in <span class="math inline">\(t\)</span>, for all <span class="math inline">\(x\)</span>; <span class="math inline">\(Y(\cdot,0)\)</span>; <span class="math inline">\(g(\cdot,0)\in\mathcal{L}_\infty\)</span>; and <span class="math inline">\(u\)</span> is piecewise continuous in <span class="math inline">\(t\)</span>, then <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> satisfy properties C1 - C4 defined at the beginning of this section.</p>
+</div>
+</div>
+</div>
+</div>
 </div>
 <p><strong>Generalization:</strong></p>
 <p>In general, <span class="math inline">\(f\)</span> can be the impulse response of any strictly proper SISO linear system with transfer function <span class="math inline">\(F\)</span> and a corresponding state space representation <span class="math inline">\(A_f,B_f,C_f\)</span>.</p>
@@ -1021,8 +1055,17 @@ x(t)-x(T_0(t))
 \quad\text{for all }t\ge0.
 \]</span></p>
 <p>The signals <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> can be computed without knowing <span class="math inline">\(\theta\)</span> or <span class="math inline">\(\dot{x}\)</span>.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
 <div id="exr-fir-control-affine" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 3.1</strong></span> Show that if <span class="math inline">\(h\)</span> and <span class="math inline">\(g\)</span> are locally Lipschitz continuous in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span>, and if <span class="math inline">\(h(\cdot,0,\theta)\)</span>, <span class="math inline">\(g(\cdot,0)\in\mathcal{L}_\infty\)</span> for all <span class="math inline">\(\theta\)</span>, and if <span class="math inline">\(x,u\in\mathcal{L}_\infty\)</span>, then <span class="math inline">\(Y_f,u_f\in\mathcal{L}_\infty\)</span> and also <span class="math inline">\(\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
+<p><span class="theorem-title"><strong>Exercise 3.3</strong></span> Show that if <span class="math inline">\(h\)</span> and <span class="math inline">\(g\)</span> are locally Lipschitz continuous in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span>, and if <span class="math inline">\(h(\cdot,0,\theta)\)</span>, <span class="math inline">\(g(\cdot,0)\in\mathcal{L}_\infty\)</span> for all <span class="math inline">\(\theta\)</span>, and if <span class="math inline">\(x,u\in\mathcal{L}_\infty\)</span>, then <span class="math inline">\(Y_f,u_f\in\mathcal{L}_\infty\)</span> and also <span class="math inline">\(\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
+</div>
+</div>
+</div>
 </div>
 <p>The full closed-loop system in the FIR case is a retarded functional differential equation (RFDE), not an ordinary differential equation (ODE). The analysis of the closed-loop system is similar to the previous examples, except that we need to use existence, uniqueness, and continuation results for RFDEs instead of ODEs. For example, see <a href="https://link.springer.com/book/10.1007/978-1-4612-4342-7"><em>Introduction to Functional Differential Equations</em> by Hale and Lunel</a>.</p>
 </div>
@@ -1097,8 +1140,17 @@ Y_1(t,q(t),\dot{q}(t))
 \qquad
 u_f(t)=\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma.
 \]</span></p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
 <div id="exr-fir-el" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 3.2</strong></span> Show that if <span class="math inline">\(M:\mathbb{R}^n\to\mathbb{R}^{n\times n}\)</span> is <strong>continuously differentiable</strong>, <span class="math inline">\(\overline{N}\)</span> is continuous, and if <span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty\)</span> then <span class="math inline">\(Y_f,u_f,\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
+<p><span class="theorem-title"><strong>Exercise 3.4</strong></span> Show that if <span class="math inline">\(M:\mathbb{R}^n\to\mathbb{R}^{n\times n}\)</span> is <strong>continuously differentiable</strong>, <span class="math inline">\(\overline{N}\)</span> is continuous, and if <span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty\)</span> then <span class="math inline">\(Y_f,u_f,\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
+</div>
+</div>
+</div>
 </div>
 </div>
 </section>
@@ -1364,8 +1416,14 @@ J(t,\theta)
 (\theta-\theta_0)^\top Q_0(\theta-\theta_0).
 \end{aligned}
 \]</span></p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
 <div id="exr-rls-forgetting" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 3.3</strong></span> As an exercise, show that the least-squares estimate that minimizes the above cost function is given by</p>
+<p><span class="theorem-title"><strong>Exercise 3.5</strong></span> As an exercise, show that the least-squares estimate that minimizes the above cost function is given by</p>
 <p><span class="math display">\[
 \hat{\theta}(t)
 =
@@ -1404,6 +1462,9 @@ Y_f^\top(\tau)Y_f(\tau)\,\mathrm{d}\tau
 \end{aligned}
 \]</span></p>
 </div>
+</div>
+</div>
+</div>
 <p><strong>However, just the forgetting factor is not enough to ensure that <span class="math inline">\(\Gamma\)</span> is bounded away from zero. We need to more modifications to the cost function. Also, the forgetting factor can make <span class="math inline">\(\Gamma\)</span> grow without bound if, for example, <span class="math inline">\(Y_f\)</span> goes to zero. To address these issues, we can use normalization and saturation or projection.</strong></p>
 <section id="normalization-to-get-lower-bound-on-the-eigenvalues-of-gamma" class="level4" data-number="3.2.2.1">
 <h4 data-number="3.2.2.1" class="anchored" data-anchor-id="normalization-to-get-lower-bound-on-the-eigenvalues-of-gamma"><span class="header-section-number">3.2.2.1</span> Normalization to get lower bound on the eigenvalues of <span class="math inline">\(\Gamma\)</span></h4>
@@ -1430,8 +1491,14 @@ J(t,\theta)
 (\theta-\theta_0)^\top Q_0(\theta-\theta_0).
 \end{aligned}
 \]</span></p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
 <div id="exr-rls-normalization" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 3.4</strong></span> As an exercise, show that the prediction error-driven RLS update law with forgetting factor and normalization is given by</p>
+<p><span class="theorem-title"><strong>Exercise 3.6</strong></span> As an exercise, show that the prediction error-driven RLS update law with forgetting factor and normalization is given by</p>
 <p><span class="math display">\[
 \begin{aligned}
 \dot{\hat{\theta}}
@@ -1446,6 +1513,9 @@ J(t,\theta)
 \quad\Gamma(0)=Q_0^{-1}.
 \end{aligned}
 \]</span></p>
+</div>
+</div>
+</div>
 </div>
 <p>With this modification, we can show that there exists a constant <span class="math inline">\(\gamma_{\min}&gt;0\)</span> such that <span class="math inline">\(\lambda_{\min}\{\Gamma(t)\}\ge\gamma_{\min}\)</span> for all <span class="math inline">\(t\ge0\)</span>. Thus, <span class="math inline">\(\Gamma\)</span> is bounded away from zero.</p>
 </section>
@@ -1548,7 +1618,7 @@ c(t)
 \]</span></p>
 <div id="cell-fig-projection-operator" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
+<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-02-performance-enhancement_files/figure-html/fig-projection-operator-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
@@ -1814,12 +1884,30 @@ r^\top k_rr
 \frac{Y_f^\top Y_f}{1+ \|Y_f\|^2}
 \tilde{\theta}.
 \]</span></p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
 <div id="exr-rls-el-boundedness" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 3.5</strong></span> Under the assumption that <span class="math inline">\(q_d,\dot{q}_d,\ddot{q}_d,\dddot{q_d}\in\mathcal{L}_\infty\)</span>, show that <span class="math inline">\(q,\dot{q},\ddot{q},e,\dot{e},r,\hat{\theta},
+<p><span class="theorem-title"><strong>Exercise 3.7</strong></span> Under the assumption that <span class="math inline">\(q_d,\dot{q}_d,\ddot{q}_d,\dddot{q_d}\in\mathcal{L}_\infty\)</span>, show that <span class="math inline">\(q,\dot{q},\ddot{q},e,\dot{e},r,\hat{\theta},
 \dot{\hat{\theta}},u,u_f,Y_f\in\mathcal{L}_\infty\)</span> and <span class="math inline">\(e,r\to0\)</span> as <span class="math inline">\(t\to\infty\)</span>. Using Barbălat’s lemma, also show that <span class="math inline">\(Y_f\tilde{\theta}\to0\)</span> as <span class="math inline">\(t\to\infty\)</span>.</p>
 </div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
 <div id="exr-rls-el-projection" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 3.6</strong></span> Re-do the analysis for the case where we use projection instead of saturation. You may need to use the properties of the projection operator in <a href="#lem-projection-properties" class="quarto-xref">Lemma&nbsp;<span>3.1</span></a>.</p>
+<p><span class="theorem-title"><strong>Exercise 3.8</strong></span> Re-do the analysis for the case where we use projection instead of saturation. You may need to use the properties of the projection operator in <a href="#lem-projection-properties" class="quarto-xref">Lemma&nbsp;<span>3.1</span></a>.</p>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
