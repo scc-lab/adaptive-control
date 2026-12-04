@@ -1294,11 +1294,14 @@ Using the fact that \(\dot{M} - 2V_m\) is skew symmetric, we have
   L_{f,t}V(t,z)  \le -\lambda_{\min}\{k_r\}\|r\|^2 - k_e\lambda_{\min}\{\alpha\}\|e\|^2 - \|Y_f\tilde{\theta}\|^2.
 \]
 
-\textbf{Exercise:} Complete the analysis to show that
-\begin{enumerate}
-  \item \(e \to 0\) and \(r \to 0\) and
-  \item \(Y_f\tilde{\theta}\in\mathcal{L}_2\), \(Y_f\tilde{\theta} \to 0\), and \(Y\tilde{\theta}\)\to 0.
-\end{enumerate}
+\begin{exercise}
+  Complete the analysis to show that
+  \begin{enumerate}
+    \item \(e \to 0\) and \(r \to 0\) and
+    \item \(Y_f\tilde{\theta}\in\mathcal{L}_2\), \(Y_f\tilde{\theta} \to 0\), and \(Y\tilde{\theta}\)\to 0.
+  \end{enumerate}
+\end{exercise}
+
 \end{example}
 
 \subsection{Linear regression equation for composite adaptive control}
@@ -1469,7 +1472,10 @@ u_f &= v_f + \beta x - \beta e^{-\beta t}x(0).
 \end{align*}
 \end{tcolorbox}
 
-\textbf{Exercise:} Show that if \(x,u \in \mathcal{L}_\infty\) then \(Y_f, u_f \in \mathcal{L}_\infty\). In addition, if \(h\) and \(g\) are locally Lipschitz continuous in \(x\), uniformly in \(t\), and if \(h(\cdot,0,\theta)\), \(g(\cdot,0) \in \mathcal{L}_\infty\), then \(x,u \in \mathcal{L}_\infty \Rightarrow \dot{Y}_f \in \mathcal{L}_\infty\).
+\begin{exercise}
+  Assuming that $h$ and $g$ are locally Lipschitz continuous in $x$, uniformly in $t$, and if $h(\cdot,0,\theta)$, $g(\cdot,0)\in\mathcal{L}_\infty$, show that $u_f$ and $Y_f$ satisfy the properties defined at the beginning of this section.
+\end{exercise}
+
 \end{example}
 \paragraph{Generalization: }
 In general, \(f\) can be the impulse response of any strictly proper SISO linear system with transfer function \(F\) and a corresponding state space representation \(A_f, B_f, C_f\). 
@@ -1515,7 +1521,7 @@ Rearranging terms and letting \(T_0(t) = \max(t - T,0)\) gives
 The signals \(u_f\) and \(Y_f\) can be computed without knowing \(\theta\) or \(\dot{x}\). 
 
 \begin{exercise} 
-  Show that if \(h\) and \(g\) are locally Lipschitz continuous in \(x\), uniformly in \(t\), and if \(h(\cdot,0,\theta)\), \(g(\cdot,0) \in \mathcal{L}_\infty\) for all \(\theta\), and if \(x,u \in \mathcal{L}_\infty\), then \(Y_f, u_f \in \mathcal{L}_\infty\) and also \(\dot{Y}_f \in \mathcal{L}_\infty\).
+  Show that if $h$ and $g$ are locally Lipschitz continuous in $x$, uniformly in $t$, and if $h(\cdot,0,\theta)$, $g(\cdot,0)\in\mathcal{L}_\infty$ for all $\theta$, and if $x,u\in\mathcal{L}_\infty$, then $Y_f,u_f\in\mathcal{L}_\infty$ and also $\dot{Y}_f\in\mathcal{L}_\infty$.
 \end{exercise}
 
 The full closed-loop system in this case is a retarded functional differential equation (RFDE), not an ordinary differential equation (ODE). The analysis of the closed-loop system is similar to the previous examples, except for the fact that we need to use existence, uniqueness, and continuation results for RFDEs instead of ODEs. For example, see \href{https://link.springer.com/book/10.1007/978-1-4612-4342-7}{Introduction to Functional Differential Equations by Hale and Lunel}.

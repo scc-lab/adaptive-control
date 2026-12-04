@@ -1,6 +1,9 @@
 project:
   type: book
 
+filters:
+  - condition-list.lua
+
 book:
   title: "EML 6351 — Adaptive Control"
   subtitle: "Class Notes"
