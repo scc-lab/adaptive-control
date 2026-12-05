@@ -261,8 +261,8 @@ window.Quarto = {
 <li><p><span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> are computed causally from the measured signals <span class="math inline">\(x\)</span> and <span class="math inline">\(u\)</span>.</p></li>
 <li><p><span class="math inline">\(Y_f\)</span> is locally absolutely continuous.</p></li>
 <li><p>The <strong>linear regression equation</strong> <span class="math inline">\(u_f = Y_f\theta\)</span> holds for all <span class="math inline">\(t\geq t_0\)</span>.</p></li>
-<li><p>If <span class="math inline">\(x\)</span> and <span class="math inline">\(u\)</span> are uniformly bounded on an interval of existence <span class="math inline">\([t_0,T)\)</span>, then <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\dot{Y}_f\)</span> are also uniformly bounded on that interval, with bounds independent of <span class="math inline">\(T\)</span>.</p></li>
-<li><p>The closed-loop system admits a unique local solution. A solution defined on <span class="math inline">\([t_0,T)\)</span>, with <span class="math inline">\(T&lt;\infty\)</span>, can be continued beyond <span class="math inline">\(T\)</span> if <span class="math inline">\(x\)</span>, <span class="math inline">\(\hat{\theta}\)</span>, <span class="math inline">\(u\)</span>, <span class="math inline">\(u_f\)</span>, and <span class="math inline">\(Y_f\)</span> are uniformly bounded on <span class="math inline">\([t_0,T)\)</span>.</p></li>
+<li><p>If <span class="math inline">\(x\)</span> and <span class="math inline">\(u\)</span> are uniformly bounded on an interval <span class="math inline">\([t_0,S)\)</span>, then <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> are uniformly bounded and <span class="math inline">\(\dot{Y}_f\)</span> is essentially bounded on that interval, with bounds independent of <span class="math inline">\(S\)</span>.</p></li>
+<li><p>The closed-loop system admits a unique local solution. A solution defined on <span class="math inline">\([t_0,S)\)</span>, with <span class="math inline">\(S&lt;\infty\)</span>, can be continued beyond <span class="math inline">\(S\)</span> if <span class="math inline">\(x\)</span>, <span class="math inline">\(\hat{\theta}\)</span>, <span class="math inline">\(u\)</span>, <span class="math inline">\(u_f\)</span>, and <span class="math inline">\(Y_f\)</span> are uniformly bounded on <span class="math inline">\([t_0,S)\)</span>.</p></li>
 </ol>
 </div>
 <p><strong>We do not want to use <span class="math inline">\(\dot{x}\)</span> to compute <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>.</strong> Since we have to take one or two derivatives of the measured signals, use of <span class="math inline">\(\dot{x}\)</span> will result in noise amplification.</p>
@@ -365,13 +365,13 @@ x\\
 <p>With respect to this state, our candidate Lyapunov function is not positive definite, so we cannot use Theorem 8.4 directly with this candidate.</p>
 </div>
 </div>
-<p>Let <span class="math inline">\(\xi\)</span> denote the state of the closed-loop system, whose exact form depends on how <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> are defined. By the assumptions we made on <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>, for any admissible initial data at <span class="math inline">\(t_0\)</span>, there exists <span class="math inline">\(T\in(0,\infty]\)</span> such that the closed-loop system has a unique maximal solution on <span class="math inline">\([t_0,t_0+T)\)</span>. Taking the time derivative of the candidate Lyapunov function along this solution gives <span class="math display">\[
+<p>Let <span class="math inline">\(\xi\)</span> denote the state of the closed-loop system, whose exact form depends on how <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> are defined. By the assumptions we made on <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>, for any admissible initial data at <span class="math inline">\(t_0\)</span>, there exists <span class="math inline">\(S\in(0,\infty]\)</span> such that the closed-loop system has a unique maximal solution on <span class="math inline">\([t_0,t_0+S)\)</span>. Taking the time derivative of the candidate Lyapunov function along this solution gives <span class="math display">\[
 \frac{\mathrm{d}}{\mathrm{d}t}V(t,z(t))
 \le -\lambda_{\min}\{k\}\|x(t)\|^2
 -\tilde{\theta}(t)^\top Y_f(t)^\top Y_f(t)\tilde{\theta}(t)
 \le 0
-\]</span> for almost all <span class="math inline">\(t\in[t_0,t_0+T)\)</span>. Thus, <span class="math inline">\(t\mapsto V(z(t))\)</span> is non-increasing and bounded above by <span class="math inline">\(V(z(t_0))\)</span> on <span class="math inline">\([t_0,t_0+T)\)</span>. From the definition of <span class="math inline">\(V\)</span>, we conclude that <span class="math inline">\(x\)</span> and <span class="math inline">\(\tilde{\theta}\)</span>, and as a result, <span class="math inline">\(\hat{\theta}\)</span> and <span class="math inline">\(u\)</span> are also uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>.</p>
-<p>By our assumptions on <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>, we conclude that <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, and <span class="math inline">\(\dot{Y}_f\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>. If <span class="math inline">\(T\)</span> were finite, our continuation assumption would allow the solution to be continued beyond <span class="math inline">\(t_0+T\)</span>, contradicting maximality. Hence, <span class="math inline">\(T=\infty\)</span>.</p>
+\]</span> for almost all <span class="math inline">\(t\in[t_0,t_0+S)\)</span>. Thus, <span class="math inline">\(t\mapsto V(z(t))\)</span> is non-increasing and bounded above by <span class="math inline">\(V(z(t_0))\)</span> on <span class="math inline">\([t_0,t_0+S)\)</span>. From the definition of <span class="math inline">\(V\)</span>, we conclude that <span class="math inline">\(x\)</span> and <span class="math inline">\(\tilde{\theta}\)</span>, and as a result, <span class="math inline">\(\hat{\theta}\)</span> and <span class="math inline">\(u\)</span> are also uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>.</p>
+<p>By our assumptions on <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>, we conclude that <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> are uniformly bounded and <span class="math inline">\(\dot{Y}_f\)</span> is essentially bounded on <span class="math inline">\([t_0,t_0+S)\)</span>. If <span class="math inline">\(S\)</span> were finite, our continuation assumption would allow the solution to be continued beyond <span class="math inline">\(t_0+S\)</span>, contradicting maximality. Hence, <span class="math inline">\(S=\infty\)</span>.</p>
 <p>We now resort to Barbalat’s lemma. We start by showing that the limit <span class="math display">\[
 \lim_{t\to\infty}
 \int_{t_0}^t
@@ -744,7 +744,7 @@ g_f(0)=0.
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li><span class="math inline">\(f*\begin{bmatrix}a&amp;b\\c&amp;d\end{bmatrix}
-\triangleq
+\coloneqq
 \begin{bmatrix}f*a&amp;f*b\\f*c&amp;f*d\end{bmatrix}\)</span></li>
 <li><span class="math inline">\(g_f=f*g=F(s)g=\frac{\beta g}{s+\beta}\)</span>, mixing time and frequency domain notations</li>
 </ol>
@@ -754,15 +754,14 @@ g_f(0)=0.
 <p><span class="theorem-title"><strong>Example 3.3 (Euler-Lagrange systems)</strong></span> Consider the Euler-Lagrange system (with <span class="math inline">\(N(q,\dot{q},\theta)=V_m(q,\dot{q},\theta)\dot{q}+G(q,\dot{q},\theta)\)</span>). <strong>We assume that <span class="math inline">\(M(\cdot,\theta)\)</span> is uniformly positive definite and continuously differentiable with locally Lipschitz continuous first derivative, <span class="math inline">\(M\)</span> and <span class="math inline">\(N\)</span> are linear in <span class="math inline">\(\theta\)</span>, and <span class="math inline">\((q,\dot{q},\vartheta)\)</span> is Locally Lipschitz continuous in <span class="math inline">\(q\)</span> and <span class="math inline">\(\dot{q}\)</span> for all <span class="math inline">\(\vartheta\)</span></strong>.</p>
 <p><span class="math display">\[
 \begin{aligned}
-M(q,\theta)\ddot{q}+N(q,\dot{q},\theta)
-&amp;=\tau\\
+\tau&amp;=M(q,\theta)\ddot{q}+N(q,\dot{q},\theta)
+\\
 &amp;=
 \underbrace{
 M(q,\theta)\ddot{q}
 +
 \dot{M}(q,\dot{q},\theta)\dot{q}
-}_{\frac{\mathrm{d}}{\mathrm{d}t}[M(q,\theta)\dot{q}]}\\
-&amp;\quad+
+}_{\frac{\mathrm{d}}{\mathrm{d}t}[M(q,\theta)\dot{q}]}+
 \underbrace{
 N(q,\dot{q},\theta)
 -
@@ -843,8 +842,8 @@ Y_f(t) &amp;=Y_{1f}(t)+Y_2(t,q(t),\dot{q}(t)).
 <li><p>Both <span class="math inline">\(Y_f\)</span> and <span class="math inline">\(u_f\)</span> can be computed without knowing <span class="math inline">\(\ddot{q}\)</span> or <span class="math inline">\(\theta\)</span>.</p></li>
 <li><p><span class="math inline">\(Y_f\)</span> is locally absolutely continuous since it is the sum of two locally absolutely continuous functions.</p></li>
 <li><p>The <strong>linear regression equation</strong> <span class="math inline">\(u_f = Y_f\theta\)</span> holds by design for all <span class="math inline">\(t\geq t_0\)</span>.</p></li>
-<li><p>Since <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are states of BIBO stable LTI systems, if <span class="math inline">\(Y_1\)</span> and <span class="math inline">\(\tau\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>, then <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are also uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>. Boundedness of <span class="math inline">\(Y_1\)</span> follows from its continuity, boundedness of <span class="math inline">\(e\)</span>, <span class="math inline">\(r\)</span>, <span class="math inline">\(\tilde{\theta}\)</span>, and boundedness of the desired trajectory and its first derivative. Boundedness of <span class="math inline">\(\tau\)</span> follows from the control design, boundedness of <span class="math inline">\(e\)</span>, <span class="math inline">\(r\)</span>, <span class="math inline">\(\tilde{\theta}\)</span>, continuity of <span class="math inline">\(Y\)</span>, and boundedness of the desired trajectory and its first two derivatives. Hence, <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>.</p>
-<p>Since <span class="math inline">\(Y_2\)</span> is locally Lipschitz continuous in <span class="math inline">\(q\)</span> and <span class="math inline">\(\dot{q}\)</span>, uniformly in <span class="math inline">\(t\)</span>, and <span class="math inline">\(Y_2(\cdot,0,0)\)</span> is uniformly bounded, if <span class="math inline">\(q\)</span> and <span class="math inline">\(\dot{q}\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>, we conclude that <span class="math inline">\(Y_2\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>. Hence, <span class="math inline">\(Y_f = Y_{1f} + Y_2\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span>.</p>
+<li><p>Since <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are states of BIBO stable LTI systems, if <span class="math inline">\(Y_1\)</span> and <span class="math inline">\(\tau\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>, then <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are also uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>. Boundedness of <span class="math inline">\(Y_1\)</span> follows from its continuity, boundedness of <span class="math inline">\(e\)</span>, <span class="math inline">\(r\)</span>, <span class="math inline">\(\tilde{\theta}\)</span>, and boundedness of the desired trajectory and its first derivative. Boundedness of <span class="math inline">\(\tau\)</span> follows from the control design, boundedness of <span class="math inline">\(e\)</span>, <span class="math inline">\(r\)</span>, <span class="math inline">\(\tilde{\theta}\)</span>, continuity of <span class="math inline">\(Y\)</span>, and boundedness of the desired trajectory and its first two derivatives. Hence, <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1f}\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>.</p>
+<p>Since <span class="math inline">\(Y_2\)</span> is locally Lipschitz continuous in <span class="math inline">\(q\)</span> and <span class="math inline">\(\dot{q}\)</span>, uniformly in <span class="math inline">\(t\)</span>, and <span class="math inline">\(Y_2(\cdot,0,0)\)</span> is uniformly bounded, if <span class="math inline">\(q\)</span> and <span class="math inline">\(\dot{q}\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>, we conclude that <span class="math inline">\(Y_2\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>. Hence, <span class="math inline">\(Y_f = Y_{1f} + Y_2\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>.</p>
 <p>Also,</p>
 <p><span class="math display">\[
    \dot{Y}_f
@@ -885,7 +884,7 @@ Y_f(t) &amp;=Y_{1f}(t)+Y_2(t,q(t),\dot{q}(t)).
    =
    f(t,\xi).
 \]</span></p>
-<p>For any <span class="math inline">\(\theta\)</span>, since <span class="math inline">\(M(\cdot,\theta)\)</span> is continuously differentiable with locally Lipschitz continuous first derivative, <span class="math inline">\(\dot{M}(\cdot,\cdot,\theta)\)</span> is locally Lipschitz continuous, and so is <span class="math inline">\(Y_1\)</span>. Combined with regularity conditions on the dynamics and the desired trajectory, we conclude that <span class="math inline">\(f\)</span> is locally Lipschitz continuous in <span class="math inline">\(\xi\)</span> uniformly in <span class="math inline">\(t\)</span> and piecewise continuous in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(\xi\)</span>. Also, <span class="math inline">\(f(\cdot,0)\)</span> is uniformly bounded. Hence, from standard theory of ordinary differential equations, the closed-loop system has a unique maximal solution on <span class="math inline">\([t_0,t_0+T)\)</span> for some <span class="math inline">\(T\in(0,\infty]\)</span> and it can be continued beyond <span class="math inline">\(t_0+T\)</span> whenever <span class="math inline">\(\xi\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+T)\)</span> and <span class="math inline">\(T\)</span> is finite.</p></li>
+<p>For any <span class="math inline">\(\theta\)</span>, since <span class="math inline">\(M(\cdot,\theta)\)</span> is continuously differentiable with locally Lipschitz continuous first derivative, <span class="math inline">\(\dot{M}(\cdot,\cdot,\theta)\)</span> is locally Lipschitz continuous, and so is <span class="math inline">\(Y_1\)</span>. Combined with regularity conditions on the dynamics and the desired trajectory, we conclude that <span class="math inline">\(f\)</span> is locally Lipschitz continuous in <span class="math inline">\(\xi\)</span> uniformly in <span class="math inline">\(t\)</span> and piecewise continuous in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(\xi\)</span>. Also, <span class="math inline">\(f(\cdot,0)\)</span> is uniformly bounded. Hence, from standard theory of ordinary differential equations, the closed-loop system has a unique maximal solution on <span class="math inline">\([t_0,t_0+S)\)</span> for some <span class="math inline">\(S\in(0,\infty]\)</span> and it can be continued beyond <span class="math inline">\(t_0+S\)</span> whenever <span class="math inline">\(\xi\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span> and <span class="math inline">\(S\)</span> is finite.</p></li>
 </ol>
 </div>
 </div>
@@ -916,7 +915,7 @@ f(0)x-fx(0)+\dot{f}*x-f*g(t,x)u
 +
 \beta x
 -
-\beta e^{-\beta t}x(0)
+\beta e^{-\beta(t-t_0)}x(t_0)
 }_{u_f}
 =
 \underbrace{\left(f*Y(t,x)\right)}_{Y_f}\theta
@@ -944,7 +943,7 @@ Important
 \quad Y_f(0)=0,\\
 u_f
 &amp;=
-v_f+\beta x-\beta e^{-\beta t}x(0).
+v_f+\beta x-\beta e^{-\beta(t-t_0)}x(t_0).
 \end{aligned}
 \]</span></p>
 </div>
@@ -961,6 +960,99 @@ v_f+\beta x-\beta e^{-\beta t}x(0).
 </div>
 </div>
 </div>
+<p>Condition C5 involves the closed-loop system, which requires us to either design the update law and the controller or make some reasonable assumptions on the controller and the update law. We will show that provided</p>
+<ul>
+<li><span class="math inline">\(Y\)</span> and <span class="math inline">\(g\)</span> satisfy the regularity assumptions of <a href="#exr-iir-control-affine" class="quarto-xref">Exercise&nbsp;<span>3.2</span></a> (namely, <span class="math inline">\(Y\)</span> and <span class="math inline">\(g\)</span> are locally Lipschitz continuous in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span>, piecewise continuous in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(x\)</span>, and <span class="math inline">\(Y(\cdot,0), g(\cdot,0)\in\mathcal{L}_\infty\)</span>),</li>
+<li>the controller has the form <span class="math inline">\(u=\mu(t,x,\hat{\theta})\)</span>, where <span class="math inline">\(\mu\)</span> is locally Lipschitz continuous in <span class="math inline">\((x,\hat{\theta})\)</span>, uniformly in <span class="math inline">\(t\)</span>, piecewise continuous in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\((x,\hat{\theta})\)</span>, and <span class="math inline">\(\mu(\cdot,0,0)\in\mathcal{L}_\infty\)</span>, and</li>
+<li>the update law has the form <span class="math inline">\(\dot{\hat{\theta}}=\phi(t,x,\hat{\theta},u_f,Y_f)\)</span>, where <span class="math inline">\(\phi\)</span> is locally Lipschitz continuous in <span class="math inline">\((x,\hat{\theta},u_f,Y_f)\)</span>, uniformly in <span class="math inline">\(t\)</span>, piecewise continuous in <span class="math inline">\(t\)</span> (with discontinuity instants independent of <span class="math inline">\(u_f\)</span>), and <span class="math inline">\(\phi(\cdot,0,0,0,0)\in\mathcal{L}_\infty\)</span>,</li>
+</ul>
+<p>the closed-loop system satisfies condition C5.</p>
+<p>Define the closed-loop state <span class="math inline">\(\xi\coloneqq [x^\top,\hat{\theta}^\top,v_f^\top,\operatorname{vec}(Y_f)^\top]^\top\)</span> and let <span class="math inline">\(u_f(t,x,v_f)\coloneqq v_f+\beta x-\beta e^{-\beta(t-t_0)}x(t_0)\)</span>. The closed-loop dynamics can then be written as</p>
+<p><span class="math display">\[
+\dot{\xi}
+=
+\begin{bmatrix}
+\dot{x}\\
+\dot{\hat{\theta}}\\
+\dot{v}_f\\
+\operatorname{vec}(\dot{Y}_f)
+\end{bmatrix}
+=
+\begin{bmatrix}
+Y(t,x)\theta + g(t,x)\mu(t,x,\hat{\theta})\\
+\phi\big(t,x,\hat{\theta},u_f(t,x,v_f),Y_f\big)\\
+-\beta v_f + \beta\big(-\beta x - g(t,x)\mu(t,x,\hat{\theta})\big)\\
+\operatorname{vec}\big(-\beta Y_f + \beta Y(t,x)\big)
+\end{bmatrix}
+\eqqcolon F(t,\xi).
+\]</span></p>
+<p>We verify the regularity properties of <span class="math inline">\(F\)</span> required by standard ODE existence, uniqueness, and continuation theory (using the Euclidean norm on vectors and the Frobenius norm on matrices, so that <span class="math inline">\(\|Y_f\|_F=\|\operatorname{vec}(Y_f)\|\)</span>):</p>
+<ol type="1">
+<li><p><strong>Piecewise continuity in <span class="math inline">\(t\)</span>:</strong> For each fixed <span class="math inline">\(\xi\)</span>, the first, third, and fourth block components of <span class="math inline">\(F(t,\xi)\)</span> are sums and products of functions that are piecewise continuous in <span class="math inline">\(t\)</span>, and are therefore piecewise continuous in <span class="math inline">\(t\)</span>. For the second block component, observe that <span class="math inline">\(t\mapsto u_f(t,x,v_f)\)</span> is continuous and bounded on <span class="math inline">\([0,\infty)\)</span>. On any compact interval <span class="math inline">\([a,b]\subset[0,\infty)\)</span>, <span class="math inline">\(\phi\)</span> has at most finitely many discontinuity instants in <span class="math inline">\(t\)</span>, independent of <span class="math inline">\(u_f\)</span>. For any <span class="math inline">\(t^*\in[a,b]\)</span>, letting <span class="math inline">\(u_f^*\coloneqq u_f(t^*,x,v_f)\)</span>, the local Lipschitz continuity of <span class="math inline">\(\phi\)</span> in <span class="math inline">\(u_f\)</span>, uniformly in <span class="math inline">\(t\)</span>, yields a constant <span class="math inline">\(L_\phi&gt;0\)</span> such that</p>
+<p><span class="math display">\[
+\big\|\phi\big(t,x,\hat{\theta},u_f(t,x,v_f),Y_f\big)-\phi\big(t,x,\hat{\theta},u_f^*,Y_f\big)\big\|
+\le
+L_\phi\big\|u_f(t,x,v_f)-u_f^*\big\|
+\to 0
+\]</span></p>
+<p>as <span class="math inline">\(t\to t^*\)</span>. Thus <span class="math inline">\(t\mapsto\phi(t,x,\hat{\theta},u_f(t,x,v_f),Y_f)\)</span> has the same one-sided limits at <span class="math inline">\(t^*\)</span> as <span class="math inline">\(t\mapsto\phi(t,x,\hat{\theta},u_f^*,Y_f)\)</span>: it is continuous away from the discontinuity instants of <span class="math inline">\(\phi\)</span> and admits finite one-sided limits at each discontinuity instant. Hence <span class="math inline">\(F(\cdot,\xi)\)</span> is piecewise continuous in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(\xi\)</span>.</p></li>
+<li><p><strong>Local Lipschitz continuity in <span class="math inline">\(\xi\)</span>, uniformly in <span class="math inline">\(t\)</span>:</strong> Fix any <span class="math inline">\(R&gt;0\)</span> and let <span class="math inline">\(\xi_1,\xi_2\)</span> satisfy <span class="math inline">\(\|\xi_1\|,\|\xi_2\|\le R\)</span> (so that <span class="math inline">\(\|x_i\|,\|\hat{\theta}_i\|,\|v_{f,i}\|,\|Y_{f,i}\|_F\le R\)</span> for <span class="math inline">\(i=1,2\)</span>). Since <span class="math inline">\(g\)</span> and <span class="math inline">\(\mu\)</span> are locally Lipschitz continuous in their state arguments uniformly in <span class="math inline">\(t\)</span> and <span class="math inline">\(g(\cdot,0),\mu(\cdot,0,0)\in\mathcal{L}_\infty\)</span>, there exist constants <span class="math inline">\(L_g,L_\mu,M_g,M_\mu&gt;0\)</span>, independent of <span class="math inline">\(t\)</span>, such that whenever <span class="math inline">\(\|x\|,\|\hat{\theta}\|\le R\)</span>,</p>
+<p><span class="math display">\[
+\|g(t,x)\|\le \|g(t,0)\|+L_g\|x\|\le M_g,
+\qquad
+\|\mu(t,x,\hat{\theta})\|\le \|\mu(t,0,0)\|+L_\mu(\|x\|+\|\hat{\theta}\|)\le M_\mu.
+\]</span></p>
+<p>Hence, for all <span class="math inline">\(t\ge 0\)</span>,</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\|g(t,x_1)\mu(t,x_1,\hat{\theta}_1)-g(t,x_2)\mu(t,x_2,\hat{\theta}_2)\|\\
+&amp;\quad\le \|g(t,x_1)\|\,\|\mu(t,x_1,\hat{\theta}_1)-\mu(t,x_2,\hat{\theta}_2)\|
++ \|g(t,x_1)-g(t,x_2)\|\,\|\mu(t,x_2,\hat{\theta}_2)\|\\
+&amp;\quad\le M_gL_\mu(\|x_1-x_2\|+\|\hat{\theta}_1-\hat{\theta}_2\|)+M_\mu L_g\|x_1-x_2\|,
+\end{aligned}
+\]</span></p>
+<p>so <span class="math inline">\((t,x,\hat{\theta})\mapsto g(t,x)\mu(t,x,\hat{\theta})\)</span> is locally Lipschitz continuous in <span class="math inline">\((x,\hat{\theta})\)</span>, uniformly in <span class="math inline">\(t\)</span>.</p>
+<p>Next, for all <span class="math inline">\(t\ge 0\)</span> and <span class="math inline">\(\|\xi\|\le R\)</span>,</p>
+<p><span class="math display">\[
+\|u_f(t,x,v_f)\|
+\le \|v_f\|+\beta\|x\|+\beta e^{-\beta(t-t_0)}\|x(t_0)\|
+\le (1+\beta)R+\beta\|x(t_0)\|
+\eqqcolon R_u,
+\]</span></p>
+<p>and <span class="math inline">\(\|u_f(t,x_1,v_{f,1})-u_f(t,x_2,v_{f,2})\|\le \|v_{f,1}-v_{f,2}\|+\beta\|x_1-x_2\|\)</span>. Using the local Lipschitz continuity of <span class="math inline">\(\phi\)</span> uniformly in <span class="math inline">\(t\)</span> on the compact set where <span class="math inline">\(\|x\|,\|\hat{\theta}\|,\|Y_f\|_F\le R\)</span> and <span class="math inline">\(\|u_f\|\le R_u\)</span> (with Lipschitz constant <span class="math inline">\(L_\phi&gt;0\)</span>), we obtain</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\big\|\phi\big(t,x_1,\hat{\theta}_1,u_f(t,x_1,v_{f,1}),Y_{f,1}\big)-\phi\big(t,x_2,\hat{\theta}_2,u_f(t,x_2,v_{f,2}),Y_{f,2}\big)\big\|\\
+&amp;\quad\le L_\phi\Big((1+\beta)\|x_1-x_2\|+\|\hat{\theta}_1-\hat{\theta}_2\|+\|v_{f,1}-v_{f,2}\|+\|Y_{f,1}-Y_{f,2}\|_F\Big)\\
+&amp;\quad\le L_\phi\sqrt{(1+\beta)^2+3}\,\|\xi_1-\xi_2\|.
+\end{aligned}
+\]</span></p>
+<p>Since the remaining terms in <span class="math inline">\(F(t,\xi)\)</span> are either linear in <span class="math inline">\(\xi\)</span> or linear multiples of <span class="math inline">\(Y(t,x)\)</span> (which is locally Lipschitz continuous in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span>), it follows that <span class="math inline">\(F\)</span> is locally Lipschitz continuous in <span class="math inline">\(\xi\)</span>, uniformly in <span class="math inline">\(t\)</span>.</p></li>
+<li><p><strong>Uniform boundedness of <span class="math inline">\(F(\cdot,0)\)</span>:</strong> Evaluating <span class="math inline">\(F\)</span> at <span class="math inline">\(\xi=0\)</span> gives</p>
+<p><span class="math display">\[
+F(t,0)
+=
+\begin{bmatrix}
+Y(t,0)\theta + g(t,0)\mu(t,0,0)\\
+\phi\big(t,0,0,-\beta e^{-\beta t}x(0),0\big)\\
+-\beta g(t,0)\mu(t,0,0)\\
+\operatorname{vec}\big(\beta Y(t,0)\big)
+\end{bmatrix}.
+\]</span></p>
+<p>Because <span class="math inline">\(Y(\cdot,0),g(\cdot,0),\mu(\cdot,0,0)\in\mathcal{L}_\infty\)</span> and <span class="math inline">\(\theta\)</span> is constant, the first, third, and fourth block components are uniformly bounded in <span class="math inline">\(t\)</span>. For the second block component, since <span class="math inline">\(\|-\beta e^{-\beta t}x(0)\|\le \beta\|x(0)\|\)</span> for all <span class="math inline">\(t\ge 0\)</span>, the local Lipschitz continuity of <span class="math inline">\(\phi\)</span> in <span class="math inline">\(u_f\)</span>, uniformly in <span class="math inline">\(t\)</span>, yields a constant <span class="math inline">\(L_{\phi,0}&gt;0\)</span> such that</p>
+<p><span class="math display">\[
+\big\|\phi\big(t,0,0,-\beta e^{-\beta t}x(0),0\big)\big\|
+\le
+\|\phi(t,0,0,0,0)\| + L_{\phi,0}\beta\|x(0)\|
+\]</span></p>
+<p>for all <span class="math inline">\(t\ge 0\)</span>. Since <span class="math inline">\(\phi(\cdot,0,0,0,0)\in\mathcal{L}_\infty\)</span>, this component is also uniformly bounded in <span class="math inline">\(t\)</span>. Hence <span class="math inline">\(F(\cdot,0)\)</span> is uniformly bounded.</p></li>
+</ol>
+<p>From standard theory of ordinary differential equations, for any initial condition <span class="math inline">\(\xi(0)=[x(0)^\top,\hat{\theta}(0)^\top,0,0]^\top\)</span>, the closed-loop system admits a unique maximal solution on <span class="math inline">\([t_0,t_0+S)\)</span> for some <span class="math inline">\(S\in(0,\infty]\)</span>, and if <span class="math inline">\(S&lt;\infty\)</span>, the solution can be continued beyond <span class="math inline">\(t_0+S\)</span> whenever the full state <span class="math inline">\(\xi\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>.</p>
+<p>Finally, suppose <span class="math inline">\(S&lt;\infty\)</span> and <span class="math inline">\(x\)</span>, <span class="math inline">\(\hat{\theta}\)</span>, <span class="math inline">\(u\)</span>, <span class="math inline">\(u_f\)</span>, and <span class="math inline">\(Y_f\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>. To show that <span class="math inline">\(\xi\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>, it remains only to bound the filter state <span class="math inline">\(v_f\)</span>. Rearranging the algebraic output equation gives</p>
+<p><span class="math display">\[
+v_f(t) = u_f(t) - \beta x(t) + \beta e^{-\beta(t-t_0)}x(t_0).
+\]</span></p>
+<p>Since <span class="math inline">\(u_f\)</span> and <span class="math inline">\(x\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span> and <span class="math inline">\(0&lt;e^{-\beta t}\le 1\)</span> for all <span class="math inline">\(t\ge 0\)</span>, <span class="math inline">\(v_f\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>. Thus <span class="math inline">\(\xi\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>, so the solution can be continued beyond <span class="math inline">\(t_0+S\)</span>, establishing condition C5. Note in particular that the controller <span class="math inline">\(u=-Y(t,x)\hat{\theta}-kx\)</span> and composite update law <span class="math inline">\(\dot{\hat{\theta}}=\Gamma Y^\top(t,x)x+\Gamma Y_f^\top(u_f-Y_f\hat{\theta})\)</span> from <a href="#exm-composite-control-affine" class="quarto-xref">Example&nbsp;<span>3.1</span></a> satisfy these assumptions whenever <span class="math inline">\(Y\)</span> satisfies the assumptions of <a href="#exr-iir-control-affine" class="quarto-xref">Exercise&nbsp;<span>3.2</span></a>.</p>
 </div>
 <p><strong>Generalization:</strong></p>
 <p>In general, <span class="math inline">\(f\)</span> can be the impulse response of any strictly proper SISO linear system with transfer function <span class="math inline">\(F\)</span> and a corresponding state space representation <span class="math inline">\(A_f,B_f,C_f\)</span>.</p>
@@ -1025,21 +1117,22 @@ h_f(t)
 \]</span></p>
 <p>where <span class="math inline">\(\theta\)</span> is unknown and <span class="math inline">\(h(t,x,\theta)=Y(t,x)\theta\)</span>. Integrating both sides from <span class="math inline">\(t-T\)</span> to <span class="math inline">\(t\)</span>, where <span class="math inline">\(T&gt;0\)</span> is a design parameter, gives, for all <span class="math inline">\(t\ge T\)</span>,</p>
 <p><span class="math display">\[
-\begin{aligned}
+\begin{gathered}
 x(t)-x(t-T)
-&amp;=
+=
 \int_{t-T}^t h(\tau,x(\tau),\theta)\,\mathrm{d}\tau\\
-&amp;\quad+
++
 \int_{t-T}^t g(\tau,x(\tau))u(\tau)\,\mathrm{d}\tau.
-\end{aligned}
+\end{gathered}
 \]</span></p>
 <p>Rearranging terms and letting <span class="math inline">\(T_0(t)=\max(t-T,0)\)</span> gives</p>
 <p><span class="math display">\[
+\begin{gathered}
 \underbrace{
 x(t)-x(T_0(t))
 -
 \int_{T_0(t)}^t g(\tau,x(\tau))u(\tau)\,\mathrm{d}\tau
-}_{u_f}
+}_{u_f}\\
 =
 \underbrace{
 \left(
@@ -1048,8 +1141,8 @@ x(t)-x(T_0(t))
 }_{Y_f}
 \theta,
 \quad\text{for all }t\ge0.
+\end{gathered}
 \]</span></p>
-<p>The signals <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> can be computed without knowing <span class="math inline">\(\theta\)</span> or <span class="math inline">\(\dot{x}\)</span>.</p>
 <div class="callout callout-style-simple callout-tip no-icon">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -1057,12 +1150,43 @@ x(t)-x(T_0(t))
 </div>
 <div class="callout-body-container">
 <div id="exr-fir-control-affine" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 3.3</strong></span> Show that if <span class="math inline">\(h\)</span> and <span class="math inline">\(g\)</span> are locally Lipschitz continuous in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span>, and if <span class="math inline">\(h(\cdot,0,\theta)\)</span>, <span class="math inline">\(g(\cdot,0)\in\mathcal{L}_\infty\)</span> for all <span class="math inline">\(\theta\)</span>, and if <span class="math inline">\(x,u\in\mathcal{L}_\infty\)</span>, then <span class="math inline">\(Y_f,u_f\in\mathcal{L}_\infty\)</span> and also <span class="math inline">\(\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
+<p><span class="theorem-title"><strong>Exercise 3.3</strong></span> Show that if <span class="math inline">\(Y\)</span> and <span class="math inline">\(g\)</span> are locally Lipschitz continuous in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span> and piecewise continuous in <span class="math inline">\(t\)</span>, for all <span class="math inline">\(x\)</span>; <span class="math inline">\(Y(\cdot,0)\)</span>; <span class="math inline">\(g(\cdot,0)\in\mathcal{L}_\infty\)</span>; and <span class="math inline">\(u\)</span> is piecewise continuous in <span class="math inline">\(t\)</span>, then <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> satisfy properties C1 - C4 defined at the beginning of this section.</p>
 </div>
 </div>
 </div>
 </div>
-<p>The full closed-loop system in the FIR case is a retarded functional differential equation (RFDE), not an ordinary differential equation (ODE). The analysis of the closed-loop system is similar to the previous examples, except that we need to use existence, uniqueness, and continuation results for RFDEs instead of ODEs. For example, see <a href="https://link.springer.com/book/10.1007/978-1-4612-4342-7"><em>Introduction to Functional Differential Equations</em> by Hale and Lunel</a>.</p>
+<p>To show C5, we will need the same assumptions on the controller and update law as in the IIR case. For almost all <span class="math inline">\(t\)</span>, we have <span class="math display">\[
+\dot Y_f(t)=
+\begin{cases}
+Y(t,x(t)),&amp;0\le t&lt;T,\\
+Y(t,x(t))-Y(t-T,x(t-T)),&amp;t\ge T,
+\end{cases}
+\]</span> Similarly, <span class="math display">\[
+\begin{aligned}
+\dot u_f(t)&amp;=\dot{x}(t)-g(t,x(t))u(t),&amp;&amp;0\le t&lt;T,\\
+\dot u_f(t)&amp;=\dot{x}(t)-\dot{x}(t-T)\\
+&amp;\quad-g(t,x(t))u(t)+g(t-T,x(t-T))u(t-T),&amp;&amp;t\ge T.
+\end{aligned}
+\]</span> Let <span class="math inline">\(\Delta Y(t,T)\)</span> denote the piecewise defined right-hand side of the expression for <span class="math inline">\(\dot Y_f(t)\)</span> above. Substituting the plant dynamics into the expression for <span class="math inline">\(\dot u_f\)</span> gives <span class="math inline">\(\dot u_f(t)=\Delta Y(t,T)\theta\)</span>. With the controller <span class="math inline">\(u=\mu(t,x,\hat{\theta})\)</span> and update law <span class="math inline">\(\dot{\hat{\theta}}=\phi(t,x,\hat{\theta},u_f,Y_f)\)</span>, define the closed-loop state <span class="math inline">\(\xi\coloneqq[x^\top,\hat{\theta}^\top,u_f^\top,\operatorname{vec}(Y_f)^\top]^\top\)</span>. The closed-loop system is given by the piecewise-defined delay differential equation <span class="math display">\[
+\dot{\xi}(t)
+=
+\begin{bmatrix}
+\dot{x}(t)\\
+\dot{\hat{\theta}}(t)\\
+\dot{u}_f(t)\\
+\operatorname{vec}(\dot{Y}_f(t))
+\end{bmatrix}
+=
+\begin{bmatrix}
+Y(t,x(t))\theta+g(t,x(t))\mu(t,x(t),\hat{\theta}(t))\\
+\phi(t,x(t),\hat{\theta}(t),u_f(t),Y_f(t))\\
+\Delta Y(t,T)\theta\\
+\operatorname{vec}(\Delta Y(t,T))
+\end{bmatrix}.
+\]</span> Since this is a delay differential equation, the continuation argument needs care.</p>
+<p>Assume that a solution of <span class="math inline">\(\xi\)</span> has a finite endpoint <span class="math inline">\(S\)</span> and that <span class="math inline">\(x\)</span> and <span class="math inline">\(\hat\theta\)</span> are bounded on <span class="math inline">\([0,S)\)</span>. If <span class="math inline">\(S &lt; T\)</span>, then since the closed-loop system is an ordinary differential equation on the interval <span class="math inline">\([0,T)\)</span>, it can be shown to satisfy C5 using arguments similar to the ones used in the IIR case.</p>
+<p>If <span class="math inline">\(S\geq T\)</span>, boundedness of <span class="math inline">\(x\)</span> and <span class="math inline">\(\hat{\theta}\)</span> implies boundedness of <span class="math inline">\(u\)</span> by the controller assumptions, and hence boundedness of <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> by C4. The closed-loop equations and the stated regularity assumptions then imply that <span class="math inline">\(\dot{\xi}\)</span> is essentially bounded on <span class="math inline">\([0,S)\)</span>, so <span class="math inline">\(\xi(t)\)</span> has a finite limit as <span class="math inline">\(t\to S\)</span>. Choose any <span class="math inline">\(\delta\in(0,T)\)</span>. For <span class="math inline">\(t\in[S,S+\delta]\)</span>, the delayed state <span class="math inline">\(x(t-T)\)</span> is known from the solution on <span class="math inline">\([0,S)\)</span>, since <span class="math inline">\(t-T\in[S-T,S-T+\delta]\subset[0,S)\)</span>. We can therefore treat <span class="math inline">\(x(t-T)\)</span> as a known time-varying signal and continue the resulting ordinary differential equation from the limiting value of <span class="math inline">\(\xi\)</span> at <span class="math inline">\(S\)</span>.</p>
+<p>The full closed-loop system can also be treated as a retarded functional differential equation (RFDE). For existence, uniqueness, and continuation results for RFDEs, see <a href="https://link.springer.com/book/10.1007/978-1-4612-4342-7">Introduction to Functional Differential Equations by Hale and Lunel</a>.</p>
 </div>
 <p>Now consider the Euler-Lagrange example.</p>
 <div id="exm-fir-el" class="theorem example">
@@ -1093,17 +1217,17 @@ N(q,\dot{q},\theta)
 =
 \tau
 \]</span></p>
-<p>Integrating both sides from <span class="math inline">\(t-T\)</span> to <span class="math inline">\(t\)</span> gives</p>
+<p>Integrating both sides from <span class="math inline">\(T_0(t)=\max(t-T,0)\)</span> to <span class="math inline">\(t\)</span> gives, for all <span class="math inline">\(t\ge0\)</span>,</p>
 <p><span class="math display">\[
 \begin{aligned}
 &amp;M(q(t),\theta)\dot{q}(t)
 -
-M(q(t-T),\theta)\dot{q}(t-T)\\
+M(q(T_0(t)),\theta)\dot{q}(T_0(t))\\
 &amp;\quad+
-\int_{t-T}^t
+\int_{T_0(t)}^t
 \bar{N}(q(\tau),\dot{q}(\tau),\theta)\,\mathrm{d}\tau
 =
-\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma.
+\int_{T_0(t)}^t\tau(\sigma)\,\mathrm{d}\sigma.
 \end{aligned}
 \]</span></p>
 <p>Parameterizing the terms involving <span class="math inline">\(\theta\)</span>,</p>
@@ -1112,16 +1236,16 @@ M(q(t-T),\theta)\dot{q}(t-T)\\
 &amp;\underbrace{
 M(q(t),\theta)\dot{q}(t)
 -
-M(q(t-T),\theta)\dot{q}(t-T)
+M(q(T_0(t)),\theta)\dot{q}(T_0(t))
 }_{Y_1(t,q,\dot{q})\theta}\\
 &amp;\quad+
-\int_{t-T}^t
+\int_{T_0(t)}^t
 \underbrace{
 \bar{N}(q(\tau),\dot{q}(\tau),\theta)
-}_{Y_2(t,q,\dot{q})\theta}\,\mathrm{d}\tau
+}_{Y_2(\tau,q(\tau),\dot{q}(\tau))\theta}\,\mathrm{d}\tau
 =
 \underbrace{
-\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma
+\int_{T_0(t)}^t\tau(\sigma)\,\mathrm{d}\sigma
 }_{u_f(t)}.
 \end{aligned}
 \]</span></p>
@@ -1131,9 +1255,9 @@ Y_f(t)
 =
 Y_1(t,q(t),\dot{q}(t))
 +
-\int_{t-T}^tY_2(\tau,q(\tau),\dot{q}(\tau))\,\mathrm{d}\tau,
+\int_{T_0(t)}^tY_2(\tau,q(\tau),\dot{q}(\tau))\,\mathrm{d}\tau,
 \qquad
-u_f(t)=\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma.
+u_f(t)=\int_{T_0(t)}^t\tau(\sigma)\,\mathrm{d}\sigma.
 \]</span></p>
 <div class="callout callout-style-simple callout-tip no-icon">
 <div class="callout-body d-flex">
@@ -1142,7 +1266,12 @@ u_f(t)=\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma.
 </div>
 <div class="callout-body-container">
 <div id="exr-fir-el" class="theorem exercise">
-<p><span class="theorem-title"><strong>Exercise 3.4</strong></span> Show that if <span class="math inline">\(M:\mathbb{R}^n\to\mathbb{R}^{n\times n}\)</span> is <strong>continuously differentiable</strong> and <strong>uniformly positive definite</strong>, <span class="math inline">\(\overline{N}\)</span> is continuous, and if <span class="math inline">\(q,\dot{q},\tau\in\mathcal{L}_\infty\)</span> then <span class="math inline">\(Y_f,u_f,\dot{Y}_f\in\mathcal{L}_\infty\)</span>.</p>
+<p><span class="theorem-title"><strong>Exercise 3.4</strong></span> Suppose that <span class="math inline">\(M(\cdot,\theta)\)</span> is <strong>uniformly positive definite</strong> and continuously differentiable with locally Lipschitz continuous first derivative for the true parameter <span class="math inline">\(\theta\in\mathbb{R}^L\)</span>. Assume that there are parameter-independent regressors <span class="math inline">\(P\)</span> and <span class="math inline">\(R\)</span>, with <span class="math inline">\(P\)</span> continuously differentiable with locally Lipschitz continuous first derivative and <span class="math inline">\(R\)</span> locally Lipschitz continuous in <span class="math inline">\((q,\dot{q})\)</span>, such that, for every <span class="math inline">\(\vartheta\in\mathbb{R}^L\)</span>, <span class="math display">\[
+M(q,\vartheta)\dot{q}=P(q,\dot{q})\vartheta,
+\qquad
+\bar{N}(q,\dot{q},\vartheta)=R(q,\dot{q})\vartheta.
+\]</span> For <span class="math inline">\(t\ge0\)</span>, let <span class="math inline">\(Y_1(t)=P(q(t),\dot{q}(t))-P(q(T_0(t)),\dot{q}(T_0(t)))\)</span> and <span class="math inline">\(Y_2(t)=R(q(t),\dot{q}(t))\)</span>.</p>
+<p>Suppose that the controller and update law have the forms <span class="math inline">\(\tau=\mu(t,q,\dot{q},\hat{\theta})\)</span> and <span class="math inline">\(\dot{\hat{\theta}}=\phi(t,q,\dot{q},\hat{\theta},u_f,Y_f)\)</span>, where <span class="math inline">\(\mu\)</span> and <span class="math inline">\(\phi\)</span> are locally Lipschitz continuous in their state arguments uniformly in <span class="math inline">\(t\)</span>, piecewise continuous in <span class="math inline">\(t\)</span> for fixed state arguments, and <span class="math inline">\(\mu(\cdot,0,0,0),\phi(\cdot,0,0,0,0,0)\in\mathcal{L}_\infty\)</span>. Show that the resulting <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> satisfy conditions C1 - C5 defined at the beginning of this section, with <span class="math inline">\(x=[q^\top,\dot{q}^\top]^\top\)</span> and <span class="math inline">\(u=\tau\)</span>.</p>
 </div>
 </div>
 </div>
@@ -1613,7 +1742,7 @@ c(t)
 \]</span></p>
 <div id="cell-fig-projection-operator" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
+<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-02-performance-enhancement_files/figure-html/fig-projection-operator-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
