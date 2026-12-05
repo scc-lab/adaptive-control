@@ -40,9 +40,9 @@ The first step is to come up with $u_f$ and $Y_f$ such that
 
 3. The **linear regression equation** $u_f = Y_f\theta$ holds for all $t\geq t_0$.
 
-4. If $x$ and $u$ are uniformly bounded on an interval of existence $[t_0,T)$, then $u_f$, $Y_f$, and $\dot{Y}_f$ are also uniformly bounded on that interval, with bounds independent of $T$.
+4. If $x$ and $u$ are uniformly bounded on an interval $[t_0,S)$, then $u_f$ and $Y_f$ are uniformly bounded and $\dot{Y}_f$ is essentially bounded on that interval, with bounds independent of $S$.
 
-5. The closed-loop system admits a unique local solution. A solution defined on $[t_0,T)$, with $T<\infty$, can be continued beyond $T$ if $x$, $\hat{\theta}$, $u$, $u_f$, and $Y_f$ are uniformly bounded on $[t_0,T)$.
+5. The closed-loop system admits a unique local solution. A solution defined on $[t_0,S)$, with $S<\infty$, can be continued beyond $S$ if $x$, $\hat{\theta}$, $u$, $u_f$, and $Y_f$ are uniformly bounded on $[t_0,S)$.
 
 ::::
 **We do not want to use $\dot{x}$ to compute $u_f$ and $Y_f$.** Since we have to take one or two derivatives of the measured signals, use of $\dot{x}$ will result in noise amplification.
@@ -161,16 +161,16 @@ $$
 With respect to this state, our candidate Lyapunov function is not positive definite, so we cannot use Theorem 8.4 directly with this candidate.
 :::
 
-Let $\xi$ denote the state of the closed-loop system, whose exact form depends on how $u_f$ and $Y_f$ are defined. By the assumptions we made on $u_f$ and $Y_f$, for any admissible initial data at $t_0$, there exists $T\in(0,\infty]$ such that the closed-loop system has a unique maximal solution on $[t_0,t_0+T)$. Taking the time derivative of the candidate Lyapunov function along this solution gives
+Let $\xi$ denote the state of the closed-loop system, whose exact form depends on how $u_f$ and $Y_f$ are defined. By the assumptions we made on $u_f$ and $Y_f$, for any admissible initial data at $t_0$, there exists $S\in(0,\infty]$ such that the closed-loop system has a unique maximal solution on $[t_0,t_0+S)$. Taking the time derivative of the candidate Lyapunov function along this solution gives
 $$
 \frac{\mathrm{d}}{\mathrm{d}t}V(t,z(t))
 \le -\lambda_{\min}\{k\}\|x(t)\|^2
 -\tilde{\theta}(t)^\top Y_f(t)^\top Y_f(t)\tilde{\theta}(t)
 \le 0
 $$
-for almost all $t\in[t_0,t_0+T)$. Thus, $t\mapsto V(z(t))$ is non-increasing and bounded above by $V(z(t_0))$ on $[t_0,t_0+T)$. From the definition of $V$, we conclude that $x$ and $\tilde{\theta}$, and as a result, $\hat{\theta}$ and $u$ are also uniformly bounded on $[t_0,t_0+T)$.
+for almost all $t\in[t_0,t_0+S)$. Thus, $t\mapsto V(z(t))$ is non-increasing and bounded above by $V(z(t_0))$ on $[t_0,t_0+S)$. From the definition of $V$, we conclude that $x$ and $\tilde{\theta}$, and as a result, $\hat{\theta}$ and $u$ are also uniformly bounded on $[t_0,t_0+S)$.
 
-By our assumptions on $u_f$ and $Y_f$, we conclude that $u_f$, $Y_f$, and $\dot{Y}_f$ are uniformly bounded on $[t_0,t_0+T)$. If $T$ were finite, our continuation assumption would allow the solution to be continued beyond $t_0+T$, contradicting maximality. Hence, $T=\infty$.
+By our assumptions on $u_f$ and $Y_f$, we conclude that $u_f$ and $Y_f$ are uniformly bounded and $\dot{Y}_f$ is essentially bounded on $[t_0,t_0+S)$. If $S$ were finite, our continuation assumption would allow the solution to be continued beyond $t_0+S$, contradicting maximality. Hence, $S=\infty$.
 
 We now resort to Barbalat's lemma. We start by showing that the limit
 $$
@@ -550,7 +550,7 @@ $$
 ::: {.callout-note title="Some common abuses of notation"}
 
 1. $f*\begin{bmatrix}a&b\\c&d\end{bmatrix}
-   \triangleq
+   \coloneqq
    \begin{bmatrix}f*a&f*b\\f*c&f*d\end{bmatrix}$
 2. $g_f=f*g=F(s)g=\frac{\beta g}{s+\beta}$, mixing time and frequency domain notations
 
@@ -564,15 +564,14 @@ Consider the Euler-Lagrange system (with $N(q,\dot{q},\theta)=V_m(q,\dot{q},\the
 
 $$
 \begin{aligned}
-M(q,\theta)\ddot{q}+N(q,\dot{q},\theta)
-&=\tau\\
+\tau&=M(q,\theta)\ddot{q}+N(q,\dot{q},\theta)
+\\
 &=
 \underbrace{
 M(q,\theta)\ddot{q}
 +
 \dot{M}(q,\dot{q},\theta)\dot{q}
-}_{\frac{\mathrm{d}}{\mathrm{d}t}[M(q,\theta)\dot{q}]}\\
-&\quad+
+}_{\frac{\mathrm{d}}{\mathrm{d}t}[M(q,\theta)\dot{q}]}+
 \underbrace{
 N(q,\dot{q},\theta)
 -
@@ -668,9 +667,9 @@ Now we need to verify the assumptions we made on $u_f$ and $Y_f$.
 
 3. The **linear regression equation** $u_f = Y_f\theta$ holds by design for all $t\geq t_0$.
 
-4. Since $u_f$ and $Y_{1f}$ are states of BIBO stable LTI systems, if $Y_1$ and $\tau$ are uniformly bounded on $[t_0,t_0+T)$, then $u_f$ and $Y_{1f}$ are also uniformly bounded on $[t_0,t_0+T)$. Boundedness of $Y_1$ follows from its continuity, boundedness of $e$, $r$, $\tilde{\theta}$, and boundedness of the desired trajectory and its first derivative. Boundedness of $\tau$ follows from the control design, boundedness of $e$, $r$, $\tilde{\theta}$, continuity of $Y$, and boundedness of the desired trajectory and its first two derivatives. Hence, $u_f$ and $Y_{1f}$ are uniformly bounded on $[t_0,t_0+T)$.
+4. Since $u_f$ and $Y_{1f}$ are states of BIBO stable LTI systems, if $Y_1$ and $\tau$ are uniformly bounded on $[t_0,t_0+S)$, then $u_f$ and $Y_{1f}$ are also uniformly bounded on $[t_0,t_0+S)$. Boundedness of $Y_1$ follows from its continuity, boundedness of $e$, $r$, $\tilde{\theta}$, and boundedness of the desired trajectory and its first derivative. Boundedness of $\tau$ follows from the control design, boundedness of $e$, $r$, $\tilde{\theta}$, continuity of $Y$, and boundedness of the desired trajectory and its first two derivatives. Hence, $u_f$ and $Y_{1f}$ are uniformly bounded on $[t_0,t_0+S)$.
   
-   Since $Y_2$ is locally Lipschitz continuous in $q$ and $\dot{q}$, uniformly in $t$, and $Y_2(\cdot,0,0)$ is uniformly bounded, if $q$ and $\dot{q}$ are uniformly bounded on $[t_0,t_0+T)$, we conclude that $Y_2$ is uniformly bounded on $[t_0,t_0+T)$. Hence, $Y_f = Y_{1f} + Y_2$ is uniformly bounded on $[t_0,t_0+T)$.
+   Since $Y_2$ is locally Lipschitz continuous in $q$ and $\dot{q}$, uniformly in $t$, and $Y_2(\cdot,0,0)$ is uniformly bounded, if $q$ and $\dot{q}$ are uniformly bounded on $[t_0,t_0+S)$, we conclude that $Y_2$ is uniformly bounded on $[t_0,t_0+S)$. Hence, $Y_f = Y_{1f} + Y_2$ is uniformly bounded on $[t_0,t_0+S)$.
 
    Also,
 
@@ -719,7 +718,7 @@ Now we need to verify the assumptions we made on $u_f$ and $Y_f$.
       f(t,\xi).
    $$
 
-   For any $\theta$, since $M(\cdot,\theta)$ is continuously differentiable with locally Lipschitz continuous first derivative, $\dot{M}(\cdot,\cdot,\theta)$ is locally Lipschitz continuous, and so is $Y_1$. Combined with regularity conditions on the dynamics and the desired trajectory, we conclude that $f$ is locally Lipschitz continuous in $\xi$ uniformly in $t$ and piecewise continuous in $t$ for each fixed $\xi$. Also, $f(\cdot,0)$ is uniformly bounded. Hence, from standard theory of ordinary differential equations, the closed-loop system has a unique maximal solution on $[t_0,t_0+T)$ for some $T\in(0,\infty]$ and it can be continued beyond $t_0+T$ whenever $\xi$ is uniformly bounded on $[t_0,t_0+T)$ and $T$ is finite.
+   For any $\theta$, since $M(\cdot,\theta)$ is continuously differentiable with locally Lipschitz continuous first derivative, $\dot{M}(\cdot,\cdot,\theta)$ is locally Lipschitz continuous, and so is $Y_1$. Combined with regularity conditions on the dynamics and the desired trajectory, we conclude that $f$ is locally Lipschitz continuous in $\xi$ uniformly in $t$ and piecewise continuous in $t$ for each fixed $\xi$. Also, $f(\cdot,0)$ is uniformly bounded. Hence, from standard theory of ordinary differential equations, the closed-loop system has a unique maximal solution on $[t_0,t_0+S)$ for some $S\in(0,\infty]$ and it can be continued beyond $t_0+S$ whenever $\xi$ is uniformly bounded on $[t_0,t_0+S)$ and $S$ is finite.
 
 ::::
 :::::
@@ -764,7 +763,7 @@ $$
 +
 \beta x
 -
-\beta e^{-\beta t}x(0)
+\beta e^{-\beta(t-t_0)}x(t_0)
 }_{u_f}
 =
 \underbrace{\left(f*Y(t,x)\right)}_{Y_f}\theta
@@ -786,7 +785,7 @@ $$
 \quad Y_f(0)=0,\\
 u_f
 &=
-v_f+\beta x-\beta e^{-\beta t}x(0).
+v_f+\beta x-\beta e^{-\beta(t-t_0)}x(t_0).
 \end{aligned}
 $$
 
@@ -799,6 +798,123 @@ Show that if $Y$ and $g$ are locally Lipschitz continuous in $x$, uniformly in $
 
 :::
 ::::
+
+Condition C5 involves the closed-loop system, which requires us to either design the update law and the controller or make some reasonable assumptions on the controller and the update law. We will show that provided
+
+- $Y$ and $g$ satisfy the regularity assumptions of @exr-iir-control-affine (namely, $Y$ and $g$ are locally Lipschitz continuous in $x$, uniformly in $t$, piecewise continuous in $t$ for each fixed $x$, and $Y(\cdot,0), g(\cdot,0)\in\mathcal{L}_\infty$),
+- the controller has the form $u=\mu(t,x,\hat{\theta})$, where $\mu$ is locally Lipschitz continuous in $(x,\hat{\theta})$, uniformly in $t$, piecewise continuous in $t$ for each fixed $(x,\hat{\theta})$, and $\mu(\cdot,0,0)\in\mathcal{L}_\infty$, and
+- the update law has the form $\dot{\hat{\theta}}=\phi(t,x,\hat{\theta},u_f,Y_f)$, where $\phi$ is locally Lipschitz continuous in $(x,\hat{\theta},u_f,Y_f)$, uniformly in $t$, piecewise continuous in $t$ (with discontinuity instants independent of $u_f$), and $\phi(\cdot,0,0,0,0)\in\mathcal{L}_\infty$,
+
+the closed-loop system satisfies condition C5.
+
+Define the closed-loop state $\xi\coloneqq [x^\top,\hat{\theta}^\top,v_f^\top,\operatorname{vec}(Y_f)^\top]^\top$ and let $u_f(t,x,v_f)\coloneqq v_f+\beta x-\beta e^{-\beta(t-t_0)}x(t_0)$. The closed-loop dynamics can then be written as
+
+$$
+\dot{\xi}
+=
+\begin{bmatrix}
+\dot{x}\\
+\dot{\hat{\theta}}\\
+\dot{v}_f\\
+\operatorname{vec}(\dot{Y}_f)
+\end{bmatrix}
+=
+\begin{bmatrix}
+Y(t,x)\theta + g(t,x)\mu(t,x,\hat{\theta})\\
+\phi\big(t,x,\hat{\theta},u_f(t,x,v_f),Y_f\big)\\
+-\beta v_f + \beta\big(-\beta x - g(t,x)\mu(t,x,\hat{\theta})\big)\\
+\operatorname{vec}\big(-\beta Y_f + \beta Y(t,x)\big)
+\end{bmatrix}
+\eqqcolon F(t,\xi).
+$$
+
+We verify the regularity properties of $F$ required by standard ODE existence, uniqueness, and continuation theory (using the Euclidean norm on vectors and the Frobenius norm on matrices, so that $\|Y_f\|_F=\|\operatorname{vec}(Y_f)\|$):
+
+1. **Piecewise continuity in $t$:** For each fixed $\xi$, the first, third, and fourth block components of $F(t,\xi)$ are sums and products of functions that are piecewise continuous in $t$, and are therefore piecewise continuous in $t$. For the second block component, observe that $t\mapsto u_f(t,x,v_f)$ is continuous and bounded on $[0,\infty)$. On any compact interval $[a,b]\subset[0,\infty)$, $\phi$ has at most finitely many discontinuity instants in $t$, independent of $u_f$. For any $t^*\in[a,b]$, letting $u_f^*\coloneqq u_f(t^*,x,v_f)$, the local Lipschitz continuity of $\phi$ in $u_f$, uniformly in $t$, yields a constant $L_\phi>0$ such that
+
+   $$
+   \big\|\phi\big(t,x,\hat{\theta},u_f(t,x,v_f),Y_f\big)-\phi\big(t,x,\hat{\theta},u_f^*,Y_f\big)\big\|
+   \le
+   L_\phi\big\|u_f(t,x,v_f)-u_f^*\big\|
+   \to 0
+   $$
+
+   as $t\to t^*$. Thus $t\mapsto\phi(t,x,\hat{\theta},u_f(t,x,v_f),Y_f)$ has the same one-sided limits at $t^*$ as $t\mapsto\phi(t,x,\hat{\theta},u_f^*,Y_f)$: it is continuous away from the discontinuity instants of $\phi$ and admits finite one-sided limits at each discontinuity instant. Hence $F(\cdot,\xi)$ is piecewise continuous in $t$ for each fixed $\xi$.
+
+2. **Local Lipschitz continuity in $\xi$, uniformly in $t$:** Fix any $R>0$ and let $\xi_1,\xi_2$ satisfy $\|\xi_1\|,\|\xi_2\|\le R$ (so that $\|x_i\|,\|\hat{\theta}_i\|,\|v_{f,i}\|,\|Y_{f,i}\|_F\le R$ for $i=1,2$). Since $g$ and $\mu$ are locally Lipschitz continuous in their state arguments uniformly in $t$ and $g(\cdot,0),\mu(\cdot,0,0)\in\mathcal{L}_\infty$, there exist constants $L_g,L_\mu,M_g,M_\mu>0$, independent of $t$, such that whenever $\|x\|,\|\hat{\theta}\|\le R$,
+
+   $$
+   \|g(t,x)\|\le \|g(t,0)\|+L_g\|x\|\le M_g,
+   \qquad
+   \|\mu(t,x,\hat{\theta})\|\le \|\mu(t,0,0)\|+L_\mu(\|x\|+\|\hat{\theta}\|)\le M_\mu.
+   $$
+
+   Hence, for all $t\ge 0$,
+
+   $$
+   \begin{aligned}
+   &\|g(t,x_1)\mu(t,x_1,\hat{\theta}_1)-g(t,x_2)\mu(t,x_2,\hat{\theta}_2)\|\\
+   &\quad\le \|g(t,x_1)\|\,\|\mu(t,x_1,\hat{\theta}_1)-\mu(t,x_2,\hat{\theta}_2)\|
+   + \|g(t,x_1)-g(t,x_2)\|\,\|\mu(t,x_2,\hat{\theta}_2)\|\\
+   &\quad\le M_gL_\mu(\|x_1-x_2\|+\|\hat{\theta}_1-\hat{\theta}_2\|)+M_\mu L_g\|x_1-x_2\|,
+   \end{aligned}
+   $$
+
+   so $(t,x,\hat{\theta})\mapsto g(t,x)\mu(t,x,\hat{\theta})$ is locally Lipschitz continuous in $(x,\hat{\theta})$, uniformly in $t$.
+
+   Next, for all $t\ge 0$ and $\|\xi\|\le R$,
+
+   $$
+   \|u_f(t,x,v_f)\|
+   \le \|v_f\|+\beta\|x\|+\beta e^{-\beta(t-t_0)}\|x(t_0)\|
+   \le (1+\beta)R+\beta\|x(t_0)\|
+   \eqqcolon R_u,
+   $$
+
+   and $\|u_f(t,x_1,v_{f,1})-u_f(t,x_2,v_{f,2})\|\le \|v_{f,1}-v_{f,2}\|+\beta\|x_1-x_2\|$. Using the local Lipschitz continuity of $\phi$ uniformly in $t$ on the compact set where $\|x\|,\|\hat{\theta}\|,\|Y_f\|_F\le R$ and $\|u_f\|\le R_u$ (with Lipschitz constant $L_\phi>0$), we obtain
+
+   $$
+   \begin{aligned}
+   &\big\|\phi\big(t,x_1,\hat{\theta}_1,u_f(t,x_1,v_{f,1}),Y_{f,1}\big)-\phi\big(t,x_2,\hat{\theta}_2,u_f(t,x_2,v_{f,2}),Y_{f,2}\big)\big\|\\
+   &\quad\le L_\phi\Big((1+\beta)\|x_1-x_2\|+\|\hat{\theta}_1-\hat{\theta}_2\|+\|v_{f,1}-v_{f,2}\|+\|Y_{f,1}-Y_{f,2}\|_F\Big)\\
+   &\quad\le L_\phi\sqrt{(1+\beta)^2+3}\,\|\xi_1-\xi_2\|.
+   \end{aligned}
+   $$
+
+   Since the remaining terms in $F(t,\xi)$ are either linear in $\xi$ or linear multiples of $Y(t,x)$ (which is locally Lipschitz continuous in $x$, uniformly in $t$), it follows that $F$ is locally Lipschitz continuous in $\xi$, uniformly in $t$.
+
+3. **Uniform boundedness of $F(\cdot,0)$:** Evaluating $F$ at $\xi=0$ gives
+
+   $$
+   F(t,0)
+   =
+   \begin{bmatrix}
+   Y(t,0)\theta + g(t,0)\mu(t,0,0)\\
+   \phi\big(t,0,0,-\beta e^{-\beta t}x(0),0\big)\\
+   -\beta g(t,0)\mu(t,0,0)\\
+   \operatorname{vec}\big(\beta Y(t,0)\big)
+   \end{bmatrix}.
+   $$
+
+   Because $Y(\cdot,0),g(\cdot,0),\mu(\cdot,0,0)\in\mathcal{L}_\infty$ and $\theta$ is constant, the first, third, and fourth block components are uniformly bounded in $t$. For the second block component, since $\|-\beta e^{-\beta t}x(0)\|\le \beta\|x(0)\|$ for all $t\ge 0$, the local Lipschitz continuity of $\phi$ in $u_f$, uniformly in $t$, yields a constant $L_{\phi,0}>0$ such that
+
+   $$
+   \big\|\phi\big(t,0,0,-\beta e^{-\beta t}x(0),0\big)\big\|
+   \le
+   \|\phi(t,0,0,0,0)\| + L_{\phi,0}\beta\|x(0)\|
+   $$
+
+   for all $t\ge 0$. Since $\phi(\cdot,0,0,0,0)\in\mathcal{L}_\infty$, this component is also uniformly bounded in $t$. Hence $F(\cdot,0)$ is uniformly bounded.
+
+From standard theory of ordinary differential equations, for any initial condition $\xi(0)=[x(0)^\top,\hat{\theta}(0)^\top,0,0]^\top$, the closed-loop system admits a unique maximal solution on $[t_0,t_0+S)$ for some $S\in(0,\infty]$, and if $S<\infty$, the solution can be continued beyond $t_0+S$ whenever the full state $\xi$ is uniformly bounded on $[t_0,t_0+S)$.
+
+Finally, suppose $S<\infty$ and $x$, $\hat{\theta}$, $u$, $u_f$, and $Y_f$ are uniformly bounded on $[t_0,t_0+S)$. To show that $\xi$ is uniformly bounded on $[t_0,t_0+S)$, it remains only to bound the filter state $v_f$. Rearranging the algebraic output equation gives
+
+$$
+v_f(t) = u_f(t) - \beta x(t) + \beta e^{-\beta(t-t_0)}x(t_0).
+$$
+
+Since $u_f$ and $x$ are uniformly bounded on $[t_0,t_0+S)$ and $0<e^{-\beta t}\le 1$ for all $t\ge 0$, $v_f$ is uniformly bounded on $[t_0,t_0+S)$. Thus $\xi$ is uniformly bounded on $[t_0,t_0+S)$, so the solution can be continued beyond $t_0+S$, establishing condition C5. Note in particular that the controller $u=-Y(t,x)\hat{\theta}-kx$ and composite update law $\dot{\hat{\theta}}=\Gamma Y^\top(t,x)x+\Gamma Y_f^\top(u_f-Y_f\hat{\theta})$ from @exm-composite-control-affine satisfy these assumptions whenever $Y$ satisfies the assumptions of @exr-iir-control-affine.
 
 :::::
 
@@ -876,23 +992,24 @@ $$
 where $\theta$ is unknown and $h(t,x,\theta)=Y(t,x)\theta$. Integrating both sides from $t-T$ to $t$, where $T>0$ is a design parameter, gives, for all $t\ge T$,
 
 $$
-\begin{aligned}
+\begin{gathered}
 x(t)-x(t-T)
-&=
+=
 \int_{t-T}^t h(\tau,x(\tau),\theta)\,\mathrm{d}\tau\\
-&\quad+
++
 \int_{t-T}^t g(\tau,x(\tau))u(\tau)\,\mathrm{d}\tau.
-\end{aligned}
+\end{gathered}
 $$
 
 Rearranging terms and letting $T_0(t)=\max(t-T,0)$ gives
 
 $$
+\begin{gathered}
 \underbrace{
 x(t)-x(T_0(t))
 -
 \int_{T_0(t)}^t g(\tau,x(\tau))u(\tau)\,\mathrm{d}\tau
-}_{u_f}
+}_{u_f}\\
 =
 \underbrace{
 \left(
@@ -901,19 +1018,59 @@ x(t)-x(T_0(t))
 }_{Y_f}
 \theta,
 \quad\text{for all }t\ge0.
+\end{gathered}
 $$
-
-The signals $u_f$ and $Y_f$ can be computed without knowing $\theta$ or $\dot{x}$.
 
 :::: {.callout-tip appearance="minimal"}
 ::: {#exr-fir-control-affine}
 
-Show that if $h$ and $g$ are locally Lipschitz continuous in $x$, uniformly in $t$, and if $h(\cdot,0,\theta)$, $g(\cdot,0)\in\mathcal{L}_\infty$ for all $\theta$, and if $x,u\in\mathcal{L}_\infty$, then $Y_f,u_f\in\mathcal{L}_\infty$ and also $\dot{Y}_f\in\mathcal{L}_\infty$.
+Show that if $Y$ and $g$ are locally Lipschitz continuous in $x$, uniformly in $t$ and piecewise continuous in $t$, for all $x$; $Y(\cdot,0)$; $g(\cdot,0)\in\mathcal{L}_\infty$; and $u$ is piecewise continuous in $t$, then $u_f$ and $Y_f$ satisfy properties C1 - C4 defined at the beginning of this section.
 
 :::
 ::::
 
-The full closed-loop system in the FIR case is a retarded functional differential equation (RFDE), not an ordinary differential equation (ODE). The analysis of the closed-loop system is similar to the previous examples, except that we need to use existence, uniqueness, and continuation results for RFDEs instead of ODEs. For example, see [*Introduction to Functional Differential Equations* by Hale and Lunel](https://link.springer.com/book/10.1007/978-1-4612-4342-7).
+To show C5, we will need the same assumptions on the controller and update law as in the IIR case. 
+For almost all $t$, we have
+$$
+\dot Y_f(t)=
+\begin{cases}
+Y(t,x(t)),&0\le t<T,\\
+Y(t,x(t))-Y(t-T,x(t-T)),&t\ge T,
+\end{cases}
+$$
+Similarly, 
+$$
+\begin{aligned}
+\dot u_f(t)&=\dot{x}(t)-g(t,x(t))u(t),&&0\le t<T,\\
+\dot u_f(t)&=\dot{x}(t)-\dot{x}(t-T)\\
+&\quad-g(t,x(t))u(t)+g(t-T,x(t-T))u(t-T),&&t\ge T.
+\end{aligned}
+$$
+Let $\Delta Y(t,T)$ denote the piecewise defined right-hand side of the expression for $\dot Y_f(t)$ above. Substituting the plant dynamics into the expression for $\dot u_f$ gives $\dot u_f(t)=\Delta Y(t,T)\theta$. With the controller $u=\mu(t,x,\hat{\theta})$ and update law $\dot{\hat{\theta}}=\phi(t,x,\hat{\theta},u_f,Y_f)$, define the closed-loop state $\xi\coloneqq[x^\top,\hat{\theta}^\top,u_f^\top,\operatorname{vec}(Y_f)^\top]^\top$. The closed-loop system is given by the piecewise-defined delay differential equation
+$$
+\dot{\xi}(t)
+=
+\begin{bmatrix}
+\dot{x}(t)\\
+\dot{\hat{\theta}}(t)\\
+\dot{u}_f(t)\\
+\operatorname{vec}(\dot{Y}_f(t))
+\end{bmatrix}
+=
+\begin{bmatrix}
+Y(t,x(t))\theta+g(t,x(t))\mu(t,x(t),\hat{\theta}(t))\\
+\phi(t,x(t),\hat{\theta}(t),u_f(t),Y_f(t))\\
+\Delta Y(t,T)\theta\\
+\operatorname{vec}(\Delta Y(t,T))
+\end{bmatrix}.
+$$
+Since this is a delay differential equation, the continuation argument needs care. 
+
+Assume that a solution of $\xi$ has a finite endpoint $S$ and that $x$ and $\hat\theta$ are bounded on $[0,S)$. If $S < T$, then since the closed-loop system is an ordinary differential equation on the interval $[0,T)$, it can be shown to satisfy C5 using arguments similar to the ones used in the IIR case. 
+
+If $S\geq T$, then on each interval $[kT,\min\{(k+1)T,S\})$ with $k=1,2,\ldots$ and $kT<S$, $x(t-T)$ is known and bounded. As a result, we can treat $x(t-T)$ as a time-varying parameter and the closed-loop system as an ordinary differential equation. Arguments similar to the ones used in the IIR case can again be used to show that C5 holds. 
+
+The full closed-loop system can also be treated as a retarded functional differential equation (RFDE). For existence, uniqueness, and continuation results for RFDEs, see [Introduction to Functional Differential Equations by Hale and Lunel](https://link.springer.com/book/10.1007/978-1-4612-4342-7).
 
 :::::
 
@@ -1005,7 +1162,15 @@ $$
 :::: {.callout-tip appearance="minimal"}
 ::: {#exr-fir-el}
 
-Show that if $M:\mathbb{R}^n\to\mathbb{R}^{n\times n}$ is **continuously differentiable** and **uniformly positive definite**, $\overline{N}$ is continuous, and if $q,\dot{q},\tau\in\mathcal{L}_\infty$ then $Y_f,u_f,\dot{Y}_f\in\mathcal{L}_\infty$.
+Suppose that $M(\cdot,\theta)$ is **uniformly positive definite** and continuously differentiable with locally Lipschitz continuous first derivative for the true parameter $\theta\in\mathbb{R}^L$. Assume that there are parameter-independent regressors $P$ and $R$, with $P$ continuously differentiable with locally Lipschitz continuous first derivative and $R$ locally Lipschitz continuous in $(q,\dot{q})$, such that, for every $\vartheta\in\mathbb{R}^L$,
+$$
+M(q,\vartheta)\dot{q}=P(q,\dot{q})\vartheta,
+\qquad
+\bar{N}(q,\dot{q},\vartheta)=R(q,\dot{q})\vartheta.
+$$
+For $t\ge0$, let $T_0(t)=\max(t-T,0)$ and let $Y_1(t)=P(q(t),\dot{q}(t))-P(q(T_0(t)),\dot{q}(T_0(t)))$ and $Y_2(t)=R(q(t),\dot{q}(t))$.
+
+Suppose that the controller and update law have the forms $\tau=\mu(t,q,\dot{q},\hat{\theta})$ and $\dot{\hat{\theta}}=\phi(t,q,\dot{q},\hat{\theta},u_f,Y_f)$, where $\mu$ and $\phi$ are locally Lipschitz continuous in their state arguments uniformly in $t$, piecewise continuous in $t$ for fixed state arguments, and $\mu(\cdot,0,0,0),\phi(\cdot,0,0,0,0,0)\in\mathcal{L}_\infty$. Show that the resulting $u_f$ and $Y_f$ satisfy conditions C1 - C5 defined at the beginning of this section, with $x=[q^\top,\dot{q}^\top]^\top$ and $u=\tau$.
 
 :::
 ::::
