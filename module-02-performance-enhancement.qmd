@@ -1068,7 +1068,7 @@ Since this is a delay differential equation, the continuation argument needs car
 
 Assume that a solution of $\xi$ has a finite endpoint $S$ and that $x$ and $\hat\theta$ are bounded on $[0,S)$. If $S < T$, then since the closed-loop system is an ordinary differential equation on the interval $[0,T)$, it can be shown to satisfy C5 using arguments similar to the ones used in the IIR case. 
 
-If $S\geq T$, then on each interval $[kT,\min\{(k+1)T,S\})$ with $k=1,2,\ldots$ and $kT<S$, $x(t-T)$ is known and bounded. As a result, we can treat $x(t-T)$ as a time-varying parameter and the closed-loop system as an ordinary differential equation. Arguments similar to the ones used in the IIR case can again be used to show that C5 holds. 
+If $S\geq T$, boundedness of $x$ and $\hat{\theta}$ implies boundedness of $u$ by the controller assumptions, and hence boundedness of $u_f$ and $Y_f$ by C4. The closed-loop equations and the stated regularity assumptions then imply that $\dot{\xi}$ is essentially bounded on $[0,S)$, so $\xi(t)$ has a finite limit as $t\to S$. Choose any $\delta\in(0,T)$. For $t\in[S,S+\delta]$, the delayed state $x(t-T)$ is known from the solution on $[0,S)$, since $t-T\in[S-T,S-T+\delta]\subset[0,S)$. We can therefore treat $x(t-T)$ as a known time-varying signal and continue the resulting ordinary differential equation from the limiting value of $\xi$ at $S$.
 
 The full closed-loop system can also be treated as a retarded functional differential equation (RFDE). For existence, uniqueness, and continuation results for RFDEs, see [Introduction to Functional Differential Equations by Hale and Lunel](https://link.springer.com/book/10.1007/978-1-4612-4342-7).
 
@@ -1111,18 +1111,18 @@ $$
 \tau
 $$
 
-Integrating both sides from $t-T$ to $t$ gives
+Integrating both sides from $T_0(t)=\max(t-T,0)$ to $t$ gives, for all $t\ge0$,
 
 $$
 \begin{aligned}
 &M(q(t),\theta)\dot{q}(t)
 -
-M(q(t-T),\theta)\dot{q}(t-T)\\
+M(q(T_0(t)),\theta)\dot{q}(T_0(t))\\
 &\quad+
-\int_{t-T}^t
+\int_{T_0(t)}^t
 \bar{N}(q(\tau),\dot{q}(\tau),\theta)\,\mathrm{d}\tau
 =
-\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma.
+\int_{T_0(t)}^t\tau(\sigma)\,\mathrm{d}\sigma.
 \end{aligned}
 $$
 
@@ -1133,16 +1133,16 @@ $$
 &\underbrace{
 M(q(t),\theta)\dot{q}(t)
 -
-M(q(t-T),\theta)\dot{q}(t-T)
+M(q(T_0(t)),\theta)\dot{q}(T_0(t))
 }_{Y_1(t,q,\dot{q})\theta}\\
 &\quad+
-\int_{t-T}^t
+\int_{T_0(t)}^t
 \underbrace{
 \bar{N}(q(\tau),\dot{q}(\tau),\theta)
-}_{Y_2(t,q,\dot{q})\theta}\,\mathrm{d}\tau
+}_{Y_2(\tau,q(\tau),\dot{q}(\tau))\theta}\,\mathrm{d}\tau
 =
 \underbrace{
-\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma
+\int_{T_0(t)}^t\tau(\sigma)\,\mathrm{d}\sigma
 }_{u_f(t)}.
 \end{aligned}
 $$
@@ -1154,9 +1154,9 @@ Y_f(t)
 =
 Y_1(t,q(t),\dot{q}(t))
 +
-\int_{t-T}^tY_2(\tau,q(\tau),\dot{q}(\tau))\,\mathrm{d}\tau,
+\int_{T_0(t)}^tY_2(\tau,q(\tau),\dot{q}(\tau))\,\mathrm{d}\tau,
 \qquad
-u_f(t)=\int_{t-T}^t\tau(\sigma)\,\mathrm{d}\sigma.
+u_f(t)=\int_{T_0(t)}^t\tau(\sigma)\,\mathrm{d}\sigma.
 $$
 
 :::: {.callout-tip appearance="minimal"}
@@ -1168,7 +1168,7 @@ M(q,\vartheta)\dot{q}=P(q,\dot{q})\vartheta,
 \qquad
 \bar{N}(q,\dot{q},\vartheta)=R(q,\dot{q})\vartheta.
 $$
-For $t\ge0$, let $T_0(t)=\max(t-T,0)$ and let $Y_1(t)=P(q(t),\dot{q}(t))-P(q(T_0(t)),\dot{q}(T_0(t)))$ and $Y_2(t)=R(q(t),\dot{q}(t))$.
+For $t\ge0$, let $Y_1(t)=P(q(t),\dot{q}(t))-P(q(T_0(t)),\dot{q}(T_0(t)))$ and $Y_2(t)=R(q(t),\dot{q}(t))$.
 
 Suppose that the controller and update law have the forms $\tau=\mu(t,q,\dot{q},\hat{\theta})$ and $\dot{\hat{\theta}}=\phi(t,q,\dot{q},\hat{\theta},u_f,Y_f)$, where $\mu$ and $\phi$ are locally Lipschitz continuous in their state arguments uniformly in $t$, piecewise continuous in $t$ for fixed state arguments, and $\mu(\cdot,0,0,0),\phi(\cdot,0,0,0,0,0)\in\mathcal{L}_\infty$. Show that the resulting $u_f$ and $Y_f$ satisfy conditions C1 - C5 defined at the beginning of this section, with $x=[q^\top,\dot{q}^\top]^\top$ and $u=\tau$.
 
