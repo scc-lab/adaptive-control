@@ -11,7 +11,7 @@
 %\usetikzlibrary{external}
 %\tikzexternalize[prefix={tikzfigures/}]
 
-\usepackage{Theorems, Macros, amssymb, datetime, mathrsfs, bm, comment, nicefrac, multirow, calc, microtype, subfig, pdflscape, algorithm, algpseudocode, cancel}
+\usepackage{latex/styles/Theorems, latex/styles/Macros, amssymb, datetime, mathrsfs, bm, comment, nicefrac, multirow, calc, microtype, subfig, pdflscape, algorithm, algpseudocode, cancel}
 
 \usepackage{mathtools} % requires an extra run
   \mathtoolsset{showonlyrefs}
@@ -70,7 +70,7 @@ bookmarksdepth=3]{hyperref}
 
 \renewcommand{\chaptername}{Module}
 
-\input{TikzBasics.tex}
+\input{latex/styles/TikzBasics.tex}
 
 \title{EML 6351\\Adaptive Control\\Class Notes}
 \author{Rushikesh Kamalapurkar}
@@ -84,25 +84,25 @@ bookmarksdepth=3]{hyperref}
 \addtocontents{toc}{\protect\hypertarget{toc}{}}
 \pdfbookmark{\contentsname}{toc}
 \clearpage
-\input{module-01-introduction.tex}
+\input{latex/module-01-introduction.tex}
 
-\input{module-02-performance-enhancement.tex}
+\input{latex/module-02-performance-enhancement.tex}
 
-\input{module-03-parameter-convergence.tex}
+\input{latex/module-03-parameter-convergence.tex}
 
-\input{module-04-robustness.tex}
+\input{latex/module-04-robustness.tex}
 
-\input{module-05-modular-adaptive-control.tex}
+\input{latex/module-05-modular-adaptive-control.tex}
 
-\input{module-06-iterative-learning-control.tex}
+\input{latex/module-06-iterative-learning-control.tex}
 
-\input{module-07-neural-network-adaptive-control.tex}
+\input{latex/module-07-neural-network-adaptive-control.tex}
 
-\input{module-08-further-remarks.tex}
+\input{latex/module-08-further-remarks.tex}
 
 \appendix
-\input{appendix-01-autonomous-systems.tex}
+\input{latex/appendix-01-autonomous-systems.tex}
 
-\input{appendix-02-nonautonomous-systems.tex}
+\input{latex/appendix-02-nonautonomous-systems.tex}
 
 \end{document}

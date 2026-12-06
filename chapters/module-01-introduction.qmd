@@ -727,6 +727,9 @@ Such functions are called **Nussbaum functions**.
 #| fig-alt: "Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis."
 #| fig-align: center
 
+import sys
+if "quarto-tools" not in sys.path:
+    sys.path.insert(0, "quarto-tools")
 from tikz_utils import render_tikz
 
 render_tikz(

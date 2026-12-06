@@ -26,7 +26,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install standalone if not already included in scheme-medium
-RUN tlmgr install standalone tcolorbox tikzfill pdfcol fontawesome5 || true
+RUN tlmgr install standalone tcolorbox tikzfill pdfcol fontawesome5 pgfplots cancel || true
 
 # Create a virtual environment and install Jupyter
 RUN python3 -m venv /opt/venv

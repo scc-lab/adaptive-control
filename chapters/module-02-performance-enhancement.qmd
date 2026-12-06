@@ -1695,6 +1695,9 @@ $$
 #| fig-align: center
 #| echo: false
 
+import sys
+if "quarto-tools" not in sys.path:
+    sys.path.insert(0, "quarto-tools")
 from tikz_utils import render_tikz
 
 render_tikz(

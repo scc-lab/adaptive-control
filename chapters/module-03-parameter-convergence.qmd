@@ -708,6 +708,9 @@ MRE/FCL methods give us parameter convergence under a weaker condition than pers
 #| fig-align: center
 #| echo: false
 
+import sys
+if "quarto-tools" not in sys.path:
+    sys.path.insert(0, "quarto-tools")
 from tikz_utils import render_tikz
 
 render_tikz(
@@ -741,6 +744,9 @@ render_tikz(
 #| fig-align: center
 #| echo: false
 
+import sys
+if "quarto-tools" not in sys.path:
+    sys.path.insert(0, "quarto-tools")
 from tikz_utils import render_tikz
 
 render_tikz(
@@ -889,6 +895,9 @@ This function smoothly transitions $\beta$ from $0$ when $\lambda_{\min}\{\mathc
 #| fig-align: center
 #| echo: false
 
+import sys
+if "quarto-tools" not in sys.path:
+    sys.path.insert(0, "quarto-tools")
 from tikz_utils import render_tikz
 
 render_tikz(

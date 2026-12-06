@@ -1,9 +1,10 @@
 project:
   type: book
+  execute-dir: project
 
 filters:
-  - condition-list.lua
-  - fix-gathered.lua
+  - quarto-tools/condition-list.lua
+  - quarto-tools/fix-gathered.lua
 
 crossref:
   cnj-title: "Assumption"
@@ -16,9 +17,9 @@ book:
   downloads: [pdf]
   chapters:
     - index.qmd
-    - module-01-introduction.qmd
-    - module-02-performance-enhancement.qmd
-    - module-03-parameter-convergence.qmd
+    - chapters/module-01-introduction.qmd
+    - chapters/module-02-performance-enhancement.qmd
+    - chapters/module-03-parameter-convergence.qmd
 
 format:
   html:
@@ -46,7 +47,7 @@ format:
     pdf-engine: lualatex
     documentclass: report
     template-partials:
-      - document-metadata.latex
+      - quarto-tools/document-metadata.latex
     fontsize: 12pt
     geometry: margin=0.75in
     toc: true
