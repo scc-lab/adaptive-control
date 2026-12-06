@@ -5,6 +5,10 @@ filters:
   - condition-list.lua
   - fix-gathered.lua
 
+crossref:
+  cnj-title: "Assumption"
+  cnj-prefix: "Assumption"
+
 book:
   title: "EML 6351 — Adaptive Control"
   subtitle: "Class Notes"
@@ -14,6 +18,7 @@ book:
     - index.qmd
     - module-01-introduction.qmd
     - module-02-performance-enhancement.qmd
+    - module-03-parameter-convergence.qmd
 
 format:
   html:
@@ -49,6 +54,7 @@ format:
     include-in-header:
       text: |
         \usepackage{mathtools}
+        \usepackage{cancel}
         \mathtoolsset{showonlyrefs}
         \DeclareMathOperator{\diag}{diag}
 

@@ -17,20 +17,23 @@ There are many names for what we are about to do.
 - Regressor filtering
 - Prediction error minimization
 
-**Objective:** get $-\tilde{\theta}^2$ in the derivative of the Lyapunov function
+**Objective:** get $-\|\tilde{\theta}\|^2$ in the derivative of the Lyapunov function
 
 ### Prediction Error and Adaptive Control
 
-We will start simple.
+We will start with a simple example
 
-::::: {#exm-composite-control-affine}
+:::::: {#exm-composite-control-affine}
 
 Consider the system $\dot{x} = Y(t,x)\theta + u$, where $x \in \mathbb{R}^n$, $u \in \mathbb{R}^n$, $\theta \in \mathbb{R}^L$, and $Y(t,x) \in \mathbb{R}^{n \times L}$. In anticipation of the use of weak Lyapunov theory, we will assume that
 
 - $Y$ is locally Lipschitz continuous in $x$, uniformly in $t$ and piecewise continuous in $t$ for each fixed $x$, and
 - $t\mapsto Y(t,0)\in\mathcal{L}_\infty$, that is, there exists $M$ such that $\|Y(t,0)\| \leq M$ for (almost) all $t\geq 0$.
 
-The first step is to come up with $u_f$ and $Y_f$ such that
+The first step is to come up with $u_f$ and $Y_f$ that satisfy the following assumption.
+
+::::: {#cnj-filtered-regressor}
+The filtered signals $u_f$ and $Y_f$ satisfy the following conditions:
 
 :::: {.list prefix="C"}
 
@@ -40,11 +43,12 @@ The first step is to come up with $u_f$ and $Y_f$ such that
 
 3. The **linear regression equation** $u_f = Y_f\theta$ holds for all $t\geq t_0$.
 
-4. If $x$ and $u$ are uniformly bounded on an interval $[t_0,S)$, then $u_f$ and $Y_f$ are uniformly bounded and $\dot{Y}_f$ is essentially bounded on that interval, with bounds independent of $S$.
+4. If $x$ and $u$ are uniformly bounded on an interval $[t_0,S)$, then $Y_f$ is uniformly bounded and $\dot{Y}_f$ is essentially bounded on that interval, with bounds independent of $S$.
 
-5. The closed-loop system admits a unique local solution. A solution defined on $[t_0,S)$, with $S<\infty$, can be continued beyond $S$ if $x$, $\hat{\theta}$, $u$, $u_f$, and $Y_f$ are uniformly bounded on $[t_0,S)$.
+5. The closed-loop system admits a unique local solution. A solution defined on $[t_0,S)$, with $S<\infty$, can be continued beyond $S$ if $x$, $\hat{\theta}$, $u$, and $Y_f$ are uniformly bounded on $[t_0,S)$.
 
 ::::
+:::::
 **We do not want to use $\dot{x}$ to compute $u_f$ and $Y_f$.** Since we have to take one or two derivatives of the measured signals, use of $\dot{x}$ will result in noise amplification.
 
 We will see how to compute such $u_f$ and $Y_f$ in the next section. For now, assume that we have them. Given such $u_f$ and $Y_f$, let $\varepsilon = u_f - Y_f\hat{\theta}$ be the prediction error. Then,
@@ -53,7 +57,7 @@ $$
 \varepsilon = Y_f\theta - Y_f\hat{\theta} = Y_f\tilde{\theta}
 $$
 
-This is awesome, $\varepsilon$ is computable using known and measured signals and without knowing $\theta$, we can compute $Y_f \tilde{\theta}$ and hopefully, get $-\tilde{\theta}^2$ in the Lyapunov derivative like we wanted!
+This is awesome, $\varepsilon$ is computable using known and measured signals and without knowing $\theta$, we can compute $Y_f \tilde{\theta}$ and hopefully, get $-\|\tilde{\theta}\|^2$ in the Lyapunov derivative like we wanted!
 
 Consider the control design $u = -Y(t,x)\hat{\theta} - kx$ and the dynamical system
 
@@ -91,7 +95,7 @@ x^{\top}kx
 \tilde{\theta}^{\top}\Gamma^{-1}\dot{\hat{\theta}}.
 $$
 
-We design the update law to cancel out terms in $\dot{x}$ and try to get our $-\tilde\theta^2$
+We design the update law to cancel out terms in $\dot{x}$ and try to get our $-\|\tilde\theta\|^2$
 
 $$
 \begin{aligned}
@@ -161,7 +165,7 @@ $$
 With respect to this state, our candidate Lyapunov function is not positive definite, so we cannot use Theorem 8.4 directly with this candidate.
 :::
 
-Let $\xi$ denote the state of the closed-loop system, whose exact form depends on how $u_f$ and $Y_f$ are defined. By the assumptions we made on $u_f$ and $Y_f$, for any admissible initial data at $t_0$, there exists $S\in(0,\infty]$ such that the closed-loop system has a unique maximal solution on $[t_0,t_0+S)$. Taking the time derivative of the candidate Lyapunov function along this solution gives
+Let $\xi$ denote the state of the closed-loop system, whose exact form depends on how $u_f$ and $Y_f$ are defined. By condition C5 of @cnj-filtered-regressor, for any admissible initial data at $t_0$, there exists $S\in(0,\infty]$ such that the closed-loop system has a unique maximal solution on $[t_0,t_0+S)$. Taking the time derivative of the candidate Lyapunov function along this solution gives
 $$
 \frac{\mathrm{d}}{\mathrm{d}t}V(t,z(t))
 \le -\lambda_{\min}\{k\}\|x(t)\|^2
@@ -170,7 +174,7 @@ $$
 $$
 for almost all $t\in[t_0,t_0+S)$. Thus, $t\mapsto V(z(t))$ is non-increasing and bounded above by $V(z(t_0))$ on $[t_0,t_0+S)$. From the definition of $V$, we conclude that $x$ and $\tilde{\theta}$, and as a result, $\hat{\theta}$ and $u$ are also uniformly bounded on $[t_0,t_0+S)$.
 
-By our assumptions on $u_f$ and $Y_f$, we conclude that $u_f$ and $Y_f$ are uniformly bounded and $\dot{Y}_f$ is essentially bounded on $[t_0,t_0+S)$. If $S$ were finite, our continuation assumption would allow the solution to be continued beyond $t_0+S$, contradicting maximality. Hence, $S=\infty$.
+By condition C4 of @cnj-filtered-regressor, we conclude that $Y_f$ is uniformly bounded and $\dot{Y}_f$ is essentially bounded on $[t_0,t_0+S)$ (and hence $u_f = Y_f\theta$ is uniformly bounded there as well by C3). If $S$ were finite, condition C5 of @cnj-filtered-regressor would allow the solution to be continued beyond $t_0+S$, contradicting maximality. Hence, $S=\infty$.
 
 We now resort to Barbalat's lemma. We start by showing that the limit
 $$
@@ -238,7 +242,7 @@ Y(t,x(t))\tilde{\theta}(t)-kx(t)
 \Big).
 \end{aligned}
 $$
-We designed $u_f$ and $Y_f$ such that $u_f$, $Y_f$, and $\dot{Y}_f$ are bounded whenever $x$ and $u$ are bounded. Moreover, the update law
+We designed $Y_f$ such that $Y_f$ and $\dot{Y}_f$ are bounded whenever $x$ and $u$ are bounded. Moreover, the update law
 $$
 \dot{\tilde{\theta}}
 =
@@ -255,7 +259,7 @@ In fact, we also proved that $t\mapsto Y_f(t)\tilde{\theta}(t)\in\mathcal{L}_2$.
 :::
 
 You will conduct numerical simulations as a part of your homework assignments to see if this stronger theoretical result also implies better performance in simulation.
-:::::
+::::::
 ::::: {.callout-note}
 
 Similar to the previous module, we can also show that $Y\tilde{\theta}$ converges to zero as $t \to \infty$. To show this, we start by showing that $\dot{x}\to 0$ using Barbălat's lemma.
@@ -320,7 +324,7 @@ $$
 
 where $M$ represents inertia, $V_m$ captures Coriolis and centripetal effects, and $G$ includes friction, gravity, and other forces. The parameter $\theta$ is unknown, and $q$ and $\dot{q}$ are measured. The objective is to track a desired trajectory $q_d$ with $q_d,\dot{q}_d,\ddot{q}_d\in\mathcal{L}_\infty$.
 
-Assume we can find $u_f$ and $Y_f$ that satisfy the conditions defined at the beginning of this section.
+Assume we can find $u_f$ and $Y_f$ that satisfy @cnj-filtered-regressor.
 
 Define the filtered error system as $e=q_d-q$ and $r=\dot{e}+\alpha e$, where $\alpha=\alpha^\top>0$ is a matrix gain. The dynamics of $r$ can be expressed as
 
@@ -437,7 +441,7 @@ Complete the analysis to show that
 
 ### Linear regression equation for composite adaptive control
 
-The key step in composite adaptive control is to construct $u_f$ and $Y_f$ that satisfy the properties mentioned above. There are several ways to do this. We will discuss two:
+The key step in composite adaptive control is to construct $u_f$ and $Y_f$ that satisfy @cnj-filtered-regressor. There are several ways to do this. We will discuss two:
 
 1. IIR filters (called regressor filtering or torque filtering in the literature)
 2. FIR filters (called integral concurrent learning in the literature)
@@ -452,22 +456,22 @@ $$
 \int_{-\infty}^{\infty}f(t-\tau)g(\tau)\,\mathrm{d}\tau.
 $$
 
-If $f$ and $g$ are supported on $[0,\infty)$, then
+If $f$ is supported on $[0,\infty)$ and $g$ is supported on $[t_0,\infty)$, then for all $t\ge t_0$,
 
 $$
 (f*g)(t)
 =
-\int_0^t f(t-\tau)g(\tau)\,\mathrm{d}\tau.
+\int_{t_0}^t f(t-\tau)g(\tau)\,\mathrm{d}\tau.
 $$
 
-Convolution operators interact nicely with derivatives. If $f$ and $g$ are differentiable and $f$, $g$, $\dot{f}$, and $\dot{g}$ are supported on $[0,\infty)$, then integration by parts gives
+Convolution operators interact nicely with derivatives. If $f$ and $g$ are differentiable, with $f$ and $\dot{f}$ supported on $[0,\infty)$ and $g$ and $\dot{g}$ supported on $[t_0,\infty)$, then integration by parts gives, for all $t\ge t_0$,
 
 $$
-\int_0^t f(t-\tau)\dot{g}(\tau)\,\mathrm{d}\tau
+\int_{t_0}^t f(t-\tau)\dot{g}(\tau)\,\mathrm{d}\tau
 =
-f(0)g(t)-f(t)g(0)
+f(0)g(t)-f(t-t_0)g(t_0)
 +
-\int_0^t\dot{f}(t-\tau)g(\tau)\,\mathrm{d}\tau.
+\int_{t_0}^t\dot{f}(t-\tau)g(\tau)\,\mathrm{d}\tau.
 $$
 
 That is,
@@ -475,7 +479,7 @@ That is,
 ::: {.callout-important}
 
 $$
-f*\dot{g}=f(0)g-fg(0)+\dot{f}*g.
+(f*\dot{g})(t)=f(0)g(t)-f(t-t_0)g(t_0)+(\dot{f}*g)(t).
 $$
 
 :::
@@ -490,35 +494,35 @@ where $\beta>0$ is a design parameter and $1(t)$ is the unit step function. With
 
 ::: {.callout-important}
 
-If $f(t)=1(t)\beta\mathrm{e}^{-\beta t}$, then
+If $f(t)=1(t)\beta\mathrm{e}^{-\beta t}$, then for all $t\ge t_0$,
 
 $$
-f*\dot{g}
+(f*\dot{g})(t)
 =
-\beta g
+\beta g(t)
 -
-\beta\mathrm{e}^{-\beta t}g(0)
+\beta\mathrm{e}^{-\beta(t-t_0)}g(t_0)
 -
-\beta f*g.
+\beta (f*g)(t).
 $$
 
 :::
 
-Letting $g_f:=f*g$, we get
+Letting $g_f:=f*g$, we get, for all $t\ge t_0$,
 
 $$
 \begin{aligned}
 g_f(t)\coloneqq(f*g)(t)
 &=
-\int_0^t
+\int_{t_0}^t
 1(t-\tau)\beta\mathrm{e}^{-\beta(t-\tau)}g(\tau)\,\mathrm{d}\tau\\
 &=
-\beta\int_0^t
+\beta\int_{t_0}^t
 \mathrm{e}^{-\beta(t-\tau)}g(\tau)\,\mathrm{d}\tau.
 \end{aligned}
 $$
 
-Using the above two properties and the formula for differentiation of integrals, we have
+Using the above two properties and the formula for differentiation of integrals, we have, for all $t\ge t_0$,
 
 $$
 \frac{\mathrm{d}}{\mathrm{d}t}g_f(t)
@@ -526,7 +530,7 @@ $$
 \beta\left(
 \mathrm{e}^{-\beta(t-t)}g(t)
 +
-\int_0^t
+\int_{t_0}^t
 -\beta\mathrm{e}^{-\beta(t-\tau)}g(\tau)\,\mathrm{d}\tau
 \right)
 =
@@ -542,7 +546,7 @@ If $f(t)=1(t)\beta\mathrm{e}^{-\beta t}$, then $g_f=f*g$ is a solution of the in
 $$
 \dot{g}_f=-\beta g_f+\beta g,
 \qquad
-g_f(0)=0.
+g_f(t_0)=0.
 $$
 
 :::
@@ -657,7 +661,7 @@ Y_f(t) &=Y_{1f}(t)+Y_2(t,q(t),\dot{q}(t)).
 \end{aligned}
 $$
 
-Now we need to verify the assumptions we made on $u_f$ and $Y_f$. 
+Now we need to verify @cnj-filtered-regressor for $u_f$ and $Y_f$.
 
 :::: {.list prefix="C"}
 
@@ -667,7 +671,7 @@ Now we need to verify the assumptions we made on $u_f$ and $Y_f$.
 
 3. The **linear regression equation** $u_f = Y_f\theta$ holds by design for all $t\geq t_0$.
 
-4. Since $u_f$ and $Y_{1f}$ are states of BIBO stable LTI systems, if $Y_1$ and $\tau$ are uniformly bounded on $[t_0,t_0+S)$, then $u_f$ and $Y_{1f}$ are also uniformly bounded on $[t_0,t_0+S)$. Boundedness of $Y_1$ follows from its continuity, boundedness of $e$, $r$, $\tilde{\theta}$, and boundedness of the desired trajectory and its first derivative. Boundedness of $\tau$ follows from the control design, boundedness of $e$, $r$, $\tilde{\theta}$, continuity of $Y$, and boundedness of the desired trajectory and its first two derivatives. Hence, $u_f$ and $Y_{1f}$ are uniformly bounded on $[t_0,t_0+S)$.
+4. Since $Y_{1f}$ is the state of a BIBO stable LTI system, if $Y_1$ is uniformly bounded on $[t_0,t_0+S)$, then $Y_{1f}$ is also uniformly bounded on $[t_0,t_0+S)$, with a bound independent of $S$. Boundedness of $Y_1$ follows from its continuity, boundedness of $q$ and $\dot{q}$ (equivalently, of $e$, $r$, and the desired trajectory and its first derivative). Hence, $Y_{1f}$ is uniformly bounded on $[t_0,t_0+S)$.
   
    Since $Y_2$ is locally Lipschitz continuous in $q$ and $\dot{q}$, uniformly in $t$, and $Y_2(\cdot,0,0)$ is uniformly bounded, if $q$ and $\dot{q}$ are uniformly bounded on $[t_0,t_0+S)$, we conclude that $Y_2$ is uniformly bounded on $[t_0,t_0+S)$. Hence, $Y_f = Y_{1f} + Y_2$ is uniformly bounded on $[t_0,t_0+S)$.
 
@@ -693,7 +697,7 @@ Now we need to verify the assumptions we made on $u_f$ and $Y_f$.
       \beta^2e^{-\beta (t-t_0)}M(q_0,\theta)\dot{q}_0.
    $$
 
-   Under the regularity assumptions on the inertia matrix, if $q,\dot{q},\tau\in\mathcal{L}_\infty$, then the RHS is bounded, uniformly in $t$ for each fixed $\theta$, and as a result, so is the LHS. Since $\dot{Y}_2(t,q(t),\dot{q}(t))\theta$ bounded for all $\theta$, we conclude that $t\mapsto\dot{Y}_2(t,q(t),\dot{q}(t))\in\mathcal{L}_\infty$. In summary, if $q,\dot{q},\tau\in\mathcal{L}_\infty$, then $u_f,Y_f,\dot{Y}_f\in\mathcal{L}_\infty$. 
+   Under the regularity assumptions on the inertia matrix, if $q,\dot{q},\tau\in\mathcal{L}_\infty$, then the RHS is bounded, uniformly in $t$ for each fixed $\theta$, and as a result, so is the LHS. Since $\dot{Y}_2(t,q(t),\dot{q}(t))\theta$ is bounded for all $\theta$, we conclude that $t\mapsto\dot{Y}_2(t,q(t),\dot{q}(t))\in\mathcal{L}_\infty$. In summary, if $q,\dot{q},\tau\in\mathcal{L}_\infty$, then $Y_f,\dot{Y}_f\in\mathcal{L}_\infty$. 
 
 5. The closed-loop system is
    $$
@@ -718,7 +722,7 @@ Now we need to verify the assumptions we made on $u_f$ and $Y_f$.
       f(t,\xi).
    $$
 
-   For any $\theta$, since $M(\cdot,\theta)$ is continuously differentiable with locally Lipschitz continuous first derivative, $\dot{M}(\cdot,\cdot,\theta)$ is locally Lipschitz continuous, and so is $Y_1$. Combined with regularity conditions on the dynamics and the desired trajectory, we conclude that $f$ is locally Lipschitz continuous in $\xi$ uniformly in $t$ and piecewise continuous in $t$ for each fixed $\xi$. Also, $f(\cdot,0)$ is uniformly bounded. Hence, from standard theory of ordinary differential equations, the closed-loop system has a unique maximal solution on $[t_0,t_0+S)$ for some $S\in(0,\infty]$ and it can be continued beyond $t_0+S$ whenever $\xi$ is uniformly bounded on $[t_0,t_0+S)$ and $S$ is finite.
+   For any $\theta$, since $M(\cdot,\theta)$ is continuously differentiable with locally Lipschitz continuous first derivative, $\dot{M}(\cdot,\cdot,\theta)$ is locally Lipschitz continuous, and so is $Y_1$. Combined with regularity conditions on the dynamics and the desired trajectory, we conclude that $f$ is locally Lipschitz continuous in $\xi$ uniformly in $t$ and piecewise continuous in $t$ for each fixed $\xi$. Also, $f(\cdot,0)$ is uniformly bounded. Hence, from standard theory of ordinary differential equations, the closed-loop system has a unique maximal solution on $[t_0,t_0+S)$ for some $S\in(0,\infty]$ and it can be continued beyond $t_0+S$ whenever $\xi$ is uniformly bounded on $[t_0,t_0+S)$ and $S$ is finite. Moreover, if $q$, $\dot{q}$, $\hat{\theta}$, $\tau$, and $Y_f$ are uniformly bounded on $[t_0,t_0+S)$, then $Y_{1f}=Y_f-Y_2(t,q,\dot{q})$ and $u_f=Y_f\theta$ (by C3) are also uniformly bounded on $[t_0,t_0+S)$, so $\xi$ is uniformly bounded and the solution can be continued beyond $t_0+S$.
 
 ::::
 :::::
@@ -746,10 +750,10 @@ f*g(t,x)u
 $$
 
 Using the derivative property of convolution, i.e.,
-$f*\dot{x}=f(0)x-fx(0)+\dot{f}*x$ we have
+$(f*\dot{x})(t)=f(0)x(t)-f(t-t_0)x(t_0)+(\dot{f}*x)(t)$, we have
 
 $$
-f(0)x-fx(0)+\dot{f}*x-f*g(t,x)u
+f(0)x(t)-f(t-t_0)x(t_0)+\dot{f}*x-f*g(t,x)u
 =
 \left(f*Y(t,x)\right)\theta
 $$
@@ -778,11 +782,11 @@ $$
 \dot{v}_f
 &=
 -\beta v_f+\beta(-\beta x-g(t,x)u),
-\quad v_f(0)=0,\\
+\quad v_f(t_0)=0,\\
 \dot{Y}_f
 &=
 -\beta Y_f+\beta Y(t,x),
-\quad Y_f(0)=0,\\
+\quad Y_f(t_0)=0,\\
 u_f
 &=
 v_f+\beta x-\beta e^{-\beta(t-t_0)}x(t_0).
@@ -794,18 +798,18 @@ $$
 :::: {.callout-tip appearance="minimal"}
 ::: {#exr-iir-control-affine}
 
-Show that if $Y$ and $g$ are locally Lipschitz continuous in $x$, uniformly in $t$ and piecewise continuous in $t$, for all $x$; $Y(\cdot,0)$; $g(\cdot,0)\in\mathcal{L}_\infty$; and $u$ is piecewise continuous in $t$, then $u_f$ and $Y_f$ satisfy properties C1 - C4 defined at the beginning of this section.
+Show that if $Y$ and $g$ are locally Lipschitz continuous in $x$, uniformly in $t$ and piecewise continuous in $t$, for all $x$; $Y(\cdot,0)$; $g(\cdot,0)\in\mathcal{L}_\infty$; and $u$ is piecewise continuous in $t$, then $u_f$ and $Y_f$ satisfy conditions C1--C4 of @cnj-filtered-regressor.
 
 :::
 ::::
 
-Condition C5 involves the closed-loop system, which requires us to either design the update law and the controller or make some reasonable assumptions on the controller and the update law. We will show that provided
+Condition C5 of @cnj-filtered-regressor involves the closed-loop system, which requires us to either design the update law and the controller or make some reasonable assumptions on the controller and the update law. We will show that provided
 
 - $Y$ and $g$ satisfy the regularity assumptions of @exr-iir-control-affine (namely, $Y$ and $g$ are locally Lipschitz continuous in $x$, uniformly in $t$, piecewise continuous in $t$ for each fixed $x$, and $Y(\cdot,0), g(\cdot,0)\in\mathcal{L}_\infty$),
 - the controller has the form $u=\mu(t,x,\hat{\theta})$, where $\mu$ is locally Lipschitz continuous in $(x,\hat{\theta})$, uniformly in $t$, piecewise continuous in $t$ for each fixed $(x,\hat{\theta})$, and $\mu(\cdot,0,0)\in\mathcal{L}_\infty$, and
 - the update law has the form $\dot{\hat{\theta}}=\phi(t,x,\hat{\theta},u_f,Y_f)$, where $\phi$ is locally Lipschitz continuous in $(x,\hat{\theta},u_f,Y_f)$, uniformly in $t$, piecewise continuous in $t$ (with discontinuity instants independent of $u_f$), and $\phi(\cdot,0,0,0,0)\in\mathcal{L}_\infty$,
 
-the closed-loop system satisfies condition C5.
+the closed-loop system satisfies condition C5 of @cnj-filtered-regressor.
 
 Define the closed-loop state $\xi\coloneqq [x^\top,\hat{\theta}^\top,v_f^\top,\operatorname{vec}(Y_f)^\top]^\top$ and let $u_f(t,x,v_f)\coloneqq v_f+\beta x-\beta e^{-\beta(t-t_0)}x(t_0)$. The closed-loop dynamics can then be written as
 
@@ -830,7 +834,7 @@ $$
 
 We verify the regularity properties of $F$ required by standard ODE existence, uniqueness, and continuation theory (using the Euclidean norm on vectors and the Frobenius norm on matrices, so that $\|Y_f\|_F=\|\operatorname{vec}(Y_f)\|$):
 
-1. **Piecewise continuity in $t$:** For each fixed $\xi$, the first, third, and fourth block components of $F(t,\xi)$ are sums and products of functions that are piecewise continuous in $t$, and are therefore piecewise continuous in $t$. For the second block component, observe that $t\mapsto u_f(t,x,v_f)$ is continuous and bounded on $[0,\infty)$. On any compact interval $[a,b]\subset[0,\infty)$, $\phi$ has at most finitely many discontinuity instants in $t$, independent of $u_f$. For any $t^*\in[a,b]$, letting $u_f^*\coloneqq u_f(t^*,x,v_f)$, the local Lipschitz continuity of $\phi$ in $u_f$, uniformly in $t$, yields a constant $L_\phi>0$ such that
+1. **Piecewise continuity in $t$:** For each fixed $\xi$, the first, third, and fourth block components of $F(t,\xi)$ are sums and products of functions that are piecewise continuous in $t$, and are therefore piecewise continuous in $t$. For the second block component, observe that $t\mapsto u_f(t,x,v_f)$ is continuous and bounded on $[t_0,\infty)$. On any compact interval $[a,b]\subset[t_0,\infty)$, $\phi$ has at most finitely many discontinuity instants in $t$, independent of $u_f$. For any $t^*\in[a,b]$, letting $u_f^*\coloneqq u_f(t^*,x,v_f)$, the local Lipschitz continuity of $\phi$ in $u_f$, uniformly in $t$, yields a constant $L_\phi>0$ such that
 
    $$
    \big\|\phi\big(t,x,\hat{\theta},u_f(t,x,v_f),Y_f\big)-\phi\big(t,x,\hat{\theta},u_f^*,Y_f\big)\big\|
@@ -849,7 +853,7 @@ We verify the regularity properties of $F$ required by standard ODE existence, u
    \|\mu(t,x,\hat{\theta})\|\le \|\mu(t,0,0)\|+L_\mu(\|x\|+\|\hat{\theta}\|)\le M_\mu.
    $$
 
-   Hence, for all $t\ge 0$,
+   Hence, for all $t\ge t_0$,
 
    $$
    \begin{aligned}
@@ -862,7 +866,7 @@ We verify the regularity properties of $F$ required by standard ODE existence, u
 
    so $(t,x,\hat{\theta})\mapsto g(t,x)\mu(t,x,\hat{\theta})$ is locally Lipschitz continuous in $(x,\hat{\theta})$, uniformly in $t$.
 
-   Next, for all $t\ge 0$ and $\|\xi\|\le R$,
+   Next, for all $t\ge t_0$ and $\|\xi\|\le R$,
 
    $$
    \|u_f(t,x,v_f)\|
@@ -890,31 +894,31 @@ We verify the regularity properties of $F$ required by standard ODE existence, u
    =
    \begin{bmatrix}
    Y(t,0)\theta + g(t,0)\mu(t,0,0)\\
-   \phi\big(t,0,0,-\beta e^{-\beta t}x(0),0\big)\\
+   \phi\big(t,0,0,-\beta e^{-\beta(t-t_0)}x(t_0),0\big)\\
    -\beta g(t,0)\mu(t,0,0)\\
    \operatorname{vec}\big(\beta Y(t,0)\big)
    \end{bmatrix}.
    $$
 
-   Because $Y(\cdot,0),g(\cdot,0),\mu(\cdot,0,0)\in\mathcal{L}_\infty$ and $\theta$ is constant, the first, third, and fourth block components are uniformly bounded in $t$. For the second block component, since $\|-\beta e^{-\beta t}x(0)\|\le \beta\|x(0)\|$ for all $t\ge 0$, the local Lipschitz continuity of $\phi$ in $u_f$, uniformly in $t$, yields a constant $L_{\phi,0}>0$ such that
+   Because $Y(\cdot,0),g(\cdot,0),\mu(\cdot,0,0)\in\mathcal{L}_\infty$ and $\theta$ is constant, the first, third, and fourth block components are uniformly bounded in $t$. For the second block component, since $\|-\beta e^{-\beta(t-t_0)}x(t_0)\|\le \beta\|x(t_0)\|$ for all $t\ge t_0$, the local Lipschitz continuity of $\phi$ in $u_f$, uniformly in $t$, yields a constant $L_{\phi,0}>0$ such that
 
    $$
-   \big\|\phi\big(t,0,0,-\beta e^{-\beta t}x(0),0\big)\big\|
+   \big\|\phi\big(t,0,0,-\beta e^{-\beta(t-t_0)}x(t_0),0\big)\big\|
    \le
-   \|\phi(t,0,0,0,0)\| + L_{\phi,0}\beta\|x(0)\|
+   \|\phi(t,0,0,0,0)\| + L_{\phi,0}\beta\|x(t_0)\|
    $$
 
-   for all $t\ge 0$. Since $\phi(\cdot,0,0,0,0)\in\mathcal{L}_\infty$, this component is also uniformly bounded in $t$. Hence $F(\cdot,0)$ is uniformly bounded.
+   for all $t\ge t_0$. Since $\phi(\cdot,0,0,0,0)\in\mathcal{L}_\infty$, this component is also uniformly bounded in $t$. Hence $F(\cdot,0)$ is uniformly bounded.
 
-From standard theory of ordinary differential equations, for any initial condition $\xi(0)=[x(0)^\top,\hat{\theta}(0)^\top,0,0]^\top$, the closed-loop system admits a unique maximal solution on $[t_0,t_0+S)$ for some $S\in(0,\infty]$, and if $S<\infty$, the solution can be continued beyond $t_0+S$ whenever the full state $\xi$ is uniformly bounded on $[t_0,t_0+S)$.
+From standard theory of ordinary differential equations, for any initial condition $\xi(t_0)=[x(t_0)^\top,\hat{\theta}(t_0)^\top,0,0]^\top$, the closed-loop system admits a unique maximal solution on $[t_0,t_0+S)$ for some $S\in(0,\infty]$, and if $S<\infty$, the solution can be continued beyond $t_0+S$ whenever the full state $\xi$ is uniformly bounded on $[t_0,t_0+S)$.
 
-Finally, suppose $S<\infty$ and $x$, $\hat{\theta}$, $u$, $u_f$, and $Y_f$ are uniformly bounded on $[t_0,t_0+S)$. To show that $\xi$ is uniformly bounded on $[t_0,t_0+S)$, it remains only to bound the filter state $v_f$. Rearranging the algebraic output equation gives
+Finally, suppose $S<\infty$ and $x$, $\hat{\theta}$, $u$, and $Y_f$ are uniformly bounded on $[t_0,t_0+S)$. To show that $\xi$ is uniformly bounded on $[t_0,t_0+S)$, it remains only to bound the filter state $v_f$. Using the linear regression equation $u_f(t) = Y_f(t)\theta$ (condition C3) and rearranging the algebraic output equation gives
 
 $$
-v_f(t) = u_f(t) - \beta x(t) + \beta e^{-\beta(t-t_0)}x(t_0).
+v_f(t) = Y_f(t)\theta - \beta x(t) + \beta e^{-\beta(t-t_0)}x(t_0).
 $$
 
-Since $u_f$ and $x$ are uniformly bounded on $[t_0,t_0+S)$ and $0<e^{-\beta t}\le 1$ for all $t\ge 0$, $v_f$ is uniformly bounded on $[t_0,t_0+S)$. Thus $\xi$ is uniformly bounded on $[t_0,t_0+S)$, so the solution can be continued beyond $t_0+S$, establishing condition C5. Note in particular that the controller $u=-Y(t,x)\hat{\theta}-kx$ and composite update law $\dot{\hat{\theta}}=\Gamma Y^\top(t,x)x+\Gamma Y_f^\top(u_f-Y_f\hat{\theta})$ from @exm-composite-control-affine satisfy these assumptions whenever $Y$ satisfies the assumptions of @exr-iir-control-affine.
+Since $Y_f$ and $x$ are uniformly bounded on $[t_0,t_0+S)$ and $0<e^{-\beta(t-t_0)}\le 1$ for all $t\ge t_0$, $v_f$ is uniformly bounded on $[t_0,t_0+S)$. Thus $\xi$ is uniformly bounded on $[t_0,t_0+S)$, so the solution can be continued beyond $t_0+S$, establishing condition C5 of @cnj-filtered-regressor. Note in particular that the controller $u=-Y(t,x)\hat{\theta}-kx$ and composite update law $\dot{\hat{\theta}}=\Gamma Y^\top(t,x)x+\Gamma Y_f^\top(u_f-Y_f\hat{\theta})$ from @exm-composite-control-affine satisfy these assumptions whenever $Y$ satisfies the assumptions of @exr-iir-control-affine.
 
 :::::
 
@@ -926,7 +930,7 @@ In this case, $h_f=f*h$ is given by the solution of the LTI system
 
 $$
 \begin{aligned}
-\dot{x}_f&=A_fx_f+B_fh,\quad x_f(0)=0,\\
+\dot{x}_f&=A_fx_f+B_fh,\quad x_f(t_0)=0,\\
 h_f&=C_fx_f,
 \end{aligned}
 $$
@@ -937,7 +941,7 @@ Similarly, $h_f=\dot{f}*h$ is given by the solution of the LTI system
 
 $$
 \begin{aligned}
-\dot{x}_f&=A_0x_f+B_0h,\quad x_f(0)=0,\\
+\dot{x}_f&=A_0x_f+B_0h,\quad x_f(t_0)=0,\\
 h_f&=C_0x_f+D_0h,
 \end{aligned}
 $$
@@ -946,7 +950,7 @@ where $(A_0,B_0,C_0,D_0)$ is a state-space representation of $sF(s)-f(0)$. Such 
 
 ::: {.callout-note}
 
-To see this, note that
+To see this, note that (taking $t_0\ge 0$, so that $h$ vanishes on $[0,t_0)$)
 
 $$
 \mathcal{L}\{\dot{f}*h\}(s)
@@ -971,7 +975,7 @@ h_f(t)
 \end{aligned}
 $$
 
-That is, $h_f$ is the output of the LTI system with transfer function $G(s)$ and input $h$.
+That is, $h_f$ is the zero-state output (with $x_f(t_0)=0$) of the LTI system with transfer function $G(s)$ and input $h$.
 
 :::
 
@@ -989,7 +993,7 @@ $$
 \dot{x}=h(t,x,\theta)+g(t,x)u
 $$
 
-where $\theta$ is unknown and $h(t,x,\theta)=Y(t,x)\theta$. Integrating both sides from $t-T$ to $t$, where $T>0$ is a design parameter, gives, for all $t\ge T$,
+where $\theta$ is unknown and $h(t,x,\theta)=Y(t,x)\theta$. Integrating both sides from $t-T$ to $t$, where $T>0$ is a design parameter, gives, for all $t\ge t_0+T$,
 
 $$
 \begin{gathered}
@@ -1001,7 +1005,7 @@ x(t)-x(t-T)
 \end{gathered}
 $$
 
-Rearranging terms and letting $T_0(t)=\max(t-T,0)$ gives
+Rearranging terms and letting $T_0(t)=\max(t-T,t_0)$ gives
 
 $$
 \begin{gathered}
@@ -1017,33 +1021,33 @@ x(t)-x(T_0(t))
 \right)
 }_{Y_f}
 \theta,
-\quad\text{for all }t\ge0.
+\quad\text{for all }t\ge t_0.
 \end{gathered}
 $$
 
 :::: {.callout-tip appearance="minimal"}
 ::: {#exr-fir-control-affine}
 
-Show that if $Y$ and $g$ are locally Lipschitz continuous in $x$, uniformly in $t$ and piecewise continuous in $t$, for all $x$; $Y(\cdot,0)$; $g(\cdot,0)\in\mathcal{L}_\infty$; and $u$ is piecewise continuous in $t$, then $u_f$ and $Y_f$ satisfy properties C1 - C4 defined at the beginning of this section.
+Show that if $Y$ and $g$ are locally Lipschitz continuous in $x$, uniformly in $t$ and piecewise continuous in $t$, for all $x$; $Y(\cdot,0)$; $g(\cdot,0)\in\mathcal{L}_\infty$; and $u$ is piecewise continuous in $t$, then $u_f$ and $Y_f$ satisfy conditions C1--C4 of @cnj-filtered-regressor.
 
 :::
 ::::
 
-To show C5, we will need the same assumptions on the controller and update law as in the IIR case. 
-For almost all $t$, we have
+To show condition C5 of @cnj-filtered-regressor, we will need the same assumptions on the controller and update law as in the IIR case. 
+For almost all $t\ge t_0$, we have
 $$
 \dot Y_f(t)=
 \begin{cases}
-Y(t,x(t)),&0\le t<T,\\
-Y(t,x(t))-Y(t-T,x(t-T)),&t\ge T,
+Y(t,x(t)),&t_0\le t<t_0+T,\\
+Y(t,x(t))-Y(t-T,x(t-T)),&t\ge t_0+T,
 \end{cases}
 $$
 Similarly, 
 $$
 \begin{aligned}
-\dot u_f(t)&=\dot{x}(t)-g(t,x(t))u(t),&&0\le t<T,\\
+\dot u_f(t)&=\dot{x}(t)-g(t,x(t))u(t),&&t_0\le t<t_0+T,\\
 \dot u_f(t)&=\dot{x}(t)-\dot{x}(t-T)\\
-&\quad-g(t,x(t))u(t)+g(t-T,x(t-T))u(t-T),&&t\ge T.
+&\quad-g(t,x(t))u(t)+g(t-T,x(t-T))u(t-T),&&t\ge t_0+T.
 \end{aligned}
 $$
 Let $\Delta Y(t,T)$ denote the piecewise defined right-hand side of the expression for $\dot Y_f(t)$ above. Substituting the plant dynamics into the expression for $\dot u_f$ gives $\dot u_f(t)=\Delta Y(t,T)\theta$. With the controller $u=\mu(t,x,\hat{\theta})$ and update law $\dot{\hat{\theta}}=\phi(t,x,\hat{\theta},u_f,Y_f)$, define the closed-loop state $\xi\coloneqq[x^\top,\hat{\theta}^\top,u_f^\top,\operatorname{vec}(Y_f)^\top]^\top$. The closed-loop system is given by the piecewise-defined delay differential equation
@@ -1066,9 +1070,9 @@ Y(t,x(t))\theta+g(t,x(t))\mu(t,x(t),\hat{\theta}(t))\\
 $$
 Since this is a delay differential equation, the continuation argument needs care. 
 
-Assume that a solution of $\xi$ has a finite endpoint $S$ and that $x$ and $\hat\theta$ are bounded on $[0,S)$. If $S < T$, then since the closed-loop system is an ordinary differential equation on the interval $[0,T)$, it can be shown to satisfy C5 using arguments similar to the ones used in the IIR case. 
+Assume that a solution $\xi$ is defined on $[t_0,t_0+S)$ with finite $S>0$ and that $x$ and $\hat\theta$ are bounded on $[t_0,t_0+S)$. If $S < T$, then since the closed-loop system is an ordinary differential equation on the interval $[t_0,t_0+T)$, it can be shown to satisfy condition C5 of @cnj-filtered-regressor using arguments similar to the ones used in the IIR case. 
 
-If $S\geq T$, boundedness of $x$ and $\hat{\theta}$ implies boundedness of $u$ by the controller assumptions, and hence boundedness of $u_f$ and $Y_f$ by C4. The closed-loop equations and the stated regularity assumptions then imply that $\dot{\xi}$ is essentially bounded on $[0,S)$, so $\xi(t)$ has a finite limit as $t\to S$. Choose any $\delta\in(0,T)$. For $t\in[S,S+\delta]$, the delayed state $x(t-T)$ is known from the solution on $[0,S)$, since $t-T\in[S-T,S-T+\delta]\subset[0,S)$. We can therefore treat $x(t-T)$ as a known time-varying signal and continue the resulting ordinary differential equation from the limiting value of $\xi$ at $S$.
+If $S\geq T$, boundedness of $x$ and $\hat{\theta}$ implies boundedness of $u$ by the controller assumptions, hence boundedness of $Y_f$ by condition C4 of @cnj-filtered-regressor, and therefore boundedness of $u_f = Y_f\theta$ by condition C3. The closed-loop equations and the stated regularity assumptions then imply that $\dot{\xi}$ is essentially bounded on $[t_0,t_0+S)$, so $\xi(t)$ has a finite limit as $t\to t_0+S$. Choose any $\delta\in(0,T)$. For $t\in[t_0+S,t_0+S+\delta]$, the delayed state $x(t-T)$ is known from the solution on $[t_0,t_0+S)$, since $t-T\in[t_0+S-T,t_0+S-T+\delta]\subset[t_0,t_0+S)$. We can therefore treat $x(t-T)$ as a known time-varying signal and continue the resulting ordinary differential equation from the limiting value of $\xi$ at $t_0+S$.
 
 The full closed-loop system can also be treated as a retarded functional differential equation (RFDE). For existence, uniqueness, and continuation results for RFDEs, see [Introduction to Functional Differential Equations by Hale and Lunel](https://link.springer.com/book/10.1007/978-1-4612-4342-7).
 
@@ -1111,7 +1115,7 @@ $$
 \tau
 $$
 
-Integrating both sides from $T_0(t)=\max(t-T,0)$ to $t$ gives, for all $t\ge0$,
+Integrating both sides from $T_0(t)=\max(t-T,t_0)$ to $t$ gives, for all $t\ge t_0$,
 
 $$
 \begin{aligned}
@@ -1168,9 +1172,9 @@ M(q,\vartheta)\dot{q}=P(q,\dot{q})\vartheta,
 \qquad
 \bar{N}(q,\dot{q},\vartheta)=R(q,\dot{q})\vartheta.
 $$
-For $t\ge0$, let $Y_1(t)=P(q(t),\dot{q}(t))-P(q(T_0(t)),\dot{q}(T_0(t)))$ and $Y_2(t)=R(q(t),\dot{q}(t))$.
+For $t\ge t_0$, let $Y_1(t)=P(q(t),\dot{q}(t))-P(q(T_0(t)),\dot{q}(T_0(t)))$ and $Y_2(t)=R(q(t),\dot{q}(t))$.
 
-Suppose that the controller and update law have the forms $\tau=\mu(t,q,\dot{q},\hat{\theta})$ and $\dot{\hat{\theta}}=\phi(t,q,\dot{q},\hat{\theta},u_f,Y_f)$, where $\mu$ and $\phi$ are locally Lipschitz continuous in their state arguments uniformly in $t$, piecewise continuous in $t$ for fixed state arguments, and $\mu(\cdot,0,0,0),\phi(\cdot,0,0,0,0,0)\in\mathcal{L}_\infty$. Show that the resulting $u_f$ and $Y_f$ satisfy conditions C1 - C5 defined at the beginning of this section, with $x=[q^\top,\dot{q}^\top]^\top$ and $u=\tau$.
+Suppose that the controller and update law have the forms $\tau=\mu(t,q,\dot{q},\hat{\theta})$ and $\dot{\hat{\theta}}=\phi(t,q,\dot{q},\hat{\theta},u_f,Y_f)$, where $\mu$ and $\phi$ are locally Lipschitz continuous in their state arguments uniformly in $t$, piecewise continuous in $t$ for fixed state arguments, and $\mu(\cdot,0,0,0),\phi(\cdot,0,0,0,0,0)\in\mathcal{L}_\infty$. Show that the resulting $u_f$ and $Y_f$ satisfy @cnj-filtered-regressor, with $x=[q^\top,\dot{q}^\top]^\top$ and $u=\tau$.
 
 :::
 ::::
@@ -1925,7 +1929,7 @@ $$
 The control law is designed as
 $\tau=Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d)\hat{\theta}
 +k_rr+k_ee$.
-The update law is designed using RLS with forgetting factor and projection as
+The update law is designed using RLS with forgetting factor and saturation as
 
 $$
 \dot{\hat{\theta}}
@@ -1948,7 +1952,7 @@ $$
 \end{cases}
 $$
 
-The closed loop is
+The closed-loop system (without including the filter states) is
 
 $$
 \dot{z}
@@ -2076,7 +2080,7 @@ $$
 
 Under the assumption that
 $q_d,\dot{q}_d,\ddot{q}_d,\dddot{q_d}\in\mathcal{L}_\infty$,
-show that
+show that the complete closed-loop system satisfies @cnj-filtered-regressor. Using @cnj-filtered-regressor, show that
 $q,\dot{q},\ddot{q},e,\dot{e},r,\hat{\theta},
 \dot{\hat{\theta}},u,u_f,Y_f\in\mathcal{L}_\infty$
 and $e,r\to0$ as $t\to\infty$. Using Barbălat's lemma, also show that

@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4&nbsp; Parameter identification – EML 6351 — Adaptive Control</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./module-02-performance-enhancement.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ffb2aa27e75d9f92b328ce451a986f2a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script>
+MathJax = {
+  output: {
+    displayOverflow: 'scroll'
+  },
+  tex: {
+    macros: {
+      coloneqq: ["\\mathrel{\\vcenter{:}}="],
+      eqqcolon: ["=\\mathrel{\\vcenter{:}}"],
+      diag: ["\\operatorname{diag}"]
+    }
+  }
+};
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module-03-parameter-convergence.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Parameter identification</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">EML 6351 — Adaptive Control</a> 
+        <div class="sidebar-tools-main">
+    <a href="./EML-6351-—-Adaptive-Control.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./module-01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./module-02-performance-enhancement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Performance Enhancement</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./module-03-parameter-convergence.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Parameter identification</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#persistent-excitation-pe" id="toc-persistent-excitation-pe" class="nav-link active" data-scroll-target="#persistent-excitation-pe"><span class="header-section-number">4.1</span> Persistent excitation (PE)</a></li>
+  <li><a href="#desired-compensation-adaptive-law-dcal" id="toc-desired-compensation-adaptive-law-dcal" class="nav-link" data-scroll-target="#desired-compensation-adaptive-law-dcal"><span class="header-section-number">4.2</span> Desired compensation adaptive law (DCAL)</a></li>
+  <li><a href="#memory-regressor-extension-or-filtered-concurrent-learning-mrefcl" id="toc-memory-regressor-extension-or-filtered-concurrent-learning-mrefcl" class="nav-link" data-scroll-target="#memory-regressor-extension-or-filtered-concurrent-learning-mrefcl"><span class="header-section-number">4.3</span> Memory Regressor Extension or Filtered Concurrent Learning (MRE/FCL)</a>
+  <ul>
+  <li><a href="#motivation-full-rank-linear-regression-equations" id="toc-motivation-full-rank-linear-regression-equations" class="nav-link" data-scroll-target="#motivation-full-rank-linear-regression-equations"><span class="header-section-number">4.3.1</span> Motivation: Full rank linear regression equations</a>
+  <ul>
+  <li><a href="#option-1-saturated-integrals" id="toc-option-1-saturated-integrals" class="nav-link" data-scroll-target="#option-1-saturated-integrals"><span class="header-section-number">4.3.1.1</span> Option 1: Saturated integrals</a></li>
+  <li><a href="#option-2-weighted-integrals" id="toc-option-2-weighted-integrals" class="nav-link" data-scroll-target="#option-2-weighted-integrals"><span class="header-section-number">4.3.1.2</span> Option 2: Weighted integrals</a></li>
+  </ul></li>
+  <li><a href="#convergence-of-the-parameters-under-interval-excitation" id="toc-convergence-of-the-parameters-under-interval-excitation" class="nav-link" data-scroll-target="#convergence-of-the-parameters-under-interval-excitation"><span class="header-section-number">4.3.2</span> Convergence of the parameters under interval excitation</a></li>
+  </ul></li>
+  <li><a href="#alertness" id="toc-alertness" class="nav-link" data-scroll-target="#alertness"><span class="header-section-number">4.4</span> Alertness</a>
+  <ul>
+  <li><a href="#concurrent-learning" id="toc-concurrent-learning" class="nav-link" data-scroll-target="#concurrent-learning"><span class="header-section-number">4.4.1</span> Concurrent learning</a></li>
+  <li><a href="#mre-with-a-variable-forgetting-factor" id="toc-mre-with-a-variable-forgetting-factor" class="nav-link" data-scroll-target="#mre-with-a-variable-forgetting-factor"><span class="header-section-number">4.4.2</span> MRE with a variable forgetting factor</a></li>
+  </ul></li>
+  <li><a href="#dynamic-regressor-extension-and-mixing-drem" id="toc-dynamic-regressor-extension-and-mixing-drem" class="nav-link" data-scroll-target="#dynamic-regressor-extension-and-mixing-drem"><span class="header-section-number">4.5</span> Dynamic Regressor Extension and Mixing (DREM)</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Parameter identification</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>In this chapter, we study the conditions under which the parameter estimates converge to the true parameters, i.e., <span class="math inline">\(\tilde{\theta} \to 0\)</span>. This is known as the <strong>parameter identification</strong> problem. As we will see, convergence of the tracking error to zero does not, in general, imply convergence of the parameter estimates. We will need an additional condition called <strong>persistent excitation</strong> to guarantee parameter convergence.</p>
+<div id="exm-pe-el" class="theorem example">
+<p><span class="theorem-title"><strong>Example 4.1 (Euler–Lagrange Systems)</strong></span> Consider the Euler–Lagrange dynamics</p>
+<p><span class="math display">\[
+M(q)\ddot{q} + V_m(q,\dot{q})\dot{q} + G(q,\dot{q}) = \tau,
+\]</span></p>
+<p>where <span class="math inline">\(q,\dot{q},\ddot{q} \in \mathbb{R}^{n}\)</span> are the generalized position, velocity, and acceleration, respectively, <span class="math inline">\(M(q)\)</span> is the inertia matrix, <span class="math inline">\(V_m(q,\dot{q})\)</span> is the Coriolis matrix, <span class="math inline">\(G(q,\dot{q})\)</span> contains the gravitational and frictional terms, and <span class="math inline">\(\tau\)</span> is the control input. We assume that <span class="math inline">\(q_d, \dot{q}_d, \ddot{q}_d, \dddot{q}_d \in \mathcal{L}_\infty\)</span> and the functions <span class="math inline">\(M\)</span>, <span class="math inline">\(V_m\)</span>, and <span class="math inline">\(G\)</span> are locally Lipschitz continuous in their arguments and satisfy the usual properties of Euler-Lagrange systems.</p>
+<p>Define the tracking error and filtered tracking error as</p>
+<p><span class="math display">\[
+e \coloneqq q_d - q, \qquad r \coloneqq \dot{e} + \alpha e,
+\]</span></p>
+<p>where the matrix <span class="math inline">\(\alpha = \alpha^\top &gt; 0\)</span> is a control gain. The error system dynamics are given by</p>
+<p><span class="math display">\[
+\dot{e} = r - \alpha e, \qquad M\dot{r} = Y\theta - V_m r - \tau,
+\]</span></p>
+<p>where <span class="math inline">\(Y = Y(q,\dot{q},\dot{q}_d,\ddot{q}_d)\)</span> is the regressor matrix and <span class="math inline">\(\theta\)</span> is the vector of unknown parameters. The control is designed as</p>
+<p><span class="math display">\[
+\tau = Y\hat{\theta} + k_r r + k_e e,
+\]</span></p>
+<p>where the matrix <span class="math inline">\(k_r = k_r^\top &gt; 0\)</span> and the scalar <span class="math inline">\(k_e &gt; 0\)</span> are control gains and <span class="math inline">\(\hat{\theta}\)</span> is the estimate of <span class="math inline">\(\theta\)</span>. The closed-loop error dynamics become</p>
+<p><span class="math display">\[
+M\dot{r} = Y\tilde{\theta} - V_m r - k_r r - k_e e,
+\]</span></p>
+<p>where <span class="math inline">\(\tilde{\theta} \coloneqq \theta - \hat{\theta}\)</span> is the parameter estimation error. Assuming that <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> satisfy <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>, we use a normalized composite update law with latched covariance saturation:</p>
+<p><span class="math display">\[
+\dot{\hat{\theta}} = \Gamma Y^\top r + \Gamma \frac{Y_f^\top}{1 + \left\lVert Y_f \right\rVert^2} \varepsilon, \qquad \varepsilon \coloneqq u_f - Y_f\hat{\theta} = Y_f\tilde{\theta},
+\]</span></p>
+<p>where <span class="math inline">\(\Gamma\)</span> is the adaptation gain matrix, <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> are filtered versions of <span class="math inline">\(u\)</span> and <span class="math inline">\(Y\)</span>, respectively, and the normalization factor <span class="math inline">\(m \coloneqq \sqrt{1 + \left\lVert Y_f \right\rVert^2}\)</span>. Let <span class="math inline">\(t_s \coloneqq \inf\{t \geq t_0 : \lambda_{\max}(\Gamma(t)) = \bar{\Gamma}\}\)</span> (with <span class="math inline">\(t_s = \infty\)</span> if <span class="math inline">\(\lambda_{\max}(\Gamma(t)) &lt; \bar{\Gamma}\)</span> for all <span class="math inline">\(t \geq t_0\)</span>). The covariance matrix <span class="math inline">\(\Gamma\)</span> is updated as</p>
+<p><span class="math display">\[
+\dot{\Gamma}(t) = \begin{cases}
+  \beta \Gamma(t) - \dfrac{\Gamma(t) Y_f^\top(t) Y_f(t) \Gamma(t)}{1 + \left\lVert Y_f(t) \right\rVert^2} &amp; \text{if } t &lt; t_s, \\[1em]
+  0 &amp; \text{if } t \geq t_s,
+\end{cases}
+\]</span></p>
+<p>where <span class="math inline">\(\beta &gt; 0\)</span> is a forgetting factor and <span class="math inline">\(\bar{\Gamma}\)</span> is the maximum allowable eigenvalue of <span class="math inline">\(\Gamma\)</span>, with <span class="math inline">\(\lambda_{\max}(\Gamma(t_0)) &lt; \bar{\Gamma}\)</span>. Explicitly latching <span class="math inline">\(\dot{\Gamma} = 0\)</span> for all <span class="math inline">\(t \geq t_s\)</span> ensures that saturation occurs at most once (at <span class="math inline">\(t = t_s\)</span>), so the coupled system has a unique solution obtained by gluing the trajectories on <span class="math inline">\([t_0, t_s)\)</span> and <span class="math inline">\([t_s, \infty)\)</span>.</p>
+<p>The reduced error dynamics (excluding the filter states and <span class="math inline">\(\Gamma\)</span>) are</p>
+<p><span class="math display">\[
+\dot{z} = \begin{bmatrix}
+  \dot{e} \\ \dot{r} \\ \dot{\tilde{\theta}}
+\end{bmatrix} = \begin{bmatrix}
+  r - \alpha e \\ M^{-1}(Y\tilde{\theta} - V_m r - k_r r - k_e e) \\ -\Gamma Y^\top r - \Gamma \dfrac{Y_f^\top Y_f}{1 + \left\lVert Y_f \right\rVert^2}  \tilde{\theta}
+\end{bmatrix} = f(t,z),
+\]</span></p>
+<p>where <span class="math inline">\(z = [e^\top, r^\top, \tilde{\theta}^\top]^\top\)</span>.</p>
+<p>Consider the Lyapunov function candidate</p>
+<p><span class="math display">\[
+V(t, z) = \frac{k_e}{2} e^\top e + \frac{1}{2} r^\top M r + \frac{1}{2} \tilde{\theta}^\top \Gamma^{-1} \tilde{\theta}.
+\]</span></p>
+<p>The function <span class="math inline">\(V\)</span> is bounded above and below by</p>
+<p><span class="math display">\[
+\frac{1}{2} \min\left\{k_e, \frac{1}{\overline{\Gamma}}, \underline{m}\right\} \|z\|^2 \le V(t,z) \le \frac{1}{2} \max\left\{k_e, \frac{1}{\underline{\Gamma}}, \overline{m}\right\} \|z\|^2,
+\]</span></p>
+<p>where <span class="math inline">\(0 &lt; \underline{m} I \le M(q) \le \overline{m} I\)</span> for all <span class="math inline">\(q\)</span> and <span class="math inline">\(0 &lt; \underline{\Gamma} I \le \Gamma(t) \le \overline{\Gamma} I\)</span> for all <span class="math inline">\(t \geq t_0\)</span>. Along any trajectory of the complete closed-loop system on its maximal interval of existence <span class="math inline">\([t_0, t_0 + S)\)</span>, the time derivative of <span class="math inline">\(V\)</span> satisfies</p>
+<p><span class="math display">\[
+\dot{V}(t,z(t)) = \begin{cases}
+  -k_e e^\top \alpha e - r^\top k_r r - \dfrac{1}{2} \tilde{\theta}^\top \dfrac{Y_f^\top Y_f}{1 + \left\lVert Y_f \right\rVert^2} \tilde{\theta} - \dfrac{\beta}{2} \tilde{\theta}^\top \Gamma^{-1} \tilde{\theta}, &amp; t &lt; t_s, \\[1em]
+  -k_e e^\top \alpha e - r^\top k_r r - \tilde{\theta}^\top \dfrac{Y_f^\top Y_f}{1 + \left\lVert Y_f \right\rVert^2} \tilde{\theta}, &amp; t \geq t_s.
+\end{cases}
+\]</span></p>
+<p>In either case,</p>
+<p><span class="math display">\[
+\dot{V}(t,z(t)) \le -k_e e^\top \alpha e - r^\top k_r r - \frac{1}{2} \tilde{\theta}^\top \frac{Y_f^\top Y_f}{1 + \left\lVert Y_f \right\rVert^2} \tilde{\theta} \le 0.
+\]</span></p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-pe-el-boundedness" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 4.1</strong></span> Using <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> (with the latched <span class="math inline">\(\Gamma\)</span> update above), conclude that the complete closed-loop solution exists for all <span class="math inline">\(t \geq t_0\)</span>, that the signals <span class="math inline">\(\dot{q}, \ddot{q}, \tilde{\theta}, \dot{\tilde{\theta}}, e, \dot{e}, r, u, u_f, Y_f \in \mathcal{L}_\infty\)</span>, and that <span class="math inline">\(e, r, \dot{r}, \dot{\tilde{\theta}}, Y_f\tilde{\theta} \to 0\)</span>.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<section id="persistent-excitation-pe" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="persistent-excitation-pe"><span class="header-section-number">4.1</span> Persistent excitation (PE)</h2>
+<p>The conclusion above shows that the tracking errors converge to zero, but the parameter estimates do not necessarily converge to the true parameters. We now show that under a <strong>persistent excitation</strong> condition, the parameter estimates do converge.</p>
+<div id="thm-pe-param-conv" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 4.1 (Parameter convergence under PE)</strong></span> If <span class="math inline">\(\frac{Y_f}{m}\)</span>, where <span class="math inline">\(m = \sqrt{1 + \left\lVert Y_f \right\rVert^2}\)</span>, is persistently exciting (PE), i.e.,</p>
+<p><span class="math display">\[
+\exists\, T, \underline{\rho} &gt; 0 \text{ such that } \forall\, t \geq 0, \quad \int_t^{t+T} \frac{Y_f^\top(\sigma) Y_f(\sigma)}{m^2(\sigma)} \,\mathrm{d}\sigma \geq \underline{\rho} I,
+\]</span></p>
+<p>then <span class="math inline">\(\tilde{\theta} \to 0\)</span>.</p>
+</div>
+<p>Before proving this theorem, we establish a useful lemma.</p>
+<div id="lem-integral-convergence" class="theorem lemma">
+<p><span class="theorem-title"><strong>Lemma 4.1</strong></span> If <span class="math inline">\(\lim_{t \to \infty} f(t) = 0\)</span>, then for all <span class="math inline">\(T \geq 0\)</span>,</p>
+<p><span class="math display">\[
+\lim_{t\to\infty}\int_t^{t+T} f(\sigma) \,\mathrm{d}\sigma = 0.
+\]</span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>The case <span class="math inline">\(T = 0\)</span> is trivial. For <span class="math inline">\(T &gt; 0\)</span>: Since <span class="math inline">\(\lim_{t \to \infty} f(t) = 0\)</span>, for all <span class="math inline">\(T, \varepsilon &gt; 0\)</span>, there exists <span class="math inline">\(\bar{s} \geq 0\)</span> such that for all <span class="math inline">\(t \geq \bar{s}\)</span>, <span class="math inline">\(|f(t)| &lt; \varepsilon / T\)</span>. Now consider</p>
+<p><span class="math display">\[
+\left\lvert I(t,T) \right\rvert = \left\lvert \int_t^{t+T} f(\sigma) \,\mathrm{d}\sigma \right\rvert \leq \int_t^{t+T} |f(\sigma)| \,\mathrm{d}\sigma.
+\]</span></p>
+<p>For all <span class="math inline">\(t \geq \bar{s}\)</span>, <span class="math inline">\(|I(t,T)| \leq \int_t^{t+T} \frac{\varepsilon}{T} \,\mathrm{d}\sigma = \varepsilon\)</span>. So, for all <span class="math inline">\(T &gt; 0\)</span>, <span class="math inline">\(\varepsilon &gt; 0\)</span>, there exists <span class="math inline">\(\bar{s} \geq 0\)</span> such that for all <span class="math inline">\(t \geq \bar{s}\)</span>, <span class="math inline">\(|I(t,T)| \leq \varepsilon\)</span>, which implies <span class="math inline">\(\lim_{t \to \infty} I(t,T) = 0\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em> (Proof of <a href="#thm-pe-param-conv" class="quarto-xref">Theorem&nbsp;<span>4.1</span></a>). </span>Define</p>
+<p><span class="math display">\[
+P(s,t) \coloneqq \int_s^t \frac{Y_f^\top(\sigma) Y_f(\sigma)}{m^2(\sigma)} \,\mathrm{d}\sigma.
+\]</span></p>
+<p>Note that <span class="math inline">\(P(s,s) = 0\)</span> and <span class="math inline">\(\frac{\partial P(s,t)}{\partial t} = \frac{Y_f^\top(t) Y_f(t)}{m^2(t)}\)</span>. Consider the integral and apply integration by parts:</p>
+<p><span class="math display">\[
+\begin{aligned}
+  \int_s^t \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau &amp;= \tilde{\theta}^\top(t) P(s,t) \tilde{\theta}(t) - \cancelto{0}{\tilde{\theta}^\top(s) P(s,s) \tilde{\theta}(s)} \\
+  &amp;\quad - \int_s^t \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau - \int_s^t \tilde{\theta}^\top(\tau) \frac{Y_f^\top(\tau) Y_f(\tau)}{m^2(\tau)} \tilde{\theta}(\tau) \,\mathrm{d}\tau.
+\end{aligned}
+\]</span></p>
+<p>Rearranging with <span class="math inline">\(t = s + T\)</span>, we obtain</p>
+<p><span class="math display">\[
+\tilde{\theta}^\top(s+T) P(s, s+T) \tilde{\theta}(s+T) = 2 \int_s^{s+T} \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau + \int_s^{s+T} \frac{\tilde{\theta}^\top(\tau) Y_f^\top(\tau) Y_f(\tau) \tilde{\theta}(\tau)}{m^2(\tau)} \,\mathrm{d}\tau.
+\]</span></p>
+<p>Using the persistent excitation condition, <span class="math inline">\(P(s, s+T) \geq \underline{\rho} I\)</span>, so</p>
+<p><span class="math display">\[
+\underline{\rho} \left\lVert \tilde{\theta}(s+T) \right\rVert^2 \leq \tilde{\theta}^\top(s+T) P(s,s+T) \tilde{\theta}(s+T).
+\]</span></p>
+<p>We can bound the integrals as</p>
+<p><span class="math display">\[
+\begin{aligned}
+  \left\lvert \int_s^{s+T} \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau \right\rvert &amp;\leq M_1 \int_s^{s+T} \left\lVert \dot{\tilde{\theta}}(\tau) \right\rVert \,\mathrm{d}\tau, \\
+  \left\lvert \int_s^{s+T} \frac{\tilde{\theta}^\top(\tau) Y_f^\top(\tau) Y_f(\tau) \tilde{\theta}(\tau)}{m^2(\tau)} \,\mathrm{d}\tau \right\rvert &amp;\leq \int_s^{s+T} \left\lVert Y_f(\tau) \tilde{\theta}(\tau) \right\rVert^2 \,\mathrm{d}\tau,
+\end{aligned}
+\]</span></p>
+<p>where <span class="math inline">\(M_1\)</span> is a constant such that <span class="math inline">\(\left\lVert \tilde{\theta}^\top(\tau) P(s,\tau) \right\rVert \leq M_1\)</span> for all <span class="math inline">\(s \geq 0\)</span> and all <span class="math inline">\(\tau \in [s, s+T]\)</span>.</p>
+<p>Therefore,</p>
+<p><span id="eq-pe-bound"><span class="math display">\[
+\left\lVert \tilde{\theta}(s+T) \right\rVert^2 \leq \frac{2M_1}{\underline{\rho}} \int_s^{s+T} \left\lVert \dot{\tilde{\theta}}(\tau) \right\rVert \,\mathrm{d}\tau + \frac{1}{\underline{\rho}} \int_s^{s+T} \left\lVert Y_f(\tau) \tilde{\theta}(\tau) \right\rVert^2 \,\mathrm{d}\tau.
+\tag{4.1}\]</span></span></p>
+<p>From the Lyapunov analysis, we know that <span class="math inline">\(\left\lVert \dot{\tilde{\theta}} \right\rVert \to 0\)</span> and <span class="math inline">\(\left\lVert Y_f \tilde{\theta} \right\rVert \to 0\)</span>. By <a href="#lem-integral-convergence" class="quarto-xref">Lemma&nbsp;<span>4.1</span></a>, the integrals on the right-hand side of <a href="#eq-pe-bound" class="quarto-xref">Equation&nbsp;<span>4.1</span></a> converge to zero as <span class="math inline">\(s \to \infty\)</span>. Therefore,</p>
+<p><span class="math display">\[
+\lim_{t \to \infty} \left\lVert \tilde{\theta}(t) \right\rVert^2 = 0.
+\]</span></p>
+</div>
+<p>Note that this analysis applies along a single global trajectory of the closed-loop system (which exists for all <span class="math inline">\(t \geq t_0\)</span> by <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>). For a given initial condition <span class="math inline">\((t_0,z_0)\)</span>, if the filtered regressor is persistently exciting with parameters <span class="math inline">\(T,\underline{\rho}\)</span> along that trajectory, then for that initial condition, the parameter estimates converge to the true parameters. However, different initial conditions may lead to different trajectories, and the filtered regressor may be persistently exciting with different parameters <span class="math inline">\(T,\underline{\rho}\)</span>, resulting in a different convergence rate, or it may not be persistently exciting at all, in which case parameter convergence is not guaranteed. In particular, we are unable to make any statements about stability beyond uniform Lyapunov stability with respect to the error state <span class="math inline">\(z\)</span> (while the filter states and <span class="math inline">\(\Gamma\)</span> remain bounded by <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> and the design of the filters).</p>
+<p>If we can guarantee that the filtered regressor is <em>uniformly persistently exciting</em>, i.e., persistently exciting with the same parameters <span class="math inline">\(T,\underline{\rho}\)</span> for all initial conditions, then we can conclude global uniform asymptotic stability with respect to the error state <span class="math inline">\(z\)</span> (again, the filter states remain bounded rather than converging to zero).</p>
+</section>
+<section id="desired-compensation-adaptive-law-dcal" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="desired-compensation-adaptive-law-dcal"><span class="header-section-number">4.2</span> Desired compensation adaptive law (DCAL)</h2>
+<p>The uniform persistent excitation condition is quite strong and practically impossible to verify. For trajectory tracking problems, we can set things up in a way that the regressor that needs to be persistently exciting depends on the desired trajectory, not the actual trajectory, making the PE condition verifiable (still difficult, but at least possible).</p>
+<div id="exm-dcal-el" class="theorem example">
+<p><span class="theorem-title"><strong>Example 4.2 (DCAL for Euler-Lagrange systems)</strong></span> Consider the Euler-Lagrange system as before. The key idea of DCAL is to use the desired trajectory to construct the regressor for the parameter update law. That is, the update law is designed as (for simplicity, we use the basic gradient update law, with a constant adaptation gain <span class="math inline">\(\Gamma\)</span> and a scalar composite gain <span class="math inline">\(k_\varepsilon &gt; 0\)</span>):</p>
+<p><span class="math display">\[
+\dot{\hat{\theta}} = \Gamma Y_d^\top r + k_\varepsilon \Gamma Y_{df}^\top \left( u_f - Y_{df} \hat{\theta} \right),
+\]</span></p>
+<p>where <span class="math inline">\(u_f\)</span> is the same as <a href="module-02-performance-enhancement.html#exm-el-iir" class="quarto-xref">Example&nbsp;<span>3.3</span></a> and <span class="math inline">\(Y_{df}\)</span> is the filtered regressor constructed using the desired trajectory as</p>
+<p><span class="math display">\[
+Y_{df}(t) = f * Y_1(q_d(t),\dot{q}_d(t)) + Y_2(t,q_d(t),\dot{q}_d(t)),\qquad f(t) = \beta \mathrm{e}^{-\beta t},
+\]</span></p>
+<p>where <span class="math inline">\(Y_1\)</span> and <span class="math inline">\(Y_2\)</span> are defined in <a href="module-02-performance-enhancement.html#exm-el-iir" class="quarto-xref">Example&nbsp;<span>3.3</span></a>. Letting <span class="math inline">\(Y_{1d}(t) = Y_1(q_d(t),\dot{q}_d(t))\)</span> and <span class="math inline">\(Y_{2d}(t) = Y_2(t,q_d(t),\dot{q}_d(t))\)</span>, we have</p>
+<p><span class="math display">\[
+Y_{df} = f * Y_{1d} + Y_{2d}.
+\]</span></p>
+<p>Note that</p>
+<p><span class="math display">\[
+u_f - Y_{df} \hat{\theta} = Y_f\theta - Y_{df} \hat{\theta} \pm Y_{df}\theta = Y_{df} \tilde{\theta} - \tilde{Y}_f\theta
+\]</span></p>
+<p>where, by linearity of the convolution operator,</p>
+<p><span class="math display">\[
+\tilde{Y}_f := Y_{df} - Y_f = f * Y_{1d} + Y_{2d} - (f * Y_1 + Y_2) = f * \tilde{Y}_{1}+\tilde{Y}_{2} = \tilde{Y}_{1f}+\tilde{Y}_{2},
+\]</span></p>
+<p>where <span class="math inline">\(\tilde{Y}_{1} := Y_{1d} - Y_1\)</span>, <span class="math inline">\(\tilde{Y}_{2} := Y_{2d} - Y_2\)</span>, and <span class="math inline">\(\tilde{Y}_{1f} := f * \tilde{Y}_{1}\)</span>. The resulting parameter estimation error dynamics are</p>
+<p><span class="math display">\[
+\dot{\tilde{\theta}} = -\Gamma Y_d^\top r - k_\varepsilon \Gamma Y_{df}^\top Y_{df} \tilde{\theta} + k_\varepsilon \Gamma Y_{df}^\top \tilde{Y}_f \theta.
+\]</span></p>
+<p>To analyze the controller, we need to add <span class="math inline">\(\tilde{Y}_{1f}\)</span> to the state vector, i.e., <span class="math inline">\(z = [e^\top, r^\top, \tilde{\theta}^\top, \mathrm{vec}(\tilde{Y}_{1f})^\top]^\top\)</span>. The dynamics of <span class="math inline">\(\mathrm{vec}(\tilde{Y}_{1f})\)</span> are given by</p>
+<p><span class="math display">\[
+\mathrm{vec}(\dot{\tilde{Y}}_{1f}) = -\beta \mathrm{vec}(\tilde{Y}_{1f}) + \beta \mathrm{vec}(\tilde{Y}_{1}).
+\]</span></p>
+<p>The error dynamics under a slightly modified controller (<span class="math inline">\(-k_e e\)</span> instead of <span class="math inline">\(- e\)</span> for a fixed scalar constant <span class="math inline">\(k_e &gt; 0\)</span>) are</p>
+<p><span class="math display">\[
+\dot{z} = \begin{bmatrix}
+  \dot{e} \\
+  \dot{r} \\
+  \dot{\tilde{\theta}} \\
+  \mathrm{vec}(\dot{\tilde{Y}}_{1f})
+\end{bmatrix} =
+\begin{bmatrix}
+  r - \alpha e \\
+  M^{-1}(Y\theta - Y_d\hat{\theta} - V_m r - k_r r - k_e e) \\
+  -\Gamma Y_d^\top r - k_\varepsilon \Gamma Y_{df}^\top Y_{df} \tilde{\theta} + k_\varepsilon \Gamma Y_{df}^\top \tilde{Y}_f \theta\\
+  -\beta \mathrm{vec}(\tilde{Y}_{1f}) + \beta \mathrm{vec}(\tilde{Y}_{1})
+\end{bmatrix} = g(t,z).
+\]</span></p>
+<p>Notice a key advantage of including <span class="math inline">\(\mathrm{vec}(\tilde{Y}_{1f})\)</span> in <span class="math inline">\(z\)</span>: because <span class="math inline">\(Y_d\)</span> and <span class="math inline">\(Y_{df}\)</span> depend only on the desired trajectory (and not on the plant state), the ODE <span class="math inline">\(\dot{z} = g(t,z)\)</span> is completely self-contained. Since <span class="math inline">\(q_d,\dot{q}_d\in\mathcal{L}_\infty\)</span> and the exponential filter is BIBO-stable, <span class="math inline">\(Y_{df}\)</span> is uniformly bounded, so weak Lyapunov theory applies directly to <span class="math inline">\(\dot{z} = g(t,z)\)</span>. Moreover, the filter states <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1df}\)</span> actually implemented in the controller are generated by BIBO-stable LTI filters driven by <span class="math inline">\(\tau\)</span> and <span class="math inline">\(Y_{1d}\)</span>, so as long as <span class="math inline">\(z\)</span> stays bounded on an interval <span class="math inline">\([t_0,t_0+S)\)</span>, <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1df}\)</span> stay bounded there too; thus the complete closed-loop solution exists for all <span class="math inline">\(t \geq t_0\)</span> and the identity <span class="math inline">\(u_f = Y_f\theta\)</span> holds for all <span class="math inline">\(t \geq t_0\)</span>.</p>
+<p>Note that by adding and subtracting <span class="math inline">\(Y_d\theta\)</span>, the dynamics of <span class="math inline">\(r\)</span> can be rewritten as</p>
+<p><span class="math display">\[
+M\dot{r} = Y_d\tilde{\theta} - V_m r - k_r r - k_e e + (Y\theta - Y_d\theta) = Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y} \theta,
+\]</span></p>
+<p>where <span class="math inline">\(\tilde{Y} := Y_d - Y\)</span>.</p>
+<p>Consider the candidate Lyapunov function</p>
+<p><span class="math display">\[
+V(t,z) = \frac{k_e}{2} e^\top e + \frac{1}{2} r^\top M r + \frac{1}{2} \tilde{\theta}^\top \Gamma^{-1} \tilde{\theta} + \frac{1}{2} \mathrm{vec}(\tilde{Y}_{1f})^\top \mathrm{vec}(\tilde{Y}_{1f}).
+\]</span></p>
+<p>The Lie derivative along the trajectories of the error dynamics is</p>
+<p><span class="math display">\[
+\begin{aligned}
+  L_{g,t}V(t,z) &amp;= k_e e^\top (r - \alpha e) + r^\top (Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y} \theta) + \frac{1}{2} r^\top \dot{M} r\\
+  &amp;\quad + \tilde{\theta}^\top \Gamma^{-1}(-\Gamma Y_d^\top r - k_\varepsilon \Gamma Y_{df}^\top Y_{df} \tilde{\theta} + k_\varepsilon \Gamma Y_{df}^\top \tilde{Y}_f \theta)\\
+  &amp;\quad + \mathrm{vec}(\tilde{Y}_{1f})^\top(-\beta \mathrm{vec}(\tilde{Y}_{1f}) + \beta \mathrm{vec}(\tilde{Y}_{1}))\\
+  &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - k_\varepsilon \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \mathrm{vec}(\tilde{Y}_{1f}) \right\rVert^2\\
+  &amp;\quad - r^\top \tilde{Y} \theta + k_\varepsilon \tilde{\theta}^\top Y_{df}^\top \tilde{Y}_f \theta  + \beta \mathrm{vec}(\tilde{Y}_{1f})^\top \mathrm{vec}(\tilde{Y}_{1}),
+\end{aligned}
+\]</span></p>
+<p>where the skew-symmetry property <span class="math inline">\(r^\top (\dot{M} - 2V_m) r = 0\)</span> is used to cancel the terms.</p>
+<p>Substituting for <span class="math inline">\(\tilde{Y}_f = \tilde{Y}_{1f}+\tilde{Y}_{2}\)</span>, we get</p>
+<p><span class="math display">\[
+\begin{aligned}
+  L_{g,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - k_\varepsilon \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \mathrm{vec}(\tilde{Y}_{1f}) \right\rVert^2\\
+  &amp;\quad - r^\top \tilde{Y} \theta + k_\varepsilon \tilde{\theta}^\top Y_{df}^\top \tilde{Y}_{2} \theta + k_\varepsilon \tilde{\theta}^\top Y_{df}^\top \tilde{Y}_{1f} \theta  + \beta \mathrm{vec}(\tilde{Y}_{1f})^\top \mathrm{vec}(\tilde{Y}_{1})\\
+  &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - k_\varepsilon \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \tilde{Y}_{1f} \right\rVert_F^2\\
+  &amp;\quad + {\color{red}\|r\| \|\tilde{Y}\|_F \|\theta\|} + {\color{blue}k_\varepsilon \|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{2}\|_{F} \|\theta\|} + {\color{green}k_\varepsilon \|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{1f}\|_F \|\theta\|}  + {\color{orange}\beta \|\tilde{Y}_{1f}\|_F \|\tilde{Y}_{1}\|_F}.
+\end{aligned}
+\]</span></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Note the careful use of the Cauchy-Schwarz inequality above. Since we do not have a <span class="math inline">\(-\|\tilde\theta\|^2\)</span> term in the Lie derivative, but we do have a <span class="math inline">\(-k_\varepsilon\|Y_{df}\tilde{\theta}\|^2\)</span> term, we keep the <span class="math inline">\(Y_{df}\tilde{\theta}\)</span> terms together when applying the Cauchy-Schwarz inequality.</p>
+</div>
+</div>
+<p>Let <span class="math inline">\(\delta &gt; 0\)</span> be an arbitrary analysis constant. Using Young’s inequality (weighted by <span class="math inline">\(\delta\)</span> on the red term), we can further bound this as</p>
+<p><span class="math display">\[
+\begin{aligned}
+  L_{g,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - k_\varepsilon \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \tilde{Y}_{1f} \right\rVert_F^2\\
+  &amp;\quad + {\color{red}\frac{\|\theta\|^2}{4\delta}\|r\|^2 + \delta\|\tilde{Y}\|_F^2} + {\color{blue}\frac{k_\varepsilon}{4}\|Y_{df}\tilde{\theta}\|^2 + k_\varepsilon\|\theta\|^2\|\tilde{Y}_{2}\|_{F}^2}\\
+  &amp;\quad + {\color{green}\frac{k_\varepsilon}{4}\|Y_{df}\tilde{\theta}\|^2 + k_\varepsilon\|\theta\|^2\|\tilde{Y}_{1f}\|_F^2} + {\color{orange}\frac{\beta}{2} \|\tilde{Y}_{1f}\|_F^2 + \frac{\beta}{2} \|\tilde{Y}_{1}\|_F^2}.
+\end{aligned}
+\]</span></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Note the careful application of Young’s inequality above. We have a <span class="math inline">\(-k_\varepsilon\|Y_{df}\tilde{\theta}\|^2\)</span> term in the Lie derivative, so we make sure that the resulting positive <span class="math inline">\(\|Y_{df}\tilde{\theta}\|^2\)</span> terms have coefficients summing to less than <span class="math inline">\(k_\varepsilon\)</span>. This is why we use</p>
+<p><span class="math display">\[
+k_\varepsilon \|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{2}\|_{F} \|\theta\|\leq \frac{k_\varepsilon}{4}\|Y_{df}\tilde{\theta}\|^2 + k_\varepsilon\|\theta\|^2\|\tilde{Y}_{2}\|_F^2
+\]</span></p>
+<p>instead of, for example,</p>
+<p><span class="math display">\[
+k_\varepsilon \|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{2}\|_{F} \|\theta\|\leq k_\varepsilon\|\theta\|\left(\frac{1}{2}\|Y_{df}\tilde{\theta}\|^2 + \frac{1}{2}\|\tilde{Y}_{2}\|_F^2\right).
+\]</span></p>
+<p>If we used the latter, we could not guarantee that the positive coefficient <span class="math inline">\(\frac{k_\varepsilon\|\theta\|}{2}\)</span> of the <span class="math inline">\(\|Y_{df}\tilde{\theta}\|^2\)</span> term is less than <span class="math inline">\(k_\varepsilon\)</span> without knowing <span class="math inline">\(\|\theta\|\)</span> in advance.</p>
+</div>
+</div>
+<p>Rearranging the terms, we get</p>
+<p><span class="math display">\[
+\begin{aligned}
+  L_{g,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \left(\lambda_{\min}(k_r)-\frac{\|\theta\|^2}{4\delta}\right)\|r\|^2 - \left(\frac{\beta}{2} - k_\varepsilon\|\theta\|^2\right) \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 - \frac{k_\varepsilon}{2}\|Y_{df} \tilde{\theta}\|^2\\
+  &amp;\quad + \delta\|\tilde{Y}\|_F^2 + k_\varepsilon\|\theta\|^2\|\tilde{Y}_{2}\|_{F}^2 + \frac{\beta}{2} \|\tilde{Y}_{1}\|_F^2.
+\end{aligned}
+\]</span></p>
+<p>To deal with the <span class="math inline">\(\tilde{Y}\)</span>, <span class="math inline">\(\tilde{Y}_2\)</span>, and <span class="math inline">\(\tilde{Y}_1\)</span> terms, we rely on the fact that <span class="math inline">\(Y\)</span>, <span class="math inline">\(Y_1\)</span>, and <span class="math inline">\(Y_2\)</span> are locally Lipschitz continuous, uniformly in time. To that end, let <span class="math inline">\(\chi&gt; 0\)</span> and <span class="math inline">\(0 &lt; \epsilon &lt; 1\)</span> be arbitrary constants and consider the compact ball <span class="math inline">\(\overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{2n+p+np}\)</span>, with <span class="math inline">\(e,r\in \mathbb{R}^n\)</span> and <span class="math inline">\(\theta \in \mathbb{R}^p\)</span>.</p>
+<p>If <span class="math inline">\(z\in \overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{2n+p+np}\)</span>, then <span class="math inline">\(e\in \overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{n}\)</span> and <span class="math inline">\(r \in \overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{n}\)</span>. Since <span class="math inline">\(\|\dot{e}\|\leq \|r\|+\|\alpha\|\|e\|\)</span>, we have <span class="math inline">\(\dot{e} \in \overline{B}(0,(\chi+\epsilon)(1+\|\alpha\|))\subset \mathbb{R}^n\)</span>. Using the fact that <span class="math inline">\(q = q_d - e\)</span> and <span class="math inline">\(\dot{q} = \dot{q}_d - \dot{e}\)</span>, we have <span class="math inline">\(q \in \overline{B}(0,\overline{q_d}+(\chi+\epsilon)(1+\|\alpha\|))\)</span> and <span class="math inline">\(\dot{q} \in \overline{B}(0,\overline{\dot{q}_d}+(\chi+\epsilon)(1+\|\alpha\|))\)</span>, where <span class="math inline">\(\overline{q_d}\)</span> and <span class="math inline">\(\overline{\dot{q}_d}\)</span> are bounds on <span class="math inline">\(q_d\)</span> and <span class="math inline">\(\dot{q}_d\)</span>, respectively.</p>
+<p>Letting <span class="math inline">\(\sigma = \sqrt{(\overline{q_d}+(\chi+\epsilon)(1+\|\alpha\|))^2 + (\overline{\dot{q}_d}+(\chi+\epsilon)(1+\|\alpha\|))^2}\)</span>, we conclude that</p>
+<p><span class="math display">\[
+z \in \overline{B}(0,\chi+\epsilon) \implies \begin{bmatrix} q \\ \dot{q} \end{bmatrix}, \begin{bmatrix} q_d \\ \dot{q}_d \end{bmatrix} \in \overline{B}(0,\sigma) \subset \mathbb{R}^{2n}.
+\]</span></p>
+<p>We can now use Lipschitz continuity (uniform in <span class="math inline">\(t\)</span>) of <span class="math inline">\(Y\)</span>, <span class="math inline">\(Y_1\)</span>, and <span class="math inline">\(Y_2\)</span> on <span class="math inline">\(\overline{B}(0,\sigma)\)</span>. Recall from <a href="module-02-performance-enhancement.html#exm-el-iir" class="quarto-xref">Example&nbsp;<span>3.3</span></a> that <span class="math inline">\(Y_1\)</span> and <span class="math inline">\(Y_2\)</span> depend affinely on <span class="math inline">\(\beta\)</span> (with <span class="math inline">\(Y_1(q,\dot{q})\theta = -\beta M(q,\theta)\dot{q} + \bar{N}(q,\dot{q},\theta)\)</span> and <span class="math inline">\(Y_2(t,q,\dot{q})\theta = \beta M(q,\theta)\dot{q} - \beta \mathrm{e}^{-\beta(t-t_0)}M(q_0,\theta)\dot{q}_0\)</span>), so restricting <span class="math inline">\(\beta \in (0,1]\)</span> yields constants <span class="math inline">\(L(\chi), L_1(\chi), L_2(\chi) &gt; 0\)</span> independent of <span class="math inline">\(\beta\)</span> such that for all <span class="math inline">\(z\in \overline{B}(0,\chi+\epsilon)\)</span> and all <span class="math inline">\(t\geq t_0\)</span>,</p>
+<p><span class="math display">\[
+\begin{aligned}
+  \|\tilde{Y}_1\|^2_F&amp;=\|Y_{1}(q_d,\dot{q}_d) - Y_{1}(q,\dot{q})\|_F^2 \leq L_1(\chi) \left\Vert\begin{bmatrix} e\\\dot{e} \end{bmatrix}\right\Vert^2 = L_1(\chi) \|e\|^2 + L_1(\chi) \|\dot{e}\|^2 \\
+  &amp;\leq L_1(\chi) \|e\|^2 + L_1(\chi) \left(\|r\| + \|\alpha\|\|e\|\right)^2 \\
+  &amp;\leq L_1(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L_1(\chi)(1+\|\alpha\|) \|r\|^2,
+\end{aligned}
+\]</span></p>
+<p>where we use <span class="math inline">\(\|\dot{e}\|^2 \leq \left(\|r\| + \|\alpha\|\|e\|\right)^2\)</span> and apply Young’s inequality <span class="math inline">\(2\|\alpha\|\|e\|\|r\| \leq \|\alpha\|\|e\|^2 + \|\alpha\|\|r\|^2\)</span> to the cross term that comes from expanding the square. Similarly,</p>
+<p><span class="math display">\[
+\|\tilde{Y}_{2}\|_F^2 = \|Y_2(t,q_d,\dot{q}_d) - Y_2(t,q,\dot{q})\|_F^2 \leq L_2(\chi) (1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L_2(\chi)(1+\|\alpha\|) \|r\|^2
+\]</span></p>
+<p>and</p>
+<p><span class="math display">\[
+\|\tilde{Y}\|^2_F = \|Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d) - Y(q_d,\dot{q}_d,q_d,\dot{q}_d,\ddot{q}_d)\|_F^2 \leq L(\chi) (1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2.
+\]</span></p>
+<p>Substituting these bounds into the Lie derivative expression, we get that <strong>for all <span class="math inline">\(z\in \overline{B}(0,\chi+\epsilon)\)</span></strong> and all <span class="math inline">\(t\geq t_0\)</span>,</p>
+<p><span class="math display">\[
+\begin{aligned}
+  L_{g,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \left(\lambda_{\min}(k_r)-\frac{\|\theta\|^2}{4\delta}\right)\|r\|^2 - \left(\frac{\beta}{2} - k_\varepsilon\|\theta\|^2\right) \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 - \frac{k_\varepsilon}{2}\|Y_{df} \tilde{\theta}\|^2\\
+  &amp;\quad + \delta \left( L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2 \right)\\
+  &amp;\quad + k_\varepsilon\|\theta\|^2 \left( L_2(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L_2(\chi)(1+\|\alpha\|) \|r\|^2 \right)\\
+  &amp;\quad + \frac{\beta}{2} \left( L_1(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L_1(\chi)(1+\|\alpha\|) \|r\|^2 \right)\\
+  &amp;= - \left( k_e\lambda_{\min}(\alpha) - (1+\|\alpha\|^2+\|\alpha\|) \left( \delta L(\chi) + k_\varepsilon\|\theta\|^2 L_2(\chi) + \frac{\beta}{2} L_1(\chi) \right) \right) \left\lVert e \right\rVert^2\\
+  &amp;\quad - \left( \lambda_{\min}(k_r) - \frac{\|\theta\|^2}{4\delta}-(1+\|\alpha\|) \left( \delta L(\chi) + k_\varepsilon\|\theta\|^2 L_2(\chi) + \frac{\beta}{2} L_1(\chi) \right) \right) \|r\|^2\\
+  &amp;\quad - \left(\frac{\beta}{2} - k_\varepsilon\|\theta\|^2\right) \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 - \frac{k_\varepsilon}{2}\|Y_{df} \tilde{\theta}\|^2.
+\end{aligned}
+\]</span></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Note that the above bound on the Lie derivative only holds for <span class="math inline">\(z\in \overline{B}(0,\chi+\epsilon)\)</span>. This is because the Lipschitz constants <span class="math inline">\(L(\chi)\)</span>, <span class="math inline">\(L_1(\chi)\)</span>, and <span class="math inline">\(L_2(\chi)\)</span> are only valid for <span class="math inline">\(z\in \overline{B}(0,\chi+\epsilon)\)</span>. This is the trade off for using desired trajectories instead of actual trajectories to construct the regressor for the parameter update law. We get a potentially verifiable PE condition, but we lose global convergence guarantees in lieu of local ones.</p>
+</div>
+</div>
+<p>Keeping <span class="math inline">\(k_e &gt; 0\)</span>, <span class="math inline">\(\alpha &gt; 0\)</span>, and <span class="math inline">\(\Gamma &gt; 0\)</span> fixed (independent of <span class="math inline">\(\chi\)</span>), we can select the analysis constant <span class="math inline">\(\delta &gt; 0\)</span>, the filter parameter <span class="math inline">\(\beta \in (0,1]\)</span>, and the composite gain <span class="math inline">\(k_\varepsilon &gt; 0\)</span> small enough and the control gain <span class="math inline">\(k_r\)</span> large enough such that</p>
+<p><span class="math display">\[
+\begin{aligned}
+  \delta L(\chi) &amp;&lt; \frac{k_e\lambda_{\min}(\alpha)}{3(1+\|\alpha\|^2+\|\alpha\|)}, &amp; \frac{\beta}{2} L_1(\chi) &amp;&lt; \frac{k_e\lambda_{\min}(\alpha)}{3(1+\|\alpha\|^2+\|\alpha\|)},\\
+  k_\varepsilon\|\theta\|^2 &amp;&lt; \frac{\beta}{2}, &amp; k_\varepsilon\|\theta\|^2 L_2(\chi) &amp;&lt; \frac{k_e\lambda_{\min}(\alpha)}{3(1+\|\alpha\|^2+\|\alpha\|)},\\
+  \lambda_{\min}(k_r) &amp;&gt; \frac{\|\theta\|^2}{4\delta}+(1+\|\alpha\|) \left( \delta L(\chi) + k_\varepsilon\|\theta\|^2 L_2(\chi) + \frac{\beta}{2} L_1(\chi) \right).
+\end{aligned}
+\]</span></p>
+<p>Then we can use weak Lyapunov theory to compute a set <span class="math inline">\(\Omega \subset \overline{B}(0,\chi+\epsilon)\)</span> such that for all initial conditions <span class="math inline">\((t_0,z_0)\)</span> in <span class="math inline">\([0,\infty) \times \Omega\)</span>, the signals <span class="math inline">\(e, r, \tilde{\theta}, \tilde{Y}_{1f} \in \mathcal{L}_\infty\)</span> and <span class="math inline">\(e, r, \tilde{Y}_{1f} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The above gain conditions represent another trade off. In non-DCAL adaptive control, we get convergence regardless of the gains as long as they are positive (or positive definite in the case of matrix gains). In DCAL, we need to know an upper bound on <span class="math inline">\(\|\theta\|\)</span> to verify the conditions on <span class="math inline">\(k_\varepsilon\)</span> and <span class="math inline">\(k_r\)</span>.</p>
+</div>
+</div>
+<p>In particular, we have <span class="math inline">\(D = B(0,\chi+\epsilon)\)</span> and</p>
+<p><span class="math display">\[
+W_1(z) = \frac{1}{2}\min\left\{ k_e, \underline{m}, \frac{1}{\overline{\Gamma}},1 \right\}\|z\|^2, \qquad W_2(z) = \frac{1}{2}\max\left\{ k_e, \overline{m}, \frac{1}{\underline{\Gamma}},1 \right\}\|z\|^2.
+\]</span></p>
+<p>The set <span class="math inline">\(\Omega\)</span> can thus be computed by selecting <span class="math inline">\(\rho = (1-\epsilon)\min_{\|z\|=\chi} W_1(z) = \frac{\chi^2(1-\epsilon)}{2}\min\left\{ k_e, \underline{m}, \frac{1}{\overline{\Gamma}},1 \right\}\)</span> to get</p>
+<p><span class="math display">\[
+\Omega = \left\{ z \in \overline{B}(0,\chi) \mid \|z\|^2 \leq \chi^2 (1-\epsilon)\frac{\min\left\{ k_e, \underline{m}, \frac{1}{\overline{\Gamma}},1 \right\}}{\max\left\{ k_e, \overline{m}, \frac{1}{\underline{\Gamma}},1 \right\}} \right\}.
+\]</span></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Notice why keeping <span class="math inline">\(k_e\)</span> fixed is essential: none of the tuned parameters <span class="math inline">\(\delta\)</span>, <span class="math inline">\(\beta\)</span>, <span class="math inline">\(k_\varepsilon\)</span>, or <span class="math inline">\(k_r\)</span> appear in <span class="math inline">\(V\)</span>, so the ratio <span class="math inline">\(\frac{\min\{k_e,\underline{m},1/\overline{\Gamma},1\}}{\max\{k_e,\overline{m},1/\underline{\Gamma},1\}}\)</span> in <span class="math inline">\(\Omega\)</span> is independent of <span class="math inline">\(\chi\)</span>. (Had we increased <span class="math inline">\(k_e\)</span> with <span class="math inline">\(\chi\)</span> instead, <span class="math inline">\(k_e\)</span> in the denominator would shrink <span class="math inline">\(\Omega\)</span>.) Thus, for any given initial condition <span class="math inline">\(z_0\)</span>, we can select <span class="math inline">\(\chi\)</span> large enough so that <span class="math inline">\(z_0 \in \Omega\)</span>, and then select <span class="math inline">\(\beta\)</span> and <span class="math inline">\(k_\varepsilon\)</span> small enough and <span class="math inline">\(k_r\)</span> large enough to satisfy the inequalities above. As such, the region of attraction for <span class="math inline">\(e, r, \tilde{Y}_{1f}\)</span> can be made arbitrarily large by tuning <span class="math inline">\(\beta\)</span>, <span class="math inline">\(k_\varepsilon\)</span>, and <span class="math inline">\(k_r\)</span>. To do this, we need to know an upper bound on <span class="math inline">\(\|\theta\|\)</span> and we need to be able to estimate the Lipschitz constants <span class="math inline">\(L(\chi)\)</span>, <span class="math inline">\(L_1(\chi)\)</span>, and <span class="math inline">\(L_2(\chi)\)</span> for arbitrary <span class="math inline">\(\chi\)</span>. Since this is not a local or a global convergence result, we say that the controller achieves <strong>uniform semiglobal asymptotic tracking</strong>. The term <em>uniform</em> refers to the fact that the convergence result is independent of the initial time <span class="math inline">\(t_0\)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-dcal-pe" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 4.2</strong></span> Show that if either <span class="math inline">\(Y_d\)</span> or <span class="math inline">\(Y_{df}\)</span> is persistently exciting, then <span class="math inline">\(\tilde{\theta} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span> <strong>and that <span class="math inline">\(z=0\)</span> is a uniformly semiglobally asymptotically stable equilibrium point</strong> of the error dynamics <span class="math inline">\(\dot{z}=g(t,z)\)</span> (with the implemented filter states <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1df}\)</span> remaining bounded). How many derivatives of the desired trajectory need to be continuous for this result to hold?</p>
+</div>
+</div>
+</div>
+</div>
+<p>The advantage of DCAL is that the persistent excitation condition now depends on the desired trajectory only, which may be known a priori. Thus, we can verify (not easily) whether the PE condition holds before implementing the controller.</p>
+<p>The disadvantages are</p>
+<ul>
+<li>The stability result is now weaker than before. Without DCAL, we concluded that irrespective of control gains, the tracking error converges to zero starting from all initial conditions. With DCAL, we need to tune the gains (<span class="math inline">\(k_r\)</span> large enough, and <span class="math inline">\(\beta, k_\varepsilon\)</span> small enough) based on the size of the initial condition to ensure convergence of the tracking error.</li>
+<li>Estimating the Lipschitz constants <span class="math inline">\(L(\chi)\)</span>, <span class="math inline">\(L_1(\chi)\)</span>, and <span class="math inline">\(L_2(\chi)\)</span> may be difficult in practice.</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Summary of results for DCAL with and without persistence of excitation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;"></th>
+<th style="text-align: center;">No DCAL</th>
+<th style="text-align: center;">DCAL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">No PE</td>
+<td style="text-align: center;">Uniform global asymptotic tracking (<span class="math inline">\(e,r\to 0\)</span>)</td>
+<td style="text-align: center;">Uniform semiglobal asymptotic tracking, need to know Lipschitz constants and a bound on <span class="math inline">\(\|\theta\|\)</span> to tune gains based on the initial condition</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">PE</td>
+<td style="text-align: center;">Uniform global asymptotic tracking (<span class="math inline">\(e,r\to 0\)</span>) and <span class="math inline">\(\tilde{\theta}\to 0\)</span> along any trajectory that makes either <span class="math inline">\(Y_f\)</span> or <span class="math inline">\(Y\)</span> PE.</td>
+<td style="text-align: center;">Uniform semiglobal asymptotic stability with respect to the error state <span class="math inline">\(z\)</span>, need to know Lipschitz constants and a bound on <span class="math inline">\(\|\theta\|\)</span> to tune gains based on the initial condition</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">u-PE</td>
+<td style="text-align: center;">Uniform global asymptotic stability with respect to the error state <span class="math inline">\(z\)</span></td>
+<td style="text-align: center;">not applicable</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Another approach: DCAL without regressor filtering
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>We can also apply DCAL without regressor filtering. Starting from the open loop error system <span class="math inline">\(M(q)\dot{r} = Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d)\theta - V_m(q,\dot{q})r - \tau\)</span>, where <span class="math inline">\(Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d) = M(q)(\ddot{q}_d + \alpha \dot{e}) + V_m(q,\dot{q})(\dot{q}_d + \alpha e) + g(q)\)</span>, we design the control law</p>
+<p><span class="math display">\[
+\tau = Y_d(q_d,\dot{q}_d,\ddot{q}_d)\hat{\theta} + k_r r + k_e e,
+\]</span></p>
+<p>where we are using the desired trajectory to construct the regressor</p>
+<p><span class="math display">\[
+Y_d(q_d,\dot{q}_d,\ddot{q}_d) = Y(q_d,\dot{q}_d,q_d,\dot{q}_d,\ddot{q}_d).
+\]</span></p>
+<p>The update law is</p>
+<p><span class="math display">\[
+\dot{\hat{\theta}} = \Gamma Y_d^\top r
+\]</span></p>
+<p>The closed-loop system will now include the term <span class="math inline">\(Y\theta - Y_d\hat{\theta} = -\tilde{Y}\theta + Y_d\tilde{\theta}\)</span>, where <span class="math inline">\(\tilde{Y} = Y_d - Y\)</span>. The closed-loop system is</p>
+<p><span class="math display">\[
+\dot{z} = \begin{bmatrix}
+  r - \alpha e \\
+  M^{-1}(Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y}\theta) \\
+  -\Gamma Y_d^\top r
+\end{bmatrix} = f(t,z).
+\]</span></p>
+<p>The analysis is much easier than the filtered case, since we do not need filter variables in the closed-loop state vector. The candidate Lyapunov function is</p>
+<p><span class="math display">\[
+V(t,z) = \frac{k_e}{2} e^\top e + \frac{1}{2} r^\top M r + \frac{1}{2} \tilde{\theta}^\top \Gamma^{-1} \tilde{\theta}.
+\]</span></p>
+<p>The Lie derivative along the trajectories of the closed-loop system is</p>
+<p><span class="math display">\[
+\begin{aligned}
+  L_{f,t}V(t,z) &amp;= k_e e^\top (r - \alpha e) + r^\top (Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y}\theta) + \frac{1}{2} r^\top \dot{M} r\\
+  &amp;\quad + \tilde{\theta}^\top \Gamma^{-1}(-\Gamma Y_d^\top r)\\
+  &amp;\le - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - r^\top \tilde{Y}\theta.
+\end{aligned}
+\]</span></p>
+<p>Using the Lipschitz property of <span class="math inline">\(Y\)</span>, we can conclude that given <span class="math inline">\(\epsilon &gt; 0\)</span>, there exists a constant <span class="math inline">\(L(\chi)\)</span> such that for all <span class="math inline">\(q_d,\dot{q}_d,\ddot{q}_d\)</span>, and all <span class="math inline">\(z\in \overline{B}(0,\chi + \epsilon)\)</span>,</p>
+<p><span class="math display">\[
+\begin{aligned}
+  \|Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d) - Y(q_d,\dot{q}_d,q_d,\dot{q}_d,\ddot{q}_d)\|_F^2 &amp;\leq L(\chi) \left\Vert\begin{bmatrix} e\\\dot{e} \end{bmatrix}\right\Vert^2 \\
+  &amp;\leq L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2.
+\end{aligned}
+\]</span></p>
+<p>Using this bound, we have</p>
+<p><span class="math display">\[
+\begin{aligned}
+  L_{f,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 \\
+  &amp;\qquad + \|r\| \|\theta\| \sqrt{L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2}.
+\end{aligned}
+\]</span></p>
+<p>Using weighted Young’s inequality with an arbitrary analysis constant <span class="math inline">\(\delta &gt; 0\)</span>, we can further bound this as</p>
+<p><span class="math display">\[
+\begin{aligned}
+  L_{f,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2\\
+  &amp;\quad + \frac{\|\theta\|^2}{4\delta}\|r\|^2 + \delta L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + \delta L(\chi)(1+\|\alpha\|) \|r\|^2\\
+  &amp;= - \left( k_e\lambda_{\min}(\alpha) - \delta L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \right) \left\lVert e \right\rVert^2\\
+  &amp;\quad - \left( \lambda_{\min}(k_r) - \delta L(\chi)(1+\|\alpha\|) - \frac{\|\theta\|^2}{4\delta} \right) \|r\|^2.
+\end{aligned}
+\]</span></p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-dcal-unfiltered-tracking" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 4.3</strong></span> Complete this analysis to show that for any given initial condition, keeping <span class="math inline">\(k_e\)</span> fixed, we can select <span class="math inline">\(\delta\)</span> small enough and <span class="math inline">\(k_r\)</span> large enough so that <span class="math inline">\(e,r \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>. Why is it essential to keep <span class="math inline">\(k_e\)</span> fixed instead of increasing it with <span class="math inline">\(\chi\)</span>?</p>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-dcal-unfiltered-pe" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 4.4</strong></span> Show that if <span class="math inline">\(Y_d\)</span> is persistently exciting, then <span class="math inline">\(\tilde{\theta} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>. How many derivatives of the desired trajectory need to be continuous for this result to hold?</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="memory-regressor-extension-or-filtered-concurrent-learning-mrefcl" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="memory-regressor-extension-or-filtered-concurrent-learning-mrefcl"><span class="header-section-number">4.3</span> Memory Regressor Extension or Filtered Concurrent Learning (MRE/FCL)</h2>
+<p>The persistent excitation condition is restrictive and often difficult to verify in practice. In this section, we explore an alternative approach that achieves parameter convergence without requiring persistent excitation.</p>
+<section id="motivation-full-rank-linear-regression-equations" class="level3" data-number="4.3.1">
+<h3 data-number="4.3.1" class="anchored" data-anchor-id="motivation-full-rank-linear-regression-equations"><span class="header-section-number">4.3.1</span> Motivation: Full rank linear regression equations</h3>
+<p>Recall that we have <span class="math inline">\(u_f = Y_f \theta\)</span>, which gives <span class="math inline">\(Y_f^\top u_f = Y_f^\top Y_f \theta\)</span>. If <span class="math inline">\(n &lt; L\)</span> (where <span class="math inline">\(n\)</span> is the number of rows of <span class="math inline">\(Y_f\)</span> and <span class="math inline">\(L\)</span> is the number of parameters), then <span class="math inline">\(Y_f^\top Y_f\)</span> is not invertible, so we cannot simply solve for <span class="math inline">\(\theta = (Y_f^\top Y_f)^{-1} Y_f^\top u_f\)</span>.</p>
+<p>What if we use another filter? Note that <span class="math inline">\(f * Y_f^\top u_f = f * Y_f^\top Y_f \theta\)</span>. Can the filtered Gramian</p>
+<p><span class="math display">\[
+f * Y_f^\top Y_f = \int_{t_0}^t \beta \mathrm{e}^{-\beta(t-\tau)} Y_f^\top(\tau) Y_f(\tau) \,\mathrm{d}\tau
+\]</span></p>
+<p>be invertible? The filtered Gramian satisfies <span class="math inline">\(\dot{Y}_{ff} = -\beta Y_{ff} + \beta Y_f^\top Y_f\)</span>, which goes to zero if <span class="math inline">\(Y_f^\top Y_f \to 0\)</span>, so no, it cannot be guaranteed to be invertible.</p>
+<p>What if we just integrate? Consider</p>
+<p><span class="math display">\[
+\int_{t_0}^t \frac{Y_f^\top(\sigma) u_f(\sigma)}{m^2(\sigma)} \,\mathrm{d}\sigma = \left( \int_{t_0}^t \frac{Y_f^\top(\sigma) Y_f(\sigma)}{m^2(\sigma)} \,\mathrm{d}\sigma \right) \theta.
+\]</span></p>
+<p>Can the integral of the normalized Gramian be invertible? Yes, but it is not bounded, even with normalization!</p>
+<section id="option-1-saturated-integrals" class="level4" data-number="4.3.1.1">
+<h4 data-number="4.3.1.1" class="anchored" data-anchor-id="option-1-saturated-integrals"><span class="header-section-number">4.3.1.1</span> Option 1: Saturated integrals</h4>
+<p>Define (with <span class="math inline">\(\mathcal{U}(t_0) = 0\)</span> and <span class="math inline">\(\mathcal{Y}(t_0) = 0\)</span>)</p>
+<p><span class="math display">\[
+\dot{\mathcal{U}}(t) = \begin{cases}
+  Y_f^\top(t) u_f(t) &amp; \text{if } \left\lVert \mathcal{Y} \right\rVert &lt; \bar{s}, \\
+  0 &amp; \text{otherwise},
+\end{cases} \qquad \dot{\mathcal{Y}}(t) = \begin{cases}
+  Y_f^\top(t) Y_f(t) &amp; \text{if } \left\lVert \mathcal{Y} \right\rVert &lt; \bar{s}, \\
+  0 &amp; \text{otherwise},
+\end{cases}
+\]</span></p>
+<p>where <span class="math inline">\(\bar{s} &gt; 0\)</span> is a saturation threshold. Since <span class="math inline">\(Y_f^\top Y_f \succeq 0\)</span>, the norm <span class="math inline">\(\left\lVert \mathcal{Y}(t) \right\rVert\)</span> is nondecreasing, so the saturation switches at most once (at the first time <span class="math inline">\(\|\mathcal{Y}\|\)</span> reaches <span class="math inline">\(\bar{s}\)</span>), after which <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> stay constant. Thus both <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> are bounded, we have</p>
+<p><span class="math display">\[
+\mathcal{U}(t) = \mathcal{Y}(t) \theta,
+\]</span></p>
+<p>and gluing the solutions before and after the saturation time preserves existence, uniqueness, and continuation (<a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>).</p>
+</section>
+<section id="option-2-weighted-integrals" class="level4" data-number="4.3.1.2">
+<h4 data-number="4.3.1.2" class="anchored" data-anchor-id="option-2-weighted-integrals"><span class="header-section-number">4.3.1.2</span> Option 2: Weighted integrals</h4>
+<p>Define (with <span class="math inline">\(\mathcal{U}(t_0) = 0\)</span> and <span class="math inline">\(\mathcal{Y}(t_0) = 0\)</span>)</p>
+<p><span class="math display">\[
+\dot{\mathcal{U}}(t) = \mathrm{e}^{-\beta (t-t_0)} Y_f^\top(t) u_f(t), \qquad \dot{\mathcal{Y}}(t) = \mathrm{e}^{-\beta (t-t_0)} Y_f^\top(t) Y_f(t).
+\]</span></p>
+<p>With this definition, whenever <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> are uniformly bounded on an interval <span class="math inline">\([t_0, t_0+S)\)</span>, both <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> are uniformly bounded with bounds independent of <span class="math inline">\(S\)</span>, and we have</p>
+<p><span class="math display">\[
+\mathcal{U}(t) = \mathcal{Y}(t) \theta.
+\]</span></p>
+<p>Boundedness follows from</p>
+<p><span class="math display">\[
+\left\lVert \mathcal{U}(t) \right\rVert \leq \int_{t_0}^t \mathrm{e}^{-\beta (\sigma - t_0)} \left\lVert Y_f^\top(\sigma) u_f(\sigma) \right\rVert \,\mathrm{d}\sigma \leq \frac{1}{\beta} \sup_{\sigma \in [t_0,t_0+S)} \left\lVert Y_f^\top(\sigma) u_f(\sigma) \right\rVert,
+\]</span></p>
+<p>and similarly for <span class="math inline">\(\mathcal{Y}(t)\)</span>. Together with <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> for <span class="math inline">\((u_f, Y_f)\)</span>, the augmented system including <span class="math inline">\((\mathcal{U}, \mathcal{Y})\)</span> also satisfies the boundedness and continuation properties of <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>.</p>
+</section>
+</section>
+<section id="convergence-of-the-parameters-under-interval-excitation" class="level3" data-number="4.3.2">
+<h3 data-number="4.3.2" class="anchored" data-anchor-id="convergence-of-the-parameters-under-interval-excitation"><span class="header-section-number">4.3.2</span> Convergence of the parameters under interval excitation</h3>
+<p>Continuing the Euler-Lagrange example (with constant adaptation gain <span class="math inline">\(\Gamma = \Gamma^\top &gt; 0\)</span>), we can design a new update law</p>
+<p><span class="math display">\[
+\dot{\hat{\theta}} = \Gamma Y^\top r + k_{\epsilon}\Gamma Y_f^\top \left(u_f - Y_f\hat{\theta}\right) + k_m\Gamma \left( \mathcal{U} - \mathcal{Y} \hat{\theta} \right) = \Gamma Y^\top r + k_{\epsilon}\Gamma Y_f^\top Y_f\tilde{\theta} + k_m \Gamma \mathcal{Y} \tilde{\theta},
+\]</span></p>
+<p>where <span class="math inline">\(z = [e^\top, r^\top, \tilde{\theta}^\top]^\top\)</span>.</p>
+<p>The reduced error dynamics (excluding the filter states and the memory states <span class="math inline">\(\mathcal{U}, \mathcal{Y}\)</span>) are</p>
+<p><span class="math display">\[
+\dot{z} = \begin{bmatrix}
+  r - \alpha e \\
+  M^{-1}(Y\tilde{\theta} - V_m r - k_r r - k_e e) \\
+  -\Gamma Y^\top r - k_{\epsilon}\Gamma Y_f^\top Y_f\tilde{\theta} - k_m \Gamma \mathcal{Y}\tilde{\theta}
+\end{bmatrix} = g(t,z).
+\]</span></p>
+<p>Along any trajectory of the complete closed-loop system on its maximal interval of existence <span class="math inline">\([t_0, t_0+S)\)</span>, the time derivative of the Lyapunov function <span class="math inline">\(V(t,z)\)</span> becomes</p>
+<p><span class="math display">\[
+\dot{V}(t,z(t)) = -k_e e^\top \alpha e - r^\top k_r r - k_m\tilde{\theta}^\top \mathcal{Y} \tilde{\theta} - k_{\epsilon} \tilde{\theta}^\top Y_f^\top Y_f \tilde{\theta} \le 0.
+\]</span></p>
+<p>Just as in Module 2, <span class="math inline">\(\dot{V} \le 0\)</span> first implies that <span class="math inline">\(z\)</span> (and hence <span class="math inline">\(q, \dot{q}, \hat{\theta}, \tau\)</span>) is uniformly bounded on <span class="math inline">\([t_0, t_0+S)\)</span>. By <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> (and the boundedness/continuation of <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> above), <span class="math inline">\(u_f, Y_f, \dot{Y}_f, \mathcal{U}, \mathcal{Y}, \dot{\mathcal{Y}}\)</span> are uniformly bounded on <span class="math inline">\([t_0, t_0+S)\)</span>, which rules out finite escape time and gives <span class="math inline">\(S = \infty\)</span>. Following the same Barbălat’s lemma analysis as before on <span class="math inline">\([t_0, \infty)\)</span>, we conclude that</p>
+<ol type="1">
+<li><span class="math inline">\(z,e,r,\tilde{\theta} \in \mathcal{L}_\infty\)</span> (along with <span class="math inline">\(u_f, Y_f, \mathcal{U}, \mathcal{Y} \in \mathcal{L}_\infty\)</span>)</li>
+<li><span class="math inline">\(e,r \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span></li>
+<li>the complete closed-loop system is uniformly globally stable with respect to the error state <span class="math inline">\(z\)</span></li>
+<li><span class="math inline">\(Y_f \tilde{\theta}, Y\tilde{\theta} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span> (this conclusion uses Barbălat’s lemma, which requires uniform continuity of <span class="math inline">\(Y_f \tilde{\theta}\)</span> and <span class="math inline">\(Y \tilde{\theta}\)</span> as functions of time, which requires additional regularity conditions on <span class="math inline">\(Y\)</span> and <span class="math inline">\(q_d\)</span> as we have seen before). As a result, if either <span class="math inline">\(Y_f\)</span> or <span class="math inline">\(Y\)</span> are persistently exciting along a specific trajectory starting from a specific initial condition, then along that trajectory, we have <span class="math inline">\(\tilde{\theta} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>.</li>
+<li>If either <span class="math inline">\(Y_f\)</span> or <span class="math inline">\(Y\)</span> are uniformly persistently exciting, then the closed-loop system is uniformly globally asymptotically stable with respect to the error state <span class="math inline">\(z\)</span>.</li>
+</ol>
+<p>The presence of the <span class="math inline">\(- k_m\tilde{\theta}^\top \mathcal{Y} \tilde{\theta}\)</span> term allows us to conclude convergence of <span class="math inline">\(\tilde{\theta}\)</span> to zero under a weaker condition. First, we show that starting from all initial conditions, <span class="math inline">\(\tilde{\theta}^\top(t) \mathcal{Y}(t) \tilde{\theta}(t) \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>. We use Barbălat’s lemma to do this. The existence and finiteness of the integral <span class="math inline">\(\int_{t_0}^\infty \tilde{\theta}^\top \mathcal{Y} \tilde{\theta} \,\mathrm{d}t\)</span> follows from the fact that for any <span class="math inline">\(t \geq t_0\)</span>, <span class="math inline">\(k_m \int_{t_0}^t \tilde{\theta}^\top \mathcal{Y} \tilde{\theta} \,\mathrm{d}\tau \leq V(t_0,z(t_0)) - V(t,z(t)) \leq V(t_0,z(t_0))\)</span>. To show that <span class="math inline">\(\tilde{\theta}^\top \mathcal{Y} \tilde{\theta}\)</span> is uniformly continuous, we need to show that its time derivative is bounded. We will do this for the <em>weighted integral</em> memory regressor extension. We have</p>
+<p><span class="math display">\[
+\frac{\mathrm{d}}{\mathrm{d}t} \tilde{\theta}^\top \mathcal{Y} \tilde{\theta} = 2\tilde{\theta}^\top \mathcal{Y} \dot{\tilde{\theta}} + \tilde{\theta}^\top \dot{\mathcal{Y}} \tilde{\theta} = 2\tilde{\theta}^\top \mathcal{Y} \left( -\Gamma Y^\top r - k_{\epsilon}\Gamma Y_f^\top Y_f\tilde{\theta} - k_m \Gamma \mathcal{Y}\tilde{\theta} \right) + \mathrm{e}^{-\beta (t-t_0)}\tilde{\theta}^\top Y_f^\top Y_f \tilde{\theta}.
+\]</span></p>
+<p>We have already established that <span class="math inline">\(z, u_f, Y_f, \mathcal{U}, \mathcal{Y}\in\mathcal{L}_{\infty}\)</span>. You can verify on your own that all terms on the right-hand side of the above expression are bounded, which implies that <span class="math inline">\(\tilde{\theta}^\top \mathcal{Y} \tilde{\theta}\)</span> is uniformly continuous. Thus, by Barbălat’s lemma, we have <span class="math inline">\(\tilde{\theta}^\top(t) \mathcal{Y}(t) \tilde{\theta}(t) \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>. From here, we can use the following condition to conclude that <span class="math inline">\(\tilde{\theta} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>:</p>
+<div id="def-ie" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 4.1 (Interval excitation)</strong></span> A regressor <span class="math inline">\(\mathcal{Y}:[t_0,\infty)\to\mathbb{R}^{p\times p}\)</span> satisfies the <strong>interval excitation (IE)</strong> condition along a given trajectory of the closed-loop system if there exist <span class="math inline">\(\underline{y}, T &gt; 0\)</span> such that <span class="math inline">\(\lambda_{\min}\left\{ \mathcal{Y}(t_0+T) \right\} \geq \underline{y}\)</span>.</p>
+</div>
+<p>Since the minimum eigenvalue of <span class="math inline">\(\mathcal{Y}\)</span> is nondecreasing, the interval excitation condition implies that <span class="math inline">\(\lambda_{\min}\left\{ \mathcal{Y}(t) \right\} \geq \underline{y}\)</span> for all <span class="math inline">\(t \geq t_0 + T\)</span>. Thus, we add to our list of conclusions the following:</p>
+<ol start="6" type="1">
+<li>if a trajectory of the closed-loop system satisfies the interval excitation condition, then along that trajectory, we have <span class="math inline">\(\tilde{\theta} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>.</li>
+</ol>
+<p>We can also strengthen the interval excitation condition to get a stronger conclusion.</p>
+<div id="def-u-ie" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 4.2 (Uniform Interval excitation)</strong></span> The closed-loop system and the regressor <span class="math inline">\(\mathcal{Y}:[t_0,\infty)\to\mathbb{R}^{p\times p}\)</span> satisfy the <strong>uniform interval excitation (u-IE)</strong> condition if there exist <span class="math inline">\(\underline{y}, T &gt; 0\)</span> such that for all admissible initial conditions at <span class="math inline">\(t_0\)</span>, the resulting solutions of the closed-loop system satisfy <span class="math inline">\(\lambda_{\min}\left\{ \mathcal{Y}(t_0+T) \right\} \geq \underline{y}\)</span>.</p>
+</div>
+<p>Under the uniform interval excitation condition, we already know that the complete closed-loop solution exists on <span class="math inline">\([t_0,\infty)\)</span> and that <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}(t)\} \geq \underline{y}\)</span> for all <span class="math inline">\(t \geq t_0+T\)</span>. Letting <span class="math inline">\(\underline{v} \coloneqq \frac{1}{2}\min\{k_e, \underline{m}, \lambda_{\min}(\Gamma^{-1})\}\)</span> and <span class="math inline">\(\overline{v} \coloneqq \frac{1}{2}\max\{k_e, \overline{m}, \lambda_{\max}(\Gamma^{-1})\}\)</span>, we have <span class="math inline">\(\underline{v}\|z\|^2 \leq V(t,z) \leq \overline{v}\|z\|^2\)</span>. For all <span class="math inline">\(t \geq t_0+T\)</span>, the derivative of <span class="math inline">\(V\)</span> along the actual closed-loop trajectory satisfies</p>
+<p><span class="math display">\[
+\dot{V}(t,z(t)) \leq -k_e\lambda_{\min}(\alpha)\left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\left\lVert r \right\rVert^2 - k_m \underline{y}\left\lVert \tilde{\theta} \right\rVert^2 \leq -\lambda V(t,z(t)),
+\]</span></p>
+<p>where <span class="math inline">\(\lambda \coloneqq \frac{\min\{k_e\lambda_{\min}(\alpha),\, \lambda_{\min}(k_r),\, k_m\underline{y}\}}{\overline{v}} &gt; 0\)</span> is independent of the initial condition. By the comparison lemma, for all <span class="math inline">\(t \geq t_0+T\)</span>,</p>
+<p><span class="math display">\[
+V(t,z(t)) \leq \mathrm{e}^{-\lambda(t-t_0-T)} V(t_0+T,z(t_0+T)) \leq \mathrm{e}^{-\lambda(t-t_0-T)} V(t_0,z(t_0)),
+\]</span></p>
+<p>and since <span class="math inline">\(V\)</span> is nonincreasing, <span class="math inline">\(V(t,z(t)) \leq V(t_0,z(t_0)) \leq \mathrm{e}^{-\lambda(t-t_0-T)}V(t_0,z(t_0))\)</span> holds on <span class="math inline">\([t_0,t_0+T]\)</span> as well. Using <span class="math inline">\(\underline{v}\|z\|^2 \leq V(t,z) \leq \overline{v}\|z\|^2\)</span>, we conclude that for all admissible initial conditions and all <span class="math inline">\(t \geq t_0\)</span>,</p>
+<p><span class="math display">\[
+\|z(t)\| \leq \sqrt{\frac{\overline{v}}{\underline{v}}}\,\mathrm{e}^{\frac{\lambda T}{2}}\,\mathrm{e}^{-\frac{\lambda}{2}(t-t_0)}\|z(t_0)\|.
+\]</span></p>
+<p>Thus, we have shown that</p>
+<ol start="7" type="1">
+<li>if the closed-loop system satisfies the u-IE condition, then it is uniformly globally exponentially stable with respect to the error state <span class="math inline">\(z\)</span> (while the filter and memory states remain bounded).</li>
+</ol>
+</section>
+</section>
+<section id="alertness" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="alertness"><span class="header-section-number">4.4</span> Alertness</h2>
+<p>MRE/FCL methods give us parameter convergence under a weaker condition than persistent excitation and it works extremely well in practice in generating an estimate of the unknown parameters. However, when the parameters change, MRE/FCL methods can fail to adapt due to the integral terms <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> retaining information about the old parameters. For example, in the case of the two-link robot tracking a simple sinusoidal signal, we get the results described in <a href="#fig-alert-e" class="quarto-xref">Figure&nbsp;<span>4.1</span></a> and <a href="#fig-alert-theta" class="quarto-xref">Figure&nbsp;<span>4.2</span></a>. The simulations are set up to change the parameters abruptly at <span class="math inline">\(t=30\)</span> seconds. We can see from the figures that the MRE/FCL controller clearly outperforms the non-memory controller before the parameter change, but after the parameter change, the MRE/FCL controller fails to adapt to the new parameters and the tracking error and parameter estimation error remain large, while the non-memory controller is able to recover the tracking performance</p>
+<div id="cell-fig-alert-e" class="cell" data-execution_count="1">
+<div class="cell-output cell-output-display">
+<div id="fig-alert-e" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Semilog plot comparing tracking error norm over time for Memory and Non-memory controllers before and after an abrupt parameter change at t = 30 seconds." data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-alert-e-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="module-03-parameter-convergence_files/figure-html/fig-alert-e-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Semilog plot comparing tracking error norm over time for Memory and Non-memory controllers before and after an abrupt parameter change at t = 30 seconds.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-alert-e-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.1: Tracking error <span class="math inline">\(\|e(t)\|\)</span>.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div id="cell-fig-alert-theta" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div id="fig-alert-theta" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Semilog plot comparing parameter estimation error norm over time for Memory and Non-memory controllers before and after an abrupt parameter change at t = 30 seconds." data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-alert-theta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="module-03-parameter-convergence_files/figure-html/fig-alert-theta-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Semilog plot comparing parameter estimation error norm over time for Memory and Non-memory controllers before and after an abrupt parameter change at t = 30 seconds.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-alert-theta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.2: Parameter estimation error <span class="math inline">\(\lVert\tilde{\theta}(t)\rVert\)</span>.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The ability of a controller to adapt to parameter deviations online is known as <em>alertness</em>.</p>
+<p>Seemingly easy solutions to recover alertness, such as the use of a sliding window integral, fail because integrating past the interval where excitation is available can make <span class="math inline">\(\mathcal{Y}\)</span> lose rank, preventing parameter convergence. Ideally, we would like to be able to forget old data that are no longer informative while retaining data that are useful for parameter convergence, while also relying on weaker conditions than persistent excitation. Development of <em>alert</em> adaptive controllers that can achieve parameter convergence under weak conditions remains an open research problem.</p>
+<p>One promising approach is data selection, where we store a set of data points that are informative for parameter convergence and discard uninformative data points online. This approach is known as <strong>concurrent learning</strong>, which we will explore in the next section.</p>
+<section id="concurrent-learning" class="level3" data-number="4.4.1">
+<h3 data-number="4.4.1" class="anchored" data-anchor-id="concurrent-learning"><span class="header-section-number">4.4.1</span> Concurrent learning</h3>
+<p>Instead of storing integrals of the regressor, in concurrent learning we select time instants <span class="math inline">\(t_1(t), \ldots, t_N(t)\)</span>, where <span class="math inline">\(N &gt; L - n\)</span>, and store the data <span class="math inline">\(\{u_f(t_i(t)),\,Y_f(t_i(t))\}_{i=1}^N\)</span>. Since <span class="math inline">\(u_f(t_i(t)) = Y_f(t_i(t))\theta\)</span> for all <span class="math inline">\(t\)</span> and all <span class="math inline">\(i\)</span>, we have</p>
+<p><span class="math display">\[
+\sum_{i=1}^N Y_f^\top(t_i(t))u_f(t_i(t)) = \left( \sum_{i=1}^N Y_f^\top(t_i(t)) Y_f(t_i(t)) \right) \theta.
+\]</span></p>
+<p>Defining</p>
+<p><span class="math display">\[
+\mathcal{U}(t) \coloneqq \sum_{i=1}^N Y_f^\top(t_i(t)) u_f(t_i(t)), \qquad \mathcal{Y}(t) \coloneqq \sum_{i=1}^N Y_f^\top(t_i(t)) Y_f(t_i(t)),
+\]</span></p>
+<p>we get <span class="math inline">\(\mathcal{U} = \mathcal{Y}\theta\)</span>. The update law and the control design remains identical to MRE/FCL, with the same conclusion as before under the following excitation conditions.</p>
+<div id="def-d-ie" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 4.3 (Discrete interval excitation)</strong></span> A trajectory of the closed-loop system and the regressor <span class="math inline">\(\mathcal{Y}\)</span> satisfy the <strong>discrete interval excitation (d-IE)</strong> condition if there exist <span class="math inline">\(\underline{y}, T &gt; 0\)</span>, and time instants <span class="math inline">\(t_1(t), \ldots, t_N(t) \in [t_0, t_0+T]\)</span> such that for all <span class="math inline">\(t \geq t_0+T\)</span>, <span class="math inline">\(\lambda_{\min}\left\{ \mathcal{Y}(t) \right\} \geq \underline{y}\)</span>.</p>
+</div>
+<div id="def-du-ie" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 4.4 (Discrete uniform interval excitation)</strong></span> The closed-loop system and the regressor <span class="math inline">\(\mathcal{Y}\)</span> satisfy the <strong>discrete uniform interval excitation (du-IE)</strong> condition if there exist <span class="math inline">\(\underline{y}, T &gt; 0\)</span> such that for all admissible initial conditions at <span class="math inline">\(t_0\)</span>, there exist <span class="math inline">\(t_1(t), \ldots, t_N(t) \in [t_0, t_0+T]\)</span> such that for all <span class="math inline">\(t \geq t_0+T\)</span>, the resulting solutions of the closed-loop system satisfy <span class="math inline">\(\lambda_{\min}\left\{ \mathcal{Y}(t) \right\} \geq \underline{y}\)</span>.</p>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Note that u-PE, u-IE, and du-IE are all properties of the closed-loop system as a whole, whereas PE, IE, and d-IE are properties of a specific trajectory of the closed-loop system.</p>
+</div>
+</div>
+<p>The next question is <strong>how to select the data.</strong> We need a data-selection scheme that satisfies two objectives. One is to maintain alertness and the other is to maintain piecewise continuity of the closed-loop system in <span class="math inline">\(t\)</span> by making sure that <span class="math inline">\(\mathcal{Y}\)</span> does not jump infinitely often in a finite amount of time (avoid Zeno behavior).</p>
+<p>See Algorithm 1 below for one possible solution. In Algorithm 1 we are assuming that the second objective to avoid Zeno behavior is automatically met due to a sampling rate. We get new data every <span class="math inline">\(t_s\)</span> seconds, so no two jumps of <span class="math inline">\(\mathcal{Y}\)</span> can occur within <span class="math inline">\(t_s\)</span> seconds of each other. Because <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> are finite sums of <span class="math inline">\(N\)</span> past values of <span class="math inline">\((u_f, Y_f)\)</span>, uniform boundedness of <span class="math inline">\((u_f, Y_f)\)</span> on an interval <span class="math inline">\([t_0, t_0+S)\)</span> immediately bounds <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> independently of <span class="math inline">\(S\)</span> (condition C4 of <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>). Moreover, since <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> are constant between sampling instants, condition C5 of <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> for the underlying filter guarantees existence, uniqueness, and continuation on each sampling interval and across sampling instants without Zeno behavior.</p>
+<p>The first objective is achieved by the following logic. If the eigenvalue target <span class="math inline">\(\underline{y}\)</span> is already met, then we favor new data by searching from the oldest to the newest data point for a datum that can be replaced by the new datum while still meeting the eigenvalue target. If the eigenvalue target is not met, then we search for the oldest datum that can be replaced by the new datum while improving the minimum eigenvalue by at least a factor of <span class="math inline">\(\delta\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Algorithm 1: Concurrent Learning Data Selection
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Require:</strong> Number of data points <span class="math inline">\(N\)</span>, target <span class="math inline">\(\underline{y} &gt; 0\)</span>, improvement threshold <span class="math inline">\(\delta \geq 1\)</span></p>
+<ol type="1">
+<li>Store the first <span class="math inline">\(N\)</span> data: <span class="math inline">\(\{u_{fi}, Y_{fi}\}_{i=1}^N\)</span></li>
+<li><strong>for</strong> each new datum <span class="math inline">\((u_f(t), Y_f(t))\)</span> <strong>do</strong></li>
+<li><span class="math inline">\(\quad\)</span> <span class="math inline">\(\mathcal{Y} \gets \sum_i Y_{fi}^\top Y_{fi}\)</span> <em>(Current memory-regressor)</em></li>
+<li><span class="math inline">\(\quad\)</span> <strong>if</strong> <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}\} \geq \underline{y}\)</span> <strong>then</strong> <em>(Favor new data if eigenvalue target is already met)</em></li>
+<li><span class="math inline">\(\qquad\)</span> <strong>for</strong> <span class="math inline">\(j = 1\)</span> <strong>to</strong> <span class="math inline">\(N\)</span> <strong>do</strong> <em>(Search from oldest to newest)</em></li>
+<li><span class="math inline">\(\qquad\quad\)</span> <span class="math inline">\(\mathcal{Y}_j \gets \sum_{i \neq j} Y_{fi}^\top Y_{fi} + Y_f^\top(t) Y_f(t)\)</span></li>
+<li><span class="math inline">\(\qquad\quad\)</span> <strong>if</strong> <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}_j\} \geq \underline{y}\)</span> <strong>then</strong></li>
+<li><span class="math inline">\(\qquad\qquad\)</span> <strong>for</strong> <span class="math inline">\(k = j\)</span> <strong>to</strong> <span class="math inline">\(N-1\)</span> <strong>do</strong> <em>(Shift data to make room for new datum)</em></li>
+<li><span class="math inline">\(\qquad\qquad\quad\)</span> <span class="math inline">\(Y_{fk} \gets Y_{f(k+1)}\)</span>, <span class="math inline">\(u_{fk} \gets u_{f(k+1)}\)</span></li>
+<li><span class="math inline">\(\qquad\qquad\)</span> <strong>end for</strong></li>
+<li><span class="math inline">\(\qquad\qquad\)</span> <span class="math inline">\(Y_{fN} \gets Y_f(t)\)</span>, <span class="math inline">\(u_{fN} \gets u_f(t)\)</span></li>
+<li><span class="math inline">\(\qquad\qquad\)</span> <strong>break</strong></li>
+<li><span class="math inline">\(\qquad\quad\)</span> <strong>end if</strong></li>
+<li><span class="math inline">\(\qquad\)</span> <strong>end for</strong></li>
+<li><span class="math inline">\(\quad\)</span> <strong>else</strong> <em>(If the target is not met, then maximize minimum eigenvalue)</em></li>
+<li><span class="math inline">\(\qquad\)</span> <strong>for</strong> <span class="math inline">\(j = 1\)</span> <strong>to</strong> <span class="math inline">\(N\)</span> <strong>do</strong></li>
+<li><span class="math inline">\(\qquad\quad\)</span> <span class="math inline">\(\mathcal{Y}_j \gets \sum_{i \neq j} Y_{fi}^\top Y_{fi} + Y_f^\top(t) Y_f(t)\)</span></li>
+<li><span class="math inline">\(\qquad\quad\)</span> <strong>if</strong> <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}_j\} \geq \delta \cdot \lambda_{\min}\{\mathcal{Y}\}\)</span> <strong>then</strong></li>
+<li><span class="math inline">\(\qquad\qquad\)</span> <strong>for</strong> <span class="math inline">\(k = j\)</span> <strong>to</strong> <span class="math inline">\(N-1\)</span> <strong>do</strong> <em>(Shift data to make room for new datum)</em></li>
+<li><span class="math inline">\(\qquad\qquad\quad\)</span> <span class="math inline">\(Y_{fk} \gets Y_{f(k+1)}\)</span>, <span class="math inline">\(u_{fk} \gets u_{f(k+1)}\)</span></li>
+<li><span class="math inline">\(\qquad\qquad\)</span> <strong>end for</strong></li>
+<li><span class="math inline">\(\qquad\qquad\)</span> <span class="math inline">\(Y_{fN} \gets Y_f(t)\)</span>, <span class="math inline">\(u_{fN} \gets u_f(t)\)</span></li>
+<li><span class="math inline">\(\qquad\qquad\)</span> <strong>break</strong></li>
+<li><span class="math inline">\(\qquad\quad\)</span> <strong>end if</strong></li>
+<li><span class="math inline">\(\qquad\)</span> <strong>end for</strong></li>
+<li><span class="math inline">\(\quad\)</span> <strong>end if</strong></li>
+<li><strong>end for</strong></li>
+</ol>
+</div>
+</div>
+<p>If <span class="math inline">\(\delta = 1\)</span> and the discrete uniform interval excitation condition is met and <span class="math inline">\(\underline{y}\)</span> is small enough, then this algorithm is guaranteed to find the appropriate <span class="math inline">\(t_1, \ldots, t_N\)</span>. In practice, <span class="math inline">\(\delta\)</span> gives flexibility.</p>
+<p><strong>Advantage: Alertness!</strong> The integrators in filtered CL store everything and delete nothing. So, even if the parameters change, the estimates do not. The “favor new data” part of CL will delete old data and store new data as long as the <span class="math inline">\(\underline{y}\)</span> condition is met. Not perfect, but better. Needs careful (read finicky and not easy!) tuning of <span class="math inline">\(N\)</span>, <span class="math inline">\(\underline{y}\)</span>, and <span class="math inline">\(\delta\)</span>. Can be improved by selecting the oldest possible datum to replace when checking the <span class="math inline">\(\underline{y}\)</span> condition.</p>
+<p><strong>Disadvantage compared to FCL:</strong> Harder to implement, needs to store data points, needs to compute eigenvalues online. There is a way to modify MRE/FCL to achieve alertness using a variable forgetting factor, which we explore next.</p>
+</section>
+<section id="mre-with-a-variable-forgetting-factor" class="level3" data-number="4.4.2">
+<h3 data-number="4.4.2" class="anchored" data-anchor-id="mre-with-a-variable-forgetting-factor"><span class="header-section-number">4.4.2</span> MRE with a variable forgetting factor</h3>
+<p>Since <span class="math inline">\(u_f = Y_f \theta\)</span>, consider the following ODEs:</p>
+<p><span class="math display">\[
+\begin{aligned}
+  \dot{\mathcal{U}} &amp;= -\beta(t) \mathcal{U} + Y_f^\top(t) u_f(t), \quad \mathcal{U}(t_0) = 0, \\
+  \dot{\mathcal{Y}} &amp;= -\beta(t) \mathcal{Y} + Y_f^\top(t) Y_f(t), \quad \mathcal{Y}(t_0) = 0,
+\end{aligned}
+\]</span></p>
+<p>where <span class="math inline">\(\beta(t) \geq 0\)</span> is a time-varying forgetting factor. Note that</p>
+<p><span class="math display">\[
+\frac{\mathrm{d}}{\mathrm{d}t}[\mathcal{Y}\theta] = -\beta(t) \mathcal{Y}\theta + Y_f^\top(t) Y_f(t) \theta = -\beta(t) \mathcal{Y}\theta + Y_f^\top(t) u_f(t), \quad [\mathcal{Y}\theta](t_0) = 0.
+\]</span></p>
+<p>Since <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\theta\)</span> satisfy the same ODE with the same initial condition, we have</p>
+<p><span class="math display">\[
+\mathcal{U}(t) = \mathcal{Y}(t)\theta, \quad \forall t\geq t_0.
+\]</span></p>
+<p>To achieve alertness, we select thresholds <span class="math inline">\(\underline{y}_1, \underline{y}_2 &gt; 0\)</span> with <span class="math inline">\(\underline{y}_1 &lt; \underline{y}_2\)</span>, and a maximum forgetting factor <span class="math inline">\(\beta_{\max} &gt; 0\)</span>. We then define <span class="math inline">\(\beta\)</span> as a function of <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}\}\)</span>:</p>
+<p><span class="math display">\[
+\beta(t) = \frac{\beta_{\max}}{2} \left( \min\left( 1, \max\left( -1, \frac{\lambda_{\min}\{\mathcal{Y}(t)\} - \frac{\underline{y}_1 + \underline{y}_2}{2}}{\frac{\underline{y}_2 - \underline{y}_1}{2}} \right) \right) + 1 \right).
+\]</span></p>
+<p>This function smoothly transitions <span class="math inline">\(\beta\)</span> from <span class="math inline">\(0\)</span> when <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}\} \leq \underline{y}_1\)</span> to <span class="math inline">\(\beta_{\max}\)</span> when <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}\} \geq \underline{y}_2\)</span>, as illustrated in <a href="#fig-variable-forgetting-factor" class="quarto-xref">Figure&nbsp;<span>4.3</span></a>.</p>
+<div id="cell-fig-variable-forgetting-factor" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div id="fig-variable-forgetting-factor" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Piecewise linear curve showing beta equal to zero up to y_1, ramping linearly to beta_max at y_2, and remaining flat at beta_max beyond y_2." data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-variable-forgetting-factor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="module-03-parameter-convergence_files/figure-html/fig-variable-forgetting-factor-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Piecewise linear curve showing beta equal to zero up to y_1, ramping linearly to beta_max at y_2, and remaining flat at beta_max beyond y_2.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-variable-forgetting-factor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.3: Variable forgetting factor <span class="math inline">\(\beta\)</span> as a function of <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}\}\)</span>.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Question:</strong> The forgetting factor is set to zero if <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}(t)\} \leq \underline{y}_1\)</span>. Does <span class="math inline">\(\mathcal{Y}\)</span> remain bounded?</p>
+<p><strong>Answer:</strong> NO! see the counterexample below.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(Y_f(t) = \begin{bmatrix} 1 + \sin(t)\mathrm{e}^{-t} &amp; 1 + \cos(3t)\mathrm{e}^{-t} \end{bmatrix}\)</span>. Verify on your own (theoretically or by running a MATLAB script) that this regressor satisfies the interval excitation condition with, for example, <span class="math inline">\(T = 1\text{ s}\)</span> and <span class="math inline">\(\underline{y} = 0.15\)</span>. We select the variable forgetting factor using the equation <span class="math inline">\(\beta(\mathcal{Y}) = \frac{\beta_{\max}}{2} \left( \min\left( 1, \max\left( -1, \frac{\lambda_{\min}\{\mathcal{Y}\} - \frac{\underline{y}_1 + \underline{y}_2}{2}}{\frac{\underline{y}_2 - \underline{y}_1}{2}} \right) \right) + 1 \right)\)</span>, with <span class="math inline">\(\beta_{\max} = 10\)</span>, <span class="math inline">\(\underline{y}_1 = 0.05\)</span>, and <span class="math inline">\(\underline{y}_2 = 0.2\)</span>. We then compute <span class="math inline">\(\mathcal{Y}\)</span> by solving <span class="math inline">\(\dot{\mathcal{Y}} = -\beta(\mathcal{Y}) \mathcal{Y} + Y_f^{\top}Y_f\)</span>, <span class="math inline">\(\mathcal{Y}(0) = 0\)</span>.</p>
+<p>This example shows that even when <span class="math inline">\(\underline{y}_1 &lt; \underline{y}\)</span>, <span class="math inline">\(Y_f\)</span> satisfies IE, and <span class="math inline">\(Y_f\in\mathcal{L}_{\infty}\)</span>, <span class="math inline">\(\mathcal{Y}\)</span> may grow unbounded—a concrete violation of condition C4 of <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> for the memory regressor <span class="math inline">\(\mathcal{Y}\)</span>.</p>
+<p>This issue may be mitigated by using a projection operator to keep <span class="math inline">\(\mathcal{Y}\)</span> bounded (restoring C4 and C5), or by setting the forgetting factor to <span class="math inline">\(\beta_{\max}\)</span> whenever the norm of <span class="math inline">\(\mathcal{Y}\)</span> exceeds a certain threshold. As of now, it is an open question whether this issue can be resolved while still guaranteeing alertness and parameter convergence under weak excitation conditions.</p>
+</div>
+</div>
+<p>The analysis for stability and parameter convergence is similar to that of filtered concurrent learning, with the same excitation condition.</p>
+<p><strong>Pros:</strong> Alertness and easier to implement than concurrent learning.</p>
+<p><strong>Cons:</strong> Have to carefully (try it, you will see why this is a con!) tune <span class="math inline">\(\underline{y}_1\)</span>, <span class="math inline">\(\underline{y}_2\)</span>, and <span class="math inline">\(\beta_{\max}\)</span>. Also, the variable forgetting factor can lead to unbounded <span class="math inline">\(\mathcal{Y}\)</span> even when the regressor is bounded and satisfies the interval excitation condition, which can lead to unbounded adaptation gains, causing numerical issues.</p>
+<p>See <a href="https://doi.org/10.1002/rnc.4541">https://doi.org/10.1002/rnc.4541</a> for more details and <a href="https://doi.org/10.1109/LCSYS.2024.3364588">https://doi.org/10.1109/LCSYS.2024.3364588</a> for a summary of memory-based adaptive control methods.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-cl-vff-analysis" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 4.5</strong></span> Prove that the concurrent learning adaptive controller and the variable forgetting factor adaptive controller (assuming a safeguard such as projection keeps <span class="math inline">\(\mathcal{Y}\)</span> bounded so that conditions C4–C5 of <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> hold), applied to fully actuated Euler-Lagrange systems, have the following properties:</p>
+<ol type="1">
+<li><span class="math inline">\(z,e,r,\tilde{\theta} \in \mathcal{L}_\infty\)</span> (along with <span class="math inline">\(u_f, Y_f, \mathcal{U}, \mathcal{Y} \in \mathcal{L}_\infty\)</span>)</li>
+<li><span class="math inline">\(e,r \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span></li>
+<li>the complete closed-loop system is uniformly globally stable with respect to the error state <span class="math inline">\(z\)</span></li>
+<li><span class="math inline">\(Y_f \tilde{\theta}, Y\tilde{\theta} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span> (this conclusion uses Barbălat’s lemma, which requires uniform continuity of <span class="math inline">\(Y_f \tilde{\theta}\)</span> and <span class="math inline">\(Y \tilde{\theta}\)</span> as functions of time, which requires additional regularity conditions on <span class="math inline">\(Y\)</span> and <span class="math inline">\(q_d\)</span> as we have seen before). As a result, if either <span class="math inline">\(Y_f\)</span> or <span class="math inline">\(Y\)</span> are PE along a specific trajectory starting from a specific initial condition, then along that trajectory, we have <span class="math inline">\(\tilde{\theta} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>.</li>
+<li>If either <span class="math inline">\(Y_f\)</span> or <span class="math inline">\(Y\)</span> are u-PE, then the closed-loop system is uniformly globally asymptotically stable with respect to the error state <span class="math inline">\(z\)</span>.</li>
+<li>if a trajectory of the closed-loop system satisfies the interval excitation condition, then along that trajectory, we have <span class="math inline">\(\tilde{\theta} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>.</li>
+<li>if the closed-loop system satisfies the u-IE condition, then it is uniformly globally exponentially stable with respect to the error state <span class="math inline">\(z\)</span>.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<p>To prove property 6 for concurrent learning, you may need the following generalized version of a Barbălat-like lemma.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div id="lem-barbalat-dwell-time" class="theorem lemma">
+<p><span class="theorem-title"><strong>Lemma 4.2 (Barbalat-type lemma with dwell time and jumps)</strong></span> If <span class="math inline">\(f:[0,\infty)\to\mathbb{R}\)</span> is right-continuous, <span class="math inline">\(\{t_k\}_{k\in\mathbb{N}}\)</span> is a strictly increasing sequence of jump times with minimum dwell time <span class="math inline">\(t_{k+1}-t_k \ge \tau&gt;0\)</span> for all <span class="math inline">\(k\)</span>, <span class="math inline">\(f\)</span> is absolutely continuous on each interval <span class="math inline">\((t_k,t_{k+1})\)</span>, wherever <span class="math inline">\(\dot{f}\)</span> exists, it is bounded by some constant <span class="math inline">\(M\ge 0\)</span>, and if <span class="math inline">\(\lim_{T\to\infty} \int_0^T |f(t)|\,\mathrm{d}t\)</span> exists and is finite, then <span class="math inline">\(\lim_{t\to\infty} f(t)=0\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Assume, for contradiction, that <span class="math inline">\(f(t)\not\to 0\)</span>. Then there exist <span class="math inline">\(\varepsilon&gt;0\)</span> and a sequence <span class="math inline">\(s_n\to\infty\)</span> such that</p>
+<p><span class="math display">\[
+|f(s_n)|\ge \varepsilon \quad \text{for all }n.
+\]</span></p>
+<p>Fix such an <span class="math inline">\(\varepsilon\)</span> and define</p>
+<p><span class="math display">\[
+\delta :=
+\begin{cases}
+\varepsilon/(2M), &amp; M&gt;0,\\
+1, &amp; M=0,
+\end{cases}
+\qquad
+\ell := \min\{\delta,\tau\}.
+\]</span></p>
+<p>For each <span class="math inline">\(n\)</span>, let <span class="math inline">\(k(n)\)</span> be such that <span class="math inline">\(s_n\in [t_{k(n)},t_{k(n)+1})\)</span>. Consider the flow interval</p>
+<p><span class="math display">\[
+I_n := (t_{k(n)},t_{k(n)+1}),
+\]</span></p>
+<p>on which <span class="math inline">\(f\)</span> is absolutely continuous and <span class="math inline">\(|f'|\le M\)</span> a.e. Hence for any <span class="math inline">\(t\in I_n\)</span>,</p>
+<p><span class="math display">\[
+|f(t)-f(s_n)|
+\le \int_{s_n}^{t} |f'(\xi)|\,\mathrm{d}\xi
+\le M|t-s_n|.
+\]</span></p>
+<p>If <span class="math inline">\(M&gt;0\)</span> and <span class="math inline">\(|t-s_n|\le \delta\)</span>, this yields</p>
+<p><span class="math display">\[
+|f(t)| \ge |f(s_n)| - |f(t)-f(s_n)|
+\ge \varepsilon - M\delta
+= \varepsilon/2.
+\]</span></p>
+<p>(If <span class="math inline">\(M=0\)</span>, then <span class="math inline">\(f\)</span> is a.e. constant on each <span class="math inline">\(I_n\)</span>, so the same conclusion holds with any <span class="math inline">\(\delta&gt;0\)</span>.)</p>
+<p>Now define the measurable set</p>
+<p><span class="math display">\[
+E_n := I_n \cap (s_n-\delta,\; s_n+\delta).
+\]</span></p>
+<p>Let <span class="math inline">\(a:=s_n - t_{k(n)}\ge 0\)</span> and <span class="math inline">\(b:=t_{k(n)+1}-s_n&gt;0\)</span>, so that <span class="math inline">\(a+b = t_{k(n)+1}-t_{k(n)}\ge\tau\)</span>. Then <span class="math inline">\(\mu(E_n) = \min(a,\delta)+\min(b,\delta)\ge \min(a+b,\,\delta)\ge \min(\tau,\delta)=\ell\)</span>, i.e.,</p>
+<p><span class="math display">\[
+\mu(E_n) \ge \ell,
+\]</span></p>
+<p>where <span class="math inline">\(\mu(\cdot)\)</span> denotes Lebesgue measure. On <span class="math inline">\(E_n\)</span> we have <span class="math inline">\(|t-s_n|&lt;\delta\)</span>, hence <span class="math inline">\(|f(t)|\ge \varepsilon/2\)</span> for all <span class="math inline">\(t\in E_n\)</span>. Therefore,</p>
+<p><span class="math display">\[
+\int_{E_n} |f(t)|\,\mathrm{d}t \ge \frac{\varepsilon}{2}\,\mu(E_n)
+\ge \frac{\varepsilon}{2}\,\ell
+=: c&gt;0.
+\]</span></p>
+<p>Next, extract a subsequence <span class="math inline">\(\{s_{n_j}\}_{j\in\mathbb{N}}\)</span> as follows: set <span class="math inline">\(n_1:=1\)</span> and, given <span class="math inline">\(n_j\)</span>, let <span class="math inline">\(n_{j+1}\)</span> be the smallest index <span class="math inline">\(m&gt;n_j\)</span> such that <span class="math inline">\(s_m &gt; s_{n_j}+2\delta\)</span>. Such an index always exists because <span class="math inline">\(s_n\to\infty\)</span>. By construction, <span class="math inline">\(s_{n_{j+1}}-s_{n_j}&gt;2\delta\)</span> for every <span class="math inline">\(j\)</span>, and <span class="math inline">\(|f(s_{n_j})|\ge\varepsilon\)</span> since every term of the original sequence satisfies this bound. Let <span class="math inline">\(E_j':=E_{n_j}\)</span>. Because <span class="math inline">\(E_j'\subset(s_{n_j}-\delta,\,s_{n_j}+\delta)\)</span> and the intervals <span class="math inline">\((s_{n_j}-\delta,\,s_{n_j}+\delta)\)</span> are pairwise disjoint, the sets <span class="math inline">\(E_j'\)</span> are pairwise disjoint. Hence</p>
+<p><span class="math display">\[
+\int_0^\infty |f(t)|\,\mathrm{d}t
+\ge \sum_{j=1}^\infty \int_{E_j'} |f(t)|\,\mathrm{d}t
+\ge \sum_{j=1}^\infty c
+= \infty,
+\]</span></p>
+<p>contradicting the assumption that <span class="math inline">\(f\in L^1([0,\infty))\)</span>. Therefore <span class="math inline">\(f(t)\to 0\)</span> as <span class="math inline">\(t\to\infty\)</span>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-cl-dcal-combine" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 4.6</strong></span> Can you combine CL or MRE/FCL with DCAL to get parameter convergence under conditions imposed on the desired trajectory instead of the actual trajectory?</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="dynamic-regressor-extension-and-mixing-drem" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="dynamic-regressor-extension-and-mixing-drem"><span class="header-section-number">4.5</span> Dynamic Regressor Extension and Mixing (DREM)</h2>
+<p><strong>Problem:</strong> <span class="math inline">\(\Gamma\)</span> is huge, too many parameters to tune, all coupled.</p>
+<p><strong>Regressor mixing:</strong> While <span class="math inline">\(\left\lVert \tilde{\theta} \right\rVert \to 0\)</span>, individual <span class="math inline">\(\tilde{\theta}_j\)</span> may increase. Starting from the linear regression equation <span class="math inline">\(\mathcal{U} = \mathcal{Y}\theta\)</span>, we can decouple the parameters by premultiplying by the adjugate matrix:</p>
+<p><span class="math display">\[
+\operatorname{adj}(\mathcal{Y}) \mathcal{U} = \operatorname{adj}(\mathcal{Y}) \mathcal{Y} \theta \quad \Rightarrow \quad \operatorname{adj}(\mathcal{Y}) \mathcal{U} = \Delta_{\mathcal{Y}} \theta,
+\]</span></p>
+<p>where <span class="math inline">\(\Delta_{\mathcal{Y}} = \det(\mathcal{Y})\)</span> is a <strong>scalar</strong>. So, with a diagonal adaptation gain <span class="math inline">\(\Gamma\)</span>, we can decouple the parameters and tune each parameter independently. This is known as <strong>dynamic regressor extension and mixing (DREM)</strong>.</p>
+<p>For prediction-error-only learning, the DREM update law is</p>
+<p><span class="math display">\[
+\dot{\hat{\theta}} = \Gamma \Delta_{Y_f^\top Y_f}\left(\operatorname{adj}(Y_f^\top Y_f)Y_f^\top u_f - \Delta_{Y_f^\top Y_f} \hat{\theta}\right)
+\]</span></p>
+<p>The error dynamics become</p>
+<p><span class="math display">\[
+\dot{\tilde{\theta}} = -\Gamma \Delta_{Y_f^\top Y_f}^2 \tilde{\theta}.
+\]</span></p>
+<p>For memory-only learning, the DREM update law is</p>
+<p><span class="math display">\[
+\dot{\hat{\theta}} = \Gamma \Delta_{\mathcal{Y}}\left( \operatorname{adj}(\mathcal{Y}) \mathcal{U} - \Delta_{\mathcal{Y}} \hat{\theta} \right).
+\]</span></p>
+<p>The error dynamics become</p>
+<p><span class="math display">\[
+\dot{\tilde{\theta}} = -\Gamma \Delta_{\mathcal{Y}}^2 \tilde{\theta}.
+\]</span></p>
+<p>For the Euler-Lagrange system, a composite DREM update law with memory takes the form</p>
+<p><span class="math display">\[
+\dot{\hat{\theta}} = \Gamma Y^\top r + k_{\varepsilon} \Gamma \Delta_{Y_f^\top Y_f}\left(\operatorname{adj}(Y_f^\top Y_f)Y_f^\top u_f - \Delta_{Y_f^\top Y_f} \hat{\theta}\right) + k_m \Gamma \Delta_{\mathcal{Y}}\left( \operatorname{adj}(\mathcal{Y}) \mathcal{U} - \Delta_{\mathcal{Y}} \hat{\theta} \right).
+\]</span></p>
+<p>The error dynamics become</p>
+<p><span class="math display">\[
+\dot{\tilde{\theta}} = -\Gamma Y^\top r - k_{\varepsilon} \Gamma \Delta_{Y_f^\top Y_f}^2 \tilde{\theta} - k_m \Gamma \Delta_{\mathcal{Y}}^2 \tilde{\theta}.
+\]</span></p>
+<p>Because <span class="math inline">\(\operatorname{adj}(\cdot)\)</span> and <span class="math inline">\(\det(\cdot)\)</span> are polynomials in the entries of their matrix arguments (and hence smooth and locally Lipschitz), whenever <span class="math inline">\((u_f, Y_f)\)</span> and <span class="math inline">\((\mathcal{U}, \mathcal{Y})\)</span> satisfy <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>, the DREM-mixed signals inherit the same boundedness, existence, uniqueness, and continuation properties. Under the u-IE condition, we can show that <span class="math inline">\(\Delta_{\mathcal{Y}}(t)^2 \geq \underline{\Delta} &gt; 0\)</span> for all <span class="math inline">\(t \geq t_0+T\)</span> and all admissible initial conditions at <span class="math inline">\(t_0\)</span>. Along any trajectory of the complete closed-loop system, the time derivative of the candidate Lyapunov function then satisfies</p>
+<p><span class="math display">\[
+\dot{V}(t,z(t)) \leq \begin{cases}
+  -k_e e^\top \alpha e - r^\top k_r r, &amp; t_0 \leq t &lt; t_0 + T, \\
+  -k_e e^\top \alpha e - r^\top k_r r - k_m \underline{\Delta} \left\lVert \tilde{\theta} \right\rVert^2, &amp; t \geq t_0 + T,
+\end{cases}
+\]</span></p>
+<p>which leads to the same uniform global exponential stability conclusion with respect to the error state <span class="math inline">\(z\)</span> as before (via <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> and the comparison lemma).</p>
+<p>In fact, we can also guarantee parameter convergence under the weaker condition that the determinant is <em>not square integrable</em>. See <a href="https://ieeexplore.ieee.org/abstract/document/9121700">https://ieeexplore.ieee.org/abstract/document/9121700</a> and related references for details.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./module-02-performance-enhancement.html" class="pagination-link" aria-label="Performance Enhancement">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Performance Enhancement</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
