@@ -17,6 +17,7 @@ book:
   subtitle: "Class Notes"
   author: "Rushikesh Kamalapurkar"
   downloads: [pdf]
+  favicon: quarto-tools/favicon.png
   chapters:
     - index.qmd
     - chapters/module-01-introduction.qmd
@@ -29,7 +30,6 @@ format:
     toc-depth: 6
     number-sections: true
     theme: cosmo
-    highlight-style: a11y
     css: quarto-tools/styles.css
     include-in-header:
       text: |

@@ -42,3 +42,22 @@ nav#toc-active a {
   padding-bottom: 8px;
   line-height: 1.5;
 }
+
+/* Ensure section and chapter numbers meet WCAG contrast (>= 4.5:1) */
+h1 .header-section-number,
+h2 .header-section-number,
+h3 .header-section-number,
+h4 .header-section-number,
+h5 .header-section-number,
+h6 .header-section-number,
+.title .chapter-number {
+  color: #495057;
+  opacity: 1;
+}
+
+#TOC .header-section-number,
+.sidebar .chapter-number,
+.page-navigation .chapter-number {
+  color: inherit;
+  opacity: 1;
+}
