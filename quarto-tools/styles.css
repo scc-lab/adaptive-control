@@ -43,14 +43,18 @@ nav#toc-active a {
   line-height: 1.5;
 }
 
-/* Ensure section and chapter numbers meet WCAG contrast (>= 4.5:1) */
+/* Ensure section/chapter numbers and figure/table captions meet WCAG contrast (>= 4.5:1) */
 h1 .header-section-number,
 h2 .header-section-number,
 h3 .header-section-number,
 h4 .header-section-number,
 h5 .header-section-number,
 h6 .header-section-number,
-.title .chapter-number {
+.title .chapter-number,
+figcaption,
+.figure-caption,
+.quarto-float-caption,
+table caption {
   color: #495057;
   opacity: 1;
 }
