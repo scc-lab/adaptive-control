@@ -89,32 +89,6 @@ MathJax = {
   }
 };
 </script>
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  // Ensure the page starts with h1: replace margin-sidebar h2s (e.g., #toc-title) with styled divs
-  document.querySelectorAll("#quarto-margin-sidebar h2").forEach((h2) => {
-    const div = document.createElement("div");
-    for (const attr of h2.attributes) {
-      div.setAttribute(attr.name, attr.value);
-    }
-    div.classList.add("h2");
-    div.innerHTML = h2.innerHTML;
-    h2.replaceWith(div);
-  });
-
-  // Match visible label and accessible name on bottom pagination links
-  document.querySelectorAll(".page-navigation a.pagination-link").forEach((link) => {
-    link.querySelectorAll("i.bi").forEach((icon) => icon.setAttribute("aria-hidden", "true"));
-    const text = link.querySelector(".nav-page-text")?.textContent?.replace(/\s+/g, " ").trim();
-    if (text) {
-      const dir = link.closest(".nav-page-previous") ? "Previous" : "Next";
-      link.setAttribute("aria-label", `${dir}: ${text}`);
-    } else {
-      link.removeAttribute("aria-label");
-    }
-  });
-});
-</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -217,7 +191,7 @@ window.Quarto = {
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
-    <h2 id="toc-title">Table of contents</h2>
+    <div id="toc-title" class="h2">Table of contents</div>
    
   <ul>
   <li><a href="#persistent-excitation-pe" id="toc-persistent-excitation-pe" class="nav-link active" data-scroll-target="#persistent-excitation-pe"><span class="header-section-number">4.1</span> Persistent excitation (PE)</a></li>
@@ -1684,8 +1658,8 @@ E_n := I_n \cap (s_n-\delta,\; s_n+\delta).
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../chapters/module-02-performance-enhancement.html" class="pagination-link" aria-label="Performance Enhancement">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Performance Enhancement</span></span>
+      <a href="../chapters/module-02-performance-enhancement.html" class="pagination-link" aria-label="Previous: 3 Performance Enhancement">
+        <i class="bi bi-arrow-left-short" aria-hidden="true"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Performance Enhancement</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

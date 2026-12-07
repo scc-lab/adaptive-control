@@ -90,32 +90,6 @@ MathJax = {
   }
 };
 </script>
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  // Ensure the page starts with h1: replace margin-sidebar h2s (e.g., #toc-title) with styled divs
-  document.querySelectorAll("#quarto-margin-sidebar h2").forEach((h2) => {
-    const div = document.createElement("div");
-    for (const attr of h2.attributes) {
-      div.setAttribute(attr.name, attr.value);
-    }
-    div.classList.add("h2");
-    div.innerHTML = h2.innerHTML;
-    h2.replaceWith(div);
-  });
-
-  // Match visible label and accessible name on bottom pagination links
-  document.querySelectorAll(".page-navigation a.pagination-link").forEach((link) => {
-    link.querySelectorAll("i.bi").forEach((icon) => icon.setAttribute("aria-hidden", "true"));
-    const text = link.querySelector(".nav-page-text")?.textContent?.replace(/\s+/g, " ").trim();
-    if (text) {
-      const dir = link.closest(".nav-page-previous") ? "Previous" : "Next";
-      link.setAttribute("aria-label", `${dir}: ${text}`);
-    } else {
-      link.removeAttribute("aria-label");
-    }
-  });
-});
-</script>
 
 
 <link rel="stylesheet" href="quarto-tools/styles.css">
@@ -712,8 +686,8 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="nav-page nav-page-previous">
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./chapters/module-01-introduction.html" class="pagination-link" aria-label="Introduction">
-        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./chapters/module-01-introduction.html" class="pagination-link" aria-label="Next: 2 Introduction">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></span> <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
       </a>
   </div>
 </nav>
