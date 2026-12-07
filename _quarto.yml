@@ -26,7 +26,8 @@ format:
     toc: true
     toc-depth: 6
     number-sections: true
-    theme: yeti
+    theme: cosmo
+    css: quarto-tools/styles.css
     include-in-header:
       text: |
         <script>
@@ -42,6 +43,32 @@ format:
             }
           }
         };
+        </script>
+        <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          // Ensure the page starts with h1: replace margin-sidebar h2s (e.g., #toc-title) with styled divs
+          document.querySelectorAll("#quarto-margin-sidebar h2").forEach((h2) => {
+            const div = document.createElement("div");
+            for (const attr of h2.attributes) {
+              div.setAttribute(attr.name, attr.value);
+            }
+            div.classList.add("h2");
+            div.innerHTML = h2.innerHTML;
+            h2.replaceWith(div);
+          });
+
+          // Match visible label and accessible name on bottom pagination links
+          document.querySelectorAll(".page-navigation a.pagination-link").forEach((link) => {
+            link.querySelectorAll("i.bi").forEach((icon) => icon.setAttribute("aria-hidden", "true"));
+            const text = link.querySelector(".nav-page-text")?.textContent?.replace(/\s+/g, " ").trim();
+            if (text) {
+              const dir = link.closest(".nav-page-previous") ? "Previous" : "Next";
+              link.setAttribute("aria-label", `${dir}: ${text}`);
+            } else {
+              link.removeAttribute("aria-label");
+            }
+          });
+        });
         </script>
   pdf:
     pdf-engine: lualatex

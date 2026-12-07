@@ -14,3 +14,31 @@
     font-size: 90% !important;
   }
 }
+
+/* Accessibility improvements */
+
+/* Ensure readable minimum line-height (>= 1.5) across body, headings, nav, callouts, and tables */
+body,
+p,
+li,
+td,
+th,
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.callout-title-container,
+.sidebar .sidebar-item-text,
+.page-navigation .nav-page-text {
+  line-height: 1.55;
+}
+
+/* Ensure right-hand TOC links meet 44px minimum height */
+#TOC nav a.nav-link,
+.sidebar nav[role="doc-toc"] a,
+nav#toc-active a {
+  display: block;
+  align-content: center;
+  min-height: 44px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  line-height: 1.5;
+}
