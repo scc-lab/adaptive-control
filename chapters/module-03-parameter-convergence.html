@@ -37,7 +37,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../chapters/module-02-performance-enhancement.html" rel="prev">
-<link href="../quarto-tools/favicon.png" rel="icon" type="image/png">
+<link href="../quarto-tools/favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -864,7 +864,7 @@ V(t,z(t)) \leq \mathrm{e}^{-\lambda(t-t_0-T)} V(t_0+T,z(t_0+T)) \leq \mathrm{e}^
 <p>MRE/FCL methods give us parameter convergence under a weaker condition than persistent excitation and it works extremely well in practice in generating an estimate of the unknown parameters. However, when the parameters change, MRE/FCL methods can fail to adapt due to the integral terms <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> retaining information about the old parameters. For example, in the case of the two-link robot tracking a simple sinusoidal signal, we get the results described in <a href="#fig-alert-e" class="quarto-xref">Figure&nbsp;<span>4.1</span></a> and <a href="#fig-alert-theta" class="quarto-xref">Figure&nbsp;<span>4.2</span></a>. The simulations are set up to change the parameters abruptly at <span class="math inline">\(t=30\)</span> seconds. We can see from the figures that the MRE/FCL controller clearly outperforms the non-memory controller before the parameter change, but after the parameter change, the MRE/FCL controller fails to adapt to the new parameters and the tracking error and parameter estimation error remain large, while the non-memory controller is able to recover the tracking performance</p>
 <div id="cell-fig-alert-e" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-alert-e" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Semilog plot comparing tracking error norm over time for Memory and Non-memory controllers before and after an abrupt parameter change at t = 30 seconds.">
+<div id="fig-alert-e" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Semilog plot comparing tracking error norm over time for Memory and Non-memory controllers before and after an abrupt parameter change at t = 30 seconds." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-alert-e-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-03-parameter-convergence_files/figure-html/fig-alert-e-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Semilog plot comparing tracking error norm over time for Memory and Non-memory controllers before and after an abrupt parameter change at t = 30 seconds.">
@@ -878,7 +878,7 @@ Figure&nbsp;4.1: Tracking error <span class="math inline">\(\|e(t)\|\)</span>.
 </div>
 <div id="cell-fig-alert-theta" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
-<div id="fig-alert-theta" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Semilog plot comparing parameter estimation error norm over time for Memory and Non-memory controllers before and after an abrupt parameter change at t = 30 seconds.">
+<div id="fig-alert-theta" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Semilog plot comparing parameter estimation error norm over time for Memory and Non-memory controllers before and after an abrupt parameter change at t = 30 seconds." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-alert-theta-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-03-parameter-convergence_files/figure-html/fig-alert-theta-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Semilog plot comparing parameter estimation error norm over time for Memory and Non-memory controllers before and after an abrupt parameter change at t = 30 seconds.">
@@ -996,7 +996,7 @@ Important
 <p>This function smoothly transitions <span class="math inline">\(\beta\)</span> from <span class="math inline">\(0\)</span> when <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}\} \leq \underline{y}_1\)</span> to <span class="math inline">\(\beta_{\max}\)</span> when <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}\} \geq \underline{y}_2\)</span>, as illustrated in <a href="#fig-variable-forgetting-factor" class="quarto-xref">Figure&nbsp;<span>4.3</span></a>.</p>
 <div id="cell-fig-variable-forgetting-factor" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
-<div id="fig-variable-forgetting-factor" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Piecewise linear curve showing beta equal to zero up to y_1, ramping linearly to beta_max at y_2, and remaining flat at beta_max beyond y_2.">
+<div id="fig-variable-forgetting-factor" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Piecewise linear curve showing beta equal to zero up to y_1, ramping linearly to beta_max at y_2, and remaining flat at beta_max beyond y_2." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-variable-forgetting-factor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-03-parameter-convergence_files/figure-html/fig-variable-forgetting-factor-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Piecewise linear curve showing beta equal to zero up to y_1, ramping linearly to beta_max at y_2, and remaining flat at beta_max beyond y_2.">
