@@ -55,7 +55,6 @@ format:
     include-in-header:
       text: |
         \usepackage{mathtools}
-        \usepackage{cancel}
         \mathtoolsset{showonlyrefs}
         \DeclareMathOperator{\diag}{diag}
 

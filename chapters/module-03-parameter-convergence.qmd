@@ -157,7 +157,7 @@ Note that $P(s,s) = 0$ and $\frac{\partial P(s,t)}{\partial t} = \frac{Y_f^\top(
 
 $$
 \begin{aligned}
-  \int_s^t \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau &= \tilde{\theta}^\top(t) P(s,t) \tilde{\theta}(t) - \cancelto{0}{\tilde{\theta}^\top(s) P(s,s) \tilde{\theta}(s)} \\
+  \int_s^t \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau &= \tilde{\theta}^\top(t) P(s,t) \tilde{\theta}(t) - \underbrace{\tilde{\theta}^\top(s) P(s,s) \tilde{\theta}(s)}_{=0} \\
   &\quad - \int_s^t \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau - \int_s^t \tilde{\theta}^\top(\tau) \frac{Y_f^\top(\tau) Y_f(\tau)}{m^2(\tau)} \tilde{\theta}(\tau) \,\mathrm{d}\tau.
 \end{aligned}
 $$
