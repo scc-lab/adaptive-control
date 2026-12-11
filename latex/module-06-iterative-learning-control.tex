@@ -173,7 +173,7 @@ Consider an Euler--Lagrange system of the form
 \[
 M(q)\ddot{q} + V_m(q,\dot{q})\dot{q} + G(q,\dot{q})  = \tau
 \]
-where \(q \in \mathbb{R}^n\) is the configuration variable, \(M(q)\) is the inertia matrix, \(V_m(q,\dot{q})\) is the Coriolis matrix, \(G(q,\dot{q})\) is the friction/gravity vector, and \(\tau\) is the control input. We assume that \(M(q)\) is uniformly positive definite on \(\mathbb{R}^n\). All functions are assumed to be locally Lipschitz in their arguments. We also assume bounds of the form
+where \(q \in \mathbb{R}^n\) is the configuration variable, \(M(q)\) is the inertia matrix, \(V_m(q,\dot{q})\) is the Coriolis matrix, \(G(q,\dot{q})\) is the friction/gravity vector, and \(\tau\) is the control input. We assume that \(M(q)\) is uniformly positive definite on \(\mathbb{R}^n\). All functions are assumed to be LLC in their arguments. We also assume bounds of the form
 \[\|V_m(q,\dot{q})\| \leq c_1\|\dot{q}\|,\qquad \|G(q,\dot{q})\| \leq c_2 + c_3\|\dot{q}\|.\]
 
 To achieve tracking of a desired trajectory \(q_d \in \mathcal{C}^3([0,\infty),\mathbb{R}^n)\), we define the tracking error and filtered tracking error as follows:

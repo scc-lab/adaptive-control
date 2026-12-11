@@ -160,7 +160,7 @@ How do we proceed from here?
 If
 
 1. $D\subset\mathbb{R}^n$ is an open and connected set containing $z=0$,
-2. $(t,z)\mapsto f(t,z)$ is piecewise continuous in $t$ and locally Lipschitz in $z$, uniformly in $t$, on $[0,\infty)\times D$,
+2. $(t,z)\mapsto f(t,z)$ is piecewise continuous in $t$ and LLC (LLC) in $z$, uniformly in $t$, on $[0,\infty)\times D$,
 3. $f(t,0)$ is uniformly bounded for all $t\ge 0$,
 4. $V:[0,\infty)\times D\to\mathbb{R}$ is continuously differentiable such that
 
@@ -234,7 +234,7 @@ If
 
 1. $D\subset\mathbb{R}^{n}$ is open, connected, and contains the origin
 
-2. $f:\mathbb{R}^{n}\to\mathbb{R}^{n}$ is locally Lipschitz continuous on $D$ and $f\left(0\right)=0$,
+2. $f:\mathbb{R}^{n}\to\mathbb{R}^{n}$ is LLC on $D$ and $f\left(0\right)=0$,
 
 3. $V\in\mathcal{C}^{1}\left(D,\mathbb{R}\right)$ and positive definite,
 
@@ -1206,10 +1206,10 @@ Assume (matching condition) that:
    $$
    g^\top
    \left(\frac{\partial V}{\partial x}\right)^\top
-   \quad\text{is locally Lipschitz in } x \text{ and independent of }\theta.
+   \quad\text{is LLC in } x \text{ and independent of }\theta.
    $$
 
-3. The functions $f$, $g$, $u_0$, $Y$ are locally Lipschitz in $x$ and independent of $\theta$.
+3. The functions $f$, $g$, $u_0$, $Y$ are LLC in $x$ and independent of $\theta$.
 
 Then the adaptive controller
 

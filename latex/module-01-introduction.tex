@@ -129,7 +129,7 @@ How do we proceed from here?
 If 
 \begin{enumerate}
   \item $D\subset\mathbb{R}^n$ be an open and connected set containing $z=0$,
-  \item $(t,z)\mapsto f(t,z)$ is piecewise continuous in $t$ and locally Lipschitz in $z$, uniformly in $t$, on $[0,\infty)\times D$,
+  \item $(t,z)\mapsto f(t,z)$ is piecewise continuous in $t$ and locally Lipschitz continuous (LLC) in $z$, uniformly in $t$, on $[0,\infty)\times D$,
   \item $f(t,0)$ is uniformly bounded for all $t\ge 0$,
   \item $V:[0,\infty)\times D\to\mathbb{R}$ be continuously differentiable such that
     \begin{equation}
@@ -169,7 +169,7 @@ which implies that \(x \in \mathcal{L}_2\).
 	\label{cor:LaSalle Corollary}If 
   \begin{enumerate}
 		\item $ D\subset\R^{n}$ is open, connected, and contains the origin
-		\item $ f:\R^{n}\to\R^{n} $ is locally Lipschitz continuous on $ D $ and $ f\left(0\right)=0 $,
+		\item $ f:\R^{n}\to\R^{n} $ is LLC on $ D $ and $ f\left(0\right)=0 $,
 		\item $V\in\mathcal{C}^{1}\left(D,\R\right)$ and positive definite,
 		\item $ L_{f}V\left(x\right) \leq0,\forall x\in D$, and
 		\item the only solution that can start in $ E $ and stay in $ E\coloneqq\left\{ x\in D\mid L_{f}V\left(x\right)=0\right\} $ for all $t$ is the trivial solution $\phi\left(t,x^{o}\right)=0,\forall t$,
@@ -716,9 +716,9 @@ globally asymptotically stable (GAS).
 \item The GAS can be established using a Lyapunov function \((x,\theta)\mapsto V(x,\theta)\) that is continuously differentiable, positive definite and radially unbounded in $x$, such that
 \[
 g^{\top}\Big(\frac{\partial V}{\partial x}\Big)^{\top}
-\quad\text{is locally Lipschitz in } x \text{ and independent of } \theta.
+\quad\text{is LLC in } x \text{ and independent of } \theta.
 \]
-\item The functions $f$, $g$, $u_0$, $Y$ are locally Lipschitz in $x$ and independent of $\theta$.
+\item The functions $f$, $g$, $u_0$, $Y$ are LLC in $x$ and independent of $\theta$.
 \end{enumerate}
 Then the adaptive controller
 \[

@@ -31,11 +31,13 @@
 }
 
 \newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
 \newtheorem{proposition}{Proposition}
 \newtheorem{remark}{Remark}
 \newtheorem{example}{Example}
 
 \newcommand{\R}{\mathbb{R}}
+\newcommand{\Lone}{\mathcal{L}_1}
 \newcommand{\Linf}{\mathcal{L}_\infty}
 \newcommand{\Ltwo}{\mathcal{L}_2}
 \newcommand{\vecop}{\operatorname{vec}}
@@ -52,7 +54,7 @@
 \maketitle
 
 \begin{abstract}
-Composite, torque-filtered, and prediction-error-based adaptive controllers construct filtered regressor and input signals $(Y_f, u_f)$ satisfying a linear regression equation $u_f = Y_f\theta$ without differentiating noisy state measurements. Across textbooks, courses, and research papers, stability and convergence are routinely proved using a \emph{partial} Lyapunov function $V(z)$ that omits the internal filter states or delayed state history, often followed by an informal appeal to a finite-dimensional weak Lyapunov theorem. Although this shortcut is usually repairable for classical strictly proper linear time-invariant (LTI) filters and dwell-time history-stack schemes, it obscures genuine existence, continuation, and stability subtleties—and can fail outright in modern extensions such as prescribed-time filters, superlinear global exponential stability (GES) claims, nonzero filter initial conditions, and discontinuous gain updates. This lecture note clarifies the hidden gaps through four instructive examples, presents a modular five-condition interface (C1--C5) that validates partial Lyapunov analysis without requiring full-state augmented Lyapunov functions or Lyapunov--Krasovskii functionals, and verifies C1--C5 in detail for both exponential IIR filters and moving-window FIR (integral concurrent learning) filters.
+Composite, torque-filtered, and prediction-error-based adaptive controllers construct filtered regressor and input signals $(Y_f, u_f)$ satisfying a linear regression equation $u_f = Y_f\theta$ without differentiating noisy state measurements. Across textbooks, courses, and research papers, stability and convergence are routinely proved using a \emph{partial} Lyapunov function $V(z)$ that omits the internal filter states or delayed state history, often followed by an informal appeal to a finite-dimensional weak Lyapunov theorem. Although this shortcut is usually repairable for classical strictly proper linear time-invariant (LTI) filters and dwell-time history-stack schemes, it obscures genuine existence, continuation, and stability subtleties—and can fail outright in modern extensions such as prescribed-time filters, superlinear global exponential stability (GES) claims, nonzero filter initial conditions, and discontinuous gain updates. This lecture note clarifies the hidden gaps through four instructive examples, establishes generalized partial-Lyapunov theorems for coupled systems $\dot{x} = f(t,x) + g(t,y)x$, $\dot{y} = f_y(t,x,y)$ covering both LaSalle--Yoshizawa convergence and uniform ultimate boundedness (practical stability, extending~\cite[Theorem~4.18]{Khalil2002}) under modular conditions (G1--G4), specializes them to composite adaptive control through a five-condition filter interface (C1--C5) without requiring full-state augmented Lyapunov functions or Lyapunov--Krasovskii functionals, and verifies C1--C5 in detail for both exponential IIR filters and moving-window FIR (integral concurrent learning) filters.
 \end{abstract}
 
 \section{A Quiet Shortcut in Adaptive Control}
@@ -80,7 +82,7 @@ At this point, students—and many published papers—are strongly tempted to in
 Even in the foundational literature, the coupling between the plant, estimator, and filters was handled unevenly. Swapping and K-filter texts such as Krsti\'{c}, Kanellakopoulos, and Kokotovi\'{c}~\cite{Krstic1995} and Ioannou and Sun~\cite{Ioannou1996} explicitly modeled exponentially decaying filter-error states arising from nonzero initial conditions inside augmented Lyapunov functions, and Middleton and Goodwin~\cite{Middleton1988} worked with $\Ltwo/\Linf$ operator properties of stable filters. In contrast, the seminal composite adaptive control proof of Slotine and Li~\cite[Sec.~5.1]{Slotine1989} (see also~\cite{Slotine1991}) already used the partial Lyapunov function $V(t) = \frac{1}{2}[\mathbf{s}^\top\mathbf{H}\mathbf{s} + \tilde{\mathbf{a}}^\top\mathbf{P}^{-1}\tilde{\mathbf{a}}]$ excluding all filter states. While~\cite{Slotine1989} was careful enough to verify boundedness of the filtered regressor derivative $\dot{\mathbf{W}}$ via the strictly proper, exponentially stable filter before invoking Barb\u{a}lat's lemma, it omitted the coupled closed-loop filter dynamics, assumed global existence on $[0,\infty)$ without a continuation proof, ignored nonzero filter initial conditions, and treated $\mathbf{W}(t)$ informally as a bounded time-varying matrix. Subsequent papers frequently diluted this further by skipping the $\dot{Y}_f\in\Linf$ check altogether and citing~\cite[Theorem~8.4]{Khalil2002} directly on $z$.
 
 \begin{tcolorbox}[sidebar, title={Sidebar 1: Why Khalil's Theorem~8.4 Cannot Be Invoked Directly on $z$}]
-Suppose $u_f$ and $Y_f$ are generated by dynamic filters with internal states $\zeta$ and $\eta$ (for example, $\dot{v}_f = -\beta v_f + \beta(-\beta x - gu)$ and $\dot{Y}_f = -\beta Y_f + \beta Y$). The \emph{full} state of the closed-loop ODE is
+Suppose $u_f$ and $Y_f$ are generated by dynamic filters with internal states $\zeta$ and $\eta$ (for example, $\dot{v}_f = -\beta v_f + \beta(-\beta x - u)$ and $\dot{Y}_f = -\beta Y_f + \beta Y$). The \emph{full} state of the closed-loop ODE is
 \[
 \xi = \begin{bmatrix} x^\top & \tilde{\theta}^\top & \zeta^\top & \eta^\top \end{bmatrix}^\top,
 \]
@@ -96,9 +98,9 @@ It is worth being completely candid about the stakes. In almost all classical to
 
 There are two compelling reasons. First, teaching a circular proof—one that invokes a full-state ODE theorem on a partial state and assumes global existence before proving boundedness—builds fragile intuition in students. Second, as adaptive control moves beyond constant-bandwidth Hurwitz LTI filters into \emph{prescribed-time} filters with blow-up gains, nonlinear superlinear regressors where \emph{global exponential stability (GES)} is claimed, \emph{moving-window delay systems} (RFDEs), and \emph{discontinuous} gain-bounding rules, the informal proof template stops being merely sloppy and begins producing false statements.
 
-The goal of this lecture note is to show both \emph{where} the shortcut breaks and \emph{how} to fix it cleanly without sacrificing the simplicity of partial Lyapunov functions. Section~\ref{sec:examples} presents four concrete examples illustrating finite escape in a prescribed-time filter, failure of prediction-error convergence when $\dot{Y}_f\notin\Linf$, instability under nonzero filter initial conditions, and failure of full-state GES for superlinear regressors. Section~\ref{sec:framework} formulates a modular five-condition interface (C1--C5) and proves a partial-Lyapunov theorem (Theorem~\ref{thm:main}) that cleanly separates filter verification from Lyapunov design. Section~\ref{sec:verification} demonstrates how to verify C1--C5 for both exponential IIR filters and moving-window FIR/ICL filters using only elementary ODE tools, and Section~\ref{sec:pitfalls} highlights practical caveats for Euler--Lagrange systems, recursive least squares (RLS), history stacks, and DREM.
+The goal of this lecture note is to show both \emph{where} the shortcut breaks and \emph{how} to fix it cleanly without sacrificing the simplicity of partial Lyapunov functions. Section~\ref{sec:examples} presents four concrete examples illustrating finite escape in a prescribed-time filter, failure of prediction-error convergence when $\dot{Y}_f\notin\Linf$, instability under nonzero filter initial conditions, and failure of full-state GES for superlinear regressors. Section~\ref{sec:framework} first proves a general partial-Lyapunov stability and LaSalle--Yoshizawa convergence theorem (Theorem~\ref{thm:general}) and a partial uniform ultimate boundedness / practical stability extension of~\cite[Theorem~4.18]{Khalil2002} (Theorem~\ref{thm:partial_uub}) for coupled systems of the form $\dot{x} = f(t,x) + g(t,y)x$, $\dot{y} = f_y(t,x,y)$ under four layered conditions (G1--G4), and then specializes the framework to composite adaptive control via a five-condition filter interface (C1--C5) in Corollary~\ref{cor:adaptive}. Section~\ref{sec:verification} demonstrates how to verify C1--C5 for both exponential IIR filters and moving-window FIR/ICL filters using only elementary ODE tools, and Section~\ref{sec:pitfalls} highlights practical caveats for Euler--Lagrange systems, recursive least squares (RLS), history stacks, and DREM.
 
-\emph{Notation:} Throughout, $\|\cdot\|$ denotes the Euclidean norm on vectors and $\|\cdot\|_F$ the Frobenius norm on matrices, so that $\|M\|_F = \|\vecop(M)\|$ and $\|Mv\|\le \|M\|_F\|v\|$. For an interval $I\subset\R$, $\Linf(I)$ and $\Ltwo(I)$ denote the standard spaces of essentially bounded and square-integrable Lebesgue measurable functions on $I$; when $I=[t_0,\infty)$, we write simply $\Linf$ and $\Ltwo$.
+\emph{Notation:} Throughout, $\|\cdot\|$ denotes the Euclidean norm on vectors, $\|\cdot\|_F$ the Frobenius norm on matrices (so $\|M\|_F = \|\vecop(M)\|$ and $\|Mv\|\le \|M\|_F\|v\|$), and $\overline{B}(0,r)\coloneqq\{v:\|v\|\le r\}$ the closed Euclidean ball of radius $r>0$. Standard comparison function classes $\mathcal{K}$, $\mathcal{K}_\infty$, and $\mathcal{KL}$ follow~\cite[Section~4.4]{Khalil2002}. For an interval $I\subset\R$, $\Lone(I)$, $\Ltwo(I)$, and $\Linf(I)$ denote the standard spaces of integrable, square-integrable, and essentially bounded Lebesgue measurable functions on $I$; when $I=[t_0,\infty)$, we write simply $\Lone$, $\Ltwo$, and $\Linf$.
 
 \section{Where the Informal Proof Actually Breaks}
 \label{sec:examples}
@@ -227,14 +229,192 @@ Many papers that combine composite adaptation with persistence or finite excitat
 \end{enumerate}
 \end{example}
 
-\section{A Modular Fix: Conditions C1--C5 and Partial Lyapunov Analysis}
+\section{A Modular Fix: Generalized Partial Lyapunov Analysis and Composite Adaptation}
 \label{sec:framework}
 
-Must every composite adaptive control proof therefore build a cumbersome full-state augmented Lyapunov function or a Lyapunov--Krasovskii functional? Fortunately, no. By isolating five clean, checkable properties of the causal filter/operator generating $(u_f, Y_f)$, we can keep the partial Lyapunov function $V(t,z)$ simple while making the existence, continuation, and convergence arguments completely airtight.
+Must every composite adaptive control proof therefore build a cumbersome full-state augmented Lyapunov function or a Lyapunov--Krasovskii functional? Fortunately, no. In fact, the underlying issue is not specific to adaptive control at all: it is a general feature of coupled dynamical systems in which a partial Lyapunov function depends only on one subsystem's state while an auxiliary subsystem enters through a time- or state-varying gain. We first introduce a single modular interface (G1--G4) on an open, connected domain $D\subset\R^{n_x}$ containing the origin and prove two parallel local (with global specialization) partial-Lyapunov theorems—one for LaSalle--Yoshizawa convergence and one for uniform ultimate boundedness / practical stability—and then specialize the framework to composite adaptive control via a five-condition filter interface (C1--C5).
 
-Consider a plant with measured state $x(t)\in\R^n$, input $u(t)\in\R^m$, unknown constant parameter $\theta\in\R^L$, estimate $\hat{\theta}(t)\in\R^L$, and error $\tilde{\theta}\coloneqq \theta-\hat{\theta}$. Let $z(t)\in\R^{n_z}$ denote the reduced error state containing $\tilde{\theta}$ (for instance, $z=[x^\top,\tilde{\theta}^\top]^\top$ in regulation or $z=[e^\top,r^\top,\tilde{\theta}^\top]^\top$ in Euler--Lagrange tracking), and let $u_f(t)\in\R^p$ and $Y_f(t)\in\R^{p\times L}$ be the filtered signals forming the prediction error $\varepsilon \coloneqq u_f - Y_f\hat{\theta}$. Throughout this section, by the \emph{closed-loop system} we mean the complete coupled dynamical system formed by interconnecting the plant, the feedback controller generating $u$, the parameter update law governing $\hat{\theta}$, and the causal filter or moving-window operator generating $(u_f, Y_f)$—including all internal filter states (for ODE realizations) or delayed state histories (for RFDE realizations). Accordingly, a \emph{closed-loop solution} on $[t_0, t_0+S)$ is a trajectory of this complete interconnected system, with $x$, $\hat{\theta}$, $z$, $u$, $u_f$, and $Y_f$ denoting its resulting signals on $[t_0, t_0+S)$.
+Let $D\subset\R^{n_x}$ be an open, connected set containing the origin, and consider the coupled system on $\R_{\ge 0}\times D\times\R^{n_y}$:
+\begin{align}
+\dot{x} &= f(t,x) + g(t,y)x, \label{eq:gen_x}\\
+\dot{y} &= f_y(t,x,y), \label{eq:gen_y}
+\end{align}
+where $x(t)\in D$ is the partial state of interest, $y(t)\in\R^{n_y}$ is the auxiliary state, $f:\R_{\ge 0}\times D\to\R^{n_x}$, $g:\R_{\ge 0}\times\R^{n_y}\to\R^{n_x\times n_x}$, and $f_y:\R_{\ge 0}\times D\times\R^{n_y}\to\R^{n_y}$. In Subsections~\ref{sec:general_thm}--\ref{sec:partial_uub}, $x$ denotes the general partial state (which plays the role of the reduced error state $z$—or $(z,\eta)$—in composite adaptive control), while $y$ denotes the auxiliary subsystem state (such as internal filter states). The multiplicative structure $g(t,y)x$ preserves $\{x=0\}$ as an invariant set whenever $f(t,0)=0$ and directly models composite, concurrent-learning, and DREM update laws.
 
-\begin{tcolorbox}[sidebar, title={Sidebar 2: A Modular Interface for Filtered Regressors}]
+\begin{tcolorbox}[sidebar, title={Sidebar 2: Modular Conditions (G1--G4) on $D\times\R^{n_y}$}]
+The coupled system~\eqref{eq:gen_x}--\eqref{eq:gen_y} satisfies the partial-Lyapunov interface on $D\times\R^{n_y}$ if:
+\begin{enumerate}
+  \item[\textbf{G1.}] \emph{Well-posedness and continuation:} For every admissible initial condition $(t_0, x_0, y_0)\in\R_{\ge 0}\times D\times\R^{n_y}$, the system~\eqref{eq:gen_x}--\eqref{eq:gen_y} admits a unique maximal solution $(x,y)$ in $D\times\R^{n_y}$ on $[t_0, t_0+S)$ for some $S\in(0,\infty]$. If $S<\infty$, $x(t)$ remains in a compact subset $K\subset D$ for all $t\in[t_0, t_0+S)$, and $y$ is uniformly bounded on $[t_0, t_0+S)$, then the solution can be continued beyond $t_0+S$ in $D\times\R^{n_y}$.
+  \item[\textbf{G2.}] \emph{Interval-independent BIBS of $y$:} Along any maximal solution in $D\times\R^{n_y}$ on $[t_0, t_0+S)$ ($S\in(0,\infty]$), if $x(t)$ remains in a compact subset $K\subset D$ for all $t\in[t_0, t_0+S)$, then $y$ is uniformly bounded on $[t_0, t_0+S)$ with a bound independent of $S$.
+  \item[\textbf{G3.}] \emph{Uniform-in-$t$ boundedness of $f$ and $g$ on compact/bounded sets:} For every compact $K\subset D$ and every $r_y>0$, there exist $M_f(K), M_g(r_y)<\infty$ such that, for almost all $t\ge 0$,
+  \begin{gather*}
+    \sup_{x\in K}\|f(t,x)\|\le M_f(K), \\
+    \sup_{\|y\|\le r_y}\|g(t,y)\|_F\le M_g(r_y).
+  \end{gather*}
+  \item[\textbf{G4.}] \emph{Uniform continuity of $g(\cdot,y(\cdot))$:} Along any global solution in $D\times\R^{n_y}$ such that $x(t)$ remains in a compact subset $K\subset D$ for all $t\ge t_0$ and $y\in\Linf([t_0,\infty))$, the map $t\mapsto g(t,y(t))$ is uniformly continuous on $[t_0,\infty)$ (sufficiently, locally absolutely continuous with $\frac{\mathrm{d}}{\mathrm{d}t}g(t,y(t))\in\Linf([t_0,\infty))$).
+\end{enumerate}
+\end{tcolorbox}
+
+Each condition isolates a distinct failure mode from Section~\ref{sec:examples}: G1 and G2 rule out finite-time escape of hidden auxiliary states (Example~\ref{ex:prescribed_time}); G3 bounds $\dot{x}$ once $x$ stays in a compact subset of $D$ and $y$ is bounded; and G4 prevents arbitrarily steep oscillations in $g(t,y(t))$ from breaking Barb\u{a}lat's lemma (Example~\ref{ex:unbounded_Ydot}). For finite-dimensional ODEs, G1 follows from standard Carath\'{e}odory or piecewise-continuous-in-$t$, locally-Lipschitz-in-$(x,y)$ regularity on $\R_{\ge 0}\times D\times\R^{n_y}$~\cite[Theorems~3.1 and~3.3]{Khalil2002}, while G4 holds automatically if $g$ is $C^1$ with $\partial_t g$, $\partial_y g$, and $f_y$ bounded on $\R_{\ge 0}\times K_x\times K_y$ for every compact $K_x\subset D$ and $K_y\subset\R^{n_y}$. When $D=\R^{n_x}$, remaining in a compact $K\subset D$ is simply uniform boundedness of $x$.
+
+\subsection{Partial Uniform Stability and LaSalle--Yoshizawa Convergence}
+\label{sec:general_thm}
+
+\begin{theorem}[Partial Uniform Stability and LaSalle--Yoshizawa Convergence]
+\label{thm:general}
+Let $D\subset\R^{n_x}$ be an open, connected set containing the origin, and suppose the coupled system~\eqref{eq:gen_x}--\eqref{eq:gen_y} satisfies G1--G2 on $D\times\R^{n_y}$. Suppose there exist a continuously differentiable partial Lyapunov function $V:[0,\infty)\times D\to\R$, class-$\mathcal{K}$ functions $\alpha_1,\alpha_2$, and continuous nonnegative functions $W_3:D\to\R_{\ge 0}$ and $W_4:D\times\R^{n_x\times n_x}\to\R_{\ge 0}$ such that:
+\begin{enumerate}
+  \item[\textbf{H1.}] \emph{Lyapunov bounds:} $\alpha_1(\|x\|)\le V(t,x)\le \alpha_2(\|x\|)$ for all $(t,x)\in[0,\infty)\times D$.
+  \item[\textbf{H2.}] \emph{Lyapunov dissipation:} Along every maximal solution $(x,y)$ in $D\times\R^{n_y}$ on $[t_0, t_0+S)$, for almost all $t\in[t_0, t_0+S)$,
+  \begin{equation}
+  \label{eq:gen_vdot}
+  \begin{aligned}
+  \frac{\mathrm{d}}{\mathrm{d}t}V(t,x(t)) &= \frac{\partial V}{\partial t}(t,x(t)) + \frac{\partial V}{\partial x}(t,x(t))\big(f(t,x(t))\\
+  &\qquad + g(t,y(t))x(t)\big)\\
+  &\le -W_3(x(t)) - W_4\big(x(t), g(t,y(t))\big).
+  \end{aligned}
+  \end{equation}
+\end{enumerate}
+Take $r>0$ such that $\overline{B}(0,r)\subset D$. Then, for every admissible initial condition $(t_0, x_0, y_0)\in\R_{\ge 0}\times D\times\R^{n_y}$ satisfying $\|x_0\|\le \alpha_2^{-1}(\alpha_1(r))$:
+\begin{enumerate}
+  \item The maximal solution is globally defined ($S=\infty$) with $x(t)\in\overline{B}(0,r)$ for all $t\ge t_0$, $y\in\Linf([t_0,\infty))$, and $\|x(t)\|\le \alpha_1^{-1}(\alpha_2(\|x_0\|))$ for all $t\ge t_0$; in particular, the system is uniformly partially stable with respect to $x$ (uniformly in both $t_0$ and $y_0$).
+  \item If G3 also holds, then $\dot{x}\in\Linf([t_0,\infty))$, $W_3(x(\cdot))\in\Lone([t_0,\infty))$, and $\lim_{t\to\infty} W_3(x(t)) = 0$.
+  \item If G3--G4 also hold, then $W_4(x(\cdot), g(\cdot,y(\cdot)))\in\Lone([t_0,\infty))$ and $\lim_{t\to\infty} W_4(x(t), g(t,y(t))) = 0$.
+\end{enumerate}
+Moreover, if $D=\R^{n_x}$ and $\alpha_1\in\mathcal{K}_\infty$, then claims~1--3 hold for every admissible initial condition $(t_0, x_0, y_0)\in\R_{\ge 0}\times\R^{n_x}\times\R^{n_y}$, and the system is uniformly globally bounded with respect to $x$.
+\end{theorem}
+
+\begin{IEEEproof}
+By G1, a unique maximal solution $(x,y)$ in $D\times\R^{n_y}$ exists on $[t_0, t_0+S)$ for some $S\in(0,\infty]$. Because $V$ is continuously differentiable on $[0,\infty)\times D$ and $x$ is locally absolutely continuous on $[t_0, t_0+S)$, the composite function $t\mapsto V(t,x(t))$ is locally absolutely continuous. Integrating~\eqref{eq:gen_vdot} from $t_0$ to $t\in[t_0, t_0+S)$ and applying H1 yields
+\begin{equation}
+\label{eq:gen_bound}
+\alpha_1(\|x(t)\|) \le V(t,x(t)) \le V(t_0, x_0) \le \alpha_2(\|x_0\|) \le \alpha_1(r)
+\end{equation}
+for all $t\in[t_0, t_0+S)$. Since $\alpha_1\in\mathcal{K}$ is strictly increasing,
+\[
+\|x(t)\| \le \alpha_1^{-1}(\alpha_2(\|x_0\|)) \le r \qquad \forall\, t\in[t_0, t_0+S),
+\]
+so $x(t)$ remains in the compact set $\overline{B}(0,r)\subset D$. By G2, $y$ is uniformly bounded on $[t_0, t_0+S)$ with a bound independent of $S$. If $S<\infty$, condition G1 permits continuation beyond $t_0+S$ in $D\times\R^{n_y}$, contradicting maximality. Hence $S=\infty$, $x(t)\in\overline{B}(0,r)$ for all $t\ge t_0$, and $y\in\Linf([t_0,\infty))$. Moreover, $\|x(t)\|\le \alpha_1^{-1}(\alpha_2(\|x_0\|))$ holds for all $t\ge t_0$: given any $\epsilon>0$, setting $\bar{\epsilon}\coloneqq\min\{\epsilon, r\}$ and $\delta(\epsilon)\coloneqq \alpha_2^{-1}(\alpha_1(\bar{\epsilon}))$ (independent of $t_0$ and $y_0$) guarantees $\|x_0\|<\delta(\epsilon)\implies \|x(t)\|<\bar{\epsilon}\le\epsilon$ for all $t\ge t_0$, proving claim~1.
+
+For claim~2, integrating~\eqref{eq:gen_vdot} on $[t_0, t]$ gives
+\[
+\int_{t_0}^t \!\Big(W_3(x(\tau)) + W_4\big(x(\tau), g(\tau,y(\tau))\big)\Big)\mathrm{d}\tau \le V(t_0,x_0)
+\]
+for all $t\ge t_0$. Since both terms are nonnegative, the monotone convergence theorem gives $W_3(x(\cdot))\in\Lone$ and $W_4(x(\cdot), g(\cdot,y(\cdot)))\in\Lone$. By claim~1, $x(t)\in K_x\coloneqq \overline{B}(0,r)\subset D$ and $\|y(t)\|\le r_y$ for some $r_y>0$ and all $t\ge t_0$. Under G3, $\|f(t,x(t))\|\le M_f(K_x)$ and $\|g(t,y(t))\|_F\le M_g(r_y)$ for almost all $t\ge t_0$, so
+\[
+\|\dot{x}(t)\| \le \|f(t,x(t))\| + \|g(t,y(t))\|_F\|x(t)\| \le M_f(K_x) + r M_g(r_y)
+\]
+for almost all $t\ge t_0$. Thus $\dot{x}\in\Linf$, making $x$ globally Lipschitz (hence uniformly continuous) on $[t_0,\infty)$ while taking values in the compact set $K_x\subset D$. By uniform continuity of $W_3|_{K_x}$, the map $t\mapsto W_3(x(t))$ is uniformly continuous on $[t_0,\infty)$, so Barb\u{a}lat's lemma yields $\lim_{t\to\infty} W_3(x(t))=0$.
+
+For claim~3, G4 ensures that $t\mapsto g(t,y(t))$ is uniformly continuous on $[t_0,\infty)$, so the almost-everywhere bound $\|g(t,y(t))\|_F\le M_g(r_y)$ from G3 holds for all $t\ge t_0$; thus $g(t,y(t))$ remains in the compact ball $K_g\coloneqq\{G\in\R^{n_x\times n_x}:\|G\|_F\le M_g(r_y)\}$. Hence $t\mapsto (x(t), g(t,y(t)))$ is uniformly continuous and takes values in the compact set $K_x\times K_g$. Since $W_4$ is continuous, $W_4|_{K_x\times K_g}$ is uniformly continuous, so $t\mapsto W_4(x(t), g(t,y(t)))$ is uniformly continuous on $[t_0,\infty)$. Combining this with $W_4(x(\cdot), g(\cdot,y(\cdot)))\in\Lone$, Barb\u{a}lat's lemma yields $\lim_{t\to\infty} W_4(x(t), g(t,y(t)))=0$.
+
+Finally, if $D=\R^{n_x}$ and $\alpha_1\in\mathcal{K}_\infty$, then $\alpha_2\ge\alpha_1$ implies $\alpha_2\in\mathcal{K}_\infty$, so for any $x_0\in\R^{n_x}$ one may choose $r\ge \alpha_1^{-1}(\alpha_2(\|x_0\|))$ (so $\|x_0\|\le\alpha_2^{-1}(\alpha_1(r))$). Claims~1--3 therefore hold for every admissible $(t_0, x_0, y_0)$, and $\|x(t)\|\le \alpha_1^{-1}(\alpha_2(\|x_0\|))$ gives uniform global boundedness with respect to $x$.
+\end{IEEEproof}
+
+\begin{remark}[Extension to RFDEs and general causal auxiliary subsystems]
+\label{rem:causal_y}
+The proof of Theorem~\ref{thm:general} never uses the finite-dimensional ODE structure of~\eqref{eq:gen_y} directly—only G1--G4. Consequently, Theorem~\ref{thm:general} holds verbatim when~\eqref{eq:gen_y} is replaced by any causal dynamical subsystem (such as an RFDE filter $\dot{y}(t)=f_y(t,x_t,y_t)$ or an ODE filter with additional internal states) generating an auxiliary signal $y(t)\in\R^{n_y}$, provided G1 is understood as continuation of the full coupled system whenever $x(t)$ remains in a compact subset of $D$ and $y$ is uniformly bounded on $[t_0, t_0+S)$ (with admissible initial histories $x|_{[t_0-\tau, t_0]}\subset D$ in the local RFDE case).
+\end{remark}
+
+\begin{remark}[Euler--Lagrange tracking illustration]
+\label{rem:el_example}
+For composite adaptive tracking of an Euler--Lagrange manipulator with tracking error $e=q_d-q$, filtered tracking error $r=\dot{e}+\alpha e$, constant gain $\Gamma=\Gamma^\top\succ 0$, and zero filter initial conditions ($\eta\equiv 0$), set $x=[e^\top, r^\top, \tilde{\theta}^\top]^\top$ and $y=[v_f^\top, \vecop(Y_f)^\top]^\top$. Then~\eqref{eq:gen_x} holds with
+\[
+g(t,y) = \operatorname{blkdiag}\!\big(0,\, 0,\, -\Gamma Y_f^\top Y_f\big),
+\]
+which extracts only $\tilde{\theta}$ from $x$ and injects $-\Gamma Y_f^\top Y_f\tilde{\theta}$ into $\dot{\tilde{\theta}}$. Two subtleties are automatically handled by Theorem~\ref{thm:general}: (i) unless $\Gamma=\gamma I$, $g(t,y)$ is not symmetric negative semidefinite, yet H2 only evaluates the Lyapunov derivative $\frac{\partial V}{\partial x}g(t,y)x = -\tilde{\theta}^\top\Gamma^{-1}(\Gamma Y_f^\top Y_f)\tilde{\theta} = -\|Y_f\tilde{\theta}\|^2$; and (ii) keeping the internal filtered-torque state $v_f$ inside $y$ (even though $g$ depends only on $Y_f$) ensures G1--G2 rule out hidden blow-up of $v_f$ as in Example~\ref{ex:prescribed_time}. When filter initial conditions are nonzero ($\eta(t_0)\neq 0$), augmenting $x$ to $[e^\top, r^\top, \tilde{\theta}^\top, \eta^\top]^\top$ restores the exact form~\eqref{eq:gen_x}, as detailed in Corollary~\ref{cor:adaptive}.
+\end{remark}
+
+\subsection{Partial Uniform Ultimate Boundedness and Practical Stability}
+\label{sec:partial_uub}
+
+In robust adaptive control—such as $\sigma$-modification, $e$-modification, deadzone, projection, or neural-network composite adaptation under bounded disturbances—the partial Lyapunov derivative is typically negative definite only \emph{outside} a ball $\|x\|\ge \mu > 0$. In the full-state setting, this is handled by Khalil's uniform ultimate boundedness (practical stability) theorem~\cite[Theorem~4.18]{Khalil2002}. Because the argument relies on sublevel-set invariance and comparison bounds rather than Barb\u{a}lat's lemma, extending~\cite[Theorem~4.18]{Khalil2002} to the coupled partial-state system~\eqref{eq:gen_x}--\eqref{eq:gen_y} uses the exact same G1--G2 conditions on $D\times\R^{n_y}$ (neither G3 nor G4 is needed).
+
+\begin{theorem}[Partial Uniform Ultimate Boundedness / Practical Stability]
+\label{thm:partial_uub}
+Let $D\subset\R^{n_x}$ be an open, connected set containing the origin, and suppose the coupled system~\eqref{eq:gen_x}--\eqref{eq:gen_y} satisfies G1--G2 on $D\times\R^{n_y}$. Let $V:[0,\infty)\times D\to\R$ be continuously differentiable such that
+\begin{equation}
+\label{eq:uub_bounds}
+\alpha_1(\|x\|) \le V(t,x) \le \alpha_2(\|x\|)
+\end{equation}
+for all $t\ge 0$ and all $x\in D$, where $\alpha_1,\alpha_2\in\mathcal{K}$, and suppose that along every maximal solution $(x,y)$ in $D\times\R^{n_y}$ on $[t_0, t_0+S)$, for almost all $t\in[t_0, t_0+S)$,
+\begin{equation}
+\label{eq:uub_vdot}
+\frac{\mathrm{d}}{\mathrm{d}t}V(t,x(t)) \le -W_3(x(t)) \qquad \text{whenever } \|x(t)\| \ge \mu > 0,
+\end{equation}
+where $W_3:D\to\R_{\ge 0}$ is a continuous positive definite function on $D$. Take $r>0$ such that $\overline{B}(0,r)\subset D$ and suppose that
+\begin{equation}
+\label{eq:uub_mu}
+\mu < \alpha_2^{-1}(\alpha_1(r)).
+\end{equation}
+Then there exists a class-$\mathcal{KL}$ function $\beta$ such that, for every admissible initial condition $(t_0, x_0, y_0)\in\R_{\ge 0}\times D\times\R^{n_y}$ satisfying $\|x_0\|\le \alpha_2^{-1}(\alpha_1(r))$, the maximal solution is globally defined ($S=\infty$) with $x(t)\in\overline{B}(0,r)$ for all $t\ge t_0$ and $y\in\Linf([t_0,\infty))$, and there exists $T\ge 0$ (independent of both $t_0$ and $y_0$) such that
+\begin{align}
+\|x(t)\| &\le \beta(\|x_0\|, t-t_0), && \forall\, t_0\le t\le t_0+T, \label{eq:uub_decay}\\
+\|x(t)\| &\le \alpha_1^{-1}(\alpha_2(\mu)), && \forall\, t\ge t_0+T. \label{eq:uub_ult}
+\end{align}
+In particular, $\|x(t)\|\le \beta(\|x_0\|, t-t_0) + \alpha_1^{-1}(\alpha_2(\mu))$ for all $t\ge t_0$, uniformly in $t_0\ge 0$ and $y_0\in\R^{n_y}$.
+
+Moreover, if $D=\R^{n_x}$ and $\alpha_1\in\mathcal{K}_\infty$, then~\eqref{eq:uub_decay}--\eqref{eq:uub_ult} (and $S=\infty$, $y\in\Linf([t_0,\infty))$) hold for every admissible initial condition $(t_0,x_0,y_0)\in\R_{\ge 0}\times\R^{n_x}\times\R^{n_y}$, with no restriction on how large $\mu>0$ is.
+\end{theorem}
+
+\begin{IEEEproof}
+Set $c\coloneqq\alpha_1(r)$ and $\rho\coloneqq\alpha_2(\mu)$; by~\eqref{eq:uub_mu}, $0<\rho<c$. Let $(x,y)$ be the unique maximal solution in $D\times\R^{n_y}$ on $[t_0, t_0+S)$ given by G1 from an admissible $(t_0,x_0,y_0)$ with $\|x_0\|\le\alpha_2^{-1}(c)$ (hence $V(t_0,x_0)\le c$).
+
+We first establish a general sublevel invariance property: for any $b\ge \rho$ and any $t_a\in[t_0, t_0+S)$ with $V(t_a, x(t_a))\le b$, we have $V(t,x(t))\le b$ for all $t\in[t_a, t_0+S)$. Indeed, if $V(t_2, x(t_2)) > b$ for some $t_2\in(t_a, t_0+S)$, define $t_1\coloneqq \sup\{t\in[t_a, t_2] : V(t,x(t))\le b\}$. By continuity of $t\mapsto V(t,x(t))$, we have $t_a\le t_1 < t_2$, $V(t_1,x(t_1))=b$, and $V(t,x(t)) > b \ge \rho = \alpha_2(\mu)$ for all $t\in(t_1,t_2]$. By~\eqref{eq:uub_bounds}, $\|x(t)\| > \mu$ on $(t_1, t_2]$, so~\eqref{eq:uub_vdot} gives $\frac{\mathrm{d}}{\mathrm{d}t}V(t,x(t))\le -W_3(x(t))\le 0$ for almost all $t\in[t_1,t_2]$. Integrating the locally absolutely continuous function $t\mapsto V(t,x(t))$ over $[t_1,t_2]$ yields $V(t_2,x(t_2))\le V(t_1,x(t_1)) = b$, a contradiction.
+
+Applying this invariance with $b=c$ at $t_a=t_0$ yields $V(t,x(t))\le c=\alpha_1(r)$ and thus $\|x(t)\|\le r$ for all $t\in[t_0, t_0+S)$, so $x(t)$ remains in the compact set $\overline{B}(0,r)\subset D$. By G2, $y$ is uniformly bounded on $[t_0, t_0+S)$ independently of $S$. If $S<\infty$, G1 contradicts maximality; hence $S=\infty$, $x(t)\in\overline{B}(0,r)$ for all $t\ge t_0$, and $y\in\Linf([t_0,\infty))$.
+
+Next, construct a continuous strictly positive function $\gamma$ on $(0,c]$ (or $(0,\infty)$ in the global case) satisfying $\gamma(v)\le v$ and $W_3(x)\ge \gamma(V(t,x))$ whenever $x\in\overline{B}(0,r)$ (or $x\in\R^{n_x}$ globally) and $V(t,x)>0$:
+\begin{itemize}
+  \item \emph{Local case:} Because $W_3$ is continuous and positive definite on $\overline{B}(0,r)$, there exists $\alpha_3\in\mathcal{K}$ on $[0,r]$ such that $W_3(x)\ge\alpha_3(\|x\|)$ on $\overline{B}(0,r)$~\cite[Lemma~4.3]{Khalil2002}. Since $V(t,x)\le\alpha_2(\|x\|)$, setting $\gamma(v)\coloneqq \min\{\alpha_3(\alpha_2^{-1}(v)),\, v\}$ for $v\in(0,c]$ gives $W_3(x)\ge\gamma(V(t,x))$.
+  \item \emph{Global case ($D=\R^{n_x}$, $\alpha_1\in\mathcal{K}_\infty$):} Note that $\alpha_2\ge\alpha_1$ implies $\alpha_2\in\mathcal{K}_\infty$. For each $k\in\mathbb{Z}$, set
+  \[
+  c_k \coloneqq \min\!\left\{\min_{\alpha_2^{-1}(2^{k-1})\le \|x\|\le \alpha_1^{-1}(2^{k+1})} W_3(x),\ 2^{k-1}\right\} > 0,
+  \]
+  and let $\gamma:(0,\infty)\to(0,\infty)$ be the continuous piecewise-linear function with $\gamma(2^k)=c_k$, linear on each $[2^k,2^{k+1}]$. Whenever $V(t,x)=v\in[2^k,2^{k+1}]$,~\eqref{eq:uub_bounds} implies $\alpha_2^{-1}(2^k)\le\|x\|\le\alpha_1^{-1}(2^{k+1})$, so $x$ lies in both annuli defining $c_k$ and $c_{k+1}$; hence $\gamma(v)\le\max\{c_k,c_{k+1}\}\le \min\{W_3(x),\, v\}$.
+\end{itemize}
+Define the $C^1$ strictly increasing map $\Phi(v)\coloneqq \int_\rho^v \frac{\mathrm{d}s}{\gamma(s)}$ on $(0,c]$ (or $(0,\infty)$ globally), noting $\Phi(\rho)=0$. Because $0<\gamma(s)\le s$, we have $\Phi(v) \le \ln(v/\rho)\to -\infty$ as $v\to 0^+$. Thus
+\[
+\sigma(v_0, t) \coloneqq \begin{cases} \Phi^{-1}\big(\Phi(v_0) - t\big), & v_0 > 0,\\ 0, & v_0 = 0, \end{cases}
+\]
+is well-defined, strictly increasing in $v_0$, strictly decreasing to $0$ as $t\to\infty$, and continuous at $v_0=0$. Setting $\beta(s,t)\coloneqq \alpha_1^{-1}(\sigma(\alpha_2(s),t))$ produces a class-$\mathcal{KL}$ function (defined on $[0,\alpha_2^{-1}(c)]\times[0,\infty)$ locally—and trivially extended linearly in $s$ to $[0,\infty)\times[0,\infty)$—and directly on $[0,\infty)\times[0,\infty)$ globally).
+
+Now set $T\coloneqq \max\{0,\, \Phi(\alpha_2(\|x_0\|))\}\ge 0$, which is independent of $t_0$ and $y_0$, and define $t^*\coloneqq \inf\{t\ge t_0 : V(t,x(t))\le \rho\}$. On any interval $[t_0, \bar{t}]$ on which $V(t,x(t))\ge\rho$, we have $\|x(t)\|\ge\mu$, and $\Phi$ is $C^1$ (hence Lipschitz) on the compact range of $V(\cdot,x(\cdot))|_{[t_0,\bar{t}]}\subset[\rho,\infty)$. Therefore $t\mapsto \Phi(V(t,x(t)))$ is absolutely continuous on $[t_0,\bar{t}]$ with
+\[
+\frac{\mathrm{d}}{\mathrm{d}t}\Phi\big(V(t,x(t))\big) = \frac{\frac{\mathrm{d}}{\mathrm{d}t}V(t,x(t))}{\gamma(V(t,x(t)))} \le \frac{-W_3(x(t))}{\gamma(V(t,x(t)))} \le -1
+\]
+for almost all $t\in[t_0,\bar{t}]$. Integrating from $t_0$ to $t\in[t_0,\bar{t}]$ gives
+\begin{equation}
+\label{eq:uub_phi_bound}
+\Phi\big(V(t,x(t))\big) \le \Phi(V(t_0,x_0)) - (t-t_0) \le \Phi(\alpha_2(\|x_0\|)) - (t-t_0),
+\end{equation}
+and hence $V(t,x(t))\le \sigma(\alpha_2(\|x_0\|), t-t_0)$. In particular, if $V(t,x(t))>\rho$ on $[t_0, t_0+T)$, continuity gives $V(t,x(t))\ge\rho$ on $[t_0, t_0+T]$, and~\eqref{eq:uub_phi_bound} at $t=t_0+T$ yields $\Phi(V(t_0+T, x(t_0+T)))\le \Phi(\alpha_2(\|x_0\|)) - T \le 0 = \Phi(\rho)$, so $V(t_0+T, x(t_0+T))\le\rho$. Thus in all cases $t^*\le t_0+T$.
+
+By sublevel invariance with $b=\rho$ at $t_a=t^*$, we have $V(t,x(t))\le\rho=\alpha_2(\mu)$ for all $t\ge t^*$, which establishes~\eqref{eq:uub_ult} for all $t\ge t_0+T$. For~\eqref{eq:uub_decay}, if $T=0$ then $V(t_0,x_0)\le\alpha_2(\|x_0\|)=\sigma(\alpha_2(\|x_0\|),0)$ gives $\|x(t_0)\|\le\beta(\|x_0\|,0)$ directly; if $T>0$ then $\Phi(\alpha_2(\|x_0\|))=T$, so $V(t,x(t))\le \sigma(\alpha_2(\|x_0\|), t-t_0)$ holds on $[t_0, t^*]$ by~\eqref{eq:uub_phi_bound} and on $[t^*, t_0+T]$ because $V(t,x(t))\le \rho = \Phi^{-1}(0) \le \Phi^{-1}(T-(t-t_0)) = \sigma(\alpha_2(\|x_0\|), t-t_0)$. Applying $\alpha_1^{-1}$ yields~\eqref{eq:uub_decay} for all $t\in[t_0, t_0+T]$.
+
+Finally, in the global case ($D=\R^{n_x}$, $\alpha_1\in\mathcal{K}_\infty$), given any $x_0\in\R^{n_x}$ and $\mu>0$, pick $r>0$ large enough that $\alpha_1(r) > \max\{\alpha_2(\|x_0\|), \alpha_2(\mu)\}$; the exact same invariance and continuation arguments apply with $b=\alpha_1(r)$ and the global function $\gamma$ constructed above, proving~\eqref{eq:uub_decay}--\eqref{eq:uub_ult} for all $(t_0,x_0,y_0)$ with no restriction on $\mu$.
+\end{IEEEproof}
+
+\begin{remark}[RFDE filter dynamics and general perturbations in Theorem~\ref{thm:partial_uub}]
+\label{rem:uub_general}
+Just as in Remark~\ref{rem:causal_y}, the proof of Theorem~\ref{thm:partial_uub} uses neither the specific multiplicative form $f(t,x)+g(t,y)x$ nor the finite-dimensional ODE structure of~\eqref{eq:gen_y}—only G1--G2 on $D\times\R^{n_y}$ and~\eqref{eq:uub_bounds}--\eqref{eq:uub_vdot}. In particular, Theorem~\ref{thm:partial_uub} applies verbatim when~\eqref{eq:gen_x}--\eqref{eq:gen_y} is replaced by a disturbed partial subsystem coupled to a retarded functional differential equation (RFDE) filter with finite delay $\tau>0$:
+\[
+\dot{x}(t) = F_x\big(t, x(t), y(t)\big), \qquad \dot{y}(t) = f_y(t, x_t, y_t),
+\]
+where $x_t(\theta)\coloneqq x(t+\theta)$ and $y_t(\theta)\coloneqq y(t+\theta)$ for $\theta\in[-\tau,0]$, provided G1--G2 hold on $D\times\R^{n_y}$ for the coupled RFDE~\cite[Theorem~2.3.1]{Hale1993}. In the local case ($D\neq\R^{n_x}$), admissible initial histories $x|_{[t_0-\tau, t_0]}$ must lie in $D$; the resulting bounds $\beta$, $T$, and $\alpha_1^{-1}(\alpha_2(\mu))$ in~\eqref{eq:uub_decay}--\eqref{eq:uub_ult} remain independent of $t_0$, $y|_{[t_0-\tau, t_0]}$, and the past history $x|_{[t_0-\tau, t_0)}$.
+\end{remark}
+
+\subsection{Specialization to Composite Adaptive Control: Conditions C1--C5}
+\label{sec:adaptive_cor}
+
+We now specialize the global case of Theorem~\ref{thm:general} to composite adaptive control. Consider a plant with measured state $x(t)\in\R^n$, input $u(t)\in\R^m$, unknown constant parameter $\theta\in\R^L$, estimate $\hat{\theta}(t)\in\R^L$, and error $\tilde{\theta}\coloneqq \theta-\hat{\theta}$. Let $z(t)\in\R^{n_z}$ denote the reduced error state containing $\tilde{\theta}$ (for instance, $z=[x^\top,\tilde{\theta}^\top]^\top$ in regulation or $z=[e^\top,r^\top,\tilde{\theta}^\top]^\top$ in Euler--Lagrange tracking), so that $B_z^\top z = \tilde{\theta}$ for a constant selector matrix $B_z\in\R^{n_z\times L}$ satisfying $B_z^\top B_z = I_L$. Let $u_f(t)\in\R^p$ and $Y_f(t)\in\R^{p\times L}$ be the filtered signals forming the prediction error $\varepsilon \coloneqq u_f - Y_f\hat{\theta}$, and suppose the reduced closed-loop error dynamics take the standard composite form
+\begin{equation}
+\label{eq:reduced_composite}
+\dot{z} = f_z(t,z) - B_z\Gamma Y_f^\top\varepsilon,
+\end{equation}
+with constant adaptation gain $\Gamma = \Gamma^\top \succ 0$. Throughout, by the \emph{closed-loop system} we mean the complete coupled dynamical system formed by interconnecting the plant, the feedback controller generating $u$, the parameter update law governing $\hat{\theta}$, and the causal filter or moving-window operator generating $(u_f, Y_f)$—including all internal filter states (for ODE realizations) or delayed state histories (for RFDE realizations). Accordingly, a \emph{closed-loop solution} on $[t_0, t_0+S)$ is a trajectory of this complete interconnected system, with $x$, $\hat{\theta}$, $z$, $u$, $u_f$, and $Y_f$ denoting its resulting signals on $[t_0, t_0+S)$.
+
+\begin{tcolorbox}[sidebar, title={Sidebar 3: A Modular Filter Interface (C1--C5) for Composite Adaptation}]
 A causal filter or moving-window operator generating $(u_f, Y_f)$ satisfies the modular interface if:
 \begin{enumerate}
   \item[\textbf{C1.}] \emph{Causality:} $u_f$ and $Y_f$ are computed causally from measured signals $(x,u)$ without using state derivatives or the true parameter $\theta$.
@@ -249,13 +429,11 @@ A causal filter or moving-window operator generating $(u_f, Y_f)$ satisfies the 
 \end{enumerate}
 \end{tcolorbox}
 
-Notice how each condition addresses a specific failure mode from Section~\ref{sec:examples}: C4 and C5 prevent hidden filter states or $\dot{Y}_f$ from blowing up in finite time (Example~\ref{ex:prescribed_time}); C2 and the $\dot{Y}_f$ bound in C4 guarantee uniform continuity for Barb\u{a}lat's lemma (Example~\ref{ex:unbounded_Ydot}); and C3 cleanly accommodates nonzero filter initial conditions (Example~\ref{ex:nonzero_ic}).
-
-\begin{theorem}[Modular Partial-Lyapunov Convergence]
-\label{thm:main}
-Suppose the closed-loop system satisfies conditions C1--C5. Suppose further that there exist a continuously differentiable partial Lyapunov function $V:[t_0,\infty)\times\R^{n_z}\to\R_{\ge 0}$, continuous positive definite functions $W_1, W_2:\R^{n_z}\to\R_{\ge 0}$ with $W_1$ radially unbounded, a continuous positive semidefinite function $W_3:\R^{n_z}\to\R_{\ge 0}$, and a constant $c>0$ such that:
+\begin{corollary}[Modular Partial-Lyapunov Convergence for Composite Adaptation]
+\label{cor:adaptive}
+Suppose the closed-loop system~\eqref{eq:reduced_composite} satisfies conditions C1--C5. Suppose further that there exist a continuously differentiable partial Lyapunov function $V:[0,\infty)\times\R^{n_z}\to\R$, class-$\mathcal{K}_\infty$ functions $\alpha_1, \alpha_2$, a continuous positive semidefinite function $W_3:\R^{n_z}\to\R_{\ge 0}$, and a constant $c>0$ such that:
 \begin{enumerate}
-  \item[\textbf{A1.}] \emph{Lyapunov bounds:} $W_1(z)\le V(t,z)\le W_2(z)$ for all $(t,z)\in[t_0,\infty)\times\R^{n_z}$.
+  \item[\textbf{A1.}] \emph{Lyapunov bounds:} $\alpha_1(\|z\|)\le V(t,z)\le \alpha_2(\|z\|)$ for all $(t,z)\in[0,\infty)\times\R^{n_z}$.
   \item[\textbf{A2.}] \emph{Lyapunov dissipation:} Along every maximal solution on $[t_0, t_0+S)$, for almost all $t\in[t_0, t_0+S)$,
   \begin{equation}
   \label{eq:thm_vdot}
@@ -265,12 +443,12 @@ Suppose the closed-loop system satisfies conditions C1--C5. Suppose further that
   \end{aligned}
   \end{equation}
   \item[\textbf{A3.}] \emph{Reduced-to-plant boundedness:} On any interval $[t_0, t_0+S)$ ($S\in(0,\infty]$) on which a closed-loop solution exists, uniform boundedness of $z$ implies uniform boundedness of $x$, $\hat{\theta}$, and $u$.
-  \item[\textbf{A4.}] \emph{Boundedness of $\dot{z}$:} Whenever $z$, $x$, $\hat{\theta}$, $u$, $u_f$, and $Y_f$ are uniformly bounded on $[t_0,\infty)$, the derivative $\dot{z}$ (and hence $\dot{\tilde{\theta}}$) belongs to $\Linf([t_0,\infty))$.
+  \item[\textbf{A4.}] \emph{Boundedness of nominal reduced dynamics:} For every $r>0$, there exists $M_z(r)<\infty$ such that $\sup_{\|z\|\le r}\|f_z(t,z)\|\le M_z(r)$ for almost all $t\ge 0$.
 \end{enumerate}
-Then, for every admissible initial condition at $t_0$:
+Then, for every admissible initial condition at $t_0\ge 0$:
 \begin{enumerate}
   \item The maximal solution is globally defined ($S=\infty$), and $z, x, \hat{\theta}, u, u_f, Y_f, \dot{Y}_f \in \Linf([t_0,\infty))$.
-  \item The closed-loop system is uniformly partially stable with respect to $(z,\eta)$ (and with respect to $z$ alone whenever $\eta(t_0)=0$).
+  \item The closed-loop system is uniformly partially stable and uniformly globally bounded with respect to $(z,\eta)$ (and with respect to $z$ alone whenever $\eta(t_0)=0$).
   \item $t\mapsto Y_f(t)\tilde{\theta}(t)\in\Ltwo([t_0,\infty))$, $t\mapsto \varepsilon(t)\in\Ltwo([t_0,\infty))$, and
   \begin{equation}
   \label{eq:thm_conv}
@@ -280,46 +458,39 @@ Then, for every admissible initial condition at $t_0$:
   \end{aligned}
   \end{equation}
 \end{enumerate}
-\end{theorem}
+\end{corollary}
 
 \begin{IEEEproof}
-By C5, a unique maximal solution exists on $[t_0, t_0+S)$ for some $S\in(0,\infty]$. Along this solution, define
-\[
-V_a(t) \coloneqq V(t,z(t)) + \frac{c}{2\beta}\|\eta(t)\|^2, \qquad t\in[t_0, t_0+S).
-\]
-Using C3 ($\dot{\eta}=-\beta\eta$), A2, and Young's inequality $-c\,\tilde{\theta}^\top Y_f^\top\eta \le \frac{c}{2}\|Y_f\tilde{\theta}\|^2 + \frac{c}{2}\|\eta\|^2$, we obtain, for almost all $t\in[t_0, t_0+S)$,
-\begin{align}
-\dot{V}_a(t) &\le -W_3(z(t)) - c\|Y_f(t)\tilde{\theta}(t)\|^2 \nonumber\\
-&\quad - c\,\tilde{\theta}(t)^\top Y_f(t)^\top\eta(t) - c\|\eta(t)\|^2 \nonumber\\
-&\le -W_3(z(t)) - \frac{c}{2}\|Y_f(t)\tilde{\theta}(t)\|^2 - \frac{c}{2}\|\eta(t)\|^2 \le 0. \label{eq:Va_dot}
-\end{align}
-Because $V_a$ is locally absolutely continuous on $[t_0, t_0+S)$, integrating~\eqref{eq:Va_dot} yields $V_a(t)\le V_a(t_0)$, and by A1,
-\begin{equation}
-\label{eq:partial_stab_bound}
-W_1(z(t)) + \frac{c}{2\beta}\|\eta(t)\|^2 \le V_a(t) \le W_2(z(t_0)) + \frac{c}{2\beta}\|\eta(t_0)\|^2
-\end{equation}
-for all $t\in[t_0, t_0+S)$. Since $W_1$ is continuous and radially unbounded, $z$ is uniformly bounded on $[t_0, t_0+S)$ with a bound independent of $S$. By A3, $x$, $\hat{\theta}$, and $u$ are uniformly bounded on $[t_0, t_0+S)$, and by C4, so are $u_f$, $Y_f$, and $\dot{Y}_f$. If $S<\infty$, condition C5 permits continuation beyond $t_0+S$, contradicting maximality. Thus $S=\infty$, proving claim~1.
-
-For claim~2, define the continuous positive definite, radially unbounded functions $\underline{W}(z,\eta)\coloneqq W_1(z)+\frac{c}{2\beta}\|\eta\|^2$ and $\overline{W}(z,\eta)\coloneqq W_2(z)+\frac{c}{2\beta}\|\eta\|^2$. Given $\epsilon>0$, let $m(\epsilon)\coloneqq \min_{\|(z,\eta)\|=\epsilon}\underline{W}(z,\eta)>0$, and choose $\delta\in(0,\epsilon)$ (independent of $t_0$) such that $\|(z_0,\eta_0)\|<\delta$ implies $\overline{W}(z_0,\eta_0)<m(\epsilon)$. Continuity of $t\mapsto(z(t),\eta(t))$ and~\eqref{eq:partial_stab_bound} then guarantee $\|(z(t),\eta(t))\|<\epsilon$ for all $t\ge t_0$. When $\eta(t_0)=0$, $\eta\equiv 0$ and the same bound holds for $z$ alone.
-
-For claim~3, integrating~\eqref{eq:Va_dot} from $t_0$ to $t\ge t_0$ gives
+Define the augmented partial state $\bar{z}\coloneqq [z^\top, \eta^\top]^\top\in\R^{n_z+p}$ and the auxiliary signal $y\coloneqq [u_f^\top, \vecop(Y_f)^\top]^\top\in\R^{p+pL}$. By C3, $\dot{\eta}=-\beta\eta$ and $\varepsilon = Y_f\tilde{\theta} + \eta = Y_f B_z^\top z + \eta$, so~\eqref{eq:reduced_composite} takes the exact form~\eqref{eq:gen_x} in $(\bar{z}, y)$ on $D=\R^{n_z+p}$:
 \begin{align*}
-\int_{t_0}^t \!\left(W_3(z(\tau)) + \frac{c}{2}\|Y_f(\tau)\tilde{\theta}(\tau)\|^2\right)\!\mathrm{d}\tau
-&\le V_a(t_0) - V_a(t)\\
-&\le V_a(t_0).
+\dot{\bar{z}} &= f(t,\bar{z}) + g(y)\bar{z}, \qquad f(t,\bar{z}) \coloneqq \begin{bmatrix} f_z(t,z) \\ -\beta\eta \end{bmatrix},\\
+g(y) &\coloneqq \begin{bmatrix} -B_z\Gamma Y_f^\top Y_f B_z^\top & -B_z\Gamma Y_f^\top \\ 0 & 0 \end{bmatrix}.
 \end{align*}
-Since the integrand is nonnegative, the monotone convergence theorem guarantees that the limit as $t\to\infty$ exists and is finite; in particular, $Y_f\tilde{\theta}\in\Ltwo$, and since $\eta(t)=\eta(t_0)e^{-\beta(t-t_0)}\in\Ltwo$, $\varepsilon = Y_f\tilde{\theta}+\eta\in\Ltwo$. By A4 and claim~1, $\dot{z}\in\Linf$, so $z$ is globally Lipschitz on $[t_0,\infty)$ and remains in a compact set $K\subset\R^{n_z}$; by uniform continuity of $W_3|_K$, $t\mapsto W_3(z(t))$ is uniformly continuous on $[t_0,\infty)$. Likewise, by C2 and claim~1,
-\[
-\frac{\mathrm{d}}{\mathrm{d}t}\|Y_f(t)\tilde{\theta}(t)\|^2 = 2\tilde{\theta}(t)^\top Y_f(t)^\top\big(\dot{Y}_f(t)\tilde{\theta}(t) + Y_f(t)\dot{\tilde{\theta}}(t)\big)
-\]
-is essentially bounded on $[t_0,\infty)$, making $t\mapsto\|Y_f(t)\tilde{\theta}(t)\|^2$ globally Lipschitz and hence uniformly continuous. Barb\u{a}lat's lemma therefore yields~\eqref{eq:thm_conv}.
+We verify G1--G4 (in the sense of Remark~\ref{rem:causal_y}) and H1--H2 of the global case of Theorem~\ref{thm:general}:
+\begin{itemize}
+  \item \emph{G1:} By C5, a unique maximal closed-loop solution exists on $[t_0, t_0+S)$. If $S<\infty$ and $(\bar{z}, y)$ is uniformly bounded on $[t_0, t_0+S)$, then $z$ is uniformly bounded, so A3 bounds $(x,\hat{\theta},u)$ and the bound on $y$ bounds $(u_f, Y_f)$; C5 then permits continuation past $t_0+S$.
+  \item \emph{G2:} If $\bar{z}$ is uniformly bounded on $[t_0, t_0+S)$, then $z$ is uniformly bounded, so A3 bounds $(x,\hat{\theta},u)$, and C4 bounds $(u_f, Y_f, \dot{Y}_f)$—and hence $y$—independently of $S$.
+  \item \emph{G3:} Follows immediately from A4, linearity of $-\beta\eta$, and continuity of the polynomial map $y\mapsto g(y)$ (which is independent of $t$).
+  \item \emph{G4:} Along any global solution with $\bar{z}, y\in\Linf$, A3 and C4 yield $Y_f,\dot{Y}_f\in\Linf$, and C2 ensures $Y_f$ is locally absolutely continuous. Because $g(y)$ is a constant-coefficient polynomial in $Y_f$, $t\mapsto g(y(t))$ is locally absolutely continuous with $\frac{\mathrm{d}}{\mathrm{d}t}g(y(t))\in\Linf$, hence globally Lipschitz and uniformly continuous on $[t_0,\infty)$.
+  \item \emph{H1--H2:} Define $V_a(t,\bar{z})\coloneqq V(t,z) + \frac{c}{2\beta}\|\eta\|^2$, $\widetilde{W}_3(\bar{z})\coloneqq W_3(z) + \frac{c}{2}\|\eta\|^2$, and
+  \[
+  W_4(\bar{z}, G) \coloneqq \frac{c}{2}\max\!\Big\{0,\ -\bar{z}^\top B_{\bar{z}}\Gamma^{-1}B_{\bar{z}}^\top G B_{\bar{z}} B_{\bar{z}}^\top \bar{z}\Big\},
+  \]
+  where $B_{\bar{z}}\coloneqq [B_z^\top, 0]^\top\in\R^{(n_z+p)\times L}$. Since $\max\{\|z\|,\|\eta\|\}\ge \|\bar{z}\|/\sqrt{2}$ and $\|z\|,\|\eta\|\le\|\bar{z}\|$, A1 implies $\bar{\alpha}_1(\|\bar{z}\|)\le V_a(t,\bar{z})\le \bar{\alpha}_2(\|\bar{z}\|)$ with the class-$\mathcal{K}_\infty$ functions $\bar{\alpha}_1(s)\coloneqq \min\{\alpha_1(s/\sqrt{2}),\, \frac{c}{4\beta}s^2\}$ and $\bar{\alpha}_2(s)\coloneqq \alpha_2(s) + \frac{c}{2\beta}s^2$. Since $B_{\bar{z}}^\top \bar{z} = \tilde{\theta}$ and $B_{\bar{z}}^\top g(y) B_{\bar{z}} = -\Gamma Y_f^\top Y_f$, we have $W_4(\bar{z}, g(y)) = \frac{c}{2}\|Y_f\tilde{\theta}\|^2$. By A2, C3, and Young's inequality $-c\,\tilde{\theta}^\top Y_f^\top\eta \le \frac{c}{2}\|Y_f\tilde{\theta}\|^2 + \frac{c}{2}\|\eta\|^2$,
+  \begin{align}
+  \frac{\mathrm{d}}{\mathrm{d}t}V_a(t,\bar{z}(t)) &\le -W_3(z(t)) - \frac{c}{2}\|Y_f(t)\tilde{\theta}(t)\|^2 - \frac{c}{2}\|\eta(t)\|^2 \nonumber\\
+  &= -\widetilde{W}_3(\bar{z}(t)) - W_4\big(\bar{z}(t), g(y(t))\big) \label{eq:Va_dot}
+  \end{align}
+  for almost all $t\in[t_0, t_0+S)$, establishing H1--H2.
+\end{itemize}
+The global case of Theorem~\ref{thm:general} (via Remark~\ref{rem:causal_y}) now yields $S=\infty$, $\bar{z}, y\in\Linf$ (and hence $x, \hat{\theta}, u, u_f, Y_f, \dot{Y}_f\in\Linf$ by A3 and C4), partial uniform stability and uniform global boundedness with respect to $(z,\eta)$ (and with respect to $z$ alone when $\eta(t_0)=0$, since then $\eta\equiv 0$), $\widetilde{W}_3(\bar{z}(t))\to 0$ (so $W_3(z(t))\to 0$), and $W_4(\bar{z}(\cdot), g(y(\cdot))) = \frac{c}{2}\|Y_f\tilde{\theta}\|^2 \in\Lone$ with $\|Y_f(t)\tilde{\theta}(t)\|\to 0$. Thus $Y_f\tilde{\theta}\in\Ltwo$, and since $\eta(t)=\eta(t_0)e^{-\beta(t-t_0)}\in\Ltwo$ vanishes as $t\to\infty$, we also have $\varepsilon = Y_f\tilde{\theta}+\eta\in\Ltwo$ and $\lim_{t\to\infty}\|\varepsilon(t)\|=0$.
 \end{IEEEproof}
 
 \begin{remark}[Role of A3 and A4]
-Conditions C1--C5 characterize only the filter/operator mapping $(x,u)\mapsto(u_f,Y_f)$ and closed-loop continuation; they do not specify how the reduced Lyapunov state $z$ relates to the plant signals $(x,\hat{\theta},u)$. Assumption A3 bridges that gap—for example, in Euler--Lagrange tracking with $z=[e^\top,r^\top,\tilde{\theta}^\top]^\top$, A3 relies on boundedness of the desired trajectory $q_d,\dot{q}_d,\ddot{q}_d\in\Linf$ and regularity of the control law. In regulation problems where $z=[x^\top,\tilde{\theta}^\top]^\top$ and the plant, controller, and update law satisfy the regularity assumptions of Section~\ref{sec:verification}, both A3 and A4 hold automatically.
+Conditions C1--C5 characterize only the filter/operator mapping $(x,u)\mapsto(u_f,Y_f)$ and closed-loop continuation; they do not specify how the reduced Lyapunov state $z$ relates to the plant signals $(x,\hat{\theta},u)$. Assumption A3 bridges that gap—for example, in Euler--Lagrange tracking with $z=[e^\top,r^\top,\tilde{\theta}^\top]^\top$, A3 relies on boundedness of the desired trajectory $q_d,\dot{q}_d,\ddot{q}_d\in\Linf$ and regularity of the control law—while A4 constrains only the filter-free nominal dynamics $f_z(t,z)$. In regulation problems where $z=[x^\top,\tilde{\theta}^\top]^\top$ and the plant, controller, and update law satisfy the regularity assumptions of Section~\ref{sec:verification}, both A3 and A4 hold automatically.
 \end{remark}
 
-Notice how clean the logical order is:~\eqref{eq:Va_dot} is applied \emph{first} on the maximal interval of existence $[t_0, t_0+S)$ of the closed-loop solution to bound $z$; C4 then bounds $(u_f, Y_f, \dot{Y}_f)$ on $[t_0, t_0+S)$; C5 upgrades existence to $S=\infty$; and only \emph{after} global existence and boundedness are established is Barb\u{a}lat's lemma invoked on $[t_0,\infty)$.
+Notice how clean the logical order is in Theorem~\ref{thm:general} and Corollary~\ref{cor:adaptive}: the partial Lyapunov inequality is applied \emph{first} on the maximal interval $[t_0, t_0+S)$ to bound the partial state; G2/C4 then bounds the auxiliary/filter signals independently of $S$; G1/C5 upgrades existence to $S=\infty$; and only \emph{after} global existence and boundedness are established is Barb\u{a}lat's lemma invoked on $[t_0,\infty)$ via G3--G4.
 
 \section{Verifying C1--C5 for IIR and FIR Filters}
 \label{sec:verification}
@@ -327,11 +498,11 @@ Notice how clean the logical order is:~\eqref{eq:Va_dot} is applied \emph{first}
 To demonstrate how easily C1--C5 are checked in practice, consider the general control-affine system
 \begin{equation}
 \label{eq:ctrl_affine}
-\dot{x} = Y(t,x)\theta + g(t,x)u,
+\dot{x} = Y(t,x)\theta + B(t,x)u,
 \end{equation}
 with $x\in\R^n$, $u\in\R^m$, and $\theta\in\R^L$. We assume:
 \begin{itemize}
-  \item $Y$ and $g$ are locally Lipschitz continuous in $x$, uniformly in $t\ge t_0$, piecewise continuous in $t$ (with discontinuity instants independent of $x$), and $Y(\cdot,0), g(\cdot,0)\in\Linf([t_0,\infty))$.
+  \item $Y$ and $B$ are locally Lipschitz continuous in $x$, uniformly in $t\ge t_0$, piecewise continuous in $t$ (with discontinuity instants independent of $x$), and $Y(\cdot,0), B(\cdot,0)\in\Linf([t_0,\infty))$.
   \item The controller has the form $u=\mu(t,x,\hat{\theta})$, where $\mu$ is locally Lipschitz continuous in $(x,\hat{\theta})$, uniformly in $t\ge t_0$, piecewise continuous in $t$ for each fixed $(x,\hat{\theta})$, and $\mu(\cdot,0,0)\in\Linf([t_0,\infty))$.
   \item The update law has the form $\dot{\hat{\theta}}=\phi(t,x,\hat{\theta},u_f,Y_f)$, where $\phi$ is locally Lipschitz continuous in $(x,\hat{\theta},u_f,Y_f)$, uniformly in $t\ge t_0$, piecewise continuous in $t$ (with discontinuity instants independent of $u_f$), and $\phi(\cdot,0,0,0,0)\in\Linf([t_0,\infty))$.
 \end{itemize}
@@ -341,24 +512,24 @@ The standard composite design~\eqref{eq:intro_ctrl} satisfies these assumptions 
 
 Convolving~\eqref{eq:ctrl_affine} on $[t_0,\infty)$ with the causal exponential impulse response $f(t)=1(t)\beta e^{-\beta t}$ ($\beta>0$) and integrating by parts gives $(f*\dot{x})(t) = \beta x(t)-\beta e^{-\beta(t-t_0)}x(t_0)-\beta(f*x)(t)$, yielding the realization
 \begin{align}
-\dot{v}_f &= -\beta v_f + \beta\big(-\beta x - g(t,x)u\big), \label{eq:iir_vf}\\
+\dot{v}_f &= -\beta v_f + \beta\big(-\beta x - B(t,x)u\big), \label{eq:iir_vf}\\
 \dot{Y}_f &= -\beta Y_f + \beta Y(t,x), \label{eq:iir_Yf}\\
 u_f &= v_f + \beta x - \beta e^{-\beta(t-t_0)}x(t_0). \label{eq:iir_uf}
 \end{align}
 
 \begin{proposition}[Exponential IIR Filters]
 \label{prop:iir}
-Under the regularity assumptions above on $Y$, $g$, $\mu$, and $\phi$, the closed-loop system~\eqref{eq:ctrl_affine} and~\eqref{eq:iir_vf}--\eqref{eq:iir_uf} satisfies C1--C5, with $\eta(t) = (v_f(t_0)-Y_f(t_0)\theta)e^{-\beta(t-t_0)}$ (and $\eta\equiv 0$ when $v_f(t_0)=0$, $Y_f(t_0)=0$).
+Under the regularity assumptions above on $Y$, $B$, $\mu$, and $\phi$, the closed-loop system~\eqref{eq:ctrl_affine} and~\eqref{eq:iir_vf}--\eqref{eq:iir_uf} satisfies C1--C5, with $\eta(t) = (v_f(t_0)-Y_f(t_0)\theta)e^{-\beta(t-t_0)}$ (and $\eta\equiv 0$ when $v_f(t_0)=0$, $Y_f(t_0)=0$).
 \end{proposition}
 
 \begin{IEEEproof}
 Conditions C1 and C2 are immediate, and differentiating $\eta\coloneqq u_f - Y_f\theta$ along~\eqref{eq:ctrl_affine} and~\eqref{eq:iir_vf}--\eqref{eq:iir_uf} gives $\dot{\eta} = -\beta\eta$ with $\eta(t_0) = v_f(t_0)-Y_f(t_0)\theta$, establishing C3.
 
-For C4, suppose $x$ and $u$ are measurable (in particular, along any solution) and uniformly bounded on $[t_0, t_0+S)$, with $\|x(t)\|\le B_x$ and $\|u(t)\|\le B_u$, so that $\|Y(t,x(t))\|_F\le M_Y$ and $\|g(t,x(t))\|_F\le M_g$ with $M_Y, M_g$ independent of $S$. Because the forcing terms in the linear ODEs~\eqref{eq:iir_vf}--\eqref{eq:iir_Yf} are bounded and locally integrable on $[t_0, t_0+S)$, unique solutions $v_f$ and $Y_f$ exist on all of $[t_0, t_0+S)$, and hence $u_f$ (via~\eqref{eq:iir_uf}) and $\dot{Y}_f = -\beta Y_f + \beta Y(t,x)$ exist on $[t_0, t_0+S)$ (almost everywhere for $\dot{Y}_f$). By variation of constants on~\eqref{eq:iir_vf}--\eqref{eq:iir_Yf},
+For C4, suppose $x$ and $u$ are measurable (in particular, along any solution) and uniformly bounded on $[t_0, t_0+S)$, with $\|x(t)\|\le B_x$ and $\|u(t)\|\le B_u$, so that $\|Y(t,x(t))\|_F\le M_Y$ and $\|B(t,x(t))\|_F\le M_B$ with $M_Y, M_B$ independent of $S$. Because the forcing terms in the linear ODEs~\eqref{eq:iir_vf}--\eqref{eq:iir_Yf} are bounded and locally integrable on $[t_0, t_0+S)$, unique solutions $v_f$ and $Y_f$ exist on all of $[t_0, t_0+S)$, and hence $u_f$ (via~\eqref{eq:iir_uf}) and $\dot{Y}_f = -\beta Y_f + \beta Y(t,x)$ exist on $[t_0, t_0+S)$ (almost everywhere for $\dot{Y}_f$). By variation of constants on~\eqref{eq:iir_vf}--\eqref{eq:iir_Yf},
 \begin{align*}
 \|v_f(t)\| &\le e^{-\beta(t-t_0)}\|v_f(t_0)\|\\
-&\quad + \int_{t_0}^t \beta e^{-\beta(t-\tau)}(\beta B_x + M_g B_u)\,\mathrm{d}\tau\\
-&\le \|v_f(t_0)\| + \beta B_x + M_g B_u,\\
+&\quad + \int_{t_0}^t \beta e^{-\beta(t-\tau)}(\beta B_x + M_B B_u)\,\mathrm{d}\tau\\
+&\le \|v_f(t_0)\| + \beta B_x + M_B B_u,\\
 \|Y_f(t)\|_F &\le \|Y_f(t_0)\|_F + M_Y,
 \end{align*}
 for all $t\in[t_0, t_0+S)$. Hence $u_f$, $Y_f$, and $\dot{Y}_f$ are uniformly bounded on $[t_0, t_0+S)$ with bounds independent of $S$.
@@ -367,9 +538,9 @@ For C5, define the full closed-loop state $\xi\coloneqq [x^\top,\hat{\theta}^\to
 \[
 \dot{\xi} =
 \begin{bmatrix}
-Y(t,x)\theta + g(t,x)\mu(t,x,\hat{\theta})\\
+Y(t,x)\theta + B(t,x)\mu(t,x,\hat{\theta})\\
 \phi\big(t,x,\hat{\theta},u_f(t,x,v_f),Y_f\big)\\
--\beta v_f + \beta\big(-\beta x - g(t,x)\mu(t,x,\hat{\theta})\big)\\
+-\beta v_f + \beta\big(-\beta x - B(t,x)\mu(t,x,\hat{\theta})\big)\\
 \vecop\big(-\beta Y_f + \beta Y(t,x)\big)
 \end{bmatrix}
 \eqqcolon F(t,\xi).
@@ -382,11 +553,11 @@ We check the three standard ODE regularity hypotheses:
   &\quad\le L_\phi\|u_f(t,x,v_f)-u_f^*\|\to 0
   \end{align*}
   as $t\to t^*$, so $t\mapsto\phi(t,x,\hat{\theta},u_f(t,x,v_f),Y_f)$ shares the one-sided limits of $t\mapsto\phi(t,x,\hat{\theta},u_f^*,Y_f)$ at every $t^*$. Thus $F(\cdot,\xi)$ is piecewise continuous in $t$.
-  \item \emph{Local Lipschitz continuity in $\xi$, uniformly in $t$:} Fix $R>0$ and let $\|\xi_1\|,\|\xi_2\|\le R$. Because $g$ and $\mu$ are locally Lipschitz uniformly in $t$ with $g(\cdot,0),\mu(\cdot,0,0)\in\Linf$, both $\|g(t,x)\|_F\le M_g$ and $\|\mu(t,x,\hat{\theta})\|\le M_\mu$ hold uniformly in $t\ge t_0$, giving
+  \item \emph{Local Lipschitz continuity in $\xi$, uniformly in $t$:} Fix $R>0$ and let $\|\xi_1\|,\|\xi_2\|\le R$. Because $B$ and $\mu$ are locally Lipschitz uniformly in $t$ with $B(\cdot,0),\mu(\cdot,0,0)\in\Linf$, both $\|B(t,x)\|_F\le M_B$ and $\|\mu(t,x,\hat{\theta})\|\le M_\mu$ hold uniformly in $t\ge t_0$, giving
   \begin{align*}
-  &\|g(t,x_1)\mu(t,x_1,\hat{\theta}_1)-g(t,x_2)\mu(t,x_2,\hat{\theta}_2)\|\\
-  &\quad\le M_g L_\mu(\|x_1-x_2\|+\|\hat{\theta}_1-\hat{\theta}_2\|)\\
-  &\qquad + M_\mu L_g\|x_1-x_2\|.
+  &\|B(t,x_1)\mu(t,x_1,\hat{\theta}_1)-B(t,x_2)\mu(t,x_2,\hat{\theta}_2)\|\\
+  &\quad\le M_B L_\mu(\|x_1-x_2\|+\|\hat{\theta}_1-\hat{\theta}_2\|)\\
+  &\qquad + M_\mu L_B\|x_1-x_2\|.
   \end{align*}
   Likewise, $\|u_f(t,x,v_f)\|\le (1+\beta)R+\beta\|x(t_0)\|\eqqcolon R_u$ and $\|u_f(t,x_1,v_{f,1})-u_f(t,x_2,v_{f,2})\|\le \|v_{f,1}-v_{f,2}\|+\beta\|x_1-x_2\|$, so uniform-in-$t$ local Lipschitz continuity of $\phi$ yields
   \begin{align*}
@@ -395,7 +566,7 @@ We check the three standard ODE regularity hypotheses:
   &\quad\le L_\phi\sqrt{(1+\beta)^2+3}\,\|\xi_1-\xi_2\|.
   \end{align*}
   Since the remaining terms are linear in $\xi$ or multiples of $Y(t,x)$, $F$ is locally Lipschitz in $\xi$, uniformly in $t\ge t_0$.
-  \item \emph{Uniform boundedness of $F(\cdot,0)$:} The first, third, and fourth blocks at $\xi=0$ are bounded by $Y(\cdot,0), g(\cdot,0), \mu(\cdot,0,0)\in\Linf$. For the second block, since $\|-\beta e^{-\beta(t-t_0)}x(t_0)\|\le\beta\|x(t_0)\|$ for all $t\ge t_0$,
+  \item \emph{Uniform boundedness of $F(\cdot,0)$:} The first, third, and fourth blocks at $\xi=0$ are bounded by $Y(\cdot,0), B(\cdot,0), \mu(\cdot,0,0)\in\Linf$. For the second block, since $\|-\beta e^{-\beta(t-t_0)}x(t_0)\|\le\beta\|x(t_0)\|$ for all $t\ge t_0$,
   \begin{align*}
   &\big\|\phi(t,0,0,-\beta e^{-\beta(t-t_0)}x(t_0),0)\big\|\\
   &\quad\le \|\phi(t,0,0,0,0)\| + L_{\phi,0}\beta\|x(t_0)\|,
@@ -413,18 +584,18 @@ is also uniformly bounded on $[t_0, t_0+S)$ since $0<e^{-\beta(t-t_0)}\le 1$. Th
 
 Integrating~\eqref{eq:ctrl_affine} over the moving window $[T_0(t), t]$, where $T>0$ is a design parameter and $T_0(t)\coloneqq\max(t-T, t_0)$, yields
 \begin{align}
-u_f(t) &= x(t) - x(T_0(t)) - \int_{T_0(t)}^t g(\tau,x(\tau))u(\tau)\,\mathrm{d}\tau, \label{eq:fir_uf}\\
+u_f(t) &= x(t) - x(T_0(t)) - \int_{T_0(t)}^t B(\tau,x(\tau))u(\tau)\,\mathrm{d}\tau, \label{eq:fir_uf}\\
 Y_f(t) &= \int_{T_0(t)}^t Y(\tau,x(\tau))\,\mathrm{d}\tau, \label{eq:fir_Yf}
 \end{align}
 for all $t\ge t_0$. Clamping the lower limit at $T_0(t)=\max(t-T,t_0)$ is essential: assuming $x(t)=0$ for $t<t_0$ would introduce a jump discontinuity in $x(t-T)$ at $t=t_0+T$ whenever $x(t_0)\neq 0$.
 
 \begin{proposition}[Moving-Window FIR / ICL Filters]
 \label{prop:fir}
-Under the regularity assumptions above on $Y$, $g$, $\mu$, and $\phi$, the closed-loop system~\eqref{eq:ctrl_affine} and~\eqref{eq:fir_uf}--\eqref{eq:fir_Yf} satisfies C1--C5 with $\eta\equiv 0$.
+Under the regularity assumptions above on $Y$, $B$, $\mu$, and $\phi$, the closed-loop system~\eqref{eq:ctrl_affine} and~\eqref{eq:fir_uf}--\eqref{eq:fir_Yf} satisfies C1--C5 with $\eta\equiv 0$.
 \end{proposition}
 
 \begin{IEEEproof}
-Conditions C1, C2, and C3 (with $\eta\equiv 0$) follow immediately from~\eqref{eq:fir_uf}--\eqref{eq:fir_Yf} and the fundamental theorem of calculus. For C4, suppose $x$ and $u$ are measurable and uniformly bounded on $[t_0, t_0+S)$ with $\|x(t)\|\le B_x$ and $\|u(t)\|\le B_u$, so that $\|Y(t,x(t))\|_F\le M_Y$ and $\|g(t,x(t))\|_F\le M_g$ independently of $S$. Since the integrands in~\eqref{eq:fir_uf}--\eqref{eq:fir_Yf} are bounded and measurable on $[t_0, t_0+S)$, $u_f$ and $Y_f$ exist on all of $[t_0, t_0+S)$ and $Y_f$ is locally absolutely continuous, so $\dot{Y}_f$ exists almost everywhere on $[t_0, t_0+S)$. Because $0\le t-T_0(t)\le T$, we have $\|Y_f(t)\|_F\le T M_Y$ and $\|u_f(t)\|\le 2B_x + T M_g B_u$ on $[t_0, t_0+S)$. Moreover, for almost all $t\in[t_0, t_0+S)$, $\dot{Y}_f(t) = \Delta Y(t,T)$, where
+Conditions C1, C2, and C3 (with $\eta\equiv 0$) follow immediately from~\eqref{eq:fir_uf}--\eqref{eq:fir_Yf} and the fundamental theorem of calculus. For C4, suppose $x$ and $u$ are measurable and uniformly bounded on $[t_0, t_0+S)$ with $\|x(t)\|\le B_x$ and $\|u(t)\|\le B_u$, so that $\|Y(t,x(t))\|_F\le M_Y$ and $\|B(t,x(t))\|_F\le M_B$ independently of $S$. Since the integrands in~\eqref{eq:fir_uf}--\eqref{eq:fir_Yf} are bounded and measurable on $[t_0, t_0+S)$, $u_f$ and $Y_f$ exist on all of $[t_0, t_0+S)$ and $Y_f$ is locally absolutely continuous, so $\dot{Y}_f$ exists almost everywhere on $[t_0, t_0+S)$. Because $0\le t-T_0(t)\le T$, we have $\|Y_f(t)\|_F\le T M_Y$ and $\|u_f(t)\|\le 2B_x + T M_B B_u$ on $[t_0, t_0+S)$. Moreover, for almost all $t\in[t_0, t_0+S)$, $\dot{Y}_f(t) = \Delta Y(t,T)$, where
 \begin{equation}
 \label{eq:fir_Ydot}
 \begin{aligned}
@@ -437,16 +608,16 @@ so $\|\dot{Y}_f(t)\|_F\le 2M_Y$, independent of $S$.
 
 For C5, differentiating~\eqref{eq:fir_uf} initially yields
 \begin{align*}
-\dot{u}_f(t) &= \dot{x}(t)-g(t,x(t))u(t), && t_0\le t < t_0+T,\\
-\dot{u}_f(t) &= \dot{x}(t)-\dot{x}(t-T)-g(t,x(t))u(t)\\
-&\quad +g(t-T,x(t-T))u(t-T), && t\ge t_0+T.
+\dot{u}_f(t) &= \dot{x}(t)-B(t,x(t))u(t), && t_0\le t < t_0+T,\\
+\dot{u}_f(t) &= \dot{x}(t)-\dot{x}(t-T)-B(t,x(t))u(t)\\
+&\quad +B(t-T,x(t-T))u(t-T), && t\ge t_0+T.
 \end{align*}
 Substituting the plant dynamics~\eqref{eq:ctrl_affine} at $t$ and $t-T$ eliminates the delayed derivative $\dot{x}(t-T)$ and collapses $\dot{u}_f$ to $\dot{u}_f(t)=\Delta Y(t,T)\theta$. Thus, with $\xi\coloneqq[x^\top,\hat{\theta}^\top,u_f^\top,\vecop(Y_f)^\top]^\top$ and $\xi(t_0)=[x(t_0)^\top,\hat{\theta}(t_0)^\top,0,0]^\top$, the closed-loop system is the purely retarded (not neutral) delay differential equation
 \begin{equation}
 \label{eq:fir_dde}
 \dot{\xi}(t) =
 \begin{bmatrix}
-Y(t,x(t))\theta + g(t,x(t))\mu(t,x(t),\hat{\theta}(t))\\
+Y(t,x(t))\theta + B(t,x(t))\mu(t,x(t),\hat{\theta}(t))\\
 \phi\big(t,x(t),\hat{\theta}(t),u_f(t),Y_f(t)\big)\\
 \Delta Y(t,T)\theta\\
 \vecop\big(\Delta Y(t,T)\big)
@@ -474,12 +645,12 @@ Checking C1--C5 also quickly surfaces subtle assumptions that are easy to overlo
 
 \emph{3) History stacks and DREM:} In DREM~\cite{Aranovskiy2017}, $(u_f, Y_f)$ is processed through matrix adjugates and determinants; because these are polynomial maps, C2, C4, and local Lipschitzness in C5 are inherited automatically from the underlying linear filters. In online history-stack concurrent learning~\cite{Chowdhary2010}, where discrete rows of a regressor stack are replaced online, C5 explicitly requires a dwell-time (non-Zeno) replacement rule so discontinuity instants do not accumulate on compact time intervals.
 
-\emph{4) Upgrading convergence to full-state UES/GES:} As Example~\ref{ex:not_ges} shows, Theorem~\ref{thm:main} certifies global existence, boundedness, partial uniform stability, and convergence~\eqref{eq:thm_conv}—not full-state GES. Whenever persistence or finite excitation is invoked to claim uniform exponential stability of the \emph{entire} augmented closed-loop system, one must additionally account for the filter or delay states using cascade/input-to-state stability theorems~\cite{Panteley1998} or an explicitly augmented Lyapunov function, and restrict GES claims appropriately when $Y(t,x)$ grows superlinearly in $x$.
+\emph{4) Upgrading convergence to full-state UES/GES:} As Example~\ref{ex:not_ges} shows, Theorem~\ref{thm:general} and Corollary~\ref{cor:adaptive} certify global existence, boundedness, partial uniform stability, and convergence~\eqref{eq:thm_conv}—not full-state GES. Whenever persistence or finite excitation is invoked to claim uniform exponential stability of the \emph{entire} augmented closed-loop system, one must additionally account for the filter or delay states using cascade/input-to-state stability theorems~\cite{Panteley1998} or an explicitly augmented Lyapunov function, and restrict GES claims appropriately when $Y(t,x)$ grows superlinearly in $x$.
 
 \section{Concluding Remarks}
 \label{sec:conclusion}
 
-Partial Lyapunov functions are too convenient—and too pedagogically clear—to abandon in composite adaptive control. At the same time, treating filtered regressors as if they were exogenous bounded signals and applying finite-dimensional weak Lyapunov theorems to a truncated state vector leaves genuine logical gaps that become real bugs in prescribed-time, nonsmooth, and superlinear nonlinear designs. Separating filter verification (C1--C5) from partial Lyapunov analysis (Theorem~\ref{thm:main}) offers a clean middle ground: students and researchers retain the simplicity of $V(z)$, avoid Lyapunov--Krasovskii functionals for moving-window FIR/ICL filters, and obtain proofs that are completely rigorous from first principles.
+Partial Lyapunov functions are too convenient—and too pedagogically clear—to abandon in composite adaptive control. At the same time, treating filtered regressors as if they were exogenous bounded signals and applying finite-dimensional weak Lyapunov theorems to a truncated state vector leaves genuine logical gaps that become real bugs in prescribed-time, nonsmooth, and superlinear nonlinear designs. Formulating the core results as general partial-Lyapunov theorems for coupled systems $\dot{x} = f(t,x) + g(t,y)x$, $\dot{y} = f_y(t,x,y)$—covering both LaSalle--Yoshizawa convergence (Theorem~\ref{thm:general}) and uniform ultimate boundedness / practical stability (Theorem~\ref{thm:partial_uub})—and specializing them through the filter interface C1--C5 (Corollary~\ref{cor:adaptive}) offers a clean middle ground: students and researchers retain the simplicity of $V(z)$, avoid Lyapunov--Krasovskii functionals for moving-window FIR/ICL filters, and obtain proofs that are completely rigorous from first principles.
 
 \begin{thebibliography}{13}
 

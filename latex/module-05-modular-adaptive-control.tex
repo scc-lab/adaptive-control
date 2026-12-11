@@ -136,7 +136,7 @@ The theorem leads to the following useful result.
   \[
     \dot{x} = f(x) + Y(x)\theta + g(x)\alpha(x,\theta)
   \]
-  is \textbf{ISS with respect to the input} \(v = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\), where \(f\), \(Y\), \(g\), and \(\alpha\) are locally Lipschitz continuous. If \(x\in\mathcal{L}_\infty(\R_{\geq 0},\R^n)\), \(\dot{\hat{\theta}}\in\mathcal{C}^0(\R_{\geq 0},\R^p)\), and if \(\lim_{t\to\infty}Y(x(t))\tilde{\theta}(t) = 0\) and \(\lim_{t\to\infty}\dot{\hat{\theta}}(t) = 0\), then \(\lim_{t\to\infty}x(t) = 0\).
+  is \textbf{ISS with respect to the input} \(v = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\), where \(f\), \(Y\), \(g\), and \(\alpha\) are LLC. If \(x\in\mathcal{L}_\infty(\R_{\geq 0},\R^n)\), \(\dot{\hat{\theta}}\in\mathcal{C}^0(\R_{\geq 0},\R^p)\), and if \(\lim_{t\to\infty}Y(x(t))\tilde{\theta}(t) = 0\) and \(\lim_{t\to\infty}\dot{\hat{\theta}}(t) = 0\), then \(\lim_{t\to\infty}x(t) = 0\).
 \end{lemma}
 \end{tcolorbox}
 \begin{proof}
@@ -485,7 +485,7 @@ We can now apply the backstepping design procedure to get ISS with respect to \(
   \[
     \dot{x}_1 = Y(x_1)\theta + x_2,\qquad \dot{x}_2 = u,
   \]
-  where \(\gamma:\R\to\R\) is locally Lipschitz and \(\theta\in\R\) is an unknown constant. Let \(\tilde{\theta} = \theta - \hat{\theta}\).
+  where \(\gamma:\R\to\R\) is LLC and \(\theta\in\R\) is an unknown constant. Let \(\tilde{\theta} = \theta - \hat{\theta}\).
 
   \textbf{Step 1 (virtual control):} Design a virtual control \(x_{2d} = k_0(x_1,\hat{\theta})\) so that the desired closed-loop \(x_1\)-subsystem \(\dot{x}_1 = Y(x_1)\theta + k_0(x_1,\hat{\theta}) \eqqcolon f_0(x_1,\tilde{\theta})\) is ISS with respect to \(\tilde{\theta}\). For example, select
   \[

@@ -23,6 +23,7 @@ book:
     - chapters/module-01-introduction.qmd
     - chapters/module-02-performance-enhancement.qmd
     - chapters/module-03-parameter-convergence.qmd
+    - chapters/module-04-robustness.qmd
 
 format:
   html:
