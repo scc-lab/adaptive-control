@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; Robustness – EML 6351 — Adaptive Control</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/module-03-parameter-convergence.html" rel="prev">
+<link href="../quarto-tools/favicon.ico" rel="icon">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-39cbe70d8ad49dd0f8de25287be8b35c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script>
+MathJax = {
+  output: {
+    displayOverflow: 'scroll'
+  },
+  tex: {
+    macros: {
+      coloneqq: ["\\mathrel{\\vcenter{:}}="],
+      eqqcolon: ["=\\mathrel{\\vcenter{:}}"],
+      diag: ["\\operatorname{diag}"]
+    }
+  }
+};
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../quarto-tools/styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/module-04-robustness.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Robustness</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">EML 6351 — Adaptive Control</a> 
+        <div class="sidebar-tools-main">
+    <a href="../EML-6351-—-Adaptive-Control.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/module-01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/module-02-performance-enhancement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Performance Enhancement</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/module-03-parameter-convergence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Parameter identification</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/module-04-robustness.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Robustness</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <div id="toc-title" class="h2">Table of contents</div>
+   
+  <ul>
+  <li><a href="#sigma-modification" id="toc-sigma-modification" class="nav-link active" data-scroll-target="#sigma-modification"><span class="header-section-number">5.1</span> <span class="math inline">\(\sigma\)</span>-modification</a>
+  <ul>
+  <li><a href="#globally-bounded-disturbance" id="toc-globally-bounded-disturbance" class="nav-link" data-scroll-target="#globally-bounded-disturbance"><span class="header-section-number">5.1.1</span> Globally bounded disturbance</a></li>
+  <li><a href="#locally-bounded-disturbance" id="toc-locally-bounded-disturbance" class="nav-link" data-scroll-target="#locally-bounded-disturbance"><span class="header-section-number">5.1.2</span> Locally bounded disturbance</a></li>
+  </ul></li>
+  <li><a href="#sec-proj" id="toc-sec-proj" class="nav-link" data-scroll-target="#sec-proj"><span class="header-section-number">5.2</span> Parameter projection</a>
+  <ul>
+  <li><a href="#globally-bounded-disturbance-1" id="toc-globally-bounded-disturbance-1" class="nav-link" data-scroll-target="#globally-bounded-disturbance-1"><span class="header-section-number">5.2.1</span> Globally bounded disturbance</a></li>
+  <li><a href="#locally-bounded-disturbance-1" id="toc-locally-bounded-disturbance-1" class="nav-link" data-scroll-target="#locally-bounded-disturbance-1"><span class="header-section-number">5.2.2</span> Locally bounded disturbance</a></li>
+  </ul></li>
+  <li><a href="#memory-modification" id="toc-memory-modification" class="nav-link" data-scroll-target="#memory-modification"><span class="header-section-number">5.3</span> Memory Modification</a>
+  <ul>
+  <li><a href="#globally-bounded-disturbance-2" id="toc-globally-bounded-disturbance-2" class="nav-link" data-scroll-target="#globally-bounded-disturbance-2"><span class="header-section-number">5.3.1</span> Globally bounded disturbance</a></li>
+  <li><a href="#locally-bounded-disturbance-2" id="toc-locally-bounded-disturbance-2" class="nav-link" data-scroll-target="#locally-bounded-disturbance-2"><span class="header-section-number">5.3.2</span> Locally bounded disturbance</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Robustness</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>If there are disturbances, adaptive controllers can perform poorly. Consider the system</p>
+<p><span class="math display">\[
+\dot{x} = Y(t,x)\theta + u + d(t,x),
+\]</span></p>
+<p>where <span class="math inline">\(Y:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\to\mathbb{R}^{n\times p}\)</span> and <span class="math inline">\(d:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\to\mathbb{R}^n\)</span> are LLC in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span>, and piecewise continuous in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(x\)</span>, with <span class="math inline">\(t\mapsto Y(t,0)\in\mathcal{L}_\infty\)</span>. Unless stated otherwise, <span class="math inline">\(d\)</span> is an unknown bounded disturbance satisfying <span class="math inline">\(\|d(t,x)\| \leq \bar{d}\)</span> for some <span class="math inline">\(\bar{d} &gt; 0\)</span> and all <span class="math inline">\(t \geq 0\)</span> and <span class="math inline">\(x \in \mathbb{R}^n\)</span>. Let <span class="math inline">\(x_d:\mathbb{R}_{\geq 0}\to\mathbb{R}^n\)</span> be a continuously differentiable desired trajectory with <span class="math inline">\(x_d,\dot{x}_d\in\mathcal{L}_\infty\)</span> and <span class="math inline">\(\dot{x}_d\)</span> piecewise continuous. Define the tracking error <span class="math inline">\(e \coloneqq x_d - x\)</span> and the parameter error <span class="math inline">\(\tilde{\theta} \coloneqq \theta - \hat{\theta}\)</span>, where <span class="math inline">\(\theta\in\mathbb{R}^p\)</span> is constant. The tracking error dynamics are</p>
+<p><span class="math display">\[
+\dot{e} = \dot{x}_d - \dot{x}
+= \dot{x}_d - Y(t,x)\theta - u - d(t,x).
+\]</span></p>
+<p>Design the control law and parameter update law as</p>
+<p><span class="math display">\[
+u = \dot{x}_d - Y(t,x)\hat{\theta} + ke,
+\qquad
+\dot{\hat{\theta}} = -\Gamma Y^\top(t,x)e,
+\]</span></p>
+<p>where <span class="math inline">\(k=k^\top&gt;0\)</span> and <span class="math inline">\(\Gamma=\Gamma^\top&gt;0\)</span> are constant matrices. Let</p>
+<p><span class="math display">\[
+\underline{k} \coloneqq \lambda_{\min}(k),
+\qquad
+\underline{\Gamma} \coloneqq \lambda_{\min}(\Gamma),
+\qquad
+\overline{\Gamma} \coloneqq \lambda_{\max}(\Gamma).
+\]</span></p>
+<p>The closed-loop error dynamics are</p>
+<p><span class="math display">\[
+\dot{e} = -Y(t,x)\tilde{\theta} - ke - d(t,x),
+\qquad
+\dot{\tilde{\theta}} = \Gamma Y^\top(t,x)e.
+\]</span></p>
+<p>Consider the Lyapunov function candidate</p>
+<p><span class="math display">\[
+V(z) = \frac{e^\top e}{2}
++ \frac{\tilde{\theta}^\top \Gamma^{-1}\tilde{\theta}}{2},
+\qquad
+z = \begin{bmatrix} e \\ \tilde{\theta} \end{bmatrix}.
+\]</span></p>
+<p>The time derivative along the closed-loop trajectories is</p>
+<p><span class="math display">\[
+\dot{V} = -e^\top ke - e^\top d(t,x).
+\]</span></p>
+<p>Because the sign of <span class="math inline">\(-e^\top d(t,x)\)</span> is indefinite, the derivative estimate does not establish boundedness of the closed-loop trajectories.</p>
+<section id="sigma-modification" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="sigma-modification"><span class="header-section-number">5.1</span> <span class="math inline">\(\sigma\)</span>-modification</h2>
+<section id="globally-bounded-disturbance" class="level3" data-number="5.1.1">
+<h3 data-number="5.1.1" class="anchored" data-anchor-id="globally-bounded-disturbance"><span class="header-section-number">5.1.1</span> Globally bounded disturbance</h3>
+<p>One way to improve the adaptive controller is to add a <span class="math inline">\(\sigma\)</span>-modification term to the update law:</p>
+<p><span class="math display">\[
+u = \dot{x}_d - Y(t,x)\hat{\theta} + ke,
+\qquad
+\dot{\hat{\theta}}
+= -\Gamma Y^\top(t,x)e - \Gamma\sigma\hat{\theta},
+\]</span></p>
+<p>where <span class="math inline">\(\sigma&gt;0\)</span> is the modification gain. The closed-loop dynamics now become</p>
+<p><span class="math display">\[
+\dot{z}
+=
+\begin{bmatrix}
+  \dot{e} \\
+  \dot{\tilde{\theta}}
+\end{bmatrix}
+=
+\begin{bmatrix}
+  -Y(t,x_d(t)-e)\tilde{\theta}
+  -ke-d(t,x_d(t)-e) \\
+  \Gamma Y^\top(t,x_d(t)-e)e
+  +\Gamma\sigma(\theta-\tilde{\theta})
+\end{bmatrix}
+= f(t,z).
+\]</span></p>
+<p>Take the candidate Lyapunov function</p>
+<p><span class="math display">\[
+V(z)
+= \frac{e^\top e}{2}
++ \frac{\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}}{2},
+\]</span></p>
+<p>to get the Lie derivative</p>
+<p><span class="math display">\[
+\begin{aligned}
+  L_{f,t}V(t,z)
+  = \frac{\partial V(z)}{\partial z}f(t,z)
+  &amp;=
+  e^\top(-Y\tilde{\theta}-ke-d)
+  +\tilde{\theta}^\top\Gamma^{-1}
+    (\Gamma Y^\top e+\Gamma\sigma\hat{\theta}) \\
+  &amp;=
+  -e^\top Y\tilde{\theta}
+  -e^\top ke-e^\top d
+  +\tilde{\theta}^\top Y^\top e
+  +\sigma\tilde{\theta}^\top(\theta-\tilde{\theta}).
+\end{aligned}
+\]</span></p>
+<p>That is,</p>
+<p><span class="math display">\[
+\begin{aligned}
+  \frac{\partial V(z)}{\partial z}f(t,z)
+  &amp;=
+  -e^\top ke
+  -\sigma\|\tilde{\theta}\|^2
+  +\sigma\tilde{\theta}^\top\theta
+  -e^\top d \\
+  &amp;\leq
+  -\min\{\underline{k},\sigma\}\|z\|^2
+  +z^\top
+    \begin{bmatrix}
+      -d(t,x) \\
+      \sigma\theta
+    \end{bmatrix} \\
+  &amp;\leq
+  -\min\{\underline{k},\sigma\}\|z\|^2
+  +\left\|
+    \begin{bmatrix}
+      -d(t,x) \\
+      \sigma\theta
+    \end{bmatrix}
+  \right\|\|z\|.
+\end{aligned}
+\]</span></p>
+<p>We have the bounds</p>
+<p><span class="math display">\[
+\frac{1}{2}\min\!\left\{1,\frac{1}{\overline{\Gamma}}\right\}
+\|z\|^2
+\leq V(z)
+\leq
+\frac{1}{2}\max\!\left\{1,\frac{1}{\underline{\Gamma}}\right\}
+\|z\|^2.
+\]</span></p>
+<p>Using the global bound <span class="math inline">\(\|d(t,x)\|\leq\bar{d}\)</span>, we conclude that</p>
+<p><span class="math display">\[
+\begin{aligned}
+  \frac{\partial V(z)}{\partial z}f(t,z)
+  &amp;\leq
+  -\min\{\underline{k},\sigma\}\|z\|^2
+  +\sqrt{\bar{d}^2+\sigma^2\|\theta\|^2}\|z\| \\
+  &amp;=
+  -\frac{1}{2}\min\{\underline{k},\sigma\}\|z\|^2 \\
+  &amp;\quad
+  -\left(
+    \frac{1}{2}\min\{\underline{k},\sigma\}\|z\|
+    -\sqrt{\bar{d}^2+\sigma^2\|\theta\|^2}
+  \right)\|z\| \\
+  &amp;\leq
+  -\frac{1}{2}\min\{\underline{k},\sigma\}\|z\|^2
+  \quad\text{if}\quad
+  \|z\|
+  \geq
+  \frac{2\sqrt{\bar{d}^2+\sigma^2\|\theta\|^2}}
+       {\min\{\underline{k},\sigma\}}.
+\end{aligned}
+\]</span></p>
+<p>To complete the analysis, we need the perturbed Lyapunov theory. For example, the following theorem will suffice.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Uniform ultimate boundedness
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div id="thm-uub-khalil" class="theorem">
+<p><span class="theorem-title"><strong>Theorem 5.1 (Theorem 4.18, Khalil)</strong></span> Consider a dynamical system described by <span class="math inline">\(\dot{z} = f(t,z)\)</span>. Let <span class="math inline">\(D \subset \mathbb{R}^m\)</span> be an open, connected set that contains the origin, and let <span class="math inline">\(f:\mathbb{R}_{\geq 0} \times D \to \mathbb{R}^m\)</span> be LLC in <span class="math inline">\(z\)</span> (uniformly in <span class="math inline">\(t\)</span>) and piecewise continuous in <span class="math inline">\(t\)</span> on <span class="math inline">\(\mathbb{R}_{\geq 0} \times D\)</span>. Let <span class="math inline">\(V : [0,\infty) \times D \to \mathbb{R}\)</span> be a continuously differentiable function such that</p>
+<p><span id="eq-uub-lyapunov-bounds"><span class="math display">\[
+\alpha_1(\left\Vert z\right\Vert) \leq V(t,z) \leq \alpha_2(\left\Vert z\right\Vert)
+\tag{5.1}\]</span></span></p>
+<p>for all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(z \in D\)</span>, and</p>
+<p><span id="eq-uub-lyapunov-derivative"><span class="math display">\[
+L_{f,t}V(t,z) \leq -W_3(z), \quad \forall\ \left\Vert z\right\Vert \geq \mu &gt; 0
+\tag{5.2}\]</span></span></p>
+<p>for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(z \in D\)</span>, where <span class="math inline">\(\alpha_1\)</span> and <span class="math inline">\(\alpha_2\)</span> are class <span class="math inline">\(\mathcal{K}\)</span> functions and <span class="math inline">\(W_3\)</span> is a continuous positive definite function on <span class="math inline">\(D\)</span>. Take <span class="math inline">\(r &gt; 0\)</span> such that <span class="math inline">\(\overline{B}(0,r) \subset D\)</span> and suppose that</p>
+<p><span id="eq-mu-condition"><span class="math display">\[
+\mu &lt; \alpha_2^{-1}(\alpha_1(r))
+\tag{5.3}\]</span></span></p>
+<p>Then, there exists a class <span class="math inline">\(\mathcal{KL}\)</span> function <span class="math inline">\(\beta\)</span> and for every initial state <span class="math inline">\(z(t_0)\)</span>, satisfying <span class="math inline">\(\left\Vert z(t_0)\right\Vert \leq \alpha_2^{-1}(\alpha_1(r))\)</span>, there is <span class="math inline">\(T \geq 0\)</span> (independent of <span class="math inline">\(t_0\)</span>) such that the solution of <span class="math inline">\(\dot{z} = f(t,z)\)</span> satisfies</p>
+<p><span id="eq-decay-bound"><span class="math display">\[
+\left\Vert z(t)\right\Vert \leq \beta(\left\Vert z(t_0)\right\Vert, t - t_0), \quad \forall\ t_0 \leq t \leq t_0 + T
+\tag{5.4}\]</span></span></p>
+<p><span id="eq-ultimate-bound"><span class="math display">\[
+\left\Vert z(t)\right\Vert \leq \alpha_1^{-1}(\alpha_2(\mu)), \quad \forall\ t \geq t_0 + T
+\tag{5.5}\]</span></span></p>
+<p>Moreover, if <span class="math inline">\(D = \mathbb{R}^m\)</span> and <span class="math inline">\(\alpha_1\)</span> belongs to class <span class="math inline">\(\mathcal{K}_\infty\)</span>, then <a href="#eq-decay-bound" class="quarto-xref">Equation&nbsp;<span>5.4</span></a> and <a href="#eq-ultimate-bound" class="quarto-xref">Equation&nbsp;<span>5.5</span></a> hold for any initial state <span class="math inline">\(z(t_0)\)</span>, with no restriction on how large <span class="math inline">\(\mu\)</span> is.</p>
+</div>
+</div>
+</div>
+<p>Invoking the global version of <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a> with <span class="math inline">\(\alpha_{1}\!\left(\left\Vert z\right\Vert\right) = \frac{\min\{1,\frac{1}{\overline{\Gamma}}\}}{2}\left\Vert z\right\Vert^{2}\)</span>, <span class="math inline">\(\alpha_{2}\!\left(\left\Vert z\right\Vert\right) = \frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{2}\left\Vert z\right\Vert^{2}\)</span>, <span class="math inline">\(W_{3}\!\left(z\right) = \frac{1}{2}\min\!\left(\underline{k},\sigma\right)\left\Vert z\right\Vert^{2}\)</span>, and <span class="math inline">\(\mu = \frac{2\sqrt{\bar{d}^2 + \sigma^2\left\Vert\theta\right\Vert^2}}{\min\{\underline{k},\sigma\}}\)</span>, we conclude that for every <span class="math inline">\(z^o\in\mathbb{R}^{n+p}\)</span>, there exists <span class="math inline">\(T\geq 0\)</span> (independent of <span class="math inline">\(t_0\)</span>) such that for all <span class="math inline">\(t_0\in\mathbb{R}_{\geq 0}\)</span> and <span class="math inline">\(t \geq t_0 + T\)</span>,</p>
+<p><span id="eq-sigma-mod-ultimate-bound"><span class="math display">\[
+\left\Vert \phi_f\!\left(t,t_0,z^o\right)\right\Vert \leq \alpha_{1}^{-1}\!\left(\alpha_{2}\!\left(\mu\right)\right) = \sqrt{\frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{\min\{1,\frac{1}{\overline{\Gamma}}\}}}\left(\frac{2\sqrt{\bar{d}^2 + \sigma^2\left\Vert\theta\right\Vert^2}}{\min\{\underline{k},\sigma\}}\right).
+\tag{5.6}\]</span></span></p>
+<p>That is, <span class="math inline">\(\dot{z}=f(t,z)\)</span> is globally uniformly ultimately bounded. In particular, the bound <span class="math inline">\(N = \alpha_1^{-1}\!\left(\alpha_2\!\left(\mu\right)\right)\)</span> is such that for all <span class="math inline">\(z^o\in\mathbb{R}^{n+p}\)</span>, there exists <span class="math inline">\(T\geq 0\)</span> such that for all <span class="math inline">\(t_0\in\mathbb{R}_{\geq 0}\)</span> and <span class="math inline">\(t\geq t_0+T\)</span>, <span class="math inline">\(\|\phi_f(t,t_0,z^o)\|\leq N\)</span>. <strong>Notice that the ultimate bound cannot be decreased by increasing <span class="math inline">\(\underline{k}\)</span> once <span class="math inline">\(\underline{k}\geq\sigma\)</span>.</strong></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Practical Stability
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In fact, Theorem 4.18 from Khalil proves more than just global uniform ultimate boundedness; it also establishes that <span class="math inline">\(\dot{z}=f(t,z)\)</span> is globally practically stable, uniformly over <span class="math inline">\(t_0\in \mathbb{R}_{\geq 0}\)</span>.</p>
+<div id="def-practical-stability" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 5.1</strong></span> A system <span class="math inline">\(\dot{z}=f(t,z,\kappa)\)</span>, where <span class="math inline">\(\kappa\in\mathbb{R}^G\)</span> collects all tunable gains, is:</p>
+<ul>
+<li>Locally (globally) practically stable, uniformly over <span class="math inline">\(t_0\in \mathbb{R}_{\geq 0}\)</span>, if there exist <span class="math inline">\(\kappa\in\mathbb{R}^G\)</span>, <span class="math inline">\(r,v&gt;0\)</span> <span class="math inline">\((v&gt; 0)\)</span> and <span class="math inline">\(\beta\in\mathcal{KL}\)</span> such that for all <span class="math inline">\(t_0\geq0\)</span>, <span class="math inline">\(z^o\in\overline{B}(0,r)\)</span> (<span class="math inline">\(z^o\in\mathbb{R}^m\)</span>), and <span class="math inline">\(t\geq t_0\)</span>, <span class="math inline">\(\left\Vert \phi_f(t,t_0,z^o)\right\Vert \leq \beta(\left\Vert z^o\right\Vert, t - t_0)+v\)</span>.</li>
+<li>Locally practically asymptotically stable, uniformly over <span class="math inline">\(t_0\in \mathbb{R}_{\geq 0}\)</span>, if there exists <span class="math inline">\(r&gt;0\)</span> such that for all <span class="math inline">\(v&gt;0\)</span>, there exist <span class="math inline">\(\kappa\in\mathbb{R}^G\)</span> and <span class="math inline">\(\beta\in\mathcal{KL}\)</span> such that for all <span class="math inline">\(t_0\geq0\)</span>, <span class="math inline">\(z^o\in\overline{B}(0,r)\)</span>, and <span class="math inline">\(t\geq t_0\)</span>, <span class="math inline">\(\left\Vert \phi_f(t,t_0,z^o)\right\Vert \leq \beta(\left\Vert z^o\right\Vert, t - t_0)+v\)</span>.</li>
+<li>Globally practically asymptotically stable, uniformly over <span class="math inline">\(t_0\in \mathbb{R}_{\geq 0}\)</span>, if for all <span class="math inline">\(v&gt;0\)</span>, there exist <span class="math inline">\(\kappa\in\mathbb{R}^G\)</span> and <span class="math inline">\(\beta\in\mathcal{KL}\)</span> such that for all <span class="math inline">\(t_0\geq0\)</span>, <span class="math inline">\(z^o\in\mathbb{R}^m\)</span>, and <span class="math inline">\(t\geq t_0\)</span>, <span class="math inline">\(\left\Vert \phi_f(t,t_0,z^o)\right\Vert \leq \beta(\left\Vert z^o\right\Vert, t - t_0)+v\)</span>.</li>
+<li>Semi-globally practically asymptotically stable, uniformly over <span class="math inline">\(t_0\in \mathbb{R}_{\geq 0}\)</span> if for all <span class="math inline">\(v&gt;0\)</span> and <span class="math inline">\(r&gt;v\)</span> there exist <span class="math inline">\(\kappa\in\mathbb{R}^G\)</span> and <span class="math inline">\(\beta\in\mathcal{KL}\)</span> such that for all <span class="math inline">\(z^o\in\overline{B}(0,r)\)</span>, <span class="math inline">\(t_0\geq0\)</span>, and <span class="math inline">\(t\geq t_0\)</span>, <span class="math inline">\(\left\Vert \phi_f(t,t_0,z^o)\right\Vert \leq \beta(\left\Vert z^o\right\Vert, t - t_0)+v\)</span>.</li>
+</ul>
+<p>In cases where the bounds are only achievable with respect to a part of the state, we will use the partial stability terminology. For example, let the components of <span class="math inline">\(z\)</span> be split into <span class="math inline">\(z_1\in\mathbb{R}^{m_1}\)</span> and <span class="math inline">\(z_2\in\mathbb{R}^{m_2}\)</span> for <span class="math inline">\(m_1,m_2 &gt; 0\)</span> with <span class="math inline">\(m_1+m_2 = m\)</span>. We call the system <span class="math inline">\(\dot{z}=f(t,z,\kappa)\)</span> partially semi-globally practically asymptotically stable with respect to <span class="math inline">\(z_1\)</span>, uniformly over <span class="math inline">\(t_0\in \mathbb{R}_{\geq 0}\)</span> on <span class="math inline">\(D \subset\mathbb{R}^{m_2}\)</span>, if for all <span class="math inline">\(v&gt;0\)</span> and <span class="math inline">\(r&gt;v\)</span> there exist <span class="math inline">\(\kappa\in\mathbb{R}^G\)</span> and <span class="math inline">\(\beta\in\mathcal{KL}\)</span> such that for all <span class="math inline">\(z^o\in\overline{B}(0,r)\times D\)</span>, <span class="math inline">\(t_0\geq0\)</span>, and <span class="math inline">\(t\geq t_0\)</span>, <span class="math inline">\(\phi_{f,z_2}(\cdot,t_0,z^o)\in\mathcal{L}_\infty\)</span> and <span class="math inline">\(\left\Vert \phi_{f,z_1}(t,t_0,z^o)\right\Vert \leq \beta(\left\Vert z^o\right\Vert, t - t_0)+v\)</span>. The remaining definitions of partial stability are analogous to the definitions above.</p>
+</div>
+</div>
+</div>
+<p>In simulations, you will see that while the bound on <span class="math inline">\(\|z\|\)</span> does not decrease as <span class="math inline">\(\underline{k}\)</span> increases once <span class="math inline">\(\underline{k}\geq\sigma\)</span>, the bound on <span class="math inline">\(\|e\|\)</span> does. To see this in the analysis, fix any initial condition <span class="math inline">\((t_0, z^o)\)</span> and let <span class="math inline">\(z(t) = \begin{bmatrix} e(t) \\ \tilde{\theta}(t) \end{bmatrix}\)</span> denote the corresponding solution. Letting <span class="math inline">\(N = \alpha_1^{-1}\!\left(\alpha_2\!\left(\mu\right)\right)\)</span>, we conclude that</p>
+<p><span class="math display">\[
+\left\Vert e(t)\right\Vert \leq N \quad\text{and}\quad \left\Vert \tilde{\theta}(t)\right\Vert \leq N, \qquad t\geq t_0+T.
+\]</span></p>
+<p>Consider the function <span class="math inline">\(W(e) = \frac{1}{2}e^\top e\)</span>. For almost all <span class="math inline">\(t \geq t_0 + T\)</span>, we have the bound</p>
+<p><span class="math display">\[
+\begin{aligned}
+  \dot{W}(e(t)) &amp;= e^\top(t)\dot{e}(t) = e^\top(t)\!\left(-Y(t,x(t))\tilde{\theta}(t) - ke(t) - d(t,x(t))\right) \\
+  &amp;\leq -\underline{k}\left\Vert e(t)\right\Vert^2 + \left\Vert e(t)\right\Vert\!\left(\overline{Y}(N)N + \bar{d}\right),
+\end{aligned}
+\]</span></p>
+<p>where <span class="math inline">\(\overline{Y}(N)\)</span> is a bound on <span class="math inline">\(\left\Vert Y(t,x(t))\right\Vert\)</span> for <span class="math inline">\(t\geq t_0+T\)</span>, selected as</p>
+<p><span class="math display">\[
+\overline{Y}(N) =
+\operatorname*{ess\,sup}_{t\geq0}
+\sup_{\|x\|\leq\overline{x}_d+N}\|Y(t,x)\|,
+\qquad
+\overline{x}_d=\sup_{t\geq0}\|x_d(t)\|&lt;\infty,
+\]</span></p>
+<p>which exists as long as <strong><span class="math inline">\(t\mapsto Y(t,0) \in\mathcal{L}_\infty\)</span> and <span class="math inline">\(Y\)</span> is LLC in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span></strong>. Using Young’s inequality,</p>
+<p><span class="math display">\[
+\left(\overline{Y}(N)N + \bar{d}\right)\left\Vert e\right\Vert \leq \frac{\underline{k}}{2}\left\Vert e\right\Vert^2 + \frac{\left(\overline{Y}(N)N + \bar{d}\right)^2}{2\underline{k}},
+\]</span></p>
+<p>we get that for almost all <span class="math inline">\(t \geq t_0 + T\)</span>,</p>
+<p><span class="math display">\[
+\dot{W}(e(t)) \leq -\underline{k}W(e(t)) + \frac{\left(\overline{Y}(N)N + \bar{d}\right)^2}{2\underline{k}}.
+\]</span></p>
+<p>Using the comparison lemma (Khalil, Lemma 3.4), for all <span class="math inline">\(t \geq t_0 + T\)</span>,</p>
+<p><span class="math display">\[
+W(e(t)) \leq W(e(t_0+T))e^{-\underline{k}(t-(t_0+T))} + \frac{\left(\overline{Y}(N)N + \bar{d}\right)^2}{2\underline{k}^2}\!\left(1 - e^{-\underline{k}(t-(t_0+T))}\right).
+\]</span></p>
+<p>Taking the limits as <span class="math inline">\(t \to \infty\)</span>,</p>
+<p><span class="math display">\[
+\limsup_{t\to\infty}\left\Vert e(t)\right\Vert \leq \frac{\overline{Y}(N)N + \bar{d}}{\underline{k}}.
+\]</span></p>
+<p>This bound on the tracking error decreases as <span class="math inline">\(\underline{k}\)</span> increases. Be careful here, note that the numerator also depends on <span class="math inline">\(\underline{k}\)</span> through <span class="math inline">\(N\)</span>. However, since the numerator is nonincreasing in <span class="math inline">\(\underline{k}\)</span>, the conclusion holds.</p>
+<p>In summary,</p>
+<ul>
+<li>With just <span class="math inline">\(\dot{\hat{\theta}} = -\Gamma Y^\top(t,x)e\)</span> and without the disturbance <span class="math inline">\(d(t,x)\)</span>, we get that <span class="math inline">\(\tilde{\theta}(t)\)</span> remains bounded and <span class="math inline">\(e(t) \to 0\)</span>. If there is a disturbance, the controller can be <strong>unstable!</strong></li>
+<li>With <span class="math inline">\(\dot{\hat{\theta}} = -\Gamma Y^\top(t,x)e - \Gamma\sigma\hat{\theta}\)</span> and with the disturbance <span class="math inline">\(d(t,x)\)</span> (addition of the term <span class="math inline">\(-\Gamma\sigma\hat{\theta}\)</span> to the update law is called <span class="math inline">\(\sigma\)</span>-modification):
+<ul>
+<li>The Lyapunov function <span class="math inline">\(V(z) = \frac{e^\top e}{2} + \frac{\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}}{2}\)</span> tells us that with <span class="math inline">\(\kappa = \begin{bmatrix} \mathrm{vec}(k)^\top &amp; \sigma &amp; \mathrm{vec}(\Gamma)^\top \end{bmatrix}^\top\)</span>, <span class="math inline">\(\dot{z} = f(t,z)\)</span> is GUUB (and <span class="math inline">\(\dot{z} = f(t,z,\kappa)\)</span> is globally practically stable in the sense of <a href="#def-practical-stability" class="quarto-xref">Definition&nbsp;<span>5.1</span></a>) with an ultimate bound that cannot generally be made arbitrarily small by tuning the gains.</li>
+<li>Then, the additional analysis using the Lyapunov function <span class="math inline">\(W(e) = \frac{e^\top e}{2}\)</span> tells us that we can select <span class="math inline">\(k\)</span> to make the ultimate bound arbitrarily small.</li>
+</ul></li>
+</ul>
+<p>To make the last item rigorous:</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-sigma-mod-global-pas" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.1</strong></span> Show that the closed-loop system is partially globally practically asymptotically stable with respect to <span class="math inline">\(e\)</span>, uniformly over <span class="math inline">\(t_0\in\mathbb{R}_{\geq 0}\)</span>, on <span class="math inline">\(\mathbb{R}^p\)</span>.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="locally-bounded-disturbance" class="level3" data-number="5.1.2">
+<h3 data-number="5.1.2" class="anchored" data-anchor-id="locally-bounded-disturbance"><span class="header-section-number">5.1.2</span> Locally bounded disturbance</h3>
+<p>If the disturbance is only essentially locally bounded, i.e., for any <span class="math inline">\(\xi &gt; 0\)</span>, there exists <span class="math inline">\(\bar{d}(\xi) &gt; 0\)</span> such that for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(x \in \overline{B}(0,\xi)\)</span>, <span class="math inline">\(\left\Vert d(t,x) \right\Vert \leq \bar{d}(\xi)\)</span>,<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> then for fixed gains <span class="math inline">\(\sigma\)</span> and <span class="math inline">\(k\)</span> we can only conclude that the closed-loop system is locally ultimately bounded, and with some stringent restrictions on how large <span class="math inline">\(\bar{d}\)</span> can be.</p>
+<p>In this case, we get the same bound on the Lie derivative of the Lyapunov function as before, but now the bound only holds on a compact set. To be precise, select <span class="math inline">\(\chi,\epsilon &gt; 0\)</span> and note that if <span class="math inline">\(z \in \overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{n+p}\)</span>, then <span class="math inline">\(e \in \overline{B}(0,\chi+\epsilon)\subset \mathbb{R}^n\)</span> and as a result, <span class="math inline">\(x = x_d - e \in \overline{B}(0,\chi + \epsilon + \overline{x}_{d})\)</span>, where <span class="math inline">\(\overline{x}_{d}\)</span> is the bound on the desired trajectory. As a result, we have the bound <span class="math inline">\(\left\Vert d(t,x) \right\Vert \leq \bar{d}(\chi + \epsilon + \overline{x}_{d})\)</span> for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(z \in \overline{B}(0,\chi + \epsilon)\)</span>.</p>
+<p>The bound on the Lie derivative of the Lyapunov function we derived before now only holds for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(z \in \overline{B}(0,\chi + \epsilon)\)</span>. That is, for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(z \in \overline{B}(0,\chi + \epsilon)\)</span>, we have</p>
+<p><span class="math display">\[
+L_{f,t}V(t,z) \leq -\frac{1}{2}\min\!\left(\underline{k},\sigma\right)\left\Vert z\right\Vert^{2} \quad\text{if}\quad \left\Vert z\right\Vert \geq \frac{2\sqrt{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}}{\min\{\underline{k},\sigma\}}.
+\]</span></p>
+<p>Note that this equation only holds if <span class="math inline">\(\frac{2\sqrt{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}}{\min\{\underline{k},\sigma\}} \leq \|z\| \leq \chi + \epsilon\)</span>.</p>
+<p>This situation is exactly why the condition <span class="math inline">\(\mu &lt; \alpha_2^{-1}(\alpha_1(r))\)</span> is needed in <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a>. Applying <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a> with <span class="math inline">\(D = B(0,\chi+\epsilon)\)</span>, <span class="math inline">\(r = \chi\)</span>, and</p>
+<p><span class="math display">\[
+\mu = \frac{2\sqrt{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}}{\min\{\underline{k},\sigma\}},
+\]</span></p>
+<p>(<span class="math inline">\(D\)</span> needs to be open, and the closed ball of radius <span class="math inline">\(r\)</span> needs to be a subset of <span class="math inline">\(D\)</span>, which is managed here by the added <span class="math inline">\(\epsilon\)</span>), we conclude that if <span class="math inline">\(\mu &lt; \alpha_2^{-1}(\alpha_1(r))\)</span>, i.e.,</p>
+<p><span id="eq-ultimate-bound-condition"><span class="math display">\[
+2\sqrt{\frac{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2}{\min\{\underline{k}^2,\sigma^2\}}+\frac{\sigma^2\|\theta\|^2}{\min\{\underline{k}^2,\sigma^2\}}} &lt; \chi\sqrt{\frac{\min\{1,\frac{1}{\overline{\Gamma}}\}}{\max\{1,\frac{1}{\underline{\Gamma}}\}}},
+\tag{5.7}\]</span></span></p>
+<p>then there exists a <span class="math inline">\(\beta\in\mathcal{KL}\)</span> such that for all initial conditions <span class="math inline">\(z(t_0)\)</span> that satisfy <span class="math inline">\(\|z(t_0)\| \leq \alpha_2^{-1}(\alpha_1(r))\)</span>, i.e.,</p>
+<p><span id="eq-initial-condition-restrictions"><span class="math display">\[
+z(t_0) \in \left\{ z^{o} : \left\Vert z^{o}\right\Vert \leq \chi\sqrt{\frac{\min\{1,\frac{1}{\overline{\Gamma}}\}}{\max\{1,\frac{1}{\underline{\Gamma}}\}}}\right\},
+\tag{5.8}\]</span></span></p>
+<p>there exists <span class="math inline">\(T \geq 0\)</span> such that</p>
+<p><span class="math display">\[
+\begin{aligned}
+  \left\Vert z(t)\right\Vert &amp;\leq \beta\!\left(\left\Vert z(t_0)\right\Vert, t - t_0\right) \quad \forall\ t_0 \leq t \leq t_0 + T, \\
+  \left\Vert z(t) \right\Vert &amp;\leq \alpha_{1}^{-1}\!\left(\alpha_{2}\!\left(\mu\right)\right) = \sqrt{\frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{\min\{1,\frac{1}{\overline{\Gamma}}\}}}\left(2\sqrt{\frac{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}{\min\{\underline{k}^2,\sigma^2\}}}\right)
+  \quad \forall\ t\geq t_0+T.
+\end{aligned}
+\]</span></p>
+<p>We can then select one such initial condition that satisfies <a href="#eq-initial-condition-restrictions" class="quarto-xref">Equation&nbsp;<span>5.8</span></a>, with gains satisfying <a href="#eq-ultimate-bound-condition" class="quarto-xref">Equation&nbsp;<span>5.7</span></a>, and analyze <span class="math inline">\(e\)</span> separately using <span class="math inline">\(W(e) = \frac{1}{2}e^\top e\)</span> as before to get a bound on the tracking error that can be made arbitrarily small by increasing <span class="math inline">\(\underline{k}\)</span> while keeping <a href="#eq-ultimate-bound-condition" class="quarto-xref">Equation&nbsp;<span>5.7</span></a> satisfied, which means we achieve practical asymptotic tracking for those initial conditions.</p>
+<p>Furthermore, given any prescribed bounded set of initial conditions, we can select <span class="math inline">\(\chi\)</span> large enough to satisfy <a href="#eq-initial-condition-restrictions" class="quarto-xref">Equation&nbsp;<span>5.8</span></a> and</p>
+<p><span class="math display">\[
+\chi\sqrt{\frac{\min\{1,\frac{1}{\overline{\Gamma}}\}}{\max\{1,\frac{1}{\underline{\Gamma}}\}}}
+&gt; 2\|\theta\|.
+\]</span></p>
+<p>Then, we can select <span class="math inline">\(\sigma\)</span> such that</p>
+<p><span class="math display">\[
+\sigma &gt;
+\frac{2\bar{d}(\chi + \epsilon + \overline{x}_{d})}
+{\sqrt{\chi^2\frac{\min\{1,\frac{1}{\overline{\Gamma}}\}}{\max\{1,\frac{1}{\underline{\Gamma}}\}} - 4\|\theta\|^2}},
+\]</span></p>
+<p>and select <span class="math inline">\(k\)</span> such that <span class="math inline">\(\underline{k}\geq\sigma\)</span>, which satisfies <a href="#eq-ultimate-bound-condition" class="quarto-xref">Equation&nbsp;<span>5.7</span></a>. With <span class="math inline">\(\chi\)</span> and <span class="math inline">\(\sigma\)</span> fixed, further increasing <span class="math inline">\(\underline{k}\)</span> preserves <a href="#eq-ultimate-bound-condition" class="quarto-xref">Equation&nbsp;<span>5.7</span></a> and makes the tracking-error bound arbitrarily small (at the cost of requiring bounds on <span class="math inline">\(\|\theta\|\)</span> and <span class="math inline">\(\bar{d}(\cdot)\)</span> to choose <span class="math inline">\(\sigma\)</span>, with large <span class="math inline">\(\sigma\)</span> pulling <span class="math inline">\(\hat{\theta}\)</span> toward <span class="math inline">\(0\)</span>).</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-sigma-mod-local-pas" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.2</strong></span> Prove that with <span class="math inline">\(\kappa = \begin{bmatrix} \mathrm{vec}(k)^\top &amp; \sigma &amp; \mathrm{vec}(\Gamma)^\top \end{bmatrix}^\top\)</span>, the closed-loop system <span class="math inline">\(\dot{z} = f(t,z,\kappa)\)</span> is partially semi-globally practically asymptotically stable with respect to <span class="math inline">\(e\)</span>, uniformly over <span class="math inline">\(t_0\in\mathbb{R}_{\geq 0}\)</span>, on any bounded set <span class="math inline">\(D\subset\mathbb{R}^p\)</span>.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-proj" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="sec-proj"><span class="header-section-number">5.2</span> Parameter projection</h2>
+<p>A slightly modified version of the projection operator we already saw can also be used to ensure boundedness of the parameter estimates. The modification is needed to handle the gain matrix <span class="math inline">\(\Gamma\)</span>.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Given a convex and continuously differentiable function <span class="math inline">\(g:\mathbb{R}^p\to\mathbb{R}\)</span> with LLC gradient and <span class="math inline">\(g(\vartheta_*)&lt;0\)</span> for some <span class="math inline">\(\vartheta_*\in\mathbb{R}^p\)</span>, and a compact sublevel set <span class="math inline">\(S_g := \{\hat{\theta} \in \mathbb{R}^{p} : g(\hat{\theta}) \leq 0\}\)</span>, the projection operator <span class="math inline">\(\operatorname{Proj}_g:S_g \times \mathbb{R}^p \times \mathbb{S}_{++}^p \to \mathbb{R}^p\)</span>, where <span class="math inline">\(\mathbb{S}_{++}^p=\{\Gamma\in\mathbb{R}^{p\times p}:\Gamma=\Gamma^\top&gt;0\}\)</span>, is given by</p>
+<p><span class="math display">\[
+\operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) = \begin{cases}
+  \phi_d &amp; \text{if } (g(\hat{\theta}) &lt; 0) \text{ or } (g(\hat{\theta}) = 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d \leq 0), \\
+  \left(I - \Gamma \frac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta})}{\nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\right) \phi_d &amp; \text{if } (g(\hat{\theta}) = 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d &gt; 0).
+\end{cases}
+\]</span></p>
+<p>Given an update law with desired right-hand side <span class="math inline">\(\phi_d(t)\)</span>, we can modify it to <span class="math inline">\(\dot{\hat{\theta}} = \operatorname{Proj}_g(\hat{\theta},\phi_d(t),\Gamma)\)</span> to ensure that <span class="math inline">\(\hat{\theta}(t) \in S_g\)</span> throughout its interval of existence if <span class="math inline">\(\hat{\theta}(t_0) \in S_g\)</span>. For example, for gradient update law, if we want the norm of <span class="math inline">\(\hat{\theta}\)</span> to be bounded in the ball of radius <span class="math inline">\(\hat{\theta}_{\max}&gt;0\)</span>, we can select, <span class="math inline">\(g(\hat{\theta}) = \|\hat{\theta}\|^2 - \hat{\theta}_{\max}^2\)</span> and <span class="math inline">\(\phi_d(t) = -\Gamma Y^\top(t,x(t)) e(t)\)</span>.</p>
+<p>To derive the projection operator, we decompose <span class="math inline">\(\phi_d\)</span> into a component <span class="math inline">\(\phi_{d,\nabla}\)</span> along <span class="math inline">\(\Gamma\nabla g(\hat{\theta})\)</span> and a tangential component <span class="math inline">\(\phi_{d,\tau}\)</span>. If <span class="math inline">\(\phi_d\)</span> points inside <span class="math inline">\(S_g\)</span> or is tangent to the boundary (i.e., <span class="math inline">\(\nabla g^\top(\hat{\theta}) \phi_d \leq 0\)</span> at <span class="math inline">\(g(\hat{\theta})=0\)</span>), we keep <span class="math inline">\(\dot{\hat{\theta}} = \phi_d\)</span>. Otherwise, at the boundary, we remove <span class="math inline">\(\phi_{d,\nabla}\)</span> and set <span class="math inline">\(\dot{\hat{\theta}} = \phi_{d,\tau}\)</span>. The decomposition is chosen to be along <span class="math inline">\(\Gamma\nabla g(\hat{\theta})\)</span> rather than the outward normal <span class="math inline">\(\nabla g(\hat{\theta})\)</span> to get favorable properties with respect to the Lyapunov function <span class="math inline">\(V = \tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}/2\)</span> (see Property 4 in <a href="#lem-gamma-projection-properties" class="quarto-xref">Lemma&nbsp;<span>5.1</span></a>).</p>
+<p>To compute the tangential component, we express</p>
+<p><span class="math display">\[
+\phi_{d} = c\Gamma\nabla g(\hat{\theta}) + \phi_{d,\tau},
+\]</span></p>
+<p>where <span class="math inline">\(c \in \mathbb{R}\)</span> is a scalar. Taking the inner product of both sides with <span class="math inline">\(\nabla g(\hat{\theta})\)</span> and using <span class="math inline">\(\nabla g^\top(\hat{\theta})\phi_{d,\tau} = 0\)</span>, we get</p>
+<p><span class="math display">\[
+\nabla g^\top(\hat{\theta}) \phi_{d} = c \nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta}).
+\]</span></p>
+<p>Therefore,</p>
+<p><span class="math display">\[
+c = \frac{\nabla g^\top(\hat{\theta}) \phi_{d}}{\nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}.
+\]</span></p>
+<p>As a result, the tangential component is given by</p>
+<p><span class="math display">\[
+\phi_{d,\tau} = \phi_{d} - \Gamma\frac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta}) }{ \nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\phi_{d}.
+\]</span></p>
+<div id="cell-fig-gamma-projection-operator" class="cell" data-execution_count="1">
+<div class="cell-output cell-output-display">
+<div id="fig-gamma-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gamma-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="module-04-robustness_files/figure-html/fig-gamma-projection-operator-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gamma-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.1: Decomposition of the desired update direction into tangential and <strong>weighted normal</strong> components at the boundary of the constraint set.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>As written, the projection operator is not continuous at the boundary of <span class="math inline">\(S_g\)</span>. To get continuity, we can use the following approximation, defined on <span class="math inline">\(\mathbb{R}^p\times\mathbb{R}^p\times\mathbb{S}_{++}^p\)</span>:</p>
+<p><span class="math display">\[
+\operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) := \begin{cases}
+  \phi_d &amp; \text{if } g(\hat{\theta}) \leq 0 \text{ OR } \nabla g^\top(\hat{\theta}) \phi_d \leq 0, \\
+  \left( I - \sigma(\hat{\theta}) \Gamma\frac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta}) }{ \nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\right)\phi_d &amp; \text{if } g(\hat{\theta}) &gt; 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d &gt; 0,
+\end{cases}
+\]</span></p>
+<p>where, for example, <span class="math inline">\(\sigma(\hat{\theta}) = \min\{1,\frac{g(\hat{\theta})}{\delta}\}\)</span> for some small <span class="math inline">\(\delta &gt; 0\)</span>. Instead of <span class="math inline">\(\hat{\theta}\)</span> being confined to the set <span class="math inline">\(S_g\)</span>, we allow it to be in the slightly larger set <span class="math inline">\(S_{g,\delta}:=\{\hat{\theta} : g(\hat{\theta}) \le \delta\}\)</span>, which allows us to get continuity of the projection operator. The constant <span class="math inline">\(\delta\)</span> is selected to be small so that <span class="math inline">\(S_{g,\delta}\)</span> is also compact.</p>
+<div id="lem-gamma-projection-properties" class="theorem lemma">
+<p><span class="theorem-title"><strong>Lemma 5.1 (Lemma E.1 in Nonlinear and adaptive control design by Miroslav Krstic, Ioannis Kanellakopoulos, and Petar V. Kokotovic)</strong></span> If <span class="math inline">\(g\)</span> is convex and continuously differentiable with LLC gradient, <span class="math inline">\(g(\vartheta_*)&lt;0\)</span> for some <span class="math inline">\(\vartheta_*\)</span>, and <span class="math inline">\(\Gamma=\Gamma^\top&gt;0\)</span>, then</p>
+<ol type="1">
+<li>The continuous approximation of the projection operator is LLC.</li>
+<li><span class="math inline">\(\operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma)^\top \Gamma^{-1} \operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) \leq \phi_d^\top \Gamma^{-1} \phi_d\)</span>, for all <span class="math inline">\(\hat{\theta}\in S_{g,\delta}\)</span>, <span class="math inline">\(\phi_d \in \mathbb{R}^p\)</span>, and <span class="math inline">\(\Gamma = \Gamma^\top &gt; 0\)</span>.</li>
+<li>The solution of <span class="math inline">\(\dot{\hat{\theta}} = \operatorname{Proj}_g(\hat{\theta},\phi_d(t),\Gamma)\)</span> with <span class="math inline">\(\hat{\theta}(t_0) \in S_{g,\delta}\)</span> satisfies <span class="math inline">\(\hat{\theta}(t) \in S_{g,\delta}\)</span> throughout its interval of existence.</li>
+<li>For all <span class="math inline">\(\hat{\theta} \in S_{g,\delta}\)</span> and <span class="math inline">\(\nu\in S_g\)</span>, we have <span class="math inline">\((\hat{\theta} - \nu)^\top \Gamma^{-1} \operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) \le (\hat{\theta} - \nu)^\top \Gamma^{-1} \phi_d\)</span>.</li>
+</ol>
+</div>
+</div>
+</div>
+<p>Returning to the same example as before, we apply the projection operator to the update law, with <span class="math inline">\(\theta\in S_g\)</span>, <span class="math inline">\(\hat{\theta}(t_0)\in S_{g,\delta}\)</span>, and the continuous approximation above:</p>
+<p><span class="math display">\[
+\begin{aligned}
+  u &amp;= \dot{x}_d - Y(t,x)\hat{\theta} + ke, \\
+  \dot{\hat{\theta}} &amp;= \operatorname{Proj}_g\!\left(\hat{\theta},\, -\Gamma Y^\top(t,x)e,\, \Gamma\right),
+\end{aligned}
+\]</span></p>
+<p>which yields the closed-loop error dynamics</p>
+<p><span class="math display">\[
+\dot{e} = -Y(t,x_d(t)-e)\tilde{\theta} - ke - d(t,x_d(t)-e).
+\]</span></p>
+<p><span class="math display">\[
+z=\begin{bmatrix}e\\\tilde{\theta}\end{bmatrix},
+\qquad
+\dot{z}
+=
+\begin{bmatrix}
+  -Y(t,x_d(t)-e)\tilde{\theta}-ke-d(t,x_d(t)-e)\\
+  -\operatorname{Proj}_g\!\left(
+    \theta-\tilde{\theta},\,
+    -\Gamma Y^\top(t,x_d(t)-e)e,\,
+    \Gamma
+  \right)
+\end{bmatrix}
+=f(t,z).
+\]</span></p>
+<p>Since <span class="math inline">\(S_{g,\delta} = \{\hat{\theta} : g(\hat{\theta}) \leq \delta\}\)</span> is compact, by Property 3 of <a href="#lem-gamma-projection-properties" class="quarto-xref">Lemma&nbsp;<span>5.1</span></a>, there exists <span class="math inline">\(\bar{\theta} &gt; 0\)</span> such that <span class="math inline">\(\left\Vert\tilde{\theta}(t)\right\Vert \leq \bar{\theta}\)</span> throughout the interval of existence, where</p>
+<p><span class="math display">\[
+\bar{\theta}\geq
+\max_{\vartheta\in S_{g,\delta}}\|\theta-\vartheta\|.
+\]</span></p>
+<p>Consider the positive <strong>semidefinite</strong> function <span class="math inline">\(V(t,z) = \frac{1}{2}e^\top e\)</span>. Its Lie derivative with respect to the closed-loop dynamics is</p>
+<p><span class="math display">\[
+L_{f,t}V(t,z) = -e^\top Y\tilde{\theta} - e^\top ke - e^\top d.
+\]</span></p>
+<section id="globally-bounded-disturbance-1" class="level3" data-number="5.2.1">
+<h3 data-number="5.2.1" class="anchored" data-anchor-id="globally-bounded-disturbance-1"><span class="header-section-number">5.2.1</span> Globally bounded disturbance</h3>
+<p>In the case where the disturbance is globally bounded, i.e., there exists <span class="math inline">\(\bar{d} &gt; 0\)</span> such that for all <span class="math inline">\(t \geq 0\)</span> and <span class="math inline">\(x \in \mathbb{R}^n\)</span>, <span class="math inline">\(\left\Vert d(t,x) \right\Vert \leq \bar{d}\)</span>, the Lie derivative is bounded, for all <span class="math inline">\(t\geq t_0\)</span> and all <span class="math inline">\(z\)</span> with <span class="math inline">\(\theta-\tilde{\theta}\in S_{g,\delta}\)</span>, by</p>
+<p><span class="math display">\[
+L_{f,t}V(t,z) \leq -\underline{k}\left\Vert e\right\Vert^2 + \bar{d}\left\Vert e\right\Vert + \bar{\theta}\left\Vert e\right\Vert\left\Vert Y \right\Vert,
+\qquad
+\underline{k}=\lambda_{\min}(k).
+\]</span></p>
+<p>Select <span class="math inline">\(\chi &gt; 0\)</span>. If <span class="math inline">\(e \in \overline{B}(0,\chi)\)</span>, then <span class="math inline">\(x \in \overline{B}(0, \chi + \overline{x}_d)\)</span>, where <span class="math inline">\(\overline{x}_d \coloneqq \sup_{t \geq 0}\left\Vert x_d(t)\right\Vert&lt;\infty\)</span>. Let <span class="math inline">\(L_{Y}(\chi)\)</span> be the uniform Lipschitz constant of <span class="math inline">\(Y\)</span> on the set <span class="math inline">\(\overline{B}(0, \chi + \overline{x}_d)\)</span>, and let <span class="math inline">\(M_0 \coloneqq \operatorname*{ess\,sup}_{t \geq 0}\left\Vert Y(t,0)\right\Vert\)</span>. Then, for all <span class="math inline">\(e \in \overline{B}(0,\chi)\)</span> and almost all <span class="math inline">\(t\geq0\)</span>,</p>
+<p><span class="math display">\[
+\left\Vert Y(t,x)\right\Vert \leq \left\Vert Y(t,x) - Y(t,0)\right\Vert + \left\Vert Y(t,0)\right\Vert \leq L_{Y}(\chi)\left\Vert x\right\Vert + M_0 \leq L_{Y}(\chi)\left\Vert e\right\Vert + L_{Y}(\chi)\overline{x}_d + M_0.
+\]</span></p>
+<p>For all <span class="math inline">\(e \in \overline{B}(0,\chi)\)</span>, <span class="math inline">\(\theta-\tilde{\theta}\in S_{g,\delta}\)</span>, and almost all <span class="math inline">\(t\geq 0\)</span>, we have</p>
+<p><span class="math display">\[
+\begin{aligned}
+  L_{f,t}V(t,z) &amp;\leq -\underline{k}\left\Vert e\right\Vert^2 + \bar{d}\left\Vert e\right\Vert + \bar{\theta} L_{Y}(\chi)\left\Vert e\right\Vert^2 + \bar{\theta}\!\left(L_{Y}(\chi)\overline{x}_d + M_0\right)\!\left\Vert e\right\Vert \\
+  &amp;\leq -(\underline{k} - \bar{\theta} L_{Y}(\chi))\left\Vert e\right\Vert^2 + \left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)\!\left\Vert e\right\Vert \\
+  &amp;= -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 - \frac{\underline{k}}{2}\left\Vert e\right\Vert\!\left(\left\Vert e\right\Vert - \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)}{\underline{k}}\right) \\
+  &amp;\leq -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 \quad\text{if}\quad \left\Vert e\right\Vert \geq \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)}{\underline{k}}.
+\end{aligned}
+\]</span></p>
+<p>Since the function <span class="math inline">\(V\)</span> is positive semidefinite, we cannot directly apply <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a> to conclude uniform ultimate boundedness of <span class="math inline">\(e\)</span>. First, we must show that the closed-loop solution exists for all <span class="math inline">\(t \geq t_0\)</span> and that <span class="math inline">\(\hat{\theta}(t)\in S_{g,\delta}\)</span> throughout its interval of existence. Once we have established these two properties, we can then treat <span class="math inline">\(\hat{\theta}\)</span> as a state-independent time-varying signal and apply <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a> to the <span class="math inline">\(e\)</span>-dynamics.</p>
+<p>To establish forward completeness, consider an initial condition <span class="math inline">\((t_0, z_0)\)</span> such that <span class="math inline">\(\hat{\theta}\in S_{g,\delta}\)</span> and a desired bound <span class="math inline">\(\mu_d\)</span>. Select <span class="math inline">\(r&gt;0\)</span> such that <span class="math inline">\(\|e(t_0)\|\leq r\)</span>, and select <span class="math inline">\(\chi&gt;r\)</span>. Define</p>
+<p><span class="math display">\[
+q_\chi = \bar{d}+\bar{\theta}\left(L_Y(\chi)\overline{x}_d+M_0\right),
+\qquad
+\mu = \frac{2q_\chi}{\underline{k}}.
+\]</span></p>
+<p>Select <span class="math inline">\(k=k^\top&gt;0\)</span> so that</p>
+<p><span class="math display">\[
+\frac{\underline{k}}{2}&gt;\bar{\theta}L_Y(\chi),
+\qquad
+\underline{k}&gt;\frac{2q_\chi}{\min\{r,\mu_d\}}.
+\]</span></p>
+<p>These conditions give <span class="math inline">\(\mu&lt;r\)</span>, <span class="math inline">\(\mu&lt;\mu_d\)</span>, and make the Lie derivative strictly negative whenever <span class="math inline">\(\mu\leq\|e\|\leq\chi\)</span>.</p>
+<p>Since the closed-loop system satisfies the conditions for local existence and uniqueness of solutions, the solution starting from <span class="math inline">\((t_0, z_0)\)</span> exists on some maximal interval of existence <span class="math inline">\([t_0,t_{\max})\)</span>. Property 3 of <a href="#lem-gamma-projection-properties" class="quarto-xref">Lemma&nbsp;<span>5.1</span></a> implies that <span class="math inline">\(\hat{\theta}(t) \in S_{g,\delta}\)</span> on this interval, and as a result, the bound</p>
+<p><span class="math display">\[
+\frac{\mathrm {d}}{\mathrm {d}t}\|e(t)\|^2 \leq 0
+\]</span></p>
+<p>applies almost everywhere whenever <span class="math inline">\(\mu\leq\|e(t)\|\leq\chi\)</span> on <span class="math inline">\([t_0, t_{\max})\)</span>.</p>
+<p>For the sake of contradiction, assume that there exists some <span class="math inline">\(t_1 \in [t_0, t_{\max})\)</span> such that <span class="math inline">\(\|e(t_1)\| &gt; r\)</span>. Let <span class="math inline">\(t_2 = \inf\{t \in [t_0, t_1] : \|e(t)\| &gt; r\}\)</span>. By continuity of the solution, <span class="math inline">\(\|e(t_2)\| = r\)</span>. Since <span class="math inline">\(\mu&lt;r&lt;\chi\)</span>, continuity also gives some <span class="math inline">\(\epsilon&gt;0\)</span> such that <span class="math inline">\(\mu&lt;\|e(t)\|&lt;\chi\)</span> for all <span class="math inline">\(t\in[t_2,t_2+\epsilon]\cap[t_0,t_{\max})\)</span>. The derivative estimate then implies that <span class="math inline">\(\frac{\mathrm{d}}{\mathrm{d}t}\|e(t)\|^2&lt;0\)</span> almost everywhere on this interval, so <span class="math inline">\(\|e(t)\|^2\leq\|e(t_2)\|^2=r^2\)</span> there. This contradicts the definition of <span class="math inline">\(t_2\)</span>, since there must be times with <span class="math inline">\(\|e(t)\|&gt;r\)</span> arbitrarily close to <span class="math inline">\(t_2\)</span> from the right. Therefore, <span class="math inline">\(\|e(t)\|\leq r\)</span> for all <span class="math inline">\(t\in[t_0,t_{\max})\)</span>.</p>
+<div id="cell-fig-forward-invariance-error-ball" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div id="fig-forward-invariance-error-ball" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-forward-invariance-error-ball-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="module-04-robustness_files/figure-html/fig-forward-invariance-error-ball-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-forward-invariance-error-ball-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.2: Left: the nested error sets and inward radial directions. Right: a hypothetical norm trajectory crossing <span class="math inline">\(r\)</span> at <span class="math inline">\(t_2\)</span> and reaching a value above <span class="math inline">\(r\)</span> at <span class="math inline">\(t_1\)</span>, contrary to <span class="math inline">\(\dot V&lt;0\)</span> in the annulus.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Thus, the closed-loop state is confined to the compact set <span class="math inline">\(\overline{B}(0,r) \times \{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}\)</span>. The continuation theorem therefore implies that the solution exists for all time. Most importantly, the bound on <span class="math inline">\(\tilde{\theta}\)</span> is independent of the initial condition on the domain <span class="math inline">\((\mathbb{R}^n\times \{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\})\)</span>.</p>
+<p>Now that we have shown forward completeness, we can apply the same arguments as the proof of <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a> to conclude that for all <span class="math inline">\(z^o\in\mathbb{R}^n\times \{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}\)</span> and <span class="math inline">\(\mu_d &gt; 0\)</span>, we can find control gains and a time <span class="math inline">\(T&gt;0\)</span> such that for all <span class="math inline">\(t_0\in\mathbb{R}_{\geq 0}\)</span> and all <span class="math inline">\(t\geq t_0+T\)</span>,</p>
+<p><span class="math display">\[
+\left\Vert e(t)\right\Vert \leq \alpha_1^{-1}(\alpha_2(\mu_d)).
+\]</span></p>
+<p>In summary, with <span class="math inline">\(\dot{\hat{\theta}} = \operatorname{Proj}_g(\hat{\theta}, -\Gamma Y^\top(t,x)e, \Gamma)\)</span> and with the disturbance <span class="math inline">\(d(t,x)\)</span>:</p>
+<ul>
+<li>Since the projection operator keeps <span class="math inline">\(\hat{\theta}\)</span> in a known compact set, we only need <span class="math inline">\(V(e) = \frac{e^\top e}{2}\)</span> (not the full <span class="math inline">\(V(z)\)</span>).</li>
+<li>The tracking error <span class="math inline">\(e\)</span> converges to a ball around <span class="math inline">\(0\)</span> whose radius can be made as small as desired by increasing <span class="math inline">\(\underline{k}=\lambda_{\min}(k)\)</span>, i.e., the closed-loop system is partially <strong>semiglobally</strong> practically asymptotically stable with respect to <span class="math inline">\(e\)</span>, uniformly in <span class="math inline">\(t_0\)</span> on <span class="math inline">\(\{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}\)</span>.</li>
+</ul>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-proj-global-pas" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.3</strong></span> Use <a href="#lem-gamma-projection-properties" class="quarto-xref">Lemma&nbsp;<span>5.1</span></a> above and the candidate Lyapunov function <span class="math inline">\(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\)</span> to show that <span class="math inline">\(z = \begin{bmatrix} e\\\tilde{\theta} \end{bmatrix}\)</span> is globally practically stable, uniformly in <span class="math inline">\(t_0\)</span>. You will see that the ultimate bound on <span class="math inline">\(z\)</span> cannot generally be made arbitrarily small by increasing gains, just like in the case of <span class="math inline">\(\sigma\)</span>-modification. However, as we have already seen, the tracking error <span class="math inline">\(e\)</span> can be made arbitrarily small. Combine these two results to conclude that the closed-loop system is partially <strong>globally</strong> practically asymptotically stable with respect to <span class="math inline">\(e\)</span>, uniformly in <span class="math inline">\(t_0\)</span> on <span class="math inline">\(\{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}\)</span>.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="locally-bounded-disturbance-1" class="level3" data-number="5.2.2">
+<h3 data-number="5.2.2" class="anchored" data-anchor-id="locally-bounded-disturbance-1"><span class="header-section-number">5.2.2</span> Locally bounded disturbance</h3>
+<p>Given <span class="math inline">\((t_0, z_0)\)</span> such that <span class="math inline">\(\hat{\theta}\in S_{g,\delta}\)</span> and a desired bound <span class="math inline">\(\mu_d\)</span>, we proceed the same way as in the globally bounded disturbance case. Select <span class="math inline">\(r&gt;0\)</span> such that <span class="math inline">\(\|e(t_0)\|\leq r\)</span>, and select <span class="math inline">\(\chi&gt;r\)</span>. We then get a bound on <span class="math inline">\(d\)</span> on the set <span class="math inline">\(\overline{B}(0,\chi)\)</span> by noting that for all <span class="math inline">\(t \geq 0\)</span> and <span class="math inline">\(e\in \overline{B}(0,\chi)\)</span> (i.e., <span class="math inline">\(x \in \overline{B}(0, \chi + \overline{x}_d)\)</span>), <span class="math inline">\(\left\Vert d(t,x) \right\Vert \leq \bar{d}(\chi + \overline{x}_d)\)</span>. The rest of the analysis is analogous to the globally bounded disturbance case. The only difference is that the disturbance bound now depends on <span class="math inline">\(\chi\)</span>. As such, we can conclude that the closed-loop system is partially <strong>semiglobally</strong> practically asymptotically stable with respect to <span class="math inline">\(e\)</span>, uniformly in <span class="math inline">\(t_0\)</span> on <span class="math inline">\(\{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}\)</span>.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-proj-local-pas" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.4</strong></span> Use <a href="#lem-gamma-projection-properties" class="quarto-xref">Lemma&nbsp;<span>5.1</span></a> above and the candidate Lyapunov function <span class="math inline">\(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\)</span> to get the best possible stability result you can for the closed-loop system. In particular, can we conclude partial <strong>global</strong> practical asymptotic stability with respect to <span class="math inline">\(e\)</span>, uniformly in <span class="math inline">\(t_0\)</span> on <span class="math inline">\(\{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}\)</span> in this case?</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="memory-modification" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="memory-modification"><span class="header-section-number">5.3</span> Memory Modification</h2>
+<p>The memory modification techniques that we used to get convergence of parameters under interval excitation also provide robustness to disturbances. The difference, however, is that the prediction error formulation now includes an error term due to the disturbance. For the dynamical system <span class="math inline">\(\dot{x} = Y(t,x)\theta + u + d(t,x)\)</span>, we can formulate the prediction error using, for example, infinite impulse response (IIR) filters. Using the filter <span class="math inline">\(f(t) = \beta_f \mathrm{e}^{-\beta_f t}\)</span> for some <span class="math inline">\(\beta_f &gt; 0\)</span>, we use convolution to get <span class="math inline">\(f*(\dot{x} - u) = f*(Y(t,x)\theta) + f*d(t,x)\)</span>. Letting <span class="math inline">\(u_f = f*(\dot{x}-u)\)</span>, <span class="math inline">\(Y_f = f*Y(t,x)\)</span>, and <span class="math inline">\(d_f = f*d(t,x)\)</span>, we get the affine regression model <span class="math inline">\(u_f = Y_f\theta + d_f\)</span>.</p>
+<p>We can then apply the same memory modification techniques as before, for example, weighted integrals, to get the memory regression model</p>
+<p><span class="math display">\[
+\mathcal{U} = \mathcal{Y}\theta + \mathcal{D},
+\]</span></p>
+<p>where <span class="math inline">\(\mathcal{U} = \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} Y_f^\top(\tau) u_f(\tau)d\tau\)</span>, <span class="math inline">\(\mathcal{Y} = \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} Y_f^\top(\tau) Y_f(\tau)d\tau\)</span>, and <span class="math inline">\(\mathcal{D} = \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} Y_f^\top(\tau) d_f(\tau)d\tau\)</span> for some <span class="math inline">\(\beta_m &gt; 0\)</span>.</p>
+<p>If the disturbance <span class="math inline">\(d\)</span> and the regressor <span class="math inline">\(Y\)</span> are both LLC in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span>, with <span class="math inline">\(t\mapsto Y(t,0) \in \mathcal{L}_\infty\)</span> and <span class="math inline">\(t\mapsto d(t,0) \in \mathcal{L}_\infty\)</span>, then we can use continuation arguments similar to Module 3 to show that the signals <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, <span class="math inline">\(d_f\)</span>, <span class="math inline">\(\mathcal{U}\)</span>, <span class="math inline">\(\mathcal{Y}\)</span>, and <span class="math inline">\(\mathcal{D}\)</span> all satisfy <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-mre-filtered-regressor" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.5</strong></span> Show that under the assumptions stated above, the signals <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, <span class="math inline">\(d_f\)</span>, <span class="math inline">\(\mathcal{U}\)</span>, <span class="math inline">\(\mathcal{Y}\)</span>, and <span class="math inline">\(\mathcal{D}\)</span> satisfy <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>.</p>
+</div>
+</div>
+</div>
+</div>
+<p>Under the same controller as above, <span class="math inline">\(u = \dot{x}_d - Y(t,x)\hat{\theta} + ke\)</span>, and the composite memory-based update law</p>
+<p><span class="math display">\[
+\dot{\hat{\theta}} = -\Gamma Y^\top e + k_{\varepsilon} \Gamma Y_f^\top\left(u_f - Y_f\hat{\theta}\right) + k_m \Gamma \left(\mathcal{U} - \mathcal{Y}\hat{\theta}\right),
+\]</span></p>
+<p>the closed-loop dynamics (minus the memory terms/internal states of the filters) can be expressed in terms of the error coordinates <span class="math inline">\(z = \begin{bmatrix} e \\ \tilde{\theta} \end{bmatrix}\)</span> as</p>
+<p><span class="math display">\[
+\dot{z} = \begin{bmatrix} -Y(t,x)\tilde{\theta} - ke - d(t,x) \\ \Gamma Y^\top e - k_{\varepsilon} \Gamma Y_f^\top\left(Y_f\tilde{\theta} + d_f\right) - k_m \Gamma \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right) \end{bmatrix} =: g(t,z).
+\]</span></p>
+<p>The Lie derivative of the candidate Lyapunov function <span class="math inline">\(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\)</span> along the closed-loop dynamics can be expressed as</p>
+<p><span class="math display">\[
+\begin{aligned}
+  L_{g,t}V(t,z) &amp;= -e^\top Y(t,x)\tilde{\theta} - e^\top ke - e^\top d(t,x) + \tilde{\theta}^\top Y^\top e - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top\left(Y_f\tilde{\theta} + d_f\right) - k_m \tilde{\theta}^\top \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right) \\
+  &amp;= -e^\top ke - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top Y_f\tilde{\theta} - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} - e^\top d(t,x) - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top d_f - k_m \tilde{\theta}^\top \mathcal{D}.
+\end{aligned}
+\]</span></p>
+<p>The way we proceed from here depends on our assumptions on the disturbance <span class="math inline">\(d\)</span>.</p>
+<section id="globally-bounded-disturbance-2" class="level3" data-number="5.3.1">
+<h3 data-number="5.3.1" class="anchored" data-anchor-id="globally-bounded-disturbance-2"><span class="header-section-number">5.3.1</span> Globally bounded disturbance</h3>
+<p><strong>Bound on <span class="math inline">\(d_f\)</span>:</strong> If the disturbance is uniformly bounded, that is, for all <span class="math inline">\(t,x\)</span>, <span class="math inline">\(\left\Vert d(t,x)\right\Vert \leq \overline{d}\)</span> for some <span class="math inline">\(\overline{d} &gt; 0\)</span>, then trivially, we can show the existence of a bound <span class="math inline">\(\overline{d}_f\)</span> such that for all <span class="math inline">\(t\)</span>, <em>and independent of the closed-loop trajectories</em>, we have <span class="math inline">\(\left\Vert d_f(t)\right\Vert \leq \overline{d}_f\)</span>.</p>
+<p><strong>Bound on <span class="math inline">\(\mathcal{D}\)</span>:</strong> Due to the presence of the <span class="math inline">\(Y_f\)</span> term in the integral that defines <span class="math inline">\(\mathcal{D}\)</span>, we cannot get a bound on <span class="math inline">\(\mathcal{D}\)</span> that is independent of the closed-loop trajectories. <strong>However, we do not really need a bound on <span class="math inline">\(\mathcal{D}\)</span>, we need a bound on the inner product <span class="math inline">\(\tilde{\theta}^\top\mathcal{D}\)</span>.</strong> Using Cauchy-Schwarz, we can get a useful bound on <span class="math inline">\(\tilde{\theta}^\top\mathcal{D}\)</span> as</p>
+<p><span class="math display">\[
+\|\tilde{\theta}^\top\mathcal{D}(t)\|^2 = \left\Vert \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \tilde{\theta}^\top Y_f^\top(\tau) d_f(\tau)\,d\tau \right\Vert^2 \leq \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|\tilde{\theta}^\top Y_f^\top(\tau)\|^2 d\tau \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|d_f(\tau)\|^2 d\tau.
+\]</span></p>
+<p>Using the fact that <span class="math inline">\(\|\tilde{\theta}^\top Y_f^\top(\tau)\|^2 = \tilde{\theta}^\top Y_f^\top(\tau) Y_f(\tau)\tilde{\theta}\)</span> and the upper bound <span class="math inline">\(\int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|d_f(\tau)\|^2 d\tau \leq \frac{\overline{d}_f^2}{\beta_m}\)</span>, we can express the bound as</p>
+<p><span class="math display">\[
+\|\tilde{\theta}^\top\mathcal{D}(t)\|^2 \leq \frac{\overline{d}_f^2}{\beta_m} \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \tilde{\theta}^\top Y_f^\top(\tau) Y_f(\tau)\tilde{\theta} d\tau = \frac{\overline{d}_f^2}{\beta_m} \tilde{\theta}^\top \mathcal{Y}(t)\tilde{\theta}.
+\]</span></p>
+<p>The Lie derivative now has the bound</p>
+<p><span class="math display">\[
+L_{g,t}V(t,z) \leq -\underline{k}\|e\|^2 - k_{\varepsilon} \|Y_f\tilde{\theta}\|^2 - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} + \overline{d} \|e\| + k_{\varepsilon}\overline{d}_f \|Y_f\tilde{\theta}\| + \sqrt{\frac{k_m^2\overline{d}_f^2}{\beta_m}} \sqrt{\tilde{\theta}^\top \mathcal{Y}\tilde{\theta}}.
+\]</span></p>
+<p>Using Young’s inequality, we get</p>
+<p><span class="math display">\[
+L_{g,t}V(t,z) \leq -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m}{2} \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} +  \frac{k_m\overline{d}_f^2}{2\beta_m}.
+\]</span></p>
+<p>Under the uniform interval excitation condition, we get</p>
+<p><span class="math display">\[
+L_{g,t}V(t,z) \leq \begin{cases}
+  -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m \underline{y}}{2} \|\tilde{\theta}\|^2 + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} +  \frac{k_m\overline{d}_f^2}{2\beta_m} &amp; t\geq t_0 + T \\
+  -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m}{2} \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} +  \frac{k_m\overline{d}_f^2}{2\beta_m} &amp; t \in [t_0, t_0 + T)
+\end{cases}.
+\]</span></p>
+<p>You will notice that the case after the excitation time <span class="math inline">\(t_0 + T\)</span> is in a form suitable for invoking arguments similar to <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a>, while the case before the excitation time is not, because we cannot bound the term <span class="math inline">\(-\tilde{\theta}^\top \mathcal{Y}\tilde{\theta}\)</span> by <span class="math inline">\(-\underline{y}\|\tilde{\theta}\|^2\)</span> on <span class="math inline">\([t_0, t_0+T)\)</span>. However, the pre-excitation bound still gives the constant upper bound</p>
+<p><span class="math display">\[
+L_{g,t}V(t,z) \leq C \coloneqq \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} + \frac{k_m\overline{d}_f^2}{2\beta_m},
+\]</span></p>
+<p>where <span class="math inline">\(C\)</span> is independent of <span class="math inline">\(z\)</span> and <span class="math inline">\(t_0\)</span>. Integrating from <span class="math inline">\(t_0\)</span> to any <span class="math inline">\(t \in [t_0, t_0+T]\)</span> gives <span class="math inline">\(V(z(t)) \leq V(z(t_0)) + C(t - t_0) \leq V(z(t_0)) + CT\)</span>. Together with <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>, this prevents finite escape time during <span class="math inline">\([t_0, t_0+T]\)</span> and bounds <span class="math inline">\(V(z(t_0+T))\)</span> uniformly in <span class="math inline">\(t_0\)</span>, after which the u-IE bound for <span class="math inline">\(t \geq t_0+T\)</span> applies.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-mre-global-ps" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.6</strong></span> Use this two-interval bound and <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> to show that the closed-loop system results in partial global practical stability with respect to <span class="math inline">\(z\)</span>, uniformly in <span class="math inline">\(t_0\)</span> with the filters initialized at zero.</p>
+</div>
+</div>
+</div>
+</div>
+<p>Note that due to the disturbance, we cannot make <span class="math inline">\(\tilde{\theta}\)</span> arbitrarily small (unless we can make the eigenvalue bound <span class="math inline">\(\underline{y}\)</span> arbitrarily large, which is typically not possible). So, we will not be able to show practical asymptotic stability of the <span class="math inline">\(z\)</span> dynamics.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-mre-global-pas" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.7</strong></span> By analyzing the <span class="math inline">\(e\)</span> dynamics separately using <span class="math inline">\(W(e) = \frac{1}{2}e^\top e\)</span>, show that the controller achieves partial global practical asymptotic stability with respect to <span class="math inline">\(e\)</span>, uniformly in <span class="math inline">\(t_0\)</span>, on any bounded set of initial conditions for <span class="math inline">\(\tilde{\theta}\)</span>.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="locally-bounded-disturbance-2" class="level3" data-number="5.3.2">
+<h3 data-number="5.3.2" class="anchored" data-anchor-id="locally-bounded-disturbance-2"><span class="header-section-number">5.3.2</span> Locally bounded disturbance</h3>
+<p>If we only assume that the disturbance is locally bounded, the terms <span class="math inline">\(d_f\)</span> and <span class="math inline">\(\mathcal{D}\)</span> depend dynamically on the closed-loop state <span class="math inline">\(z\)</span>, so we cannot bound them <em>independent of the closed-loop trajectories</em> even if we restrict the analysis to a bounded domain.</p>
+<p><strong>Bound on <span class="math inline">\(d_f\)</span>:</strong> The term <span class="math inline">\(d_f\)</span> is easy to address, we simply add it to the closed-loop state to get</p>
+<p><span class="math display">\[
+\dot{z} = \begin{bmatrix}
+  \dot{e} \\ \dot{\tilde{\theta}} \\ \dot{d}_f
+\end{bmatrix} = \begin{bmatrix}
+-Y(t,x)\tilde{\theta} - ke - d(t,x) \\
+\Gamma Y^\top e - k_{\varepsilon} \Gamma Y_f^\top\left(Y_f\tilde{\theta} + d_f\right) - k_m \Gamma \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right) \\
+-\beta_f d_f + \beta_f d(t,x)
+\end{bmatrix} =: g(t,z).
+\]</span></p>
+<p>Using the candidate Lyapunov function <span class="math inline">\(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta} + \frac{1}{2} d_f^\top d_f\)</span>, we get the Lie derivative</p>
+<p><span class="math display">\[
+\begin{aligned}
+L_{g,t}V(t,z) &amp;= -e^\top ke - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top Y_f\tilde{\theta} - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} - \beta_f d_f^\top d_f \\
+&amp;\quad - e^\top d(t,x) - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top d_f - k_m \tilde{\theta}^\top \mathcal{D}  + \beta_f d_f^\top d(t,x)
+\end{aligned}
+\]</span></p>
+<p>Now we can restrict the analysis to a bounded domain <span class="math inline">\(z\in\overline{B}(0,\chi)\)</span>, use the resulting local bound on <span class="math inline">\(d\)</span>, and the negative <span class="math inline">\(\|d_f\|^2\)</span> term along with Young’s inequality to bound the terms involving <span class="math inline">\(d_f\)</span>. Due to the same <span class="math inline">\(\beta_f\)</span> being present in both the positive and negative <span class="math inline">\(\|d_f\|\)</span> terms, this approach is restrictive, it will work only if the bound on <span class="math inline">\(t\mapsto d(t,0)\)</span> is sufficiently small. As a result the complete analysis (using the bound on <span class="math inline">\(\mathcal{D}\)</span> below), will only give us local uniform ultimate boundedness.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-mre-local-uub" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.8</strong></span> Use the candidate Lyapunov function and the closed-loop system above and the saturation strategy for <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> described below to show that the trajectories of the closed-loop system are locally uniformly ultimately bounded.</p>
+</div>
+</div>
+</div>
+</div>
+<p>One way to avoid this restriction is to not have the composite term <span class="math inline">\(k_{\varepsilon} \Gamma Y_f^\top\left(u_f - Y_f\hat{\theta}\right)\)</span> in the update law, in which case, we do not need to include <span class="math inline">\(d_f\)</span> in the closed-loop state and the candidate Lyapunov function. With this design, we may be able to recover semi-global uniform ultimate boundedness in the complete analysis.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-mre-local-no-composite" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.9</strong></span> Use the candidate Lyapunov function <span class="math inline">\(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\)</span>, the closed-loop system with the update law <span class="math inline">\(\dot{\hat{\theta}} = -\Gamma Y^\top e + k_m \Gamma \left(\mathcal{U} - \mathcal{Y}\hat{\theta}\right)\)</span>, i.e.,</p>
+<p><span class="math display">\[
+\dot{z} = \begin{bmatrix}
+  -Y(t,x)\tilde{\theta} - ke - d(t,x) \\
+  \Gamma Y^\top e - k_m \Gamma \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right)
+\end{bmatrix},
+\]</span></p>
+<p>and the saturation strategy for <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> described below to get the best possible stability result you can under the uniform interval excitation condition.</p>
+</div>
+</div>
+</div>
+</div>
+<p>Note that due to the disturbance, we cannot make <span class="math inline">\(\tilde{\theta}\)</span> arbitrarily small (unless we can make the eigenvalue bound <span class="math inline">\(\underline{y}\)</span> arbitrarily large, which is typically not possible). So, we will not be able to show practical asymptotic stability of the <span class="math inline">\(z\)</span> dynamics. However, by analyzing the <span class="math inline">\(e\)</span> dynamics separately, like we did for the <span class="math inline">\(\sigma\)</span>-modification case, we will be able to show semi-global practical asymptotic stability of the <span class="math inline">\(e\)</span> dynamics.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<div id="exr-mre-local-tracking" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5.10</strong></span> By analyzing the <span class="math inline">\(e\)</span> dynamics separately using <span class="math inline">\(W(e) = \frac{1}{2}e^\top e\)</span>, get the best possible tracking result you can under the uniform interval excitation condition.</p>
+</div>
+</div>
+</div>
+</div>
+<p><strong>Bound on <span class="math inline">\(\mathcal{D}\)</span>:</strong> Unfortunately, the strategy above does not work for the term involving <span class="math inline">\(\mathcal{D}\)</span>. Since <span class="math inline">\(\mathcal{D}\)</span> depends on <span class="math inline">\(d_f\)</span> at all past times, we cannot get a bound on <span class="math inline">\(\mathcal{D}\)</span> even if we restrict the analysis to a bounded domain. Getting a bound on <span class="math inline">\(\tilde{\theta}^\top \mathcal{D}\)</span> like we did when the disturbance was uniformly bounded is also difficult because we no longer have a bound on <span class="math inline">\(d_f\)</span> to pull it out of the integral.</p>
+<p>This is an open problem in the field of adaptive control. We can come up with solutions that depend on the specific MRE methods used. For example, in the weighted integral MRE, we need to modify the construction of <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> to get a bounded-by-design <span class="math inline">\(\mathcal{D}\)</span> using saturation. With <span class="math inline">\(\mathcal{U}(t_0) = 0\)</span>, <span class="math inline">\(\mathcal{Y}(t_0) = 0\)</span>, and the first hitting time <span class="math inline">\(t_s \coloneqq \inf\{t \geq t_0 \mid \|\mathcal{U}(t)\| = \overline{\mathcal{U}} \text{ or } \|\mathcal{Y}(t)\| = \overline{\mathcal{Y}}\}\)</span> (with <span class="math inline">\(\inf\emptyset = \infty\)</span>), we define</p>
+<p><span class="math display">\[
+\begin{aligned}
+  \dot{\mathcal{U}}(t) &amp;= \begin{cases}
+    \mathrm{e}^{-\beta_m (t - t_0)} Y_f^\top(t) u_f(t) &amp; t &lt; t_s,\\
+    0 &amp; t \geq t_s,
+  \end{cases}\\
+  \dot{\mathcal{Y}}(t) &amp;= \begin{cases}
+    \mathrm{e}^{-\beta_m (t - t_0)} Y_f^\top(t) Y_f(t) &amp; t &lt; t_s,\\
+    0 &amp; t \geq t_s,
+  \end{cases}
+\end{aligned}
+\]</span></p>
+<p>where <span class="math inline">\(\overline{\mathcal{U}}\)</span> and <span class="math inline">\(\overline{\mathcal{Y}}\)</span> are user-selected constants. Because the saturation explicitly latches at <span class="math inline">\(t_s\)</span>, <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> remain constant for <span class="math inline">\(t \geq t_s\)</span>, avoiding chattering and preserving existence, uniqueness, and continuation. This way, we get <span class="math inline">\(\left\Vert \mathcal{D}(t) \right\Vert \leq \overline{\mathcal{U}} + \overline{\mathcal{Y}}\|\theta\|\)</span> for all <span class="math inline">\(t\)</span>, <em>independent of the trajectories of the closed-loop system,</em> and we can proceed with the analysis to show semiglobal uniform ultimate boundedness of the closed-loop system under the uniform interval excitation condition on the regressor <span class="math inline">\(\mathcal{Y}\)</span>, or ultimate boundedness of a specific trajectory under interval excitation of the regressor <span class="math inline">\(\mathcal{Y}\)</span> along that trajectory. On <span class="math inline">\(z\in\overline{B}(0,\chi)\)</span>, the growth of <span class="math inline">\(V\)</span> over <span class="math inline">\([t_0, t_0+T]\)</span> is bounded by a linear-in-<span class="math inline">\(\chi\)</span> term from <span class="math inline">\(\mathcal{D}\)</span> plus a term that can be made small by increasing <span class="math inline">\(\underline{k}\)</span>, so choosing <span class="math inline">\(\chi\)</span> and <span class="math inline">\(\underline{k}\)</span> sufficiently large keeps <span class="math inline">\(z\)</span> inside <span class="math inline">\(\overline{B}(0,\chi)\)</span> until the u-IE bound takes effect at <span class="math inline">\(t_0+T\)</span>.</p>
+
+
+</section>
+</section>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr>
+<ol>
+<li id="fn1"><p>This is the case if, for example, <span class="math inline">\(x\mapsto d(t,x)\)</span> is LLC, uniformly in <span class="math inline">\(t\)</span>, and <span class="math inline">\(t\mapsto d(t,0)\in\mathcal{L}_\infty\)</span>.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/module-03-parameter-convergence.html" class="pagination-link" aria-label="Previous: 4 Parameter identification">
+        <i class="bi bi-arrow-left-short" aria-hidden="true"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Parameter identification</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

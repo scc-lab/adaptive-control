@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-fd437c11ef914449285a5c26e0daa494.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-39cbe70d8ad49dd0f8de25287be8b35c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -184,6 +184,12 @@ window.Quarto = {
   <div class="sidebar-item-container"> 
   <a href="../chapters/module-03-parameter-convergence.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Parameter identification</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/module-04-robustness.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Robustness</span></span></a>
   </div>
 </li>
     </ul>
@@ -403,7 +409,7 @@ L_fV(z) = -(k-1)x^2 \le 0.
 <p>If</p>
 <ol type="1">
 <li><p><span class="math inline">\(D\subset\mathbb{R}^n\)</span> is an open and connected set containing <span class="math inline">\(z=0\)</span>,</p></li>
-<li><p><span class="math inline">\((t,z)\mapsto f(t,z)\)</span> is piecewise continuous in <span class="math inline">\(t\)</span> and locally Lipschitz in <span class="math inline">\(z\)</span>, uniformly in <span class="math inline">\(t\)</span>, on <span class="math inline">\([0,\infty)\times D\)</span>,</p></li>
+<li><p><span class="math inline">\((t,z)\mapsto f(t,z)\)</span> is piecewise continuous in <span class="math inline">\(t\)</span> and LLC (LLC) in <span class="math inline">\(z\)</span>, uniformly in <span class="math inline">\(t\)</span>, on <span class="math inline">\([0,\infty)\times D\)</span>,</p></li>
 <li><p><span class="math inline">\(f(t,0)\)</span> is uniformly bounded for all <span class="math inline">\(t\ge 0\)</span>,</p></li>
 <li><p><span class="math inline">\(V:[0,\infty)\times D\to\mathbb{R}\)</span> is continuously differentiable such that</p>
 <p><span class="math display">\[
@@ -466,7 +472,7 @@ otherwise include the initial estimate. -->
 <p>If</p>
 <ol type="1">
 <li><p><span class="math inline">\(D\subset\mathbb{R}^{n}\)</span> is open, connected, and contains the origin</p></li>
-<li><p><span class="math inline">\(f:\mathbb{R}^{n}\to\mathbb{R}^{n}\)</span> is locally Lipschitz continuous on <span class="math inline">\(D\)</span> and <span class="math inline">\(f\left(0\right)=0\)</span>,</p></li>
+<li><p><span class="math inline">\(f:\mathbb{R}^{n}\to\mathbb{R}^{n}\)</span> is LLC on <span class="math inline">\(D\)</span> and <span class="math inline">\(f\left(0\right)=0\)</span>,</p></li>
 <li><p><span class="math inline">\(V\in\mathcal{C}^{1}\left(D,\mathbb{R}\right)\)</span> and positive definite,</p></li>
 <li><p><span class="math inline">\(L_{f}V\left(x\right) \leq0,\forall x\in D\)</span>, and</p></li>
 <li><p>the only solution that can start in <span class="math inline">\(E\)</span> and stay in <span class="math inline">\(E\coloneqq\left\{ x\in D\mid L_{f}V\left(x\right)=0\right\}\)</span> for all <span class="math inline">\(t\)</span> is the trivial solution <span class="math inline">\(\phi\left(t,x^{o}\right)=0,\forall t\)</span>,</p></li>
@@ -1226,9 +1232,9 @@ f(x)+g(x)\bigl(u_0(x)+Y(x)\theta\bigr)
 <p><span class="math display">\[
 g^\top
 \left(\frac{\partial V}{\partial x}\right)^\top
-\quad\text{is locally Lipschitz in } x \text{ and independent of }\theta.
+\quad\text{is LLC in } x \text{ and independent of }\theta.
 \]</span></p></li>
-<li><p>The functions <span class="math inline">\(f\)</span>, <span class="math inline">\(g\)</span>, <span class="math inline">\(u_0\)</span>, <span class="math inline">\(Y\)</span> are locally Lipschitz in <span class="math inline">\(x\)</span> and independent of <span class="math inline">\(\theta\)</span>.</p></li>
+<li><p>The functions <span class="math inline">\(f\)</span>, <span class="math inline">\(g\)</span>, <span class="math inline">\(u_0\)</span>, <span class="math inline">\(Y\)</span> are LLC in <span class="math inline">\(x\)</span> and independent of <span class="math inline">\(\theta\)</span>.</p></li>
 </ol>
 <p>Then the adaptive controller</p>
 <p><span class="math display">\[
