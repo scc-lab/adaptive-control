@@ -198,15 +198,15 @@ $$
 for almost all $t\geq t_0$. Integrating both sides from $t_0$ to $t$ gives
 $$
 \begin{aligned}
-\int_{t_0}^t
+&\int_{t_0}^t
 \left[
 \lambda_{\min}\{k\}\|x(\tau)\|^2
 +
 \|Y_f(\tau)\tilde{\theta}(\tau)\|^2
 \right]
-\,\mathrm{d}\tau
-&\le V(t_0,z(t_0))-V(t,z(t))\\
-&\le V(t_0,z(t_0)).
+\,\mathrm{d}\tau \\
+&\quad \le V(t_0,z(t_0))-V(t,z(t))\\
+&\quad \le V(t_0,z(t_0)).
 \end{aligned}
 $$
 Using the Monotone Convergence Theorem, we conclude that the limit
@@ -469,11 +469,13 @@ $$
 Convolution operators interact nicely with derivatives. If $f$ and $g$ are differentiable, with $f$ and $\dot{f}$ supported on $[0,\infty)$ and $g$ and $\dot{g}$ supported on $[t_0,\infty)$, then integration by parts gives, for all $t\ge t_0$,
 
 $$
+\begin{aligned}
 \int_{t_0}^t f(t-\tau)\dot{g}(\tau)\,\mathrm{d}\tau
-=
-f(0)g(t)-f(t-t_0)g(t_0)
-+
+&=
+f(0)g(t)-f(t-t_0)g(t_0) \\
+&\quad +
 \int_{t_0}^t\dot{f}(t-\tau)g(\tau)\,\mathrm{d}\tau.
+\end{aligned}
 $$
 
 That is,
@@ -527,16 +529,18 @@ $$
 Using the above two properties and the formula for differentiation of integrals, we have, for all $t\ge t_0$,
 
 $$
+\begin{aligned}
 \frac{\mathrm{d}}{\mathrm{d}t}g_f(t)
-=
+&=
 \beta\left(
 \mathrm{e}^{-\beta(t-t)}g(t)
 +
 \int_{t_0}^t
 -\beta\mathrm{e}^{-\beta(t-\tau)}g(\tau)\,\mathrm{d}\tau
-\right)
-=
+\right) \\
+&=
 \beta(g(t)-g_f(t)).
+\end{aligned}
 $$
 
 That is,
@@ -814,22 +818,24 @@ the closed-loop system satisfies condition C4 of @cnj-filtered-regressor.
 Define the closed-loop state $\xi\coloneqq [x^\top,\hat{\theta}^\top,v_f^\top,\operatorname{vec}(Y_f)^\top]^\top$ and let $u_f(t,x,v_f)\coloneqq v_f+\beta x-\beta e^{-\beta(t-t_0)}x(t_0)$. The closed-loop dynamics can then be written as
 
 $$
+\begin{aligned}
 \dot{\xi}
-=
+&=
 \begin{bmatrix}
-\dot{x}\\
-\dot{\hat{\theta}}\\
-\dot{v}_f\\
-\operatorname{vec}(\dot{Y}_f)
-\end{bmatrix}
-=
+\dot{x}^\top &
+\dot{\hat{\theta}}^\top &
+\dot{v}_f^\top &
+\operatorname{vec}(\dot{Y}_f)^\top
+\end{bmatrix}^\top
+\eqqcolon F(t,\xi) \\
+&=
 \begin{bmatrix}
 Y(t,x)\theta + g(t,x)\mu(t,x,\hat{\theta})\\
 \phi\big(t,x,\hat{\theta},u_f(t,x,v_f),Y_f\big)\\
 -\beta v_f + \beta\big(-\beta x - g(t,x)\mu(t,x,\hat{\theta})\big)\\
 \operatorname{vec}\big(-\beta Y_f + \beta Y(t,x)\big)
-\end{bmatrix}
-\eqqcolon F(t,\xi).
+\end{bmatrix}.
+\end{aligned}
 $$
 
 We verify the regularity properties of $F$ required by standard ODE existence, uniqueness, and continuation theory (using the Euclidean norm on vectors and the Frobenius norm on matrices, so that $\|Y_f\|_F=\|\operatorname{vec}(Y_f)\|$):
@@ -837,10 +843,12 @@ We verify the regularity properties of $F$ required by standard ODE existence, u
 1. **Piecewise continuity in $t$:** For each fixed $\xi$, the first, third, and fourth block components of $F(t,\xi)$ are sums and products of functions that are piecewise continuous in $t$, and are therefore piecewise continuous in $t$. For the second block component, observe that $t\mapsto u_f(t,x,v_f)$ is continuous and bounded on $[t_0,\infty)$. On any compact interval $[a,b]\subset[t_0,\infty)$, $\phi$ has at most finitely many discontinuity instants in $t$, independent of $u_f$. For any $t^*\in[a,b]$, letting $u_f^*\coloneqq u_f(t^*,x,v_f)$, the local Lipschitz continuity of $\phi$ in $u_f$, uniformly in $t$, yields a constant $L_\phi>0$ such that
 
    $$
-   \big\|\phi\big(t,x,\hat{\theta},u_f(t,x,v_f),Y_f\big)-\phi\big(t,x,\hat{\theta},u_f^*,Y_f\big)\big\|
-   \le
+   \begin{aligned}
+   &\big\|\phi\big(t,x,\hat{\theta},u_f(t,x,v_f),Y_f\big)-\phi\big(t,x,\hat{\theta},u_f^*,Y_f\big)\big\| \\
+   &\quad \le
    L_\phi\big\|u_f(t,x,v_f)-u_f^*\big\|
    \to 0
+   \end{aligned}
    $$
 
    as $t\to t^*$. Thus $t\mapsto\phi(t,x,\hat{\theta},u_f(t,x,v_f),Y_f)$ has the same one-sided limits at $t^*$ as $t\mapsto\phi(t,x,\hat{\theta},u_f^*,Y_f)$: it is continuous away from the discontinuity instants of $\phi$ and admits finite one-sided limits at each discontinuity instant. Hence $F(\cdot,\xi)$ is piecewise continuous in $t$ for each fixed $\xi$.
@@ -848,9 +856,10 @@ We verify the regularity properties of $F$ required by standard ODE existence, u
 2. **Local Lipschitz continuity in $\xi$, uniformly in $t$:** Fix any $R>0$ and let $\xi_1,\xi_2$ satisfy $\|\xi_1\|,\|\xi_2\|\le R$ (so that $\|x_i\|,\|\hat{\theta}_i\|,\|v_{f,i}\|,\|Y_{f,i}\|_F\le R$ for $i=1,2$). Since $g$ and $\mu$ are LLC in their state arguments uniformly in $t$ and $g(\cdot,0),\mu(\cdot,0,0)\in\mathcal{L}_\infty$, there exist constants $L_g,L_\mu,M_g,M_\mu>0$, independent of $t$, such that whenever $\|x\|,\|\hat{\theta}\|\le R$,
 
    $$
-   \|g(t,x)\|\le \|g(t,0)\|+L_g\|x\|\le M_g,
-   \qquad
+   \begin{gathered}
+   \|g(t,x)\|\le \|g(t,0)\|+L_g\|x\|\le M_g, \\
    \|\mu(t,x,\hat{\theta})\|\le \|\mu(t,0,0)\|+L_\mu(\|x\|+\|\hat{\theta}\|)\le M_\mu.
+   \end{gathered}
    $$
 
    Hence, for all $t\ge t_0$,
@@ -858,8 +867,8 @@ We verify the regularity properties of $F$ required by standard ODE existence, u
    $$
    \begin{aligned}
    &\|g(t,x_1)\mu(t,x_1,\hat{\theta}_1)-g(t,x_2)\mu(t,x_2,\hat{\theta}_2)\|\\
-   &\quad\le \|g(t,x_1)\|\,\|\mu(t,x_1,\hat{\theta}_1)-\mu(t,x_2,\hat{\theta}_2)\|
-   + \|g(t,x_1)-g(t,x_2)\|\,\|\mu(t,x_2,\hat{\theta}_2)\|\\
+   &\quad\le \|g(t,x_1)\|\,\|\mu(t,x_1,\hat{\theta}_1)-\mu(t,x_2,\hat{\theta}_2)\| \\
+   &\qquad + \|g(t,x_1)-g(t,x_2)\|\,\|\mu(t,x_2,\hat{\theta}_2)\|\\
    &\quad\le M_gL_\mu(\|x_1-x_2\|+\|\hat{\theta}_1-\hat{\theta}_2\|)+M_\mu L_g\|x_1-x_2\|,
    \end{aligned}
    $$
@@ -869,18 +878,22 @@ We verify the regularity properties of $F$ required by standard ODE existence, u
    Next, for all $t\ge t_0$ and $\|\xi\|\le R$,
 
    $$
+   \begin{aligned}
    \|u_f(t,x,v_f)\|
-   \le \|v_f\|+\beta\|x\|+\beta e^{-\beta(t-t_0)}\|x(t_0)\|
-   \le (1+\beta)R+\beta\|x(t_0)\|
+   &\le \|v_f\|+\beta\|x\|+\beta e^{-\beta(t-t_0)}\|x(t_0)\| \\
+   &\le (1+\beta)R+\beta\|x(t_0)\|
    \eqqcolon R_u,
+   \end{aligned}
    $$
 
    and $\|u_f(t,x_1,v_{f,1})-u_f(t,x_2,v_{f,2})\|\le \|v_{f,1}-v_{f,2}\|+\beta\|x_1-x_2\|$. Using the local Lipschitz continuity of $\phi$ uniformly in $t$ on the compact set where $\|x\|,\|\hat{\theta}\|,\|Y_f\|_F\le R$ and $\|u_f\|\le R_u$ (with Lipschitz constant $L_\phi>0$), we obtain
 
    $$
    \begin{aligned}
-   &\big\|\phi\big(t,x_1,\hat{\theta}_1,u_f(t,x_1,v_{f,1}),Y_{f,1}\big)-\phi\big(t,x_2,\hat{\theta}_2,u_f(t,x_2,v_{f,2}),Y_{f,2}\big)\big\|\\
-   &\quad\le L_\phi\Big((1+\beta)\|x_1-x_2\|+\|\hat{\theta}_1-\hat{\theta}_2\|+\|v_{f,1}-v_{f,2}\|+\|Y_{f,1}-Y_{f,2}\|_F\Big)\\
+   &\big\|\phi\big(t,x_1,\hat{\theta}_1,u_f(t,x_1,v_{f,1}),Y_{f,1}\big) \\
+   &\qquad -\phi\big(t,x_2,\hat{\theta}_2,u_f(t,x_2,v_{f,2}),Y_{f,2}\big)\big\|\\
+   &\quad\le L_\phi\Big((1+\beta)\|x_1-x_2\|+\|\hat{\theta}_1-\hat{\theta}_2\| \\
+   &\qquad +\|v_{f,1}-v_{f,2}\|+\|Y_{f,1}-Y_{f,2}\|_F\Big)\\
    &\quad\le L_\phi\sqrt{(1+\beta)^2+3}\,\|\xi_1-\xi_2\|.
    \end{aligned}
    $$
@@ -1046,8 +1059,8 @@ Similarly,
 $$
 \begin{aligned}
 \dot u_f(t)&=\dot{x}(t)-g(t,x(t))u(t),&&t_0\le t<t_0+T,\\
-\dot u_f(t)&=\dot{x}(t)-\dot{x}(t-T)\\
-&\quad-g(t,x(t))u(t)+g(t-T,x(t-T))u(t-T),&&t\ge t_0+T.
+\dot u_f(t)&=\dot{x}(t)-\dot{x}(t-T)-g(t,x(t))u(t)\\
+&\quad+g(t-T,x(t-T))u(t-T),&&t\ge t_0+T.
 \end{aligned}
 $$
 Let $\Delta Y(t,T)$ denote the piecewise defined right-hand side of the expression for $\dot Y_f(t)$ above. Substituting the plant dynamics into the expression for $\dot u_f$ gives $\dot u_f(t)=\Delta Y(t,T)\theta$. With the controller $u=\mu(t,x,\hat{\theta})$ and update law $\dot{\hat{\theta}}=\phi(t,x,\hat{\theta},u_f,Y_f)$, define the closed-loop state $\xi\coloneqq[x^\top,\hat{\theta}^\top,u_f^\top,\operatorname{vec}(Y_f)^\top]^\top$. The closed-loop system is given by the piecewise-defined delay differential equation
@@ -1154,13 +1167,14 @@ $$
 The terms $Y_f$ and $u_f$ are then given by
 
 $$
+\begin{gathered}
 Y_f(t)
 =
 Y_1(t,q(t),\dot{q}(t))
 +
-\int_{T_0(t)}^tY_2(\tau,q(\tau),\dot{q}(\tau))\,\mathrm{d}\tau,
-\qquad
+\int_{T_0(t)}^tY_2(\tau,q(\tau),\dot{q}(\tau))\,\mathrm{d}\tau, \\
 u_f(t)=\int_{T_0(t)}^t\tau(\sigma)\,\mathrm{d}\sigma.
+\end{gathered}
 $$
 
 :::: {.callout-tip appearance="minimal"}
@@ -1768,21 +1782,25 @@ $\operatorname{Proj}_g:\mathbb{R}^p\times\mathbb{R}^p\to\mathbb{R}^p$
 is thus defined as
 
 $$
-\operatorname{Proj}_g(\gamma,\gamma_d)
-:=
-\begin{cases}
+\begin{aligned}
+&\operatorname{Proj}_g(\gamma,\gamma_d) := \\
+&\begin{cases}
 \gamma_d,
-& \text{if }(g(\gamma)<0)
-  \text{ OR }(g(\gamma)=0
-  \text{ and }\nabla g^\top(\gamma)\gamma_d\le0),\\
+& \begin{aligned}[t]
+  &\text{if }(g(\gamma)<0)\text{ OR}\\
+  &\quad(g(\gamma)=0\text{ and }\nabla g^\top(\gamma)\gamma_d\le0),
+  \end{aligned}\\[1.6em]
 \left(
 I-
 \dfrac{\nabla g(\gamma)\nabla g^\top(\gamma)}
 {\nabla g^\top(\gamma)\nabla g(\gamma)}
 \right)\gamma_d,
-& \text{if }g(\gamma)=0
-  \text{ and }\nabla g^\top(\gamma)\gamma_d>0,
+& \begin{aligned}[t]
+  &\text{if }g(\gamma)=0\\
+  &\quad\text{and }\nabla g^\top(\gamma)\gamma_d>0,
+  \end{aligned}
 \end{cases}
+\end{aligned}
 $$
 
 where $I$ is the identity matrix of appropriate dimension. The formula specifies the operator for $\gamma\in S_g$; it does not specify its values outside $S_g$.
@@ -1790,22 +1808,27 @@ where $I$ is the identity matrix of appropriate dimension. The formula specifies
 As written, the projection operator is not continuous at the boundary of $S_g$. To get continuity, we can use the following approximation:
 
 $$
-\operatorname{Proj}_g(\gamma,\gamma_d)
-:=
-\begin{cases}
+\begin{aligned}
+&\operatorname{Proj}_g(\gamma,\gamma_d) := \\
+&\begin{cases}
 \gamma_d,
-& \text{if }(g(\gamma)<0)
-  \text{ OR }(0\le g(\gamma)\le\delta
-  \text{ and }\nabla g^\top(\gamma)\gamma_d\le0),\\
+& \begin{aligned}[t]
+  &\text{if }g(\gamma)<0\text{ OR}\\
+  &\quad(0\le g(\gamma)\le\delta\\
+  &\quad\text{and }\nabla g^\top(\gamma)\gamma_d\le0),
+  \end{aligned}\\[2.6em]
 \left(
 I-
 \sigma(\gamma)
 \dfrac{\nabla g(\gamma)\nabla g^\top(\gamma)}
 {\nabla g^\top(\gamma)\nabla g(\gamma)}
 \right)\gamma_d,
-& \text{if }0\le g(\gamma)\le\delta
-  \text{ and }\nabla g^\top(\gamma)\gamma_d>0,
+& \begin{aligned}[t]
+  &\text{if }0\le g(\gamma)\le\delta\\
+  &\quad\text{and }\nabla g^\top(\gamma)\gamma_d>0,
+  \end{aligned}
 \end{cases}
+\end{aligned}
 $$
 
 where, for example, $\sigma(\gamma)=\min\{1,g(\gamma)/\delta\}$ for some small $\delta>0$. Instead of $\gamma$ being confined to the set $S_g$, we allow it to be in the slightly larger set $S_{g,\delta}:=\{\gamma:g(\gamma)\le\delta\}$, which allows us to get continuity of the projection operator.
@@ -2049,19 +2072,22 @@ r^\top k_rr
 $$
 
 $$
-L_{f,t}V(t,z)
-=
-\begin{cases}
--k_ee^\top\alpha e-r^\top k_rr
--\dfrac12\tilde{\theta}^\top
+\begin{aligned}
+&L_{f,t}V(t,z) = \\
+&\begin{cases}
+\begin{aligned}[t]
+&-k_ee^\top\alpha e-r^\top k_rr \\
+&\quad -\dfrac12\tilde{\theta}^\top
 \dfrac{Y_f^\top Y_f}{1+\|Y_f\|^2}\tilde{\theta}
 -\dfrac{\beta}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta},
-& \lambda_{\max}\{\Gamma\}<\gamma_{\max},\\
+\end{aligned}
+& \lambda_{\max}\{\Gamma\}<\gamma_{\max},\\[2.4em]
 -k_ee^\top\alpha e-r^\top k_rr
 -\tilde{\theta}^\top
 \dfrac{Y_f^\top Y_f}{1+\|Y_f\|^2}\tilde{\theta},
 & \lambda_{\max}\{\Gamma\}\ge\gamma_{\max}.
 \end{cases}
+\end{aligned}
 $$
 
 In either case, we have

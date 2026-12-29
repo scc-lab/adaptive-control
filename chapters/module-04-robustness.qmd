@@ -104,13 +104,13 @@ to get the Lie derivative
 
 $$
 \begin{aligned}
-  L_{f,t}V(t,z)
-  = \frac{\partial V(z)}{\partial z}f(t,z)
-  &=
+  &L_{f,t}V(t,z)
+  = \frac{\partial V(z)}{\partial z}f(t,z) \\
+  &\quad =
   e^\top(-Y\tilde{\theta}-ke-d)
   +\tilde{\theta}^\top\Gamma^{-1}
     (\Gamma Y^\top e+\Gamma\sigma\hat{\theta}) \\
-  &=
+  &\quad =
   -e^\top Y\tilde{\theta}
   -e^\top ke-e^\top d
   +\tilde{\theta}^\top Y^\top e
@@ -284,7 +284,10 @@ $$
 Using the comparison lemma (Khalil, Lemma 3.4), for all $t \geq t_0 + T$,
 
 $$
-W(e(t)) \leq W(e(t_0+T))e^{-\underline{k}(t-(t_0+T))} + \frac{\left(\overline{Y}(N)N + \bar{d}\right)^2}{2\underline{k}^2}\!\left(1 - e^{-\underline{k}(t-(t_0+T))}\right).
+\begin{aligned}
+W(e(t)) &\leq W(e(t_0+T))e^{-\underline{k}(t-(t_0+T))} \\
+&\quad + \frac{\left(\overline{Y}(N)N + \bar{d}\right)^2}{2\underline{k}^2}\!\left(1 - e^{-\underline{k}(t-(t_0+T))}\right).
+\end{aligned}
 $$
 
 Taking the limits as $t \to \infty$,
@@ -319,7 +322,10 @@ In this case, we get the same bound on the Lie derivative of the Lyapunov functi
 The bound on the Lie derivative of the Lyapunov function we derived before now only holds for almost all $t \geq 0$ and all $z \in \overline{B}(0,\chi + \epsilon)$. That is, for almost all $t \geq 0$ and all $z \in \overline{B}(0,\chi + \epsilon)$, we have
 
 $$
-L_{f,t}V(t,z) \leq -\frac{1}{2}\min\!\left(\underline{k},\sigma\right)\left\Vert z\right\Vert^{2} \quad\text{if}\quad \left\Vert z\right\Vert \geq \frac{2\sqrt{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}}{\min\{\underline{k},\sigma\}}.
+\begin{gathered}
+L_{f,t}V(t,z) \leq -\frac{1}{2}\min\!\left(\underline{k},\sigma\right)\left\Vert z\right\Vert^{2} \\
+\text{if}\quad \left\Vert z\right\Vert \geq \frac{2\sqrt{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}}{\min\{\underline{k},\sigma\}}.
+\end{gathered}
 $$
 
 Note that this equation only holds if $\frac{2\sqrt{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}}{\min\{\underline{k},\sigma\}} \leq \|z\| \leq \chi + \epsilon$.
@@ -347,8 +353,9 @@ there exists $T \geq 0$ such that
 $$
 \begin{aligned}
   \left\Vert z(t)\right\Vert &\leq \beta\!\left(\left\Vert z(t_0)\right\Vert, t - t_0\right) \quad \forall\ t_0 \leq t \leq t_0 + T, \\
-  \left\Vert z(t) \right\Vert &\leq \alpha_{1}^{-1}\!\left(\alpha_{2}\!\left(\mu\right)\right) = \sqrt{\frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{\min\{1,\frac{1}{\overline{\Gamma}}\}}}\left(2\sqrt{\frac{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}{\min\{\underline{k}^2,\sigma^2\}}}\right)
-  \quad \forall\ t\geq t_0+T.
+  \left\Vert z(t) \right\Vert &\leq \alpha_{1}^{-1}\!\left(\alpha_{2}\!\left(\mu\right)\right) \\
+  &= \sqrt{\frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{\min\{1,\frac{1}{\overline{\Gamma}}\}}}\left(2\sqrt{\frac{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}{\min\{\underline{k}^2,\sigma^2\}}}\right) \\
+  &\qquad \forall\ t\geq t_0+T.
 \end{aligned}
 $$
 
@@ -385,10 +392,19 @@ A slightly modified version of the projection operator we already saw can also b
 Given a convex and continuously differentiable function $g:\mathbb{R}^p\to\mathbb{R}$ with LLC gradient and $g(\vartheta_*)<0$ for some $\vartheta_*\in\mathbb{R}^p$, and a compact sublevel set $S_g := \{\hat{\theta} \in \mathbb{R}^{p} : g(\hat{\theta}) \leq 0\}$, the projection operator $\operatorname{Proj}_g:S_g \times \mathbb{R}^p \times \mathbb{S}_{++}^p \to \mathbb{R}^p$, where $\mathbb{S}_{++}^p=\{\Gamma\in\mathbb{R}^{p\times p}:\Gamma=\Gamma^\top>0\}$, is given by
 
 $$
-\operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) = \begin{cases}
-  \phi_d & \text{if } (g(\hat{\theta}) < 0) \text{ or } (g(\hat{\theta}) = 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d \leq 0), \\
-  \left(I - \Gamma \frac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta})}{\nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\right) \phi_d & \text{if } (g(\hat{\theta}) = 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d > 0).
+\begin{aligned}
+&\operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) = \\
+&\begin{cases}
+  \phi_d, & \begin{aligned}[t]
+    &\text{if } g(\hat{\theta}) < 0 \text{ or}\\
+    &\quad (g(\hat{\theta}) = 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d \leq 0),
+  \end{aligned} \\[1.6em]
+  \left(I - \Gamma \dfrac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta})}{\nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\right) \phi_d, & \begin{aligned}[t]
+    &\text{if } g(\hat{\theta}) = 0\\
+    &\quad \text{and } \nabla g^\top(\hat{\theta}) \phi_d > 0.
+  \end{aligned}
 \end{cases}
+\end{aligned}
 $$
 
 Given an update law with desired right-hand side $\phi_d(t)$, we can modify it to $\dot{\hat{\theta}} = \operatorname{Proj}_g(\hat{\theta},\phi_d(t),\Gamma)$ to ensure that $\hat{\theta}(t) \in S_g$ throughout its interval of existence if $\hat{\theta}(t_0) \in S_g$. For example, for gradient update law, if we want the norm of $\hat{\theta}$ to be bounded in the ball of radius $\hat{\theta}_{\max}>0$, we can select, $g(\hat{\theta}) = \|\hat{\theta}\|^2 - \hat{\theta}_{\max}^2$ and $\phi_d(t) = -\Gamma Y^\top(t,x(t)) e(t)$.
@@ -490,10 +506,19 @@ render_tikz(
 As written, the projection operator is not continuous at the boundary of $S_g$. To get continuity, we can use the following approximation, defined on $\mathbb{R}^p\times\mathbb{R}^p\times\mathbb{S}_{++}^p$:
 
 $$
-\operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) := \begin{cases}
-  \phi_d & \text{if } g(\hat{\theta}) \leq 0 \text{ OR } \nabla g^\top(\hat{\theta}) \phi_d \leq 0, \\
-  \left( I - \sigma(\hat{\theta}) \Gamma\frac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta}) }{ \nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\right)\phi_d & \text{if } g(\hat{\theta}) > 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d > 0,
+\begin{aligned}
+&\operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) := \\
+&\begin{cases}
+  \phi_d, & \begin{aligned}[t]
+    &\text{if } g(\hat{\theta}) \leq 0 \text{ OR}\\
+    &\quad \nabla g^\top(\hat{\theta}) \phi_d \leq 0,
+  \end{aligned} \\[1.6em]
+  \left( I - \sigma(\hat{\theta}) \Gamma\dfrac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta}) }{ \nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\right)\phi_d, & \begin{aligned}[t]
+    &\text{if } g(\hat{\theta}) > 0\\
+    &\quad \text{and } \nabla g^\top(\hat{\theta}) \phi_d > 0,
+  \end{aligned}
 \end{cases}
+\end{aligned}
 $$
 
 where, for example, $\sigma(\hat{\theta}) = \min\{1,\frac{g(\hat{\theta})}{\delta}\}$ for some small $\delta > 0$. Instead of $\hat{\theta}$ being confined to the set $S_g$, we allow it to be in the slightly larger set $S_{g,\delta}:=\{\hat{\theta} : g(\hat{\theta}) \le \delta\}$, which allows us to get continuity of the projection operator. The constant $\delta$ is selected to be small so that $S_{g,\delta}$ is also compact.
@@ -527,8 +552,8 @@ $$
 $$
 
 $$
-z=\begin{bmatrix}e\\\tilde{\theta}\end{bmatrix},
-\qquad
+\begin{gathered}
+z=\begin{bmatrix}e\\\tilde{\theta}\end{bmatrix}, \\[0.5em]
 \dot{z}
 =
 \begin{bmatrix}
@@ -540,6 +565,7 @@ z=\begin{bmatrix}e\\\tilde{\theta}\end{bmatrix},
   \right)
 \end{bmatrix}
 =f(t,z).
+\end{gathered}
 $$
 
 Since $S_{g,\delta} = \{\hat{\theta} : g(\hat{\theta}) \leq \delta\}$ is compact, by Property 3 of @lem-gamma-projection-properties, there exists $\bar{\theta} > 0$ such that $\left\Vert\tilde{\theta}(t)\right\Vert \leq \bar{\theta}$ throughout the interval of existence, where
@@ -568,17 +594,25 @@ $$
 Select $\chi > 0$. If $e \in \overline{B}(0,\chi)$, then $x \in \overline{B}(0, \chi + \overline{x}_d)$, where $\overline{x}_d \coloneqq \sup_{t \geq 0}\left\Vert x_d(t)\right\Vert<\infty$. Let $L_{Y}(\chi)$ be the uniform Lipschitz constant of $Y$ on the set $\overline{B}(0, \chi + \overline{x}_d)$, and let $M_0 \coloneqq \operatorname*{ess\,sup}_{t \geq 0}\left\Vert Y(t,0)\right\Vert$. Then, for all $e \in \overline{B}(0,\chi)$ and almost all $t\geq0$,
 
 $$
-\left\Vert Y(t,x)\right\Vert \leq \left\Vert Y(t,x) - Y(t,0)\right\Vert + \left\Vert Y(t,0)\right\Vert \leq L_{Y}(\chi)\left\Vert x\right\Vert + M_0 \leq L_{Y}(\chi)\left\Vert e\right\Vert + L_{Y}(\chi)\overline{x}_d + M_0.
+\begin{aligned}
+\left\Vert Y(t,x)\right\Vert &\leq \left\Vert Y(t,x) - Y(t,0)\right\Vert + \left\Vert Y(t,0)\right\Vert \\
+&\leq L_{Y}(\chi)\left\Vert x\right\Vert + M_0 \\
+&\leq L_{Y}(\chi)\left\Vert e\right\Vert + L_{Y}(\chi)\overline{x}_d + M_0.
+\end{aligned}
 $$
 
 For all $e \in \overline{B}(0,\chi)$, $\theta-\tilde{\theta}\in S_{g,\delta}$, and almost all $t\geq 0$, we have
 
 $$
 \begin{aligned}
-  L_{f,t}V(t,z) &\leq -\underline{k}\left\Vert e\right\Vert^2 + \bar{d}\left\Vert e\right\Vert + \bar{\theta} L_{Y}(\chi)\left\Vert e\right\Vert^2 + \bar{\theta}\!\left(L_{Y}(\chi)\overline{x}_d + M_0\right)\!\left\Vert e\right\Vert \\
-  &\leq -(\underline{k} - \bar{\theta} L_{Y}(\chi))\left\Vert e\right\Vert^2 + \left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)\!\left\Vert e\right\Vert \\
-  &= -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 - \frac{\underline{k}}{2}\left\Vert e\right\Vert\!\left(\left\Vert e\right\Vert - \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)}{\underline{k}}\right) \\
-  &\leq -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 \quad\text{if}\quad \left\Vert e\right\Vert \geq \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)}{\underline{k}}.
+  L_{f,t}V(t,z) &\leq -\underline{k}\left\Vert e\right\Vert^2 + \bar{d}\left\Vert e\right\Vert + \bar{\theta} L_{Y}(\chi)\left\Vert e\right\Vert^2 \\
+  &\quad + \bar{\theta}\!\left(L_{Y}(\chi)\overline{x}_d + M_0\right)\!\left\Vert e\right\Vert \\
+  &\leq -(\underline{k} - \bar{\theta} L_{Y}(\chi))\left\Vert e\right\Vert^2 \\
+  &\quad + \left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)\!\left\Vert e\right\Vert \\
+  &= -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 \\
+  &\quad - \frac{\underline{k}}{2}\left\Vert e\right\Vert\!\left(\left\Vert e\right\Vert - \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)}{\underline{k}}\right) \\
+  &\leq -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 \\
+  &\qquad \text{if}\quad \left\Vert e\right\Vert \geq \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)}{\underline{k}}.
 \end{aligned}
 $$
 
@@ -740,8 +774,10 @@ The Lie derivative of the candidate Lyapunov function $V(z) = \frac{1}{2}e^\top 
 
 $$
 \begin{aligned}
-  L_{g,t}V(t,z) &= -e^\top Y(t,x)\tilde{\theta} - e^\top ke - e^\top d(t,x) + \tilde{\theta}^\top Y^\top e - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top\left(Y_f\tilde{\theta} + d_f\right) - k_m \tilde{\theta}^\top \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right) \\
-  &= -e^\top ke - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top Y_f\tilde{\theta} - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} - e^\top d(t,x) - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top d_f - k_m \tilde{\theta}^\top \mathcal{D}.
+  L_{g,t}V(t,z) &= -e^\top Y(t,x)\tilde{\theta} - e^\top ke - e^\top d(t,x) + \tilde{\theta}^\top Y^\top e \\
+  &\quad - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top\left(Y_f\tilde{\theta} + d_f\right) - k_m \tilde{\theta}^\top \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right) \\
+  &= -e^\top ke - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top Y_f\tilde{\theta} - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} \\
+  &\quad - e^\top d(t,x) - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top d_f - k_m \tilde{\theta}^\top \mathcal{D}.
 \end{aligned}
 $$
 
@@ -754,7 +790,11 @@ The way we proceed from here depends on our assumptions on the disturbance $d$.
 **Bound on $\mathcal{D}$:** Due to the presence of the $Y_f$ term in the integral that defines $\mathcal{D}$, we cannot get a bound on $\mathcal{D}$ that is independent of the closed-loop trajectories. **However, we do not really need a bound on $\mathcal{D}$, we need a bound on the inner product $\tilde{\theta}^\top\mathcal{D}$.** Using Cauchy-Schwarz, we can get a useful bound on $\tilde{\theta}^\top\mathcal{D}$ as
 
 $$
-\|\tilde{\theta}^\top\mathcal{D}(t)\|^2 = \left\Vert \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \tilde{\theta}^\top Y_f^\top(\tau) d_f(\tau)\,d\tau \right\Vert^2 \leq \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|\tilde{\theta}^\top Y_f^\top(\tau)\|^2 d\tau \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|d_f(\tau)\|^2 d\tau.
+\begin{aligned}
+\|\tilde{\theta}^\top\mathcal{D}(t)\|^2 &= \left\Vert \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \tilde{\theta}^\top Y_f^\top(\tau) d_f(\tau)\,d\tau \right\Vert^2 \\
+&\leq \left(\int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|\tilde{\theta}^\top Y_f^\top(\tau)\|^2\, d\tau\right) \\
+&\quad \times \left(\int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|d_f(\tau)\|^2\, d\tau\right).
+\end{aligned}
 $$
 
 Using the fact that $\|\tilde{\theta}^\top Y_f^\top(\tau)\|^2 = \tilde{\theta}^\top Y_f^\top(\tau) Y_f(\tau)\tilde{\theta}$ and the upper bound $\int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|d_f(\tau)\|^2 d\tau \leq \frac{\overline{d}_f^2}{\beta_m}$, we can express the bound as
@@ -766,22 +806,37 @@ $$
 The Lie derivative now has the bound
 
 $$
-L_{g,t}V(t,z) \leq -\underline{k}\|e\|^2 - k_{\varepsilon} \|Y_f\tilde{\theta}\|^2 - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} + \overline{d} \|e\| + k_{\varepsilon}\overline{d}_f \|Y_f\tilde{\theta}\| + \sqrt{\frac{k_m^2\overline{d}_f^2}{\beta_m}} \sqrt{\tilde{\theta}^\top \mathcal{Y}\tilde{\theta}}.
+\begin{aligned}
+L_{g,t}V(t,z) &\leq -\underline{k}\|e\|^2 - k_{\varepsilon} \|Y_f\tilde{\theta}\|^2 - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} \\
+&\quad + \overline{d} \|e\| + k_{\varepsilon}\overline{d}_f \|Y_f\tilde{\theta}\| + \sqrt{\frac{k_m^2\overline{d}_f^2}{\beta_m}} \sqrt{\tilde{\theta}^\top \mathcal{Y}\tilde{\theta}}.
+\end{aligned}
 $$
 
 Using Young's inequality, we get
 
 $$
-L_{g,t}V(t,z) \leq -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m}{2} \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} +  \frac{k_m\overline{d}_f^2}{2\beta_m}.
+\begin{aligned}
+L_{g,t}V(t,z) &\leq -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m}{2} \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} \\
+&\quad + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} + \frac{k_m\overline{d}_f^2}{2\beta_m}.
+\end{aligned}
 $$
 
 Under the uniform interval excitation condition, we get
 
 $$
-L_{g,t}V(t,z) \leq \begin{cases}
-  -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m \underline{y}}{2} \|\tilde{\theta}\|^2 + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} +  \frac{k_m\overline{d}_f^2}{2\beta_m} & t\geq t_0 + T \\
-  -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m}{2} \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} +  \frac{k_m\overline{d}_f^2}{2\beta_m} & t \in [t_0, t_0 + T)
-\end{cases}.
+\begin{aligned}
+&L_{g,t}V(t,z) \leq \\
+&\begin{cases}
+  \begin{aligned}[t]
+    &-\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m \underline{y}}{2} \|\tilde{\theta}\|^2 \\
+    &\quad + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} + \frac{k_m\overline{d}_f^2}{2\beta_m},
+  \end{aligned} & t\geq t_0 + T, \\[2.2em]
+  \begin{aligned}[t]
+    &-\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m}{2} \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} \\
+    &\quad + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} + \frac{k_m\overline{d}_f^2}{2\beta_m},
+  \end{aligned} & t \in [t_0, t_0 + T).
+\end{cases}
+\end{aligned}
 $$
 
 You will notice that the case after the excitation time $t_0 + T$ is in a form suitable for invoking arguments similar to @thm-uub-khalil, while the case before the excitation time is not, because we cannot bound the term $-\tilde{\theta}^\top \mathcal{Y}\tilde{\theta}$ by $-\underline{y}\|\tilde{\theta}\|^2$ on $[t_0, t_0+T)$. However, the pre-excitation bound still gives the constant upper bound
@@ -813,13 +868,16 @@ If we only assume that the disturbance is locally bounded, the terms $d_f$ and $
 **Bound on $d_f$:** The term $d_f$ is easy to address, we simply add it to the closed-loop state to get
 
 $$
-\dot{z} = \begin{bmatrix}
-  \dot{e} \\ \dot{\tilde{\theta}} \\ \dot{d}_f
-\end{bmatrix} = \begin{bmatrix}
+\begin{aligned}
+\dot{z} &= \begin{bmatrix}
+  \dot{e}^\top & \dot{\tilde{\theta}}^\top & \dot{d}_f^\top
+\end{bmatrix}^\top =: g(t,z) \\
+&= \begin{bmatrix}
 -Y(t,x)\tilde{\theta} - ke - d(t,x) \\
 \Gamma Y^\top e - k_{\varepsilon} \Gamma Y_f^\top\left(Y_f\tilde{\theta} + d_f\right) - k_m \Gamma \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right) \\
 -\beta_f d_f + \beta_f d(t,x)
-\end{bmatrix} =: g(t,z).
+\end{bmatrix}.
+\end{aligned}
 $$
 
 Using the candidate Lyapunov function $V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta} + \frac{1}{2} d_f^\top d_f$, we get the Lie derivative

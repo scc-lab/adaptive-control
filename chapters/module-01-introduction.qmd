@@ -368,10 +368,12 @@ This begs the question whether $\hat{\theta}$ converges to some constant. The an
 Note that there are functions $g:\mathbb{R}_{\ge 0}\to\mathbb{R}$ such that $\lim_{t\to\infty}g'(t)=0$ but $g$ does not converge. An example is
 
 $$
+\begin{gathered}
 g(t)=\sin(\ln t)
 \quad\Rightarrow\quad
-g'(t)=\frac{\cos(\ln t)}{t}\to 0
-\quad\text{while }g(t)\text{ does not converge.}
+g'(t)=\frac{\cos(\ln t)}{t}\to 0,\\
+\text{while }g(t)\text{ does not converge.}
+\end{gathered}
 $$
 
 <!-- Review: this example is defined for t>0, not at t=0. -->
@@ -855,9 +857,11 @@ $$
 Matching closed-loop and reference models, we get the gain relations
 
 $$
-a_m = a - |b|k,\qquad b_m = -|b|\ell
-\quad \Longleftrightarrow \quad
+\begin{gathered}
+a_m = a - |b|k,\qquad b_m = -|b|\ell \\
+\Longleftrightarrow \quad
 k = \frac{a - a_m}{|b|},\qquad \ell = -\frac{b_m}{|b|}.
+\end{gathered}
 $$
 
 That is, for this simple scalar case, we can always find $k$ and $\ell$ to match the closed loop and the reference model. These gains are unknown since we do not know $a$ and $b$, but they exist.
@@ -1744,8 +1748,8 @@ e
 Y_1(x_1,\dot{x}_{1d})\theta_1
 -Y_1(x_1,\dot{x}_{1d})\hat{\theta}_1
 -k_1e
-\bigr)
--\tilde{\theta}_1^\top Y_1(x_1,\dot{x}_{1d})e\\
+\bigr)\\
+&\quad -\tilde{\theta}_1^\top Y_1(x_1,\dot{x}_{1d})e\\
 &=
 eY_1(x_1,\dot{x}_{1d})\tilde{\theta}_1
 -k_1e^2
@@ -1868,15 +1872,17 @@ $$
 we get the closed loop
 
 $$
+\begin{aligned}
 \dot{z}_2
-=
+&=
 \begin{bmatrix}
 \dot{e}\\
 \dot{\eta}\\
 \dot{\tilde{\theta}}_1\\
 \dot{\tilde{\theta}}_2
 \end{bmatrix}
-=
+=: f_2(t,z_2) \\
+&=
 \begin{bmatrix}
 b(Y_1(x_1,\dot{x}_{1d})\tilde{\theta}_1-k_1e-\eta)\\
 \phi_2+Y_2(e,x_2,x_{1d},\hat{\theta}_1)\theta_2
@@ -1884,8 +1890,8 @@ b(Y_1(x_1,\dot{x}_{1d})\tilde{\theta}_1-k_1e-\eta)\\
 -\frac{\partial\phi_1}{\partial e}\dot{x}_{1d} - \frac{\partial\phi_1}{\partial \dot{x}_{1d}}\ddot{x}_{1d}\\
 -\psi_1(e,x_{1d},\hat{\theta}_1)\\
 -\psi_2(e,x_2,x_{1d},\hat{\theta}_1,\hat{\theta}_2)
-\end{bmatrix}
-=:f_2(t,z_2),
+\end{bmatrix},
+\end{aligned}
 $$
 
 where the abbreviated $\psi_1$ in the second row denotes
@@ -2033,7 +2039,8 @@ To make backstepping easier, we can express the control design and the update la
 
 $$
 \begin{aligned}
-x_{2d} &= Y_1(x_1, r)\hat{\theta}_1 \coloneqq \phi_1(x_1, r, \hat{\theta}_1), \qquad Y_1 = \begin{bmatrix} -x_1 & -r \end{bmatrix}, \qquad \theta_1 \coloneqq \begin{bmatrix} k \\ \ell \end{bmatrix}, \\
+x_{2d} &= Y_1(x_1, r)\hat{\theta}_1 \coloneqq \phi_1(x_1, r, \hat{\theta}_1), \\
+Y_1 &= \begin{bmatrix} -x_1 & -r \end{bmatrix}, \qquad \theta_1 \coloneqq \begin{bmatrix} k \\ \ell \end{bmatrix}, \\
 \dot{\hat{\theta}}_1 &= \begin{bmatrix} -\Gamma_x x_1 e \\ -\Gamma_r r e \end{bmatrix} \coloneqq \psi_1(x_1, x_m, r).
 \end{aligned}
 $$
