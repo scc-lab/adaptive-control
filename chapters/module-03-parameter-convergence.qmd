@@ -104,11 +104,9 @@ $$
 \dot{V}(t,z(t)) \le -k_e e^\top \alpha e - r^\top k_r r - \frac{1}{2} \tilde{\theta}^\top \frac{Y_f^\top Y_f}{1 + \left\lVert Y_f \right\rVert^2} \tilde{\theta} \le 0.
 $$
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-pe-el-boundedness}
 Using @cnj-filtered-regressor (with the latched $\Gamma$ update above), conclude that the complete closed-loop solution exists for all $t \geq t_0$, that the signals $\dot{q}, \ddot{q}, \tilde{\theta}, \dot{\tilde{\theta}}, e, \dot{e}, r, u, u_f, Y_f \in \mathcal{L}_\infty$, and that $e, r, \dot{r}, \dot{\tilde{\theta}}, Y_f\tilde{\theta} \to 0$. (Note that conditions C1--C4 suffice for global existence, boundedness, and $e,r,\dot{r}\to 0$, whereas condition C5 is only needed to conclude $Y_f\tilde{\theta}\to 0$, and hence $\dot{\tilde{\theta}}\to 0$.)
 :::
-::::
 
 ::::::
 
@@ -132,6 +130,9 @@ then $\tilde{\theta} \to 0$.
 Before proving this theorem, we establish a useful lemma.
 
 ::: {#lem-integral-convergence}
+
+## Integral convergence over finite intervals
+
 If $\lim_{t \to \infty} f(t) = 0$, then for all $T \geq 0$,
 
 $$
@@ -440,7 +441,7 @@ $$
 \end{aligned}
 $$
 
-::: {.callout-note}
+::: {.callout-note title="DCAL trade-off"}
 Note that the above bound on the Lie derivative only holds for $z\in \overline{B}(0,\chi+\epsilon)$. This is because the Lipschitz constants $L(\chi)$, $L_1(\chi)$, and $L_2(\chi)$ are only valid for $z\in \overline{B}(0,\chi+\epsilon)$. This is the trade off for using desired trajectories instead of actual trajectories to construct the regressor for the parameter update law. We get a potentially verifiable PE condition, but we lose global convergence guarantees in lieu of local ones.
 :::
 
@@ -459,7 +460,7 @@ $$
 
 Then we can use weak Lyapunov theory to compute a set $\Omega \subset \overline{B}(0,\chi+\epsilon)$ such that for all initial conditions $(t_0,z_0)$ in $[0,\infty) \times \Omega$, the signals $e, r, \tilde{\theta}, \tilde{Y}_{1f} \in \mathcal{L}_\infty$ and $e, r, \tilde{Y}_{1f} \to 0$ as $t \to \infty$.
 
-::: {.callout-note}
+::: {.callout-note title="Another trade off"}
 The above gain conditions represent another trade off. In non-DCAL adaptive control, we get convergence regardless of the gains as long as they are positive (or positive definite in the case of matrix gains). In DCAL, we need to know an upper bound on $\|\theta\|$ to verify the conditions on $k_\varepsilon$ and $k_r$.
 :::
 
@@ -482,11 +483,9 @@ $$
 Notice why keeping $k_e$ fixed is essential: none of the tuned parameters $\delta$, $\beta$, $k_\varepsilon$, or $k_r$ appear in $V$, so the ratio $\frac{\min\{k_e,\underline{m},1/\overline{\Gamma},1\}}{\max\{k_e,\overline{m},1/\underline{\Gamma},1\}}$ in $\Omega$ is independent of $\chi$. (Had we increased $k_e$ with $\chi$ instead, $k_e$ in the denominator would shrink $\Omega$.) Thus, for any given initial condition $z_0$, we can select $\chi$ large enough so that $z_0 \in \Omega$, and then select $\beta$ and $k_\varepsilon$ small enough and $k_r$ large enough to satisfy the inequalities above. As such, the region of attraction for $e, r, \tilde{Y}_{1f}$ can be made arbitrarily large by tuning $\beta$, $k_\varepsilon$, and $k_r$. To do this, we need to know an upper bound on $\|\theta\|$ and we need to be able to estimate the Lipschitz constants $L(\chi)$, $L_1(\chi)$, and $L_2(\chi)$ for arbitrary $\chi$. Since this is not a local or a global convergence result, we say that the controller achieves **uniform semiglobal asymptotic tracking**. The term *uniform* refers to the fact that the convergence result is independent of the initial time $t_0$.
 :::
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-dcal-pe}
 Show that if either $Y_d$ or $Y_{df}$ is persistently exciting, then $\tilde{\theta} \to 0$ as $t \to \infty$ **and that $z=0$ is a uniformly semiglobally asymptotically stable equilibrium point** of the error dynamics $\dot{z}=g(t,z)$ (with the implemented filter states $u_f$ and $Y_{1df}$ remaining bounded). How many derivatives of the desired trajectory need to be continuous for this result to hold?
 :::
-::::
 
 The advantage of DCAL is that the persistent excitation condition now depends on the desired trajectory only, which may be known a priori. Thus, we can verify (not easily) whether the PE condition holds before implementing the controller.
 
@@ -585,17 +584,13 @@ $$
 \end{aligned}
 $$
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-dcal-unfiltered-tracking}
 Complete this analysis to show that for any given initial condition, keeping $k_e$ fixed, we can select $\delta$ small enough and $k_r$ large enough so that $e,r \to 0$ as $t \to \infty$. Why is it essential to keep $k_e$ fixed instead of increasing it with $\chi$?
 :::
-::::
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-dcal-unfiltered-pe}
 Show that if $Y_d$ is persistently exciting, then $\tilde{\theta} \to 0$ as $t \to \infty$. How many derivatives of the desired trajectory need to be continuous for this result to hold?
 :::
-::::
 
 :::::
 
@@ -1021,13 +1016,17 @@ render_tikz(
 
 **Answer:** NO! see the counterexample below.
 
-::: {.callout-note}
+::: {#exm-rls-vff}
+
+## Example: Variable Forgetting Factor RLS
+
 Let $Y_f(t) = \begin{bmatrix} 1 + \sin(t)\mathrm{e}^{-t} & 1 + \cos(3t)\mathrm{e}^{-t} \end{bmatrix}$. Verify on your own (theoretically or by running a MATLAB script) that this regressor satisfies the interval excitation condition with, for example, $T = 1\text{ s}$ and $\underline{y} = 0.15$. We select the variable forgetting factor using the equation $\beta(\mathcal{Y}) = \frac{\beta_{\max}}{2} \left( \min\left( 1, \max\left( -1, \frac{\lambda_{\min}\{\mathcal{Y}\} - \frac{\underline{y}_1 + \underline{y}_2}{2}}{\frac{\underline{y}_2 - \underline{y}_1}{2}} \right) \right) + 1 \right)$, with $\beta_{\max} = 10$, $\underline{y}_1 = 0.05$, and $\underline{y}_2 = 0.2$. We then compute $\mathcal{Y}$ by solving $\dot{\mathcal{Y}} = -\beta(\mathcal{Y}) \mathcal{Y} + Y_f^{\top}Y_f$, $\mathcal{Y}(0) = 0$.
 
-This example shows that even when $\underline{y}_1 < \underline{y}$, $Y_f$ satisfies IE, and $Y_f\in\mathcal{L}_{\infty}$, $\mathcal{Y}$ may grow unbounded---a concrete violation of condition C3 of @cnj-filtered-regressor for the memory regressor $\mathcal{Y}$.
+:::
+
+The example above shows that even when $\underline{y}_1 < \underline{y}$, $Y_f$ satisfies IE, and $Y_f\in\mathcal{L}_{\infty}$, $\mathcal{Y}$ may grow unbounded---a concrete violation of condition C3 of @cnj-filtered-regressor for the memory regressor $\mathcal{Y}$.
 
 This issue may be mitigated by using a projection operator to keep $\mathcal{Y}$ bounded (restoring C3 and C4), or by setting the forgetting factor to $\beta_{\max}$ whenever the norm of $\mathcal{Y}$ exceeds a certain threshold. As of now, it is an open question whether this issue can be resolved while still guaranteeing alertness and parameter convergence under weak excitation conditions.
-:::
 
 The analysis for stability and parameter convergence is similar to that of filtered concurrent learning, with the same excitation condition.
 
@@ -1037,7 +1036,6 @@ The analysis for stability and parameter convergence is similar to that of filte
 
 See [https://doi.org/10.1002/rnc.4541](https://doi.org/10.1002/rnc.4541) for more details and [https://doi.org/10.1109/LCSYS.2024.3364588](https://doi.org/10.1109/LCSYS.2024.3364588) for a summary of memory-based adaptive control methods.
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-cl-vff-analysis}
 Prove that the concurrent learning adaptive controller and the variable forgetting factor adaptive controller (assuming a safeguard such as projection keeps $\mathcal{Y}$ bounded so that conditions C3--C4 of @cnj-filtered-regressor hold), applied to fully actuated Euler-Lagrange systems, have the following properties:
 
@@ -1049,11 +1047,9 @@ Prove that the concurrent learning adaptive controller and the variable forgetti
 6. if a trajectory of the closed-loop system satisfies the interval excitation condition, then along that trajectory, we have $\tilde{\theta} \to 0$ as $t \to \infty$.
 7. if the closed-loop system satisfies the u-IE condition, then it is uniformly globally exponentially stable with respect to the error state $z$.
 :::
-::::
 
 To prove property 6 for concurrent learning, you may need the following generalized version of a Barbălat-like lemma.
 
-:::: {.callout-important}
 ::: {#lem-barbalat-dwell-time}
 
 ## Barbalat-type lemma with dwell time and jumps
@@ -1135,13 +1131,10 @@ $$
 
 contradicting the assumption that $f\in L^1([0,\infty))$. Therefore $f(t)\to 0$ as $t\to\infty$.
 :::
-::::
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-cl-dcal-combine}
 Can you combine CL or MRE/FCL with DCAL to get parameter convergence under conditions imposed on the desired trajectory instead of the actual trajectory?
 :::
-::::
 
 ## Dynamic Regressor Extension and Mixing (DREM)
 

@@ -155,7 +155,9 @@ $$ {#eq-adapt-law-intro}
 
 How do we proceed from here?
 
-::: {.callout-important title="Weak Lyapunov theorem (Theorem 8.4, Khalil)"}
+::: {#thm-weak-lyapunov}
+
+## Weak Lyapunov theorem (Theorem 8.4, Khalil)
 
 If
 
@@ -229,7 +231,10 @@ which implies that $x\in\mathcal{L}_2$.
 
 **Does $\hat{\theta}$ converge to $\theta$?** In this example, yes! We can see this using LaSalle's invariance principle. 
 
-::: {.callout-important title="A corollary of LaSalle's invariance principle"}
+::: {#cor-lasalle-invariance}
+
+## A corollary of LaSalle's invariance principle
+
 If
 
 1. $D\subset\mathbb{R}^{n}$ is open, connected, and contains the origin
@@ -464,9 +469,7 @@ $$
 - Control law is dynamic.
 - Weak Lyapunov theory is needed.
 
-::: {.callout-note}
-
-**Alternative way to prove convergence:**
+::: {.callout-note title="Alternative way to prove convergence"}
 
 With $k=1$ and $x_d\equiv 0$, we have the closed-loop system
 
@@ -1174,9 +1177,7 @@ Finally, from $m\ell^2\dot{r}=Y\tilde{\theta}-kr-e$, we get $Y\tilde{\theta}\to 
 
 :::::
 
-::: {.callout-note}
-
-**Generalization to control-affine systems**
+::: {.callout-note title="Generalization to control-affine systems"}
 
 Consider the nonlinear system
 
@@ -1363,7 +1364,7 @@ $$
 \Gamma_1=\Gamma_1^\top>0.
 $$
 
-::: {.callout-note}
+::: {.callout-note title="Virtual subsystem analysis"}
 
 If $x_2=x_{2d}$, then the resulting closed-loop virtual subsystem is
 
@@ -1697,7 +1698,7 @@ $$
 <!-- Review: phi_1 also depends on dot(x_1d); differentiation below
 must account for that dependence and ddot(x_1d). -->
 
-::: {.callout-note}
+::: {.callout-note title="Virtual subsystem analysis"}
 
 If $x_2=x_{2d}$, then the resulting closed-loop virtual subsystem is
 

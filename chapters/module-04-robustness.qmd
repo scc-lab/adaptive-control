@@ -184,10 +184,9 @@ $$
 
 To complete the analysis, we need the perturbed Lyapunov theory. For example, the following theorem will suffice.
 
-:::: {.callout-important title="Uniform ultimate boundedness"}
 ::: {#thm-uub-khalil}
 
-## Theorem 4.18, Khalil
+## Theorem 4.18, Khalil - Uniform ultimate boundedness
 
 Consider a dynamical system described by $\dot{z} = f(t,z)$. Let $D \subset \mathbb{R}^m$ be an open, connected set that contains the origin, and let $f:\mathbb{R}_{\geq 0} \times D \to \mathbb{R}^m$ be LLC in $z$ (uniformly in $t$) and piecewise continuous in $t$ on $\mathbb{R}_{\geq 0} \times D$. Let $V : [0,\infty) \times D \to \mathbb{R}$ be a continuously differentiable function such that
 
@@ -219,7 +218,6 @@ $$ {#eq-ultimate-bound}
 
 Moreover, if $D = \mathbb{R}^m$ and $\alpha_1$ belongs to class $\mathcal{K}_\infty$, then @eq-decay-bound and @eq-ultimate-bound hold for any initial state $z(t_0)$, with no restriction on how large $\mu$ is.
 :::
-::::
 
 Invoking the global version of @thm-uub-khalil with $\alpha_{1}\!\left(\left\Vert z\right\Vert\right) = \frac{\min\{1,\frac{1}{\overline{\Gamma}}\}}{2}\left\Vert z\right\Vert^{2}$, $\alpha_{2}\!\left(\left\Vert z\right\Vert\right) = \frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{2}\left\Vert z\right\Vert^{2}$, $W_{3}\!\left(z\right) = \frac{1}{2}\min\!\left(\underline{k},\sigma\right)\left\Vert z\right\Vert^{2}$, and $\mu = \frac{2\sqrt{\bar{d}^2 + \sigma^2\left\Vert\theta\right\Vert^2}}{\min\{\underline{k},\sigma\}}$, we conclude that for every $z^o\in\mathbb{R}^{n+p}$, there exists $T\geq 0$ (independent of $t_0$) such that for all $t_0\in\mathbb{R}_{\geq 0}$ and $t \geq t_0 + T$,
 
@@ -307,11 +305,9 @@ In summary,
 
 To make the last item rigorous:
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-sigma-mod-global-pas}
 Show that the closed-loop system is partially globally practically asymptotically stable with respect to $e$, uniformly over $t_0\in\mathbb{R}_{\geq 0}$, on $\mathbb{R}^p$.
 :::
-::::
 
 ### Locally bounded disturbance
 
@@ -378,11 +374,9 @@ $$
 
 and select $k$ such that $\underline{k}\geq\sigma$, which satisfies @eq-ultimate-bound-condition. With $\chi$ and $\sigma$ fixed, further increasing $\underline{k}$ preserves @eq-ultimate-bound-condition and makes the tracking-error bound arbitrarily small (at the cost of requiring bounds on $\|\theta\|$ and $\bar{d}(\cdot)$ to choose $\sigma$, with large $\sigma$ pulling $\hat{\theta}$ toward $0$).
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-sigma-mod-local-pas}
 Prove that with $\kappa = \begin{bmatrix} \mathrm{vec}(k)^\top & \sigma & \mathrm{vec}(\Gamma)^\top \end{bmatrix}^\top$, the closed-loop system $\dot{z} = f(t,z,\kappa)$ is partially semi-globally practically asymptotically stable with respect to $e$, uniformly over $t_0\in\mathbb{R}_{\geq 0}$, on any bounded set $D\subset\mathbb{R}^p$.
 :::
-::::
 
 ## Parameter projection {#sec-proj}
 
@@ -722,21 +716,17 @@ In summary, with $\dot{\hat{\theta}} = \operatorname{Proj}_g(\hat{\theta}, -\Gam
 - Since the projection operator keeps $\hat{\theta}$ in a known compact set, we only need $V(e) = \frac{e^\top e}{2}$ (not the full $V(z)$).
 - The tracking error $e$ converges to a ball around $0$ whose radius can be made as small as desired by increasing $\underline{k}=\lambda_{\min}(k)$, i.e., the closed-loop system is partially **semiglobally** practically asymptotically stable with respect to $e$, uniformly in $t_0$ on $\{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}$.
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-proj-global-pas}
 Use @lem-gamma-projection-properties above and the candidate Lyapunov function $V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}$ to show that $z = \begin{bmatrix} e\\\tilde{\theta} \end{bmatrix}$ is globally practically stable, uniformly in $t_0$. You will see that the ultimate bound on $z$ cannot generally be made arbitrarily small by increasing gains, just like in the case of $\sigma$-modification. However, as we have already seen, the tracking error $e$ can be made arbitrarily small. Combine these two results to conclude that the closed-loop system is partially **globally** practically asymptotically stable with respect to $e$, uniformly in $t_0$ on $\{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}$.
 :::
-::::
 
 ### Locally bounded disturbance
 
 Given $(t_0, z_0)$ such that $\hat{\theta}\in S_{g,\delta}$ and a desired bound $\mu_d$, we proceed the same way as in the globally bounded disturbance case. Select $r>0$ such that $\|e(t_0)\|\leq r$, and select $\chi>r$. We then get a bound on $d$ on the set $\overline{B}(0,\chi)$ by noting that for all $t \geq 0$ and $e\in \overline{B}(0,\chi)$ (i.e., $x \in \overline{B}(0, \chi + \overline{x}_d)$), $\left\Vert d(t,x) \right\Vert \leq \bar{d}(\chi + \overline{x}_d)$. The rest of the analysis is analogous to the globally bounded disturbance case. The only difference is that the disturbance bound now depends on $\chi$. As such, we can conclude that the closed-loop system is partially **semiglobally** practically asymptotically stable with respect to $e$, uniformly in $t_0$ on $\{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}$.
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-proj-local-pas}
 Use @lem-gamma-projection-properties above and the candidate Lyapunov function $V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}$ to get the best possible stability result you can for the closed-loop system. In particular, can we conclude partial **global** practical asymptotic stability with respect to $e$, uniformly in $t_0$ on $\{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}$ in this case?
 :::
-::::
 
 ## Memory Modification
 
@@ -752,11 +742,9 @@ where $\mathcal{U} = \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} Y_f^\top(\ta
 
 If the disturbance $d$ and the regressor $Y$ are both LLC in $x$, uniformly in $t$, with $t\mapsto Y(t,0) \in \mathcal{L}_\infty$ and $t\mapsto d(t,0) \in \mathcal{L}_\infty$, then we can use continuation arguments similar to Module 3 to show that the signals $u_f$, $Y_f$, $d_f$, $\mathcal{U}$, $\mathcal{Y}$, and $\mathcal{D}$ all satisfy @cnj-filtered-regressor.
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-mre-filtered-regressor}
 Show that under the assumptions stated above, the signals $u_f$, $Y_f$, $d_f$, $\mathcal{U}$, $\mathcal{Y}$, and $\mathcal{D}$ satisfy @cnj-filtered-regressor.
 :::
-::::
 
 Under the same controller as above, $u = \dot{x}_d - Y(t,x)\hat{\theta} + ke$, and the composite memory-based update law
 
@@ -847,19 +835,15 @@ $$
 
 where $C$ is independent of $z$ and $t_0$. Integrating from $t_0$ to any $t \in [t_0, t_0+T]$ gives $V(z(t)) \leq V(z(t_0)) + C(t - t_0) \leq V(z(t_0)) + CT$. Together with @cnj-filtered-regressor, this prevents finite escape time during $[t_0, t_0+T]$ and bounds $V(z(t_0+T))$ uniformly in $t_0$, after which the u-IE bound for $t \geq t_0+T$ applies.
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-mre-global-ps}
 Use this two-interval bound and @cnj-filtered-regressor to show that the closed-loop system results in partial global practical stability with respect to $z$, uniformly in $t_0$ with the filters initialized at zero.
 :::
-::::
 
 Note that due to the disturbance, we cannot make $\tilde{\theta}$ arbitrarily small (unless we can make the eigenvalue bound $\underline{y}$ arbitrarily large, which is typically not possible). So, we will not be able to show practical asymptotic stability of the $z$ dynamics.
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-mre-global-pas}
 By analyzing the $e$ dynamics separately using $W(e) = \frac{1}{2}e^\top e$, show that the controller achieves partial global practical asymptotic stability with respect to $e$, uniformly in $t_0$, on any bounded set of initial conditions for $\tilde{\theta}$.
 :::
-::::
 
 ### Locally bounded disturbance
 
@@ -891,15 +875,12 @@ $$
 
 Now we can restrict the analysis to a bounded domain $z\in\overline{B}(0,\chi)$, use the resulting local bound on $d$, and the negative $\|d_f\|^2$ term along with Young's inequality to bound the terms involving $d_f$. Due to the same $\beta_f$ being present in both the positive and negative $\|d_f\|$ terms, this approach is restrictive, it will work only if the bound on $t\mapsto d(t,0)$ is sufficiently small. As a result the complete analysis (using the bound on $\mathcal{D}$ below), will only give us local uniform ultimate boundedness.
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-mre-local-uub}
 Use the candidate Lyapunov function and the closed-loop system above and the saturation strategy for $\mathcal{U}$ and $\mathcal{Y}$ described below to show that the trajectories of the closed-loop system are locally uniformly ultimately bounded.
 :::
-::::
 
 One way to avoid this restriction is to not have the composite term $k_{\varepsilon} \Gamma Y_f^\top\left(u_f - Y_f\hat{\theta}\right)$ in the update law, in which case, we do not need to include $d_f$ in the closed-loop state and the candidate Lyapunov function. With this design, we may be able to recover semi-global uniform ultimate boundedness in the complete analysis.
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-mre-local-no-composite}
 Use the candidate Lyapunov function $V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}$, the closed-loop system with the update law $\dot{\hat{\theta}} = -\Gamma Y^\top e + k_m \Gamma \left(\mathcal{U} - \mathcal{Y}\hat{\theta}\right)$, i.e.,
 
@@ -912,15 +893,12 @@ $$
 
 and the saturation strategy for $\mathcal{U}$ and $\mathcal{Y}$ described below to get the best possible stability result you can under the uniform interval excitation condition.
 :::
-::::
 
 Note that due to the disturbance, we cannot make $\tilde{\theta}$ arbitrarily small (unless we can make the eigenvalue bound $\underline{y}$ arbitrarily large, which is typically not possible). So, we will not be able to show practical asymptotic stability of the $z$ dynamics. However, by analyzing the $e$ dynamics separately, like we did for the $\sigma$-modification case, we will be able to show semi-global practical asymptotic stability of the $e$ dynamics.
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-mre-local-tracking}
 By analyzing the $e$ dynamics separately using $W(e) = \frac{1}{2}e^\top e$, get the best possible tracking result you can under the uniform interval excitation condition.
 :::
-::::
 
 **Bound on $\mathcal{D}$:** Unfortunately, the strategy above does not work for the term involving $\mathcal{D}$. Since $\mathcal{D}$ depends on $d_f$ at all past times, we cannot get a bound on $\mathcal{D}$ even if we restrict the analysis to a bounded domain. Getting a bound on $\tilde{\theta}^\top \mathcal{D}$ like we did when the disturbance was uniformly bounded is also difficult because we no longer have a bound on $d_f$ to pull it out of the integral.
 

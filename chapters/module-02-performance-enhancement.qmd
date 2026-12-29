@@ -21,15 +21,6 @@ There are many names for what we are about to do.
 
 ### Prediction Error and Adaptive Control
 
-We will start with a simple example
-
-:::::: {#exm-composite-control-affine}
-
-Consider the system $\dot{x} = Y(t,x)\theta + u$, where $x \in \mathbb{R}^n$, $u \in \mathbb{R}^n$, $\theta \in \mathbb{R}^L$, and $Y(t,x) \in \mathbb{R}^{n \times L}$. In anticipation of the use of weak Lyapunov theory, we will assume that
-
-- $Y$ is LLC in $x$, uniformly in $t$ and piecewise continuous in $t$ for each fixed $x$, and
-- $t\mapsto Y(t,0)\in\mathcal{L}_\infty$, that is, there exists $M$ such that $\|Y(t,0)\| \leq M$ for (almost) all $t\geq 0$.
-
 The first step is to come up with $u_f$ and $Y_f$ that satisfy the following assumption.
 
 ::::: {#cnj-filtered-regressor}
@@ -58,6 +49,15 @@ $$
 $$
 
 This is awesome, $\varepsilon$ is computable using known and measured signals and without knowing $\theta$, we can compute $Y_f \tilde{\theta}$ and hopefully, get $-\|\tilde{\theta}\|^2$ in the Lyapunov derivative like we wanted!
+
+We will start with a simple example
+
+:::::: {#exm-composite-control-affine}
+
+Consider the system $\dot{x} = Y(t,x)\theta + u$, where $x \in \mathbb{R}^n$, $u \in \mathbb{R}^n$, $\theta \in \mathbb{R}^L$, and $Y(t,x) \in \mathbb{R}^{n \times L}$. In anticipation of the use of weak Lyapunov theory, we will assume that
+
+- $Y$ is LLC in $x$, uniformly in $t$ and piecewise continuous in $t$ for each fixed $x$, and
+- $t\mapsto Y(t,0)\in\mathcal{L}_\infty$, that is, there exists $M$ such that $\|Y(t,0)\| \leq M$ for (almost) all $t\geq 0$.
 
 Consider the control design $u = -Y(t,x)\hat{\theta} - kx$ and the dynamical system
 
@@ -260,7 +260,7 @@ In fact, we also proved that $t\mapsto Y_f(t)\tilde{\theta}(t)\in\mathcal{L}_2$.
 
 You will conduct numerical simulations as a part of your homework assignments to see if this stronger theoretical result also implies better performance in simulation.
 ::::::
-::::: {.callout-note}
+::::: {.callout-note title="Convergence of $Y\tilde{\theta}$"}
 
 Similar to the previous module, we can also show that $Y\tilde{\theta}$ converges to zero as $t \to \infty$. To show this, we start by showing that $\dot{x}\to 0$ using Barbălat's lemma.
 
@@ -426,7 +426,6 @@ k_e\lambda_{\min}\{\alpha\}\|e\|^2
 \|Y_f\tilde{\theta}\|^2.
 $$
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-composite-el-analysis}
 
 Complete the analysis to show that
@@ -437,7 +436,6 @@ Complete the analysis to show that
 Observe that conditions C1--C4 suffice for $e,r\to0$ and $Y_f\tilde{\theta}\in\mathcal{L}_2$, while condition C5 is only needed to conclude $Y_f\tilde{\theta}\to0$ (and additional smoothness assumptions on $Y$ and $q_d$ are only needed for $Y\tilde{\theta}\to0$, so they can be relaxed if that convergence is not needed).
 
 :::
-::::
 
 :::::
 
@@ -799,13 +797,11 @@ $$
 
 :::
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-iir-control-affine}
 
 Show that if $Y$ and $g$ are LLC in $x$, uniformly in $t$ and piecewise continuous in $t$, for all $x$; $Y(\cdot,0), g(\cdot,0)\in\mathcal{L}_\infty$; and $u$ is piecewise continuous in $t$, then $u_f$ and $Y_f$ satisfy conditions C1--C3 and C5 of @cnj-filtered-regressor. (Recall that condition C5 is only needed to conclude $Y_f\tilde{\theta}\to 0$.)
 
 :::
-::::
 
 Condition C4 of @cnj-filtered-regressor involves the closed-loop system, which requires us to either design the update law and the controller or make some reasonable assumptions on the controller and the update law. We will show that provided
 
@@ -961,9 +957,9 @@ $$
 
 where $(A_0,B_0,C_0,D_0)$ is a state-space representation of $sF(s)-f(0)$. Such a representation always exists since the selection of a strictly proper $F$ guarantees that $sF(s)-f(0)$ is proper.
 
-::: {.callout-note}
+::: {.callout-note title="State-space representation"}
 
-To see this, note that (taking $t_0\ge 0$, so that $h$ vanishes on $[0,t_0)$)
+Note that (taking $t_0\ge 0$, so that $h$ vanishes on $[0,t_0)$)
 
 $$
 \mathcal{L}\{\dot{f}*h\}(s)
@@ -1038,13 +1034,11 @@ x(t)-x(T_0(t))
 \end{gathered}
 $$
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-fir-control-affine}
 
 Show that if $Y$ and $g$ are LLC in $x$, uniformly in $t$ and piecewise continuous in $t$, for all $x$; $Y(\cdot,0), g(\cdot,0)\in\mathcal{L}_\infty$; and $u$ is piecewise continuous in $t$, then $u_f$ and $Y_f$ satisfy conditions C1--C3 and C5 of @cnj-filtered-regressor. (Recall that condition C5 is only needed to conclude $Y_f\tilde{\theta}\to 0$.)
 
 :::
-::::
 
 To show condition C4 of @cnj-filtered-regressor, we will need the same assumptions on the controller and update law as in the IIR case. 
 For almost all $t\ge t_0$, we have
@@ -1177,7 +1171,6 @@ u_f(t)=\int_{T_0(t)}^t\tau(\sigma)\,\mathrm{d}\sigma.
 \end{gathered}
 $$
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-fir-el}
 
 Suppose that $M(\cdot,\theta)$ is **uniformly positive definite** and continuously differentiable with LLC first derivative for the true parameter $\theta\in\mathbb{R}^L$. Assume that there are parameter-independent regressors $P$ and $R$, with $P$ continuously differentiable with LLC first derivative and $R$ LLC in $(q,\dot{q})$, such that, for every $\vartheta\in\mathbb{R}^L$,
@@ -1191,7 +1184,6 @@ For $t\ge t_0$, let $Y_1(t)=P(q(t),\dot{q}(t))-P(q(T_0(t)),\dot{q}(T_0(t)))$ and
 Suppose that the controller and update law have the forms $\tau=\mu(t,q,\dot{q},\hat{\theta})$ and $\dot{\hat{\theta}}=\phi(t,q,\dot{q},\hat{\theta},u_f,Y_f)$, where $\mu$ and $\phi$ are LLC in their state arguments uniformly in $t$, piecewise continuous in $t$ for fixed state arguments, and $\mu(\cdot,0,0,0),\phi(\cdot,0,0,0,0,0)\in\mathcal{L}_\infty$. Show that the resulting $u_f$ and $Y_f$ satisfy @cnj-filtered-regressor, with $x=[q^\top,\dot{q}^\top]^\top$ and $u=\tau$. (As before, condition C5 is only needed if we wish to conclude $Y_f\tilde{\theta}\to 0$.)
 
 :::
-::::
 
 :::::
 
@@ -1329,7 +1321,7 @@ $$
 \right).
 $$
 
-::: {.callout-note}
+::: {.callout-note title="Existence of the inverse"}
 
 The inverse in the expression for $\hat{\theta}(t)$ exists if the matrix
 $\int_0^tY_f^\top(\tau)Y_f(\tau)\,\mathrm{d}\tau+Q_0$
@@ -1481,7 +1473,6 @@ J(t,\theta)
 \end{aligned}
 $$
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-rls-forgetting}
 
 As an exercise, show that the least-squares estimate that minimizes the above cost function is given by
@@ -1529,7 +1520,6 @@ $$
 $$
 
 :::
-::::
 
 **However, just the forgetting factor is not enough to ensure that $\Gamma$ is bounded away from zero. We need more modifications to the cost function. Also, the forgetting factor can make $\Gamma$ grow without bound if, for example, $Y_f$ goes to zero. To address these issues, we can use normalization and saturation or projection.**
 
@@ -1563,7 +1553,6 @@ J(t,\theta)
 \end{aligned}
 $$
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-rls-normalization}
 
 As an exercise, show that the prediction error-driven RLS update law with forgetting factor and normalization is given by
@@ -1584,7 +1573,6 @@ $$
 $$
 
 :::
-::::
 
 With this modification, we can show that there exists a constant $\gamma_{\min}>0$ such that $\lambda_{\min}\{\Gamma(t)\}\ge\gamma_{\min}$ for all $t\ge0$. Thus, $\Gamma$ is bounded away from zero.
 
@@ -2104,7 +2092,6 @@ r^\top k_rr
 \tilde{\theta}.
 $$
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-rls-el-boundedness}
 
 Under the assumption that
@@ -2116,15 +2103,12 @@ and $e,r\to0$ as $t\to\infty$. Using condition C5 of @cnj-filtered-regressor and
 $Y_f\tilde{\theta}\to0$ as $t\to\infty$. (Which assumptions on the desired trajectory and inertia matrix can be relaxed if $Y_f\tilde{\theta}\to 0$ is not needed?)
 
 :::
-::::
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-rls-el-projection}
 
 Re-do the analysis for the case where we use projection instead of saturation. You may need to use the properties of the projection operator in @lem-projection-properties.
 
 :::
-::::
 
 :::::
 

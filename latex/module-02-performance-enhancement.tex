@@ -18,17 +18,8 @@ There are many names for what we are about to do.
 \textbf{Objective:} get \(-\|\tilde{\theta}\|^2\) in the derivative of the Lyapunov function
 
 \subsection{Prediction Error and Adaptive Control}
-We will start with a simple example.
 
-\begin{example}\label{ex:composite_control_affine}
-
-  Consider the system \(\dot{x} = Y(t,x)\theta + u\), where \(x \in \mathbb{R}^n\), \(u \in \mathbb{R}^n\), \(\theta \in \mathbb{R}^L\), and \(Y(t,x) \in \mathbb{R}^{n \times L}\). In anticipation of the use of weak Lyapunov theory, we will assume that
-  \begin{itemize}
-    \item \(Y\) is LLC in \(x\), uniformly in \(t\) and piecewise continuous in \(t\) for each fixed \(x\), and
-    \item \(t\mapsto Y(t,0)\in\mathcal{L}_\infty\), that is, there exists \(M\) such that \(\|Y(t,0)\| \leq M\) for (almost) all \(t\geq 0\).
-  \end{itemize}
-
-  The first step is to come up with \(u_f\) and \(Y_f\) that satisfy the following assumption.
+The first step is to come up with \(u_f\) and \(Y_f\) that satisfy the following assumption.
   \begin{assumption}\label{asm:filtered-regressor}
     The filtered signals \(u_f\) and \(Y_f\), together with a (possibly zero) filtered residual signal \(d_f\), satisfy the following conditions:
     \begin{enumerate}[item-label=C\arabic*.]
@@ -46,6 +37,16 @@ We will start with a simple example.
     \varepsilon = Y_f\theta - Y_f\hat{\theta} = Y_f\tilde{\theta}
   \]
   This is awesome, \(\varepsilon\) is computable using known and measured signals and without knowing \(\theta\), we can compute \(Y_f \tilde{\theta}\) and hopefully, get \(-\|\tilde{\theta}\|^2\) in the Lyapunov derivative like we wanted!
+
+We will start with a simple example.
+
+\begin{example}\label{ex:composite_control_affine}
+
+  Consider the system \(\dot{x} = Y(t,x)\theta + u\), where \(x \in \mathbb{R}^n\), \(u \in \mathbb{R}^n\), \(\theta \in \mathbb{R}^L\), and \(Y(t,x) \in \mathbb{R}^{n \times L}\). In anticipation of the use of weak Lyapunov theory, we will assume that
+  \begin{itemize}
+    \item \(Y\) is LLC in \(x\), uniformly in \(t\) and piecewise continuous in \(t\) for each fixed \(x\), and
+    \item \(t\mapsto Y(t,0)\in\mathcal{L}_\infty\), that is, there exists \(M\) such that \(\|Y(t,0)\| \leq M\) for (almost) all \(t\geq 0\).
+  \end{itemize}
 
   Consider the control design \(u = -Y(t,x)\hat{\theta} - kx \) and the dynamical system 
   \[

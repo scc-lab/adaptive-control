@@ -29,11 +29,9 @@ If $\tilde{\theta} = \mathrm{e}^{-t}\tilde{\theta}_0$, then the closed-loop dyna
 
 Let $y$ be a solution of $\dot{y} = -y + 2y^2$.
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-mod-finite-escape}
 Show that $\exists\, y_0, T$ s.t. $\lim_{t\uparrow T} y(t;y_0) = \infty$.
 :::
-::::
 
 Select $\tilde{\theta}_0$ s.t. $\mathrm{e}^{-t}\tilde{\theta}_0 \geq 2$ $\forall\, t \in [0,T)$. Then, $\dot{x} \geq -x + 2x^2$. By the comparison lemma, $x(t,y_0) \geq y(t,y_0)$ whenever $x$ exists. As a result, there exists some $T_x\leq T$ such that $\lim_{t\uparrow T_x} x(t) = \infty$. **So the answer, again, is NO!**
 :::::
@@ -57,7 +55,7 @@ UISS has a nice Lyapunov characterization (i.e., a necessary and sufficient cond
 
 ::: {#thm-iss-lyapunov}
 
-## Sufficiency is Theorem 4.19 in Khalil
+## ISS Lyapunov characterization (Sufficiency is Theorem 4.19 in Khalil)
 
 If $f:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m \to \mathbb{R}^n$ is PC in the first argument and LLC in the other arguments, then $\dot{x} = f(t,x,u)$ is UISS with respect to $u$ (with $\gamma = \alpha_1^{-1}\circ\alpha_2\circ\rho$) if there exist functions $V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})$, $\alpha_1\in\mathcal{K}_\infty$, $\alpha_2\in\mathcal{K}_\infty$, $\alpha_3\in\mathcal{K}$, and $\rho\in\mathcal{K}$ such that $\forall (t,x,u)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m$,
 
@@ -74,6 +72,9 @@ If $f$ is LLC in all arguments, then the converse also holds, i.e., UISS implies
 An alternative **sufficient, but not necessary, condition** for UISS is the following **dissipation inequality**, which is easier to verify in some cases.
 
 ::: {#thm-iss-dissipation}
+
+## ISS dissipation inequality
+
 If $f:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m \to \mathbb{R}^n$ is PC in the first argument and LLC in the other arguments, then $\dot{x} = f(t,x,u)$ is UISS with respect to $u$ if there exist functions $V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})$, $\alpha_1\in\mathcal{K}_\infty$, $\alpha_2\in\mathcal{K}_\infty$, $\alpha_3\in\mathcal{K}_\infty$, and $\sigma\in\mathcal{K}_\infty$ such that $\forall (t,x,u)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m$,
 
 $$
@@ -209,16 +210,13 @@ $$
 
 Applying this inequality on the fixed inner ball $\overline{B}(0,1)$ yields an $x_0$-independent gain $\rho_1\in\mathcal{K}$ and a threshold $\sigma_0 \in (0,\overline{w}]$, with $\max_{\|x\|\leq\rho_1(\sigma_0)} V(x) < \min_{\|z\|=1} V(z)$, such that $\dot{V} \leq -\tfrac{1}{2}W(x)$ whenever $\|x\|\in[\rho_1(\|w\|),1]$ and $\|w\|\leq\sigma_0$. For any $x_0\in\mathbb{R}^n$, pick $r \geq 1$ so that the sublevel set $\{x : V(x) \leq \max\{\max_{\|z\|\leq\|x_0\|} V(z),\,\min_{\|z\|=1} V(z)\}\}$ lies in $\overline{B}(0,r)$, and choose $\sigma(\|x_0\|) \leq \sigma_0$ small enough that $L_{f,r}\,\overline{\nabla V}_r\,\sigma(\|x_0\|) \leq \tfrac{1}{2}\min_{1\leq \|x\|\leq r} W(x)$. Then $\|x\| \geq \rho_1(\|w\|)$ implies $\dot{V} \leq -\tfrac{1}{2}W(x)$ throughout $\overline{B}(0,r)$ whenever $\|w\| \leq \sigma(\|x_0\|)$, and the argument of Theorem 4.18 in Khalil yields $x_0$-independent $\beta\in\mathcal{KL}$ and $\gamma\in\mathcal{K}$.
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-sontag-small-iss}
 Complete this proof. *Hint:* See proof of Theorem 4.18 in Khalil.
 :::
-::::
 
 The theorem leads to the following useful result.
 
-::::: {.callout-important}
-:::: {#lem-modular-convergence}
+::: {#lem-modular-convergence}
 
 ## Lemma 5.3, Krstic et al.
 
@@ -229,8 +227,7 @@ $$
 $$
 
 is **ISS with respect to the input** $v = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}$, where $f$, $Y$, $g$, and $\alpha$ are LLC. If $x\in\mathcal{L}_\infty(\mathbb{R}_{\geq 0},\mathbb{R}^n)$, $\hat\theta\in\mathcal{L}_\infty(\mathbb{R}_{\geq 0},\mathbb{R}^p)$, $\dot{\hat{\theta}}\in\mathcal{C}^0(\mathbb{R}_{\geq 0},\mathbb{R}^p)$, $\lim_{t\to\infty}Y(x(t))\tilde{\theta}(t) = 0$, and $\lim_{t\to\infty}\dot{\hat{\theta}}(t) = 0$, then $\lim_{t\to\infty}x(t) = 0$.
-::::
-:::::
+:::
 
 ::: {.proof}
 Since the proof in Krstic et al. incorrectly invokes the ISS property, we provide an alternative proof here. Define
@@ -862,11 +859,9 @@ $$
 
 Using @thm-iss-dissipation, we conclude that the closed-loop system $\dot{z} = f_1(z,y)$ is ISS with respect to $y$.
 
-:::: {.callout-tip appearance="minimal"}
 ::: {#exr-mod-backstepping-law}
 Design an adaptive law that guarantees $Y(x_1(t))\tilde{\theta}(t) \to 0$ and $\dot{\hat{\theta}}(t) \to 0$. Does this convergence property imply $x_1(t) \to 0$ and $\eta(t) \to 0$?
 :::
-::::
 :::::
 
 For a slight generalization of the above procedure and a not-so-slight generalization to systems with more than one integrator, see Krstic, Kanellakopoulos, and Kokotovic, Nonlinear and Adaptive Control Design, 1995, Sections 5.2 and 5.3.
