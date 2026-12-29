@@ -48,7 +48,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-9ab1e802fcc5a5a6562897c68c24e72e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-f96d2219453da0876632d9fd1d208777.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -287,16 +287,41 @@ window.Quarto = {
 \end{gathered}
 \]</span></p>
 </div>
-<p><strong>Proof (sketch):</strong></p>
-<p><span class="math display">\[
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em> (Sketch of the proof). </span><span class="math display">\[
 \begin{aligned}
   \dot{V}(t,x,u) &amp;\leq -\tfrac{1}{2}\alpha_3(\left\lVert x\right\rVert) - \tfrac{1}{2}\!\left(\alpha_3(\left\lVert x\right\rVert) - 2\sigma(\left\lVert u\right\rVert)\right) \\
   &amp;\leq -\tfrac{1}{2}\alpha_3(\left\lVert x\right\rVert) \quad\text{if}\quad \left\lVert x\right\rVert \geq \alpha_3^{-1}\!\left(2\sigma(\left\lVert u\right\rVert)\right).
 \end{aligned}
 \]</span></p>
 <p>Apply <a href="#thm-iss-lyapunov" class="quarto-xref">Theorem&nbsp;<span>6.1</span></a> with <span class="math inline">\(\tilde{\alpha}_3 = \tfrac{1}{2}\alpha_3\)</span> and <span class="math inline">\(\rho(r) = \alpha_3^{-1}(2\sigma(r))\)</span>. <span class="math inline">\(\square\)</span></p>
-<p><strong>Note:</strong> For the definition of <span class="math inline">\(\rho\)</span> to make sense, we need <span class="math inline">\(\alpha_3^{-1}(2\sigma(r))\)</span> to be well-defined for all <span class="math inline">\(r\geq 0\)</span>. In particular, we need <span class="math inline">\(2\sigma(r)\)</span> to be in the range of <span class="math inline">\(\alpha_3\)</span>, which is guaranteed if <span class="math inline">\(\alpha_3\)</span> is a <span class="math inline">\(\mathcal{K}_\infty\)</span> function. Furthermore, since we can always majorize <span class="math inline">\(\sigma\)</span> by a <span class="math inline">\(\mathcal{K}_\infty\)</span> function, there is no loss of generality in requiring <span class="math inline">\(\sigma\)</span> to be a <span class="math inline">\(\mathcal{K}_\infty\)</span> function in <a href="#thm-iss-dissipation" class="quarto-xref">Theorem&nbsp;<span>6.2</span></a>.</p>
-<p><strong>Note:</strong> If <span class="math inline">\(f\)</span> and <span class="math inline">\(V\)</span> are time-invariant, <span class="math inline">\(f = f(x,u)\)</span> and <span class="math inline">\(V = V(x)\)</span>, then the implication and dissipation forms are equivalent (possibly after rescaling <span class="math inline">\(V\)</span> when <span class="math inline">\(\alpha_3\)</span> is not a <span class="math inline">\(\mathcal{K}_\infty\)</span> function), and as such, are both necessary and sufficient for ISS of <span class="math inline">\(\dot{x} = f(x,u)\)</span>.</p>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Note on the definition of <span class="math inline">\(\rho\)</span>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For the definition of <span class="math inline">\(\rho\)</span> to make sense, we need <span class="math inline">\(\alpha_3^{-1}(2\sigma(r))\)</span> to be well-defined for all <span class="math inline">\(r\geq 0\)</span>. In particular, we need <span class="math inline">\(2\sigma(r)\)</span> to be in the range of <span class="math inline">\(\alpha_3\)</span>, which is guaranteed if <span class="math inline">\(\alpha_3\)</span> is a <span class="math inline">\(\mathcal{K}_\infty\)</span> function. Furthermore, since we can always majorize <span class="math inline">\(\sigma\)</span> by a <span class="math inline">\(\mathcal{K}_\infty\)</span> function, there is no loss of generality in requiring <span class="math inline">\(\sigma\)</span> to be a <span class="math inline">\(\mathcal{K}_\infty\)</span> function in <a href="#thm-iss-dissipation" class="quarto-xref">Theorem&nbsp;<span>6.2</span></a>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Note on time-invariant systems
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If <span class="math inline">\(f\)</span> and <span class="math inline">\(V\)</span> are time-invariant, <span class="math inline">\(f = f(x,u)\)</span> and <span class="math inline">\(V = V(x)\)</span>, then the implication and dissipation forms are equivalent (possibly after rescaling <span class="math inline">\(V\)</span> when <span class="math inline">\(\alpha_3\)</span> is not a <span class="math inline">\(\mathcal{K}_\infty\)</span> function), and as such, are both necessary and sufficient for ISS of <span class="math inline">\(\dot{x} = f(x,u)\)</span>.</p>
+</div>
+</div>
 <div id="exm-dissipation-not-necessary" class="theorem example">
 <p><span class="theorem-title"><strong>Example 6.3 (Dissipation form is not necessary for time-varying UISS)</strong></span> Consider the scalar time-varying system <span class="math inline">\(\dot{x} = -(1 + t^2)(x - u)\)</span>. With <span class="math inline">\(V(x) = \frac{1}{2}x^2\)</span>, the time derivative satisfies</p>
 <p><span class="math display">\[
