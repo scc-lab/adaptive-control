@@ -398,18 +398,8 @@ V(z)
 \end{aligned}
 \]</span></p>
 <p>To complete the analysis, we need the perturbed Lyapunov theory. For example, the following theorem will suffice.</p>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Uniform ultimate boundedness
-</div>
-</div>
-<div class="callout-body-container callout-body">
 <div id="thm-uub-khalil" class="theorem">
-<p><span class="theorem-title"><strong>Theorem 5.1 (Theorem 4.18, Khalil)</strong></span> Consider a dynamical system described by <span class="math inline">\(\dot{z} = f(t,z)\)</span>. Let <span class="math inline">\(D \subset \mathbb{R}^m\)</span> be an open, connected set that contains the origin, and let <span class="math inline">\(f:\mathbb{R}_{\geq 0} \times D \to \mathbb{R}^m\)</span> be LLC in <span class="math inline">\(z\)</span> (uniformly in <span class="math inline">\(t\)</span>) and piecewise continuous in <span class="math inline">\(t\)</span> on <span class="math inline">\(\mathbb{R}_{\geq 0} \times D\)</span>. Let <span class="math inline">\(V : [0,\infty) \times D \to \mathbb{R}\)</span> be a continuously differentiable function such that</p>
+<p><span class="theorem-title"><strong>Theorem 5.1 (Theorem 4.18, Khalil - Uniform ultimate boundedness)</strong></span> Consider a dynamical system described by <span class="math inline">\(\dot{z} = f(t,z)\)</span>. Let <span class="math inline">\(D \subset \mathbb{R}^m\)</span> be an open, connected set that contains the origin, and let <span class="math inline">\(f:\mathbb{R}_{\geq 0} \times D \to \mathbb{R}^m\)</span> be LLC in <span class="math inline">\(z\)</span> (uniformly in <span class="math inline">\(t\)</span>) and piecewise continuous in <span class="math inline">\(t\)</span> on <span class="math inline">\(\mathbb{R}_{\geq 0} \times D\)</span>. Let <span class="math inline">\(V : [0,\infty) \times D \to \mathbb{R}\)</span> be a continuously differentiable function such that</p>
 <p><span id="eq-uub-lyapunov-bounds"><span class="math display">\[
 \alpha_1(\left\Vert z\right\Vert) \leq V(t,z) \leq \alpha_2(\left\Vert z\right\Vert)
 \tag{5.1}\]</span></span></p>
@@ -429,8 +419,6 @@ L_{f,t}V(t,z) \leq -W_3(z), \quad \forall\ \left\Vert z\right\Vert \geq \mu &gt;
 \left\Vert z(t)\right\Vert \leq \alpha_1^{-1}(\alpha_2(\mu)), \quad \forall\ t \geq t_0 + T
 \tag{5.5}\]</span></span></p>
 <p>Moreover, if <span class="math inline">\(D = \mathbb{R}^m\)</span> and <span class="math inline">\(\alpha_1\)</span> belongs to class <span class="math inline">\(\mathcal{K}_\infty\)</span>, then <a href="#eq-decay-bound" class="quarto-xref">Equation&nbsp;<span>5.4</span></a> and <a href="#eq-ultimate-bound" class="quarto-xref">Equation&nbsp;<span>5.5</span></a> hold for any initial state <span class="math inline">\(z(t_0)\)</span>, with no restriction on how large <span class="math inline">\(\mu\)</span> is.</p>
-</div>
-</div>
 </div>
 <p>Invoking the global version of <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a> with <span class="math inline">\(\alpha_{1}\!\left(\left\Vert z\right\Vert\right) = \frac{\min\{1,\frac{1}{\overline{\Gamma}}\}}{2}\left\Vert z\right\Vert^{2}\)</span>, <span class="math inline">\(\alpha_{2}\!\left(\left\Vert z\right\Vert\right) = \frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{2}\left\Vert z\right\Vert^{2}\)</span>, <span class="math inline">\(W_{3}\!\left(z\right) = \frac{1}{2}\min\!\left(\underline{k},\sigma\right)\left\Vert z\right\Vert^{2}\)</span>, and <span class="math inline">\(\mu = \frac{2\sqrt{\bar{d}^2 + \sigma^2\left\Vert\theta\right\Vert^2}}{\min\{\underline{k},\sigma\}}\)</span>, we conclude that for every <span class="math inline">\(z^o\in\mathbb{R}^{n+p}\)</span>, there exists <span class="math inline">\(T\geq 0\)</span> (independent of <span class="math inline">\(t_0\)</span>) such that for all <span class="math inline">\(t_0\in\mathbb{R}_{\geq 0}\)</span> and <span class="math inline">\(t \geq t_0 + T\)</span>,</p>
 <p><span id="eq-sigma-mod-ultimate-bound"><span class="math display">\[
@@ -509,17 +497,8 @@ W(e(t)) &amp;\leq W(e(t_0+T))e^{-\underline{k}(t-(t_0+T))} \\
 </ul></li>
 </ul>
 <p>To make the last item rigorous:</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-sigma-mod-global-pas" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 5.1</strong></span> Show that the closed-loop system is partially globally practically asymptotically stable with respect to <span class="math inline">\(e\)</span>, uniformly over <span class="math inline">\(t_0\in\mathbb{R}_{\geq 0}\)</span>, on <span class="math inline">\(\mathbb{R}^p\)</span>.</p>
-</div>
-</div>
-</div>
 </div>
 </section>
 <section id="locally-bounded-disturbance" class="level3" data-number="5.1.2">
@@ -568,17 +547,8 @@ z(t_0) \in \left\{ z^{o} : \left\Vert z^{o}\right\Vert \leq \chi\sqrt{\frac{\min
 {\sqrt{\chi^2\frac{\min\{1,\frac{1}{\overline{\Gamma}}\}}{\max\{1,\frac{1}{\underline{\Gamma}}\}} - 4\|\theta\|^2}},
 \]</span></p>
 <p>and select <span class="math inline">\(k\)</span> such that <span class="math inline">\(\underline{k}\geq\sigma\)</span>, which satisfies <a href="#eq-ultimate-bound-condition" class="quarto-xref">Equation&nbsp;<span>5.7</span></a>. With <span class="math inline">\(\chi\)</span> and <span class="math inline">\(\sigma\)</span> fixed, further increasing <span class="math inline">\(\underline{k}\)</span> preserves <a href="#eq-ultimate-bound-condition" class="quarto-xref">Equation&nbsp;<span>5.7</span></a> and makes the tracking-error bound arbitrarily small (at the cost of requiring bounds on <span class="math inline">\(\|\theta\|\)</span> and <span class="math inline">\(\bar{d}(\cdot)\)</span> to choose <span class="math inline">\(\sigma\)</span>, with large <span class="math inline">\(\sigma\)</span> pulling <span class="math inline">\(\hat{\theta}\)</span> toward <span class="math inline">\(0\)</span>).</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-sigma-mod-local-pas" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 5.2</strong></span> Prove that with <span class="math inline">\(\kappa = \begin{bmatrix} \mathrm{vec}(k)^\top &amp; \sigma &amp; \mathrm{vec}(\Gamma)^\top \end{bmatrix}^\top\)</span>, the closed-loop system <span class="math inline">\(\dot{z} = f(t,z,\kappa)\)</span> is partially semi-globally practically asymptotically stable with respect to <span class="math inline">\(e\)</span>, uniformly over <span class="math inline">\(t_0\in\mathbb{R}_{\geq 0}\)</span>, on any bounded set <span class="math inline">\(D\subset\mathbb{R}^p\)</span>.</p>
-</div>
-</div>
-</div>
 </div>
 </section>
 </section>
@@ -780,33 +750,15 @@ Figure&nbsp;5.2: Left: the nested error sets and inward radial directions. Right
 <li>Since the projection operator keeps <span class="math inline">\(\hat{\theta}\)</span> in a known compact set, we only need <span class="math inline">\(V(e) = \frac{e^\top e}{2}\)</span> (not the full <span class="math inline">\(V(z)\)</span>).</li>
 <li>The tracking error <span class="math inline">\(e\)</span> converges to a ball around <span class="math inline">\(0\)</span> whose radius can be made as small as desired by increasing <span class="math inline">\(\underline{k}=\lambda_{\min}(k)\)</span>, i.e., the closed-loop system is partially <strong>semiglobally</strong> practically asymptotically stable with respect to <span class="math inline">\(e\)</span>, uniformly in <span class="math inline">\(t_0\)</span> on <span class="math inline">\(\{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}\)</span>.</li>
 </ul>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-proj-global-pas" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 5.3</strong></span> Use <a href="#lem-gamma-projection-properties" class="quarto-xref">Lemma&nbsp;<span>5.1</span></a> above and the candidate Lyapunov function <span class="math inline">\(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\)</span> to show that <span class="math inline">\(z = \begin{bmatrix} e\\\tilde{\theta} \end{bmatrix}\)</span> is globally practically stable, uniformly in <span class="math inline">\(t_0\)</span>. You will see that the ultimate bound on <span class="math inline">\(z\)</span> cannot generally be made arbitrarily small by increasing gains, just like in the case of <span class="math inline">\(\sigma\)</span>-modification. However, as we have already seen, the tracking error <span class="math inline">\(e\)</span> can be made arbitrarily small. Combine these two results to conclude that the closed-loop system is partially <strong>globally</strong> practically asymptotically stable with respect to <span class="math inline">\(e\)</span>, uniformly in <span class="math inline">\(t_0\)</span> on <span class="math inline">\(\{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}\)</span>.</p>
-</div>
-</div>
-</div>
 </div>
 </section>
 <section id="locally-bounded-disturbance-1" class="level3" data-number="5.2.2">
 <h3 data-number="5.2.2" class="anchored" data-anchor-id="locally-bounded-disturbance-1"><span class="header-section-number">5.2.2</span> Locally bounded disturbance</h3>
 <p>Given <span class="math inline">\((t_0, z_0)\)</span> such that <span class="math inline">\(\hat{\theta}\in S_{g,\delta}\)</span> and a desired bound <span class="math inline">\(\mu_d\)</span>, we proceed the same way as in the globally bounded disturbance case. Select <span class="math inline">\(r&gt;0\)</span> such that <span class="math inline">\(\|e(t_0)\|\leq r\)</span>, and select <span class="math inline">\(\chi&gt;r\)</span>. We then get a bound on <span class="math inline">\(d\)</span> on the set <span class="math inline">\(\overline{B}(0,\chi)\)</span> by noting that for all <span class="math inline">\(t \geq 0\)</span> and <span class="math inline">\(e\in \overline{B}(0,\chi)\)</span> (i.e., <span class="math inline">\(x \in \overline{B}(0, \chi + \overline{x}_d)\)</span>), <span class="math inline">\(\left\Vert d(t,x) \right\Vert \leq \bar{d}(\chi + \overline{x}_d)\)</span>. The rest of the analysis is analogous to the globally bounded disturbance case. The only difference is that the disturbance bound now depends on <span class="math inline">\(\chi\)</span>. As such, we can conclude that the closed-loop system is partially <strong>semiglobally</strong> practically asymptotically stable with respect to <span class="math inline">\(e\)</span>, uniformly in <span class="math inline">\(t_0\)</span> on <span class="math inline">\(\{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}\)</span>.</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-proj-local-pas" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 5.4</strong></span> Use <a href="#lem-gamma-projection-properties" class="quarto-xref">Lemma&nbsp;<span>5.1</span></a> above and the candidate Lyapunov function <span class="math inline">\(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\)</span> to get the best possible stability result you can for the closed-loop system. In particular, can we conclude partial <strong>global</strong> practical asymptotic stability with respect to <span class="math inline">\(e\)</span>, uniformly in <span class="math inline">\(t_0\)</span> on <span class="math inline">\(\{\tilde{\theta}\in\mathbb{R}^p\mid \theta - \tilde\theta \in S_{g,\delta}\}\)</span> in this case?</p>
-</div>
-</div>
-</div>
 </div>
 </section>
 </section>
@@ -819,17 +771,8 @@ Figure&nbsp;5.2: Left: the nested error sets and inward radial directions. Right
 \]</span></p>
 <p>where <span class="math inline">\(\mathcal{U} = \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} Y_f^\top(\tau) u_f(\tau)d\tau\)</span>, <span class="math inline">\(\mathcal{Y} = \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} Y_f^\top(\tau) Y_f(\tau)d\tau\)</span>, and <span class="math inline">\(\mathcal{D} = \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} Y_f^\top(\tau) d_f(\tau)d\tau\)</span> for some <span class="math inline">\(\beta_m &gt; 0\)</span>.</p>
 <p>If the disturbance <span class="math inline">\(d\)</span> and the regressor <span class="math inline">\(Y\)</span> are both LLC in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span>, with <span class="math inline">\(t\mapsto Y(t,0) \in \mathcal{L}_\infty\)</span> and <span class="math inline">\(t\mapsto d(t,0) \in \mathcal{L}_\infty\)</span>, then we can use continuation arguments similar to Module 3 to show that the signals <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, <span class="math inline">\(d_f\)</span>, <span class="math inline">\(\mathcal{U}\)</span>, <span class="math inline">\(\mathcal{Y}\)</span>, and <span class="math inline">\(\mathcal{D}\)</span> all satisfy <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>.</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-mre-filtered-regressor" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 5.5</strong></span> Show that under the assumptions stated above, the signals <span class="math inline">\(u_f\)</span>, <span class="math inline">\(Y_f\)</span>, <span class="math inline">\(d_f\)</span>, <span class="math inline">\(\mathcal{U}\)</span>, <span class="math inline">\(\mathcal{Y}\)</span>, and <span class="math inline">\(\mathcal{D}\)</span> satisfy <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>.</p>
-</div>
-</div>
-</div>
 </div>
 <p>Under the same controller as above, <span class="math inline">\(u = \dot{x}_d - Y(t,x)\hat{\theta} + ke\)</span>, and the composite memory-based update law</p>
 <p><span class="math display">\[
@@ -899,30 +842,12 @@ L_{g,t}V(t,z) &amp;\leq -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}
 L_{g,t}V(t,z) \leq C \coloneqq \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} + \frac{k_m\overline{d}_f^2}{2\beta_m},
 \]</span></p>
 <p>where <span class="math inline">\(C\)</span> is independent of <span class="math inline">\(z\)</span> and <span class="math inline">\(t_0\)</span>. Integrating from <span class="math inline">\(t_0\)</span> to any <span class="math inline">\(t \in [t_0, t_0+T]\)</span> gives <span class="math inline">\(V(z(t)) \leq V(z(t_0)) + C(t - t_0) \leq V(z(t_0)) + CT\)</span>. Together with <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>, this prevents finite escape time during <span class="math inline">\([t_0, t_0+T]\)</span> and bounds <span class="math inline">\(V(z(t_0+T))\)</span> uniformly in <span class="math inline">\(t_0\)</span>, after which the u-IE bound for <span class="math inline">\(t \geq t_0+T\)</span> applies.</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-mre-global-ps" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 5.6</strong></span> Use this two-interval bound and <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> to show that the closed-loop system results in partial global practical stability with respect to <span class="math inline">\(z\)</span>, uniformly in <span class="math inline">\(t_0\)</span> with the filters initialized at zero.</p>
 </div>
-</div>
-</div>
-</div>
 <p>Note that due to the disturbance, we cannot make <span class="math inline">\(\tilde{\theta}\)</span> arbitrarily small (unless we can make the eigenvalue bound <span class="math inline">\(\underline{y}\)</span> arbitrarily large, which is typically not possible). So, we will not be able to show practical asymptotic stability of the <span class="math inline">\(z\)</span> dynamics.</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-mre-global-pas" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 5.7</strong></span> By analyzing the <span class="math inline">\(e\)</span> dynamics separately using <span class="math inline">\(W(e) = \frac{1}{2}e^\top e\)</span>, show that the controller achieves partial global practical asymptotic stability with respect to <span class="math inline">\(e\)</span>, uniformly in <span class="math inline">\(t_0\)</span>, on any bounded set of initial conditions for <span class="math inline">\(\tilde{\theta}\)</span>.</p>
-</div>
-</div>
-</div>
 </div>
 </section>
 <section id="locally-bounded-disturbance-2" class="level3" data-number="5.3.2">
@@ -949,25 +874,10 @@ L_{g,t}V(t,z) &amp;= -e^\top ke - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top Y
 \end{aligned}
 \]</span></p>
 <p>Now we can restrict the analysis to a bounded domain <span class="math inline">\(z\in\overline{B}(0,\chi)\)</span>, use the resulting local bound on <span class="math inline">\(d\)</span>, and the negative <span class="math inline">\(\|d_f\|^2\)</span> term along with Young’s inequality to bound the terms involving <span class="math inline">\(d_f\)</span>. Due to the same <span class="math inline">\(\beta_f\)</span> being present in both the positive and negative <span class="math inline">\(\|d_f\|\)</span> terms, this approach is restrictive, it will work only if the bound on <span class="math inline">\(t\mapsto d(t,0)\)</span> is sufficiently small. As a result the complete analysis (using the bound on <span class="math inline">\(\mathcal{D}\)</span> below), will only give us local uniform ultimate boundedness.</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-mre-local-uub" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 5.8</strong></span> Use the candidate Lyapunov function and the closed-loop system above and the saturation strategy for <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> described below to show that the trajectories of the closed-loop system are locally uniformly ultimately bounded.</p>
 </div>
-</div>
-</div>
-</div>
 <p>One way to avoid this restriction is to not have the composite term <span class="math inline">\(k_{\varepsilon} \Gamma Y_f^\top\left(u_f - Y_f\hat{\theta}\right)\)</span> in the update law, in which case, we do not need to include <span class="math inline">\(d_f\)</span> in the closed-loop state and the candidate Lyapunov function. With this design, we may be able to recover semi-global uniform ultimate boundedness in the complete analysis.</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-mre-local-no-composite" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 5.9</strong></span> Use the candidate Lyapunov function <span class="math inline">\(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\)</span>, the closed-loop system with the update law <span class="math inline">\(\dot{\hat{\theta}} = -\Gamma Y^\top e + k_m \Gamma \left(\mathcal{U} - \mathcal{Y}\hat{\theta}\right)\)</span>, i.e.,</p>
 <p><span class="math display">\[
@@ -978,21 +888,9 @@ L_{g,t}V(t,z) &amp;= -e^\top ke - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top Y
 \]</span></p>
 <p>and the saturation strategy for <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> described below to get the best possible stability result you can under the uniform interval excitation condition.</p>
 </div>
-</div>
-</div>
-</div>
 <p>Note that due to the disturbance, we cannot make <span class="math inline">\(\tilde{\theta}\)</span> arbitrarily small (unless we can make the eigenvalue bound <span class="math inline">\(\underline{y}\)</span> arbitrarily large, which is typically not possible). So, we will not be able to show practical asymptotic stability of the <span class="math inline">\(z\)</span> dynamics. However, by analyzing the <span class="math inline">\(e\)</span> dynamics separately, like we did for the <span class="math inline">\(\sigma\)</span>-modification case, we will be able to show semi-global practical asymptotic stability of the <span class="math inline">\(e\)</span> dynamics.</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-mre-local-tracking" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 5.10</strong></span> By analyzing the <span class="math inline">\(e\)</span> dynamics separately using <span class="math inline">\(W(e) = \frac{1}{2}e^\top e\)</span>, get the best possible tracking result you can under the uniform interval excitation condition.</p>
-</div>
-</div>
-</div>
 </div>
 <p><strong>Bound on <span class="math inline">\(\mathcal{D}\)</span>:</strong> Unfortunately, the strategy above does not work for the term involving <span class="math inline">\(\mathcal{D}\)</span>. Since <span class="math inline">\(\mathcal{D}\)</span> depends on <span class="math inline">\(d_f\)</span> at all past times, we cannot get a bound on <span class="math inline">\(\mathcal{D}\)</span> even if we restrict the analysis to a bounded domain. Getting a bound on <span class="math inline">\(\tilde{\theta}^\top \mathcal{D}\)</span> like we did when the disturbance was uniformly bounded is also difficult because we no longer have a bound on <span class="math inline">\(d_f\)</span> to pull it out of the integral.</p>
 <p>This is an open problem in the field of adaptive control. We can come up with solutions that depend on the specific MRE methods used. For example, in the weighted integral MRE, we need to modify the construction of <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> to get a bounded-by-design <span class="math inline">\(\mathcal{D}\)</span> using saturation. With <span class="math inline">\(\mathcal{U}(t_0) = 0\)</span>, <span class="math inline">\(\mathcal{Y}(t_0) = 0\)</span>, and the first hitting time <span class="math inline">\(t_s \coloneqq \inf\{t \geq t_0 \mid \|\mathcal{U}(t)\| = \overline{\mathcal{U}} \text{ or } \|\mathcal{Y}(t)\| = \overline{\mathcal{Y}}\}\)</span> (with <span class="math inline">\(\inf\emptyset = \infty\)</span>), we define</p>

@@ -251,17 +251,8 @@ window.Quarto = {
 <p><span class="theorem-title"><strong>Example 6.2</strong></span> <span class="math inline">\(\dot{x} = \theta x^2 + u\)</span>, <span class="math inline">\(\quad u = -\hat{\theta}x^2 - x\)</span>, <span class="math inline">\(\quad \dot{x} = \tilde{\theta}x^2 - x\)</span>.</p>
 <p>If <span class="math inline">\(\tilde{\theta} = \mathrm{e}^{-t}\tilde{\theta}_0\)</span>, then the closed-loop dynamics are <span class="math inline">\(\dot{x} = -x + \mathrm{e}^{-t}\tilde{\theta}_0 x^2\)</span>.</p>
 <p>Let <span class="math inline">\(y\)</span> be a solution of <span class="math inline">\(\dot{y} = -y + 2y^2\)</span>.</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-mod-finite-escape" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 6.1</strong></span> Show that <span class="math inline">\(\exists\, y_0, T\)</span> s.t. <span class="math inline">\(\lim_{t\uparrow T} y(t;y_0) = \infty\)</span>.</p>
-</div>
-</div>
-</div>
 </div>
 <p>Select <span class="math inline">\(\tilde{\theta}_0\)</span> s.t. <span class="math inline">\(\mathrm{e}^{-t}\tilde{\theta}_0 \geq 2\)</span> <span class="math inline">\(\forall\, t \in [0,T)\)</span>. Then, <span class="math inline">\(\dot{x} \geq -x + 2x^2\)</span>. By the comparison lemma, <span class="math inline">\(x(t,y_0) \geq y(t,y_0)\)</span> whenever <span class="math inline">\(x\)</span> exists. As a result, there exists some <span class="math inline">\(T_x\leq T\)</span> such that <span class="math inline">\(\lim_{t\uparrow T_x} x(t) = \infty\)</span>. <strong>So the answer, again, is NO!</strong></p>
 </div>
@@ -277,7 +268,7 @@ window.Quarto = {
 </div>
 <p>UISS has a nice Lyapunov characterization (i.e., a necessary and sufficient condition for UISS in terms of the existence of a Lyapunov function) in the so-called <strong>implication form</strong>.</p>
 <div id="thm-iss-lyapunov" class="theorem">
-<p><span class="theorem-title"><strong>Theorem 6.1 (Sufficiency is Theorem 4.19 in Khalil)</strong></span> If <span class="math inline">\(f:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m \to \mathbb{R}^n\)</span> is PC in the first argument and LLC in the other arguments, then <span class="math inline">\(\dot{x} = f(t,x,u)\)</span> is UISS with respect to <span class="math inline">\(u\)</span> (with <span class="math inline">\(\gamma = \alpha_1^{-1}\circ\alpha_2\circ\rho\)</span>) if there exist functions <span class="math inline">\(V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})\)</span>, <span class="math inline">\(\alpha_1\in\mathcal{K}_\infty\)</span>, <span class="math inline">\(\alpha_2\in\mathcal{K}_\infty\)</span>, <span class="math inline">\(\alpha_3\in\mathcal{K}\)</span>, and <span class="math inline">\(\rho\in\mathcal{K}\)</span> such that <span class="math inline">\(\forall (t,x,u)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m\)</span>,</p>
+<p><span class="theorem-title"><strong>Theorem 6.1 (ISS Lyapunov characterization (Sufficiency is Theorem 4.19 in Khalil))</strong></span> If <span class="math inline">\(f:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m \to \mathbb{R}^n\)</span> is PC in the first argument and LLC in the other arguments, then <span class="math inline">\(\dot{x} = f(t,x,u)\)</span> is UISS with respect to <span class="math inline">\(u\)</span> (with <span class="math inline">\(\gamma = \alpha_1^{-1}\circ\alpha_2\circ\rho\)</span>) if there exist functions <span class="math inline">\(V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})\)</span>, <span class="math inline">\(\alpha_1\in\mathcal{K}_\infty\)</span>, <span class="math inline">\(\alpha_2\in\mathcal{K}_\infty\)</span>, <span class="math inline">\(\alpha_3\in\mathcal{K}\)</span>, and <span class="math inline">\(\rho\in\mathcal{K}\)</span> such that <span class="math inline">\(\forall (t,x,u)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m\)</span>,</p>
 <p><span class="math display">\[
 \begin{gathered}
 \alpha_1(\Vert x \Vert)\leq V(t,x)\leq \alpha_2(\Vert x \Vert)\quad\text{and}\\
@@ -288,7 +279,7 @@ window.Quarto = {
 </div>
 <p>An alternative <strong>sufficient, but not necessary, condition</strong> for UISS is the following <strong>dissipation inequality</strong>, which is easier to verify in some cases.</p>
 <div id="thm-iss-dissipation" class="theorem">
-<p><span class="theorem-title"><strong>Theorem 6.2</strong></span> If <span class="math inline">\(f:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m \to \mathbb{R}^n\)</span> is PC in the first argument and LLC in the other arguments, then <span class="math inline">\(\dot{x} = f(t,x,u)\)</span> is UISS with respect to <span class="math inline">\(u\)</span> if there exist functions <span class="math inline">\(V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})\)</span>, <span class="math inline">\(\alpha_1\in\mathcal{K}_\infty\)</span>, <span class="math inline">\(\alpha_2\in\mathcal{K}_\infty\)</span>, <span class="math inline">\(\alpha_3\in\mathcal{K}_\infty\)</span>, and <span class="math inline">\(\sigma\in\mathcal{K}_\infty\)</span> such that <span class="math inline">\(\forall (t,x,u)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m\)</span>,</p>
+<p><span class="theorem-title"><strong>Theorem 6.2 (ISS dissipation inequality)</strong></span> If <span class="math inline">\(f:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m \to \mathbb{R}^n\)</span> is PC in the first argument and LLC in the other arguments, then <span class="math inline">\(\dot{x} = f(t,x,u)\)</span> is UISS with respect to <span class="math inline">\(u\)</span> if there exist functions <span class="math inline">\(V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})\)</span>, <span class="math inline">\(\alpha_1\in\mathcal{K}_\infty\)</span>, <span class="math inline">\(\alpha_2\in\mathcal{K}_\infty\)</span>, <span class="math inline">\(\alpha_3\in\mathcal{K}_\infty\)</span>, and <span class="math inline">\(\sigma\in\mathcal{K}_\infty\)</span> such that <span class="math inline">\(\forall (t,x,u)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m\)</span>,</p>
 <p><span class="math display">\[
 \begin{gathered}
 \alpha_1(\Vert x \Vert)\leq V(t,x)\leq \alpha_2(\Vert x \Vert)\quad\text{and}\\
@@ -413,37 +404,16 @@ Important
 \end{aligned}
 \]</span></p>
 <p>Applying this inequality on the fixed inner ball <span class="math inline">\(\overline{B}(0,1)\)</span> yields an <span class="math inline">\(x_0\)</span>-independent gain <span class="math inline">\(\rho_1\in\mathcal{K}\)</span> and a threshold <span class="math inline">\(\sigma_0 \in (0,\overline{w}]\)</span>, with <span class="math inline">\(\max_{\|x\|\leq\rho_1(\sigma_0)} V(x) &lt; \min_{\|z\|=1} V(z)\)</span>, such that <span class="math inline">\(\dot{V} \leq -\tfrac{1}{2}W(x)\)</span> whenever <span class="math inline">\(\|x\|\in[\rho_1(\|w\|),1]\)</span> and <span class="math inline">\(\|w\|\leq\sigma_0\)</span>. For any <span class="math inline">\(x_0\in\mathbb{R}^n\)</span>, pick <span class="math inline">\(r \geq 1\)</span> so that the sublevel set <span class="math inline">\(\{x : V(x) \leq \max\{\max_{\|z\|\leq\|x_0\|} V(z),\,\min_{\|z\|=1} V(z)\}\}\)</span> lies in <span class="math inline">\(\overline{B}(0,r)\)</span>, and choose <span class="math inline">\(\sigma(\|x_0\|) \leq \sigma_0\)</span> small enough that <span class="math inline">\(L_{f,r}\,\overline{\nabla V}_r\,\sigma(\|x_0\|) \leq \tfrac{1}{2}\min_{1\leq \|x\|\leq r} W(x)\)</span>. Then <span class="math inline">\(\|x\| \geq \rho_1(\|w\|)\)</span> implies <span class="math inline">\(\dot{V} \leq -\tfrac{1}{2}W(x)\)</span> throughout <span class="math inline">\(\overline{B}(0,r)\)</span> whenever <span class="math inline">\(\|w\| \leq \sigma(\|x_0\|)\)</span>, and the argument of Theorem 4.18 in Khalil yields <span class="math inline">\(x_0\)</span>-independent <span class="math inline">\(\beta\in\mathcal{KL}\)</span> and <span class="math inline">\(\gamma\in\mathcal{K}\)</span>.</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-sontag-small-iss" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 6.3</strong></span> Complete this proof. <em>Hint:</em> See proof of Theorem 4.18 in Khalil.</p>
 </div>
-</div>
-</div>
-</div>
 <p>The theorem leads to the following useful result.</p>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Important
-</div>
-</div>
-<div class="callout-body-container callout-body">
 <div id="lem-modular-convergence" class="theorem lemma">
 <p><span class="theorem-title"><strong>Lemma 6.1 (Lemma 5.3, Krstic et al.)</strong></span> Suppose a control law <span class="math inline">\(u = \alpha\left(x,\hat{\theta}\right)\)</span> ensures that for every constant <span class="math inline">\(\theta\in\mathbb{R}^p\)</span>, the system</p>
 <p><span class="math display">\[
 \dot{x} = f(x) + Y(x)\theta + g(x)\alpha\left(x,\hat{\theta}\right) = F(x,v)
 \]</span></p>
 <p>is <strong>ISS with respect to the input</strong> <span class="math inline">\(v = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\)</span>, where <span class="math inline">\(f\)</span>, <span class="math inline">\(Y\)</span>, <span class="math inline">\(g\)</span>, and <span class="math inline">\(\alpha\)</span> are LLC. If <span class="math inline">\(x\in\mathcal{L}_\infty(\mathbb{R}_{\geq 0},\mathbb{R}^n)\)</span>, <span class="math inline">\(\hat\theta\in\mathcal{L}_\infty(\mathbb{R}_{\geq 0},\mathbb{R}^p)\)</span>, <span class="math inline">\(\dot{\hat{\theta}}\in\mathcal{C}^0(\mathbb{R}_{\geq 0},\mathbb{R}^p)\)</span>, <span class="math inline">\(\lim_{t\to\infty}Y(x(t))\tilde{\theta}(t) = 0\)</span>, and <span class="math inline">\(\lim_{t\to\infty}\dot{\hat{\theta}}(t) = 0\)</span>, then <span class="math inline">\(\lim_{t\to\infty}x(t) = 0\)</span>.</p>
-</div>
-</div>
 </div>
 <div class="proof">
 <p><span class="proof-title"><em>Proof</em>. </span>Since the proof in Krstic et al.&nbsp;incorrectly invokes the ISS property, we provide an alternative proof here. Define</p>
@@ -816,17 +786,8 @@ u &amp;= -\eta - x_1 - g(x_1,\hat{\theta})\!\left(\eta - x_1 - \frac{x_1Y^2(x_1)
 \frac{\partial V_1}{\partial z}f_1(z,y) \leq -x_1^2 - \eta^2 + \tilde{\theta}^2 + \frac{1}{2}\dot{\hat{\theta}}^2.
 \]</span></p>
 <p>Using <a href="#thm-iss-dissipation" class="quarto-xref">Theorem&nbsp;<span>6.2</span></a>, we conclude that the closed-loop system <span class="math inline">\(\dot{z} = f_1(z,y)\)</span> is ISS with respect to <span class="math inline">\(y\)</span>.</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-mod-backstepping-law" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 6.4</strong></span> Design an adaptive law that guarantees <span class="math inline">\(Y(x_1(t))\tilde{\theta}(t) \to 0\)</span> and <span class="math inline">\(\dot{\hat{\theta}}(t) \to 0\)</span>. Does this convergence property imply <span class="math inline">\(x_1(t) \to 0\)</span> and <span class="math inline">\(\eta(t) \to 0\)</span>?</p>
-</div>
-</div>
-</div>
 </div>
 </div>
 <p>For a slight generalization of the above procedure and a not-so-slight generalization to systems with more than one integrator, see Krstic, Kanellakopoulos, and Kokotovic, Nonlinear and Adaptive Control Design, 1995, Sections 5.2 and 5.3.</p>

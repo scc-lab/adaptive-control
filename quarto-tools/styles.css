@@ -70,3 +70,60 @@ table caption {
   color: inherit;
   opacity: 1;
 }
+
+:is(
+  [id^="thm-"],
+  [id^="lem-"],
+  [id^="cor-"],
+  [id^="prp-"],
+  [id^="exr-"],
+  [id^="exm-"]
+) {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.375rem;
+}
+
+:is(
+  [id^="thm-"],
+  [id^="lem-"],
+  [id^="cor-"],
+  [id^="prp-"]
+) {
+  border-left: 0.35rem solid var(--bs-indigo, #6610f2);
+}
+
+:is(
+  [id^="exr-"]
+) {
+  border-left: 0.35rem solid var(--bs-success, #3fb618);
+}
+
+:is(
+  [id^="exm-"]
+) {
+  border-left: 0.35rem solid var(--bs-warning, #ff7518);
+}
+
+:is(
+  [id^="thm-"],
+  [id^="lem-"],
+  [id^="cor-"],
+  [id^="prp-"],
+  [id^="exr-"],
+  [id^="exm-"]
+) h2:first-child {
+  margin-top: 0;
+}
+
+:is(
+  [id^="thm-"],
+  [id^="lem-"],
+  [id^="cor-"],
+  [id^="prp-"],
+  [id^="exr-"],
+  [id^="exm-"]
+) > :last-child {
+  margin-bottom: 0;
+}

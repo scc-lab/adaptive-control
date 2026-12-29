@@ -268,13 +268,6 @@ window.Quarto = {
 <p><strong>Objective:</strong> get <span class="math inline">\(-\|\tilde{\theta}\|^2\)</span> in the derivative of the Lyapunov function</p>
 <section id="prediction-error-and-adaptive-control" class="level3" data-number="3.1.1">
 <h3 data-number="3.1.1" class="anchored" data-anchor-id="prediction-error-and-adaptive-control"><span class="header-section-number">3.1.1</span> Prediction Error and Adaptive Control</h3>
-<p>We will start with a simple example</p>
-<div id="exm-composite-control-affine" class="theorem example">
-<p><span class="theorem-title"><strong>Example 3.1</strong></span> Consider the system <span class="math inline">\(\dot{x} = Y(t,x)\theta + u\)</span>, where <span class="math inline">\(x \in \mathbb{R}^n\)</span>, <span class="math inline">\(u \in \mathbb{R}^n\)</span>, <span class="math inline">\(\theta \in \mathbb{R}^L\)</span>, and <span class="math inline">\(Y(t,x) \in \mathbb{R}^{n \times L}\)</span>. In anticipation of the use of weak Lyapunov theory, we will assume that</p>
-<ul>
-<li><span class="math inline">\(Y\)</span> is LLC in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span> and piecewise continuous in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(x\)</span>, and</li>
-<li><span class="math inline">\(t\mapsto Y(t,0)\in\mathcal{L}_\infty\)</span>, that is, there exists <span class="math inline">\(M\)</span> such that <span class="math inline">\(\|Y(t,0)\| \leq M\)</span> for (almost) all <span class="math inline">\(t\geq 0\)</span>.</li>
-</ul>
 <p>The first step is to come up with <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> that satisfy the following assumption.</p>
 <div id="cnj-filtered-regressor" class="theorem conjecture">
 <p><span class="theorem-title"><strong>Assumption 3.1</strong></span> The filtered signals <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span>, together with a (possibly zero) filtered disturbance or error signal <span class="math inline">\(d_f\)</span>, satisfy the following conditions:</p>
@@ -295,6 +288,13 @@ window.Quarto = {
 \varepsilon = Y_f\theta - Y_f\hat{\theta} = Y_f\tilde{\theta}
 \]</span></p>
 <p>This is awesome, <span class="math inline">\(\varepsilon\)</span> is computable using known and measured signals and without knowing <span class="math inline">\(\theta\)</span>, we can compute <span class="math inline">\(Y_f \tilde{\theta}\)</span> and hopefully, get <span class="math inline">\(-\|\tilde{\theta}\|^2\)</span> in the Lyapunov derivative like we wanted!</p>
+<p>We will start with a simple example</p>
+<div id="exm-composite-control-affine" class="theorem example">
+<p><span class="theorem-title"><strong>Example 3.1</strong></span> Consider the system <span class="math inline">\(\dot{x} = Y(t,x)\theta + u\)</span>, where <span class="math inline">\(x \in \mathbb{R}^n\)</span>, <span class="math inline">\(u \in \mathbb{R}^n\)</span>, <span class="math inline">\(\theta \in \mathbb{R}^L\)</span>, and <span class="math inline">\(Y(t,x) \in \mathbb{R}^{n \times L}\)</span>. In anticipation of the use of weak Lyapunov theory, we will assume that</p>
+<ul>
+<li><span class="math inline">\(Y\)</span> is LLC in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span> and piecewise continuous in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(x\)</span>, and</li>
+<li><span class="math inline">\(t\mapsto Y(t,0)\in\mathcal{L}_\infty\)</span>, that is, there exists <span class="math inline">\(M\)</span> such that <span class="math inline">\(\|Y(t,0)\| \leq M\)</span> for (almost) all <span class="math inline">\(t\geq 0\)</span>.</li>
+</ul>
 <p>Consider the control design <span class="math inline">\(u = -Y(t,x)\hat{\theta} - kx\)</span> and the dynamical system</p>
 <p><span class="math display">\[
 \dot{z} =
@@ -479,7 +479,7 @@ Important
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Note
+<span class="screen-reader-only">Note</span>Convergence of <span class="math inline">\(Y\tilde{\theta}\)</span>
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -622,12 +622,6 @@ k_e\lambda_{\min}\{\alpha\}\|e\|^2
 -
 \|Y_f\tilde{\theta}\|^2.
 \]</span></p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-composite-el-analysis" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 3.1</strong></span> Complete the analysis to show that</p>
 <ol type="1">
@@ -635,9 +629,6 @@ k_e\lambda_{\min}\{\alpha\}\|e\|^2
 <li><span class="math inline">\(Y_f\tilde{\theta}\in\mathcal{L}_2\)</span>, <span class="math inline">\(Y_f\tilde{\theta}\to0\)</span>, and <span class="math inline">\(Y\tilde{\theta}\to0\)</span>.</li>
 </ol>
 <p>Observe that conditions C1–C4 suffice for <span class="math inline">\(e,r\to0\)</span> and <span class="math inline">\(Y_f\tilde{\theta}\in\mathcal{L}_2\)</span>, while condition C5 is only needed to conclude <span class="math inline">\(Y_f\tilde{\theta}\to0\)</span> (and additional smoothness assumptions on <span class="math inline">\(Y\)</span> and <span class="math inline">\(q_d\)</span> are only needed for <span class="math inline">\(Y\tilde{\theta}\to0\)</span>, so they can be relaxed if that convergence is not needed).</p>
-</div>
-</div>
-</div>
 </div>
 </div>
 </section>
@@ -976,17 +967,8 @@ v_f+\beta x-\beta e^{-\beta(t-t_0)}x(t_0).
 \]</span></p>
 </div>
 </div>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-iir-control-affine" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 3.2</strong></span> Show that if <span class="math inline">\(Y\)</span> and <span class="math inline">\(g\)</span> are LLC in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span> and piecewise continuous in <span class="math inline">\(t\)</span>, for all <span class="math inline">\(x\)</span>; <span class="math inline">\(Y(\cdot,0), g(\cdot,0)\in\mathcal{L}_\infty\)</span>; and <span class="math inline">\(u\)</span> is piecewise continuous in <span class="math inline">\(t\)</span>, then <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> satisfy conditions C1–C3 and C5 of <a href="#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>. (Recall that condition C5 is only needed to conclude <span class="math inline">\(Y_f\tilde{\theta}\to 0\)</span>.)</p>
-</div>
-</div>
-</div>
 </div>
 <p>Condition C4 of <a href="#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> involves the closed-loop system, which requires us to either design the update law and the controller or make some reasonable assumptions on the controller and the update law. We will show that provided</p>
 <ul>
@@ -1115,11 +1097,11 @@ h_f&amp;=C_0x_f+D_0h,
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Note
+<span class="screen-reader-only">Note</span>State-space representation
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>To see this, note that (taking <span class="math inline">\(t_0\ge 0\)</span>, so that <span class="math inline">\(h\)</span> vanishes on <span class="math inline">\([0,t_0)\)</span>)</p>
+<p>Note that (taking <span class="math inline">\(t_0\ge 0\)</span>, so that <span class="math inline">\(h\)</span> vanishes on <span class="math inline">\([0,t_0)\)</span>)</p>
 <p><span class="math display">\[
 \mathcal{L}\{\dot{f}*h\}(s)
 =
@@ -1180,17 +1162,8 @@ x(t)-x(T_0(t))
 \quad\text{for all }t\ge t_0.
 \end{gathered}
 \]</span></p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-fir-control-affine" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 3.3</strong></span> Show that if <span class="math inline">\(Y\)</span> and <span class="math inline">\(g\)</span> are LLC in <span class="math inline">\(x\)</span>, uniformly in <span class="math inline">\(t\)</span> and piecewise continuous in <span class="math inline">\(t\)</span>, for all <span class="math inline">\(x\)</span>; <span class="math inline">\(Y(\cdot,0), g(\cdot,0)\in\mathcal{L}_\infty\)</span>; and <span class="math inline">\(u\)</span> is piecewise continuous in <span class="math inline">\(t\)</span>, then <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> satisfy conditions C1–C3 and C5 of <a href="#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>. (Recall that condition C5 is only needed to conclude <span class="math inline">\(Y_f\tilde{\theta}\to 0\)</span>.)</p>
-</div>
-</div>
-</div>
 </div>
 <p>To show condition C4 of <a href="#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>, we will need the same assumptions on the controller and update law as in the IIR case. For almost all <span class="math inline">\(t\ge t_0\)</span>, we have <span class="math display">\[
 \dot Y_f(t)=
@@ -1297,12 +1270,6 @@ Y_1(t,q(t),\dot{q}(t))
 u_f(t)=\int_{T_0(t)}^t\tau(\sigma)\,\mathrm{d}\sigma.
 \end{gathered}
 \]</span></p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-fir-el" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 3.4</strong></span> Suppose that <span class="math inline">\(M(\cdot,\theta)\)</span> is <strong>uniformly positive definite</strong> and continuously differentiable with LLC first derivative for the true parameter <span class="math inline">\(\theta\in\mathbb{R}^L\)</span>. Assume that there are parameter-independent regressors <span class="math inline">\(P\)</span> and <span class="math inline">\(R\)</span>, with <span class="math inline">\(P\)</span> continuously differentiable with LLC first derivative and <span class="math inline">\(R\)</span> LLC in <span class="math inline">\((q,\dot{q})\)</span>, such that, for every <span class="math inline">\(\vartheta\in\mathbb{R}^L\)</span>, <span class="math display">\[
 M(q,\vartheta)\dot{q}=P(q,\dot{q})\vartheta,
@@ -1310,9 +1277,6 @@ M(q,\vartheta)\dot{q}=P(q,\dot{q})\vartheta,
 \bar{N}(q,\dot{q},\vartheta)=R(q,\dot{q})\vartheta.
 \]</span> For <span class="math inline">\(t\ge t_0\)</span>, let <span class="math inline">\(Y_1(t)=P(q(t),\dot{q}(t))-P(q(T_0(t)),\dot{q}(T_0(t)))\)</span> and <span class="math inline">\(Y_2(t)=R(q(t),\dot{q}(t))\)</span>.</p>
 <p>Suppose that the controller and update law have the forms <span class="math inline">\(\tau=\mu(t,q,\dot{q},\hat{\theta})\)</span> and <span class="math inline">\(\dot{\hat{\theta}}=\phi(t,q,\dot{q},\hat{\theta},u_f,Y_f)\)</span>, where <span class="math inline">\(\mu\)</span> and <span class="math inline">\(\phi\)</span> are LLC in their state arguments uniformly in <span class="math inline">\(t\)</span>, piecewise continuous in <span class="math inline">\(t\)</span> for fixed state arguments, and <span class="math inline">\(\mu(\cdot,0,0,0),\phi(\cdot,0,0,0,0,0)\in\mathcal{L}_\infty\)</span>. Show that the resulting <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_f\)</span> satisfy <a href="#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>, with <span class="math inline">\(x=[q^\top,\dot{q}^\top]^\top\)</span> and <span class="math inline">\(u=\tau\)</span>. (As before, condition C5 is only needed if we wish to conclude <span class="math inline">\(Y_f\tilde{\theta}\to 0\)</span>.)</p>
-</div>
-</div>
-</div>
 </div>
 </div>
 </section>
@@ -1437,7 +1401,7 @@ u_f^\top(\tau)Y_f(\tau)\theta
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Note
+<span class="screen-reader-only">Note</span>Existence of the inverse
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -1578,12 +1542,6 @@ J(t,\theta)
 (\theta-\theta_0)^\top Q_0(\theta-\theta_0).
 \end{aligned}
 \]</span></p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-rls-forgetting" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 3.5</strong></span> As an exercise, show that the least-squares estimate that minimizes the above cost function is given by</p>
 <p><span class="math display">\[
@@ -1624,9 +1582,6 @@ Y_f^\top(\tau)Y_f(\tau)\,\mathrm{d}\tau
 \end{aligned}
 \]</span></p>
 </div>
-</div>
-</div>
-</div>
 <p><strong>However, just the forgetting factor is not enough to ensure that <span class="math inline">\(\Gamma\)</span> is bounded away from zero. We need more modifications to the cost function. Also, the forgetting factor can make <span class="math inline">\(\Gamma\)</span> grow without bound if, for example, <span class="math inline">\(Y_f\)</span> goes to zero. To address these issues, we can use normalization and saturation or projection.</strong></p>
 <section id="normalization-to-get-lower-bound-on-the-eigenvalues-of-gamma" class="level4" data-number="3.2.2.1">
 <h4 data-number="3.2.2.1" class="anchored" data-anchor-id="normalization-to-get-lower-bound-on-the-eigenvalues-of-gamma"><span class="header-section-number">3.2.2.1</span> Normalization to get lower bound on the eigenvalues of <span class="math inline">\(\Gamma\)</span></h4>
@@ -1653,12 +1608,6 @@ J(t,\theta)
 (\theta-\theta_0)^\top Q_0(\theta-\theta_0).
 \end{aligned}
 \]</span></p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-rls-normalization" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 3.6</strong></span> As an exercise, show that the prediction error-driven RLS update law with forgetting factor and normalization is given by</p>
 <p><span class="math display">\[
@@ -1675,9 +1624,6 @@ J(t,\theta)
 \quad\Gamma(0)=Q_0^{-1}.
 \end{aligned}
 \]</span></p>
-</div>
-</div>
-</div>
 </div>
 <p>With this modification, we can show that there exists a constant <span class="math inline">\(\gamma_{\min}&gt;0\)</span> such that <span class="math inline">\(\lambda_{\min}\{\Gamma(t)\}\ge\gamma_{\min}\)</span> for all <span class="math inline">\(t\ge0\)</span>. Thus, <span class="math inline">\(\Gamma\)</span> is bounded away from zero.</p>
 </section>
@@ -1780,7 +1726,7 @@ c(t)
 \]</span></p>
 <div id="cell-fig-projection-operator" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g." data-fig-align="center">
+<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-02-performance-enhancement_files/figure-html/fig-projection-operator-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
@@ -2058,30 +2004,12 @@ r^\top k_rr
 \frac{Y_f^\top Y_f}{1+ \|Y_f\|^2}
 \tilde{\theta}.
 \]</span></p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-rls-el-boundedness" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 3.7</strong></span> Under the assumption that <span class="math inline">\(q_d,\dot{q}_d,\ddot{q}_d,\dddot{q_d}\in\mathcal{L}_\infty\)</span>, show that the complete closed-loop system satisfies <a href="#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>. Using conditions C1–C4 of <a href="#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>, show that <span class="math inline">\(q,\dot{q},\ddot{q},e,\dot{e},r,\hat{\theta},
 \dot{\hat{\theta}},u,u_f,Y_f\in\mathcal{L}_\infty\)</span> and <span class="math inline">\(e,r\to0\)</span> as <span class="math inline">\(t\to\infty\)</span>. Using condition C5 of <a href="#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> and Barbălat’s lemma, also show that <span class="math inline">\(Y_f\tilde{\theta}\to0\)</span> as <span class="math inline">\(t\to\infty\)</span>. (Which assumptions on the desired trajectory and inertia matrix can be relaxed if <span class="math inline">\(Y_f\tilde{\theta}\to 0\)</span> is not needed?)</p>
 </div>
-</div>
-</div>
-</div>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-rls-el-projection" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 3.8</strong></span> Re-do the analysis for the case where we use projection instead of saturation. You may need to use the properties of the projection operator in <a href="#lem-projection-properties" class="quarto-xref">Lemma&nbsp;<span>3.1</span></a>.</p>
-</div>
-</div>
-</div>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">

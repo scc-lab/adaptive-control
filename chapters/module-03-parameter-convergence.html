@@ -319,17 +319,8 @@ V(t, z) = \frac{k_e}{2} e^\top e + \frac{1}{2} r^\top M r + \frac{1}{2} \tilde{\
 <p><span class="math display">\[
 \dot{V}(t,z(t)) \le -k_e e^\top \alpha e - r^\top k_r r - \frac{1}{2} \tilde{\theta}^\top \frac{Y_f^\top Y_f}{1 + \left\lVert Y_f \right\rVert^2} \tilde{\theta} \le 0.
 \]</span></p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-pe-el-boundedness" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 4.1</strong></span> Using <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> (with the latched <span class="math inline">\(\Gamma\)</span> update above), conclude that the complete closed-loop solution exists for all <span class="math inline">\(t \geq t_0\)</span>, that the signals <span class="math inline">\(\dot{q}, \ddot{q}, \tilde{\theta}, \dot{\tilde{\theta}}, e, \dot{e}, r, u, u_f, Y_f \in \mathcal{L}_\infty\)</span>, and that <span class="math inline">\(e, r, \dot{r}, \dot{\tilde{\theta}}, Y_f\tilde{\theta} \to 0\)</span>. (Note that conditions C1–C4 suffice for global existence, boundedness, and <span class="math inline">\(e,r,\dot{r}\to 0\)</span>, whereas condition C5 is only needed to conclude <span class="math inline">\(Y_f\tilde{\theta}\to 0\)</span>, and hence <span class="math inline">\(\dot{\tilde{\theta}}\to 0\)</span>.)</p>
-</div>
-</div>
-</div>
 </div>
 </div>
 <section id="persistent-excitation-pe" class="level2" data-number="4.1">
@@ -344,7 +335,7 @@ V(t, z) = \frac{k_e}{2} e^\top e + \frac{1}{2} r^\top M r + \frac{1}{2} \tilde{\
 </div>
 <p>Before proving this theorem, we establish a useful lemma.</p>
 <div id="lem-integral-convergence" class="theorem lemma">
-<p><span class="theorem-title"><strong>Lemma 4.1</strong></span> If <span class="math inline">\(\lim_{t \to \infty} f(t) = 0\)</span>, then for all <span class="math inline">\(T \geq 0\)</span>,</p>
+<p><span class="theorem-title"><strong>Lemma 4.1 (Integral convergence over finite intervals)</strong></span> If <span class="math inline">\(\lim_{t \to \infty} f(t) = 0\)</span>, then for all <span class="math inline">\(T \geq 0\)</span>,</p>
 <p><span class="math display">\[
 \lim_{t\to\infty}\int_t^{t+T} f(\sigma) \,\mathrm{d}\sigma = 0.
 \]</span></p>
@@ -600,7 +591,7 @@ z \in \overline{B}(0,\chi+\epsilon) \implies \begin{bmatrix} q \\ \dot{q} \end{b
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Note
+<span class="screen-reader-only">Note</span>DCAL trade-off
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -625,7 +616,7 @@ Note
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Note
+<span class="screen-reader-only">Note</span>Another trade off
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -656,17 +647,8 @@ Important
 <p>Notice why keeping <span class="math inline">\(k_e\)</span> fixed is essential: none of the tuned parameters <span class="math inline">\(\delta\)</span>, <span class="math inline">\(\beta\)</span>, <span class="math inline">\(k_\varepsilon\)</span>, or <span class="math inline">\(k_r\)</span> appear in <span class="math inline">\(V\)</span>, so the ratio <span class="math inline">\(\frac{\min\{k_e,\underline{m},1/\overline{\Gamma},1\}}{\max\{k_e,\overline{m},1/\underline{\Gamma},1\}}\)</span> in <span class="math inline">\(\Omega\)</span> is independent of <span class="math inline">\(\chi\)</span>. (Had we increased <span class="math inline">\(k_e\)</span> with <span class="math inline">\(\chi\)</span> instead, <span class="math inline">\(k_e\)</span> in the denominator would shrink <span class="math inline">\(\Omega\)</span>.) Thus, for any given initial condition <span class="math inline">\(z_0\)</span>, we can select <span class="math inline">\(\chi\)</span> large enough so that <span class="math inline">\(z_0 \in \Omega\)</span>, and then select <span class="math inline">\(\beta\)</span> and <span class="math inline">\(k_\varepsilon\)</span> small enough and <span class="math inline">\(k_r\)</span> large enough to satisfy the inequalities above. As such, the region of attraction for <span class="math inline">\(e, r, \tilde{Y}_{1f}\)</span> can be made arbitrarily large by tuning <span class="math inline">\(\beta\)</span>, <span class="math inline">\(k_\varepsilon\)</span>, and <span class="math inline">\(k_r\)</span>. To do this, we need to know an upper bound on <span class="math inline">\(\|\theta\|\)</span> and we need to be able to estimate the Lipschitz constants <span class="math inline">\(L(\chi)\)</span>, <span class="math inline">\(L_1(\chi)\)</span>, and <span class="math inline">\(L_2(\chi)\)</span> for arbitrary <span class="math inline">\(\chi\)</span>. Since this is not a local or a global convergence result, we say that the controller achieves <strong>uniform semiglobal asymptotic tracking</strong>. The term <em>uniform</em> refers to the fact that the convergence result is independent of the initial time <span class="math inline">\(t_0\)</span>.</p>
 </div>
 </div>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-dcal-pe" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 4.2</strong></span> Show that if either <span class="math inline">\(Y_d\)</span> or <span class="math inline">\(Y_{df}\)</span> is persistently exciting, then <span class="math inline">\(\tilde{\theta} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span> <strong>and that <span class="math inline">\(z=0\)</span> is a uniformly semiglobally asymptotically stable equilibrium point</strong> of the error dynamics <span class="math inline">\(\dot{z}=g(t,z)\)</span> (with the implemented filter states <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1df}\)</span> remaining bounded). How many derivatives of the desired trajectory need to be continuous for this result to hold?</p>
-</div>
-</div>
-</div>
 </div>
 <p>The advantage of DCAL is that the persistent excitation condition now depends on the desired trajectory only, which may be known a priori. Thus, we can verify (not easily) whether the PE condition holds before implementing the controller.</p>
 <p>The disadvantages are</p>
@@ -787,29 +769,11 @@ V(t,z) = \frac{k_e}{2} e^\top e + \frac{1}{2} r^\top M r + \frac{1}{2} \tilde{\t
   &amp;\quad - \left( \lambda_{\min}(k_r) - \delta L(\chi)(1+\|\alpha\|) - \frac{\|\theta\|^2}{4\delta} \right) \|r\|^2.
 \end{aligned}
 \]</span></p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-dcal-unfiltered-tracking" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 4.3</strong></span> Complete this analysis to show that for any given initial condition, keeping <span class="math inline">\(k_e\)</span> fixed, we can select <span class="math inline">\(\delta\)</span> small enough and <span class="math inline">\(k_r\)</span> large enough so that <span class="math inline">\(e,r \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>. Why is it essential to keep <span class="math inline">\(k_e\)</span> fixed instead of increasing it with <span class="math inline">\(\chi\)</span>?</p>
 </div>
-</div>
-</div>
-</div>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-dcal-unfiltered-pe" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 4.4</strong></span> Show that if <span class="math inline">\(Y_d\)</span> is persistently exciting, then <span class="math inline">\(\tilde{\theta} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>. How many derivatives of the desired trajectory need to be continuous for this result to hold?</p>
-</div>
-</div>
-</div>
 </div>
 </div>
 </div>
@@ -1102,31 +1066,15 @@ Figure&nbsp;4.3: Variable forgetting factor <span class="math inline">\(\beta\)<
 </div>
 <p><strong>Question:</strong> The forgetting factor is set to zero if <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}(t)\} \leq \underline{y}_1\)</span>. Does <span class="math inline">\(\mathcal{Y}\)</span> remain bounded?</p>
 <p><strong>Answer:</strong> NO! see the counterexample below.</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
+<div id="exm-rls-vff" class="theorem example">
+<p><span class="theorem-title"><strong>Example 4.3 (Example: Variable Forgetting Factor RLS)</strong></span> Let <span class="math inline">\(Y_f(t) = \begin{bmatrix} 1 + \sin(t)\mathrm{e}^{-t} &amp; 1 + \cos(3t)\mathrm{e}^{-t} \end{bmatrix}\)</span>. Verify on your own (theoretically or by running a MATLAB script) that this regressor satisfies the interval excitation condition with, for example, <span class="math inline">\(T = 1\text{ s}\)</span> and <span class="math inline">\(\underline{y} = 0.15\)</span>. We select the variable forgetting factor using the equation <span class="math inline">\(\beta(\mathcal{Y}) = \frac{\beta_{\max}}{2} \left( \min\left( 1, \max\left( -1, \frac{\lambda_{\min}\{\mathcal{Y}\} - \frac{\underline{y}_1 + \underline{y}_2}{2}}{\frac{\underline{y}_2 - \underline{y}_1}{2}} \right) \right) + 1 \right)\)</span>, with <span class="math inline">\(\beta_{\max} = 10\)</span>, <span class="math inline">\(\underline{y}_1 = 0.05\)</span>, and <span class="math inline">\(\underline{y}_2 = 0.2\)</span>. We then compute <span class="math inline">\(\mathcal{Y}\)</span> by solving <span class="math inline">\(\dot{\mathcal{Y}} = -\beta(\mathcal{Y}) \mathcal{Y} + Y_f^{\top}Y_f\)</span>, <span class="math inline">\(\mathcal{Y}(0) = 0\)</span>.</p>
 </div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Let <span class="math inline">\(Y_f(t) = \begin{bmatrix} 1 + \sin(t)\mathrm{e}^{-t} &amp; 1 + \cos(3t)\mathrm{e}^{-t} \end{bmatrix}\)</span>. Verify on your own (theoretically or by running a MATLAB script) that this regressor satisfies the interval excitation condition with, for example, <span class="math inline">\(T = 1\text{ s}\)</span> and <span class="math inline">\(\underline{y} = 0.15\)</span>. We select the variable forgetting factor using the equation <span class="math inline">\(\beta(\mathcal{Y}) = \frac{\beta_{\max}}{2} \left( \min\left( 1, \max\left( -1, \frac{\lambda_{\min}\{\mathcal{Y}\} - \frac{\underline{y}_1 + \underline{y}_2}{2}}{\frac{\underline{y}_2 - \underline{y}_1}{2}} \right) \right) + 1 \right)\)</span>, with <span class="math inline">\(\beta_{\max} = 10\)</span>, <span class="math inline">\(\underline{y}_1 = 0.05\)</span>, and <span class="math inline">\(\underline{y}_2 = 0.2\)</span>. We then compute <span class="math inline">\(\mathcal{Y}\)</span> by solving <span class="math inline">\(\dot{\mathcal{Y}} = -\beta(\mathcal{Y}) \mathcal{Y} + Y_f^{\top}Y_f\)</span>, <span class="math inline">\(\mathcal{Y}(0) = 0\)</span>.</p>
-<p>This example shows that even when <span class="math inline">\(\underline{y}_1 &lt; \underline{y}\)</span>, <span class="math inline">\(Y_f\)</span> satisfies IE, and <span class="math inline">\(Y_f\in\mathcal{L}_{\infty}\)</span>, <span class="math inline">\(\mathcal{Y}\)</span> may grow unbounded—a concrete violation of condition C3 of <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> for the memory regressor <span class="math inline">\(\mathcal{Y}\)</span>.</p>
+<p>The example above shows that even when <span class="math inline">\(\underline{y}_1 &lt; \underline{y}\)</span>, <span class="math inline">\(Y_f\)</span> satisfies IE, and <span class="math inline">\(Y_f\in\mathcal{L}_{\infty}\)</span>, <span class="math inline">\(\mathcal{Y}\)</span> may grow unbounded—a concrete violation of condition C3 of <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> for the memory regressor <span class="math inline">\(\mathcal{Y}\)</span>.</p>
 <p>This issue may be mitigated by using a projection operator to keep <span class="math inline">\(\mathcal{Y}\)</span> bounded (restoring C3 and C4), or by setting the forgetting factor to <span class="math inline">\(\beta_{\max}\)</span> whenever the norm of <span class="math inline">\(\mathcal{Y}\)</span> exceeds a certain threshold. As of now, it is an open question whether this issue can be resolved while still guaranteeing alertness and parameter convergence under weak excitation conditions.</p>
-</div>
-</div>
 <p>The analysis for stability and parameter convergence is similar to that of filtered concurrent learning, with the same excitation condition.</p>
 <p><strong>Pros:</strong> Alertness and easier to implement than concurrent learning.</p>
 <p><strong>Cons:</strong> Have to carefully (try it, you will see why this is a con!) tune <span class="math inline">\(\underline{y}_1\)</span>, <span class="math inline">\(\underline{y}_2\)</span>, and <span class="math inline">\(\beta_{\max}\)</span>. Also, the variable forgetting factor can lead to unbounded <span class="math inline">\(\mathcal{Y}\)</span> even when the regressor is bounded and satisfies the interval excitation condition, which can lead to unbounded adaptation gains, causing numerical issues.</p>
 <p>See <a href="https://doi.org/10.1002/rnc.4541">https://doi.org/10.1002/rnc.4541</a> for more details and <a href="https://doi.org/10.1109/LCSYS.2024.3364588">https://doi.org/10.1109/LCSYS.2024.3364588</a> for a summary of memory-based adaptive control methods.</p>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-cl-vff-analysis" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 4.5</strong></span> Prove that the concurrent learning adaptive controller and the variable forgetting factor adaptive controller (assuming a safeguard such as projection keeps <span class="math inline">\(\mathcal{Y}\)</span> bounded so that conditions C3–C4 of <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> hold), applied to fully actuated Euler-Lagrange systems, have the following properties:</p>
 <ol type="1">
@@ -1139,20 +1087,7 @@ Note
 <li>if the closed-loop system satisfies the u-IE condition, then it is uniformly globally exponentially stable with respect to the error state <span class="math inline">\(z\)</span>.</li>
 </ol>
 </div>
-</div>
-</div>
-</div>
 <p>To prove property 6 for concurrent learning, you may need the following generalized version of a Barbălat-like lemma.</p>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Important
-</div>
-</div>
-<div class="callout-body-container callout-body">
 <div id="lem-barbalat-dwell-time" class="theorem lemma">
 <p><span class="theorem-title"><strong>Lemma 4.2 (Barbalat-type lemma with dwell time and jumps)</strong></span> If <span class="math inline">\(f:[0,\infty)\to\mathbb{R}\)</span> is right-continuous, <span class="math inline">\(\{t_k\}_{k\in\mathbb{N}}\)</span> is a strictly increasing sequence of jump times with minimum dwell time <span class="math inline">\(t_{k+1}-t_k \ge \tau&gt;0\)</span> for all <span class="math inline">\(k\)</span>, <span class="math inline">\(f\)</span> is absolutely continuous on each interval <span class="math inline">\((t_k,t_{k+1})\)</span>, wherever <span class="math inline">\(\dot{f}\)</span> exists, it is bounded by some constant <span class="math inline">\(M\ge 0\)</span>, and if <span class="math inline">\(\lim_{T\to\infty} \int_0^T |f(t)|\,\mathrm{d}t\)</span> exists and is finite, then <span class="math inline">\(\lim_{t\to\infty} f(t)=0\)</span>.</p>
 </div>
@@ -1211,19 +1146,8 @@ E_n := I_n \cap (s_n-\delta,\; s_n+\delta).
 \]</span></p>
 <p>contradicting the assumption that <span class="math inline">\(f\in L^1([0,\infty))\)</span>. Therefore <span class="math inline">\(f(t)\to 0\)</span> as <span class="math inline">\(t\to\infty\)</span>.</p>
 </div>
-</div>
-</div>
-<div class="callout callout-style-simple callout-tip no-icon">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-body-container">
 <div id="exr-cl-dcal-combine" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 4.6</strong></span> Can you combine CL or MRE/FCL with DCAL to get parameter convergence under conditions imposed on the desired trajectory instead of the actual trajectory?</p>
-</div>
-</div>
-</div>
 </div>
 </section>
 </section>
