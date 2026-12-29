@@ -71,6 +71,7 @@ table caption {
   opacity: 1;
 }
 
+/* Theorem, lemma, corollary, proposition, exercise, and example styling */
 :is(
   [id^="thm-"],
   [id^="lem-"],
@@ -126,4 +127,10 @@ table caption {
   [id^="exm-"]
 ) > :last-child {
   margin-bottom: 0;
+}
+
+/* Proof styling */
+.proof > p:last-child::after {
+  content: "□";
+  float: right;
 }
