@@ -1,7 +1,8 @@
 \chapter{Modular Adaptive Control}
+This module is included in these notes for completeness. It borrows heavily from lecture notes by Dr.\ Daniel Liberzon.
 
 \section{Objectives and counterexamples}
-The objective here is to design a controller and a set of ``properties'' such that as long as the update law satisfies the ``properties'', the closed-loop meets the given performance criteria. \hfill {\footnotesize (Example from notes by Dr.\ Liberzon)}
+The objective here is to design a controller and a set of ``properties'' such that as long as the update law satisfies the ``properties'', the closed-loop system meets the given performance criteria.
 
 In general, non-memory update laws allow us to conclude that \(\tilde{\theta}\in\mathcal{L}_\infty\). Best case, with memory, we get \(\tilde{\theta}\to 0\).
 
@@ -10,7 +11,7 @@ In general, non-memory update laws allow us to conclude that \(\tilde{\theta}\in
 \begin{example}
   \(\dot{x} = \theta x + u\), \quad \(u = -\hat{\theta}x - x\), \quad \(\dot{x} = \tilde{\theta}x - x\).
 
-  If \(\tilde{\theta} = 2\), then \(\dot{x} = 2x - x = x\), so \(x \to \infty\). \textbf{So the answer is No!}
+  If \(\tilde{\theta} = 2\), then \(\dot{x} = 2x - x = x\), so \(|x| \to \infty\) whenever \(x_0 \neq 0\). \textbf{So the answer is No!}
 \end{example}
 
 \paragraph{Question:} If \(u\) is stabilizing with \(\tilde{\theta}= 0\) and the update law guarantees \(\tilde{\theta}\to 0\), then does \(x\to 0\)? 
@@ -23,10 +24,10 @@ In general, non-memory update laws allow us to conclude that \(\tilde{\theta}\in
   Let \(y\) be a solution of \(\dot{y} = -y + 2y^2\).
   
   \begin{exercise}
-    Show that \(\exists\, y_0, T\) s.t.\ \(\lim_{t\to T} y(t;y_0) = \infty\).
+    Show that \(\exists\, y_0, T\) s.t.\ \(\lim_{t\uparrow T} y(t;y_0) = \infty\).
   \end{exercise}
   
-  Select \(\tilde{\theta}_0\) s.t.\ \(\e^{-t}\tilde{\theta}_0 \geq 2\) \(\forall\, t \in [0,T]\). Then, \(\dot{x} \geq -x + 2x^2\). By the comparison lemma, \(\forall\, t \in [0,T]\), \(x(t,y_0) \geq y(t,y_0)\) \(\Rightarrow\) \(\lim_{t\to T} x(t) = \infty\). 
+  Select \(\tilde{\theta}_0\) s.t.\ \(\e^{-t}\tilde{\theta}_0 \geq 2\) \(\forall\, t \in [0,T)\). Then, \(\dot{x} \geq -x + 2x^2\). By the comparison lemma, \(x(t,y_0) \geq y(t,y_0)\) whenever \(x\) exists. As a result, there exists some \(T_x\leq T\) such that \(\lim_{t\uparrow T_x} x(t) = \infty\).
   \textbf{So the answer, again, is NO!} 
 \end{example}
 
@@ -34,23 +35,24 @@ To get modularity, we need \textbf{input-to-state stability (ISS)}.
 
 \section{Input-to-state stability}
   \begin{definition}[Input-to-state stability]
-    A system \(\dot{x} = f(t,x,u)\) is called \textbf{(uniformly) input-to-state stable (ISS)} if there exist \(\beta\in\mathcal{KL}\) and \(\gamma\in\mathcal{K}\) such that for all \((t_0,x_0)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\),
+    A system \(\dot{x} = f(t,x,u)\) is called \textbf{(uniformly) input-to-state stable (UISS)} if there exist \(\beta\in\mathcal{KL}\) and \(\gamma\in\mathcal{K}\) such that for all \((t_0,x_0)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\), locally essentially bounded \(u\), and all \(t \geq t_0\),
     \[
-      \left\lVert x(t)\right\rVert \leq \beta\!\left(\left\lVert x_0\right\rVert,\, t - t_0\right) + \gamma\!\left(\sup_{t_0 \leq s \leq t}\left\lVert u(s)\right\rVert\right).
+      \left\lVert x(t)\right\rVert \leq \beta\!\left(\left\lVert x_0\right\rVert,\, t - t_0\right) + \gamma\!\left(\operatorname*{ess\,sup}_{t_0 \leq s \leq t}\left\lVert u(s)\right\rVert\right).
     \]
   \end{definition}
   UISS has a nice Lyapunov characterization (i.e., a necessary and sufficient condition for UISS in terms of the existence of a Lyapunov function) in the so-called \textbf{implication form}.
   \begin{theorem}[Sufficiency is Theorem~4.19 in Khalil]\label{thm:ISS_Lyapunov}
-    If \(f:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m \to \mathbb{R}^n\) is PC in the first argument and LLC in the other arguments, then \(\dot{x} = f(t,x,u)\) is UISS with respect to \(u\) (with \(\gamma = \alpha_1^{-1}\circ\alpha_2\circ\rho\)) \textbf{if and only if} there exist functions \(V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})\), \ \(\alpha_1\in\mathcal{K}_\infty(\mathbb{R},\mathbb{R})\), \(\alpha_2\in\mathcal{K}_\infty(\mathbb{R},\mathbb{R})\), \(\alpha_3 \in\mathcal{K}(\mathbb{R},\mathbb{R})\), and \(\rho\in\mathcal{K}(\mathbb{R},\mathbb{R})\) such that \(\forall (t,x,u)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m,\)
+    If \(f:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m \to \mathbb{R}^n\) is PC in the first argument and LLC in the other arguments, then \(\dot{x} = f(t,x,u)\) is UISS with respect to \(u\) (with \(\gamma = \alpha_1^{-1}\circ\alpha_2\circ\rho\)) if there exist functions \(V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})\), \(\alpha_1\in\mathcal{K}_\infty\), \(\alpha_2\in\mathcal{K}_\infty\), \(\alpha_3\in\mathcal{K}\), and \(\rho\in\mathcal{K}\) such that \(\forall (t,x,u)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m,\)
     \begin{gather*}
       \alpha_1(\Vert x \Vert)\leq V(t,x)\leq \alpha_2(\Vert x \Vert)\quad\text{and}\\
       \Vert x\Vert \geq \rho(\Vert u \Vert) \implies \frac{\partial V}{\partial t}(t,x)+\frac{\partial V}{\partial x}(t,x) f(t,x,u) \leq - \alpha_3(\Vert x \Vert).
     \end{gather*}
+    If \(f\) is LLC in all arguments, then the converse also holds, i.e., UISS implies the existence of functions \(V\in\mathcal{C}^\infty(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})\), \(\alpha_1\), \(\alpha_2\), \(\alpha_3\), and \(\rho\) satisfying the conditions above; moreover, if \(f\) is time-invariant, then \(V\) can be chosen independent of \(t\).
   \end{theorem}
 
   An alternative \textbf{sufficient, but not necessary, condition} for UISS is the following \textbf{dissipation inequality}, which is easier to verify in some cases.
   \begin{theorem}\label{thm:ISS_dissipation}
-    If \(f:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m \to \mathbb{R}^n\) is PC in the first argument and LLC in the other arguments, then \(\dot{x} = f(t,x,u)\) is UISS with respect to \(u\) if there exist functions \(V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})\), \(\alpha_1\in\mathcal{K}_\infty(\mathbb{R},\mathbb{R})\), \(\alpha_2\in\mathcal{K}_\infty(\mathbb{R},\mathbb{R})\), \(\alpha_3 \in\mathcal{K}_\infty(\mathbb{R},\mathbb{R})\), and \(\sigma\in\mathcal{K}_\infty(\mathbb{R},\mathbb{R})\) such that \(\forall (t,x,u)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m,\)
+    If \(f:\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m \to \mathbb{R}^n\) is PC in the first argument and LLC in the other arguments, then \(\dot{x} = f(t,x,u)\) is UISS with respect to \(u\) if there exist functions \(V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R}^n,\mathbb{R})\), \(\alpha_1\in\mathcal{K}_\infty\), \(\alpha_2\in\mathcal{K}_\infty\), \(\alpha_3\in\mathcal{K}_\infty\), and \(\sigma\in\mathcal{K}_\infty\) such that \(\forall (t,x,u)\in\mathbb{R}_{\geq 0}\times\mathbb{R}^n\times\mathbb{R}^m,\)
     \begin{gather*}
       \alpha_1(\Vert x \Vert)\leq V(t,x)\leq \alpha_2(\Vert x \Vert)\quad\text{and}\\
       \frac{\partial V}{\partial t}(t,x)+\frac{\partial V}{\partial x}(t,x) f(t,x,u) \leq - \alpha_3(\Vert x \Vert) + \sigma(\Vert u \Vert).
@@ -62,11 +64,27 @@ To get modularity, we need \textbf{input-to-state stability (ISS)}.
     \dot{V}(t,x,u) &\leq -\tfrac{1}{2}\alpha_3(\left\lVert x\right\rVert) - \tfrac{1}{2}\!\left(\alpha_3(\left\lVert x\right\rVert) - 2\sigma(\left\lVert u\right\rVert)\right) \\
     &\leq -\tfrac{1}{2}\alpha_3(\left\lVert x\right\rVert) \quad\text{if}\quad \left\lVert x\right\rVert \geq \alpha_3^{-1}\!\left(2\sigma(\left\lVert u\right\rVert)\right).
   \end{align*}
-  Apply Theorem~\ref{thm:ISS_Lyapunov} with \(\alpha_3 = \tfrac{1}{2}\alpha_3\) and \(\rho(r) = \alpha_3^{-1}(2\sigma(r))\). \(\square\)
+  Apply Theorem~\ref{thm:ISS_Lyapunov} with \(\tilde{\alpha}_3 = \tfrac{1}{2}\alpha_3\) and \(\rho(r) = \alpha_3^{-1}(2\sigma(r))\). \(\square\)
 
   \textbf{Note:} For the definition of \(\rho\) to make sense, we need \(\alpha_3^{-1}(2\sigma(r))\) to be well-defined for all \(r\geq 0\). In particular, we need \(2\sigma(r)\) to be in the range of \(\alpha_3\), which is guaranteed if \(\alpha_3\) is a \(\mathcal{K}_\infty\) function. Furthermore, since we can always majorize \(\sigma\) by a \(\mathcal{K}_\infty\) function, there is no loss of generality in requiring \(\sigma\) to be a \(\mathcal{K}_\infty\) function in Theorem~\ref{thm:ISS_dissipation}.
 
-  \textbf{Note:} If \(f\) and \(V\) are time-invariant, \(f = f(x,u)\) and \(V = V(x)\), then the implication and dissipation forms are equivalent, and as such, are both necessary and sufficient for ISS of \(\dot{x} = f(x,u)\).
+  \textbf{Note:} If \(f\) and \(V\) are time-invariant, \(f = f(x,u)\) and \(V = V(x)\), then the implication and dissipation forms are equivalent (possibly after rescaling \(V\) when \(\alpha_3\) is not a \(\mathcal{K}_\infty\) function), and as such, are both necessary and sufficient for ISS of \(\dot{x} = f(x,u)\).
+
+  \begin{example}[Dissipation form is not necessary for time-varying UISS]
+    Consider the scalar time-varying system \(\dot{x} = -(1 + t^2)(x - u)\). With \(V(x) = \frac{1}{2}x^2\), the time derivative satisfies
+    \[
+      \dot{V}(t,x,u) = -(1 + t^2)x(x - u) \leq -\frac{1}{2}(1 + t^2)x^2 \leq -\frac{1}{2}x^2 \qquad \text{whenever } |x| \geq 2|u|,
+    \]
+    so by Theorem~\ref{thm:ISS_Lyapunov}, the system is UISS. However, the system admits no dissipation-form ISS-Lyapunov function satisfying Theorem~\ref{thm:ISS_dissipation}. Indeed, suppose there existed \(V\in\mathcal{C}^1(\mathbb{R}_{\geq 0}\times\mathbb{R},\mathbb{R})\) and \(\alpha_1,\alpha_2,\alpha_3,\sigma\in\mathcal{K}_\infty\) satisfying Theorem~\ref{thm:ISS_dissipation}. Starting from \(x(t_0) = 0\) with \(u(t) = 1\) on \([t_0, t_0 + \delta]\), where \(\delta \coloneqq (1 + t_0^2)^{-1}\), we have \(\int_{t_0}^{t_0+\delta}(1 + s^2)\diff s \geq \delta(1 + t_0^2) = 1\), so the exact solution satisfies
+    \[
+      x(t_0 + \delta) = 1 - \exp\!\left(-\int_{t_0}^{t_0+\delta}(1 + s^2)\diff s\right) \geq 1 - \e^{-1}.
+    \]
+    On the other hand, \(V(t_0, 0) = 0\) and integrating \(\dot{V} \leq -\alpha_3(|x|) + \sigma(|u|) \leq \sigma(1)\) over \([t_0, t_0 + \delta]\) yields
+    \[
+      \alpha_1(1 - \e^{-1}) \leq V(t_0 + \delta, x(t_0 + \delta)) \leq \delta\sigma(1) = \frac{\sigma(1)}{1 + t_0^2}.
+    \]
+    Letting \(t_0 \to \infty\) gives \(\alpha_1(1 - \e^{-1}) \leq 0\), a contradiction.
+  \end{example}
 
   For further reading, see \href{https://ieeexplore.ieee.org/abstract/document/912246}{Edwards, Lin, and Wang, IEEE CDC, 2000} and \href{https://www.sciencedirect.com/science/article/pii/S0005109819301128}{Haimovich and Mancilla-Aguilar, Automatica, 2019}.
   
@@ -74,20 +92,23 @@ UISS implies several nice properties that are useful for modular adaptive contro
 \begin{tcolorbox}[imp]
   \(\dot{x} = f(t,x,u)\) is UISS \(\Rightarrow\)
   \begin{itemize}
-    \item If \(u = 0\) then \(\dot{x} = f(t,x,0)\) is UGAS at \(x=0\) (or \(\dot{x} = f(t,x,u)\) is 0-UGAS at \(x=0\)).
     \item If \(u\in\mathcal{L}_\infty\) then \(x\in\mathcal{L}_\infty\): \textbf{Bounded-input--bounded-state (BIBS)}.
     \item \begin{exercise}
       If \(u\to 0\) then \(x\to 0\): \textbf{Convergent-input--convergent-state (CICS)}.
     \end{exercise}
+    \item If \(u = 0\) then \(\dot{x} = f(t,x,0)\) is UGAS at \(x=0\) (or \(\dot{x} = f(t,x,u)\) is \textbf{0-UGAS} at \(x=0\)).
   \end{itemize}
 \end{tcolorbox}
-Along similar lines, the following relations hold for 0-GAS systems:
+Along similar lines, the following relations hold for 0-UGAS systems:
 \begin{tcolorbox}[imp]
   \begin{itemize}
-    \item 0-UGAS, \(x\in\mathcal{L}_\infty\), and \(u\to 0\) \(\Rightarrow\) \(x\to 0\): \textbf{Bounded-state CICS}.
+    \item 0-UGAS, \(x\in\mathcal{L}_\infty\), and \(u\to 0\) \(\Rightarrow\) \(x\to 0\): \textbf{Bounded-state CICS} (needs \(f\) to be PC in \(t\) and LLC in \((x,u)\), uniformly in \(t\)).
     \item For linear, time-invariant systems: 0-GAS \(\Rightarrow\) ISS. \textcolor{red}{\textbf{Not true for nonlinear systems!}}
   \end{itemize}
 \end{tcolorbox}
+\begin{example}[Necessity of uniformity in \(t\) for bounded-state CICS]
+  Consider the scalar time-varying system \(\dot{x} = -x + (1 + t^2)u\). For \(u = 0\), the dynamics reduce to \(\dot{x} = -x\), which is 0-UGAS at \(x = 0\). The vector field \(f(t,x,u) = -x + (1 + t^2)u\) is smooth in all arguments, but is not LLC in \(u\) uniformly in \(t\). Taking the converging input \(u(t) = (1 + t^2)^{-1} \to 0\) yields \(\dot{x} = -x + 1\), whose solution \(x(t) = 1 + \e^{-t}(x(0) - 1)\) is bounded, yet \(\lim_{t\to\infty} x(t) = 1 \neq 0\).
+\end{example}
 \begin{example}
   \(\dot{x} = \theta x^2 + u\), \quad \(u = -x - \hat{\theta}x^2 - x^3\) \(\Rightarrow\) \(\dot{x} = \tilde{\theta}x^2 - x - x^3 = f(x,\tilde{\theta})\).
 
@@ -104,25 +125,25 @@ Along similar lines, the following relations hold for 0-GAS systems:
 \paragraph{Conclusion:} If \(\tilde{\theta}\in\mathcal{L}_\infty\), then \(x\in\mathcal{L}_\infty\). If \(\tilde{\theta}\to 0\), then \(x\to 0\).
 
 \begin{tcolorbox}[note, title={A remark on terminology}]
-  We are viewing \(\tilde{\theta}\) as an external input. However, once the tuning law which generates \(\hat{\theta}\) is in place, it is more accurate to think of \(\tilde{\theta}\) as an \emph{output} of the overall adaptive system, and not as an input. This is because \(\tilde{\theta}\) is determined by \(\theta\) and \(\hat{\theta}\), which are the internal system parameters. Then, a more accurate term is \emph{output-to-state stability (OSS)}, which is a form of detectability (small output implies small state, etc.) This doesn't change much as far as the theory goes, but it's helpful for achieving conceptual clarity.
+  We are viewing \(\tilde{\theta}\) as an external input. However, once the tuning law which generates \(\hat{\theta}\) is in place, it is more accurate to think of \(\tilde{\theta}\) as an \emph{output} of the overall adaptive system, and not as an input. Indeed, \(\tilde{\theta}\) is determined by \(\theta\) and \(\hat{\theta}\), which are internal system parameters. Then, a more accurate term is \emph{output-to-state stability (OSS)}, which is a form of detectability (small output implies small state, etc.). Changing the terminology does not affect the theory, but the distinction helps achieve conceptual clarity.
 \end{tcolorbox}
 
-Requiring the update law to satisfy \(\tilde{\theta}\to 0\) is strong; we need at least interval excitation to get this to work. In the time-invariant setting, things work out if \(Y\tilde{\theta}\to 0\) instead.
+Requiring the update law to satisfy \(\tilde{\theta}\to 0\) is strong; we need at least interval excitation to achieve parameter convergence. In the time-invariant setting, under suitable ISS and boundedness assumptions, it suffices to have \(Y\tilde{\theta}\to 0\) and \(\dot{\hat{\theta}}\to 0\) instead.
 
 We start with the fact that while 0-GAS \(\not\Rightarrow\) ISS in general, 0-GAS does give us an ISS-like bound for small control inputs.
 
-\begin{theorem}[Theorem 2, Sontag, TAC, 1990, Further facts about ISS]\label{thm:sontag_small_ISS}
-    If \(f:\mathbb{R}^n\times\mathbb{R}^m\to\mathbb{R}^n\) is LLC and if \(\dot{x} = f(x,u)\) is 0-GAS at \(x=0\), then there exist \(\beta\in\mathcal{KL}\), \(\gamma\in\mathcal{K}\), \(\sigma\in\mathcal{C}^0(\R_{\geq 0},\R_{\geq 0})\) with \(\sigma(s) > 0\) for \(s > 0\) such that for all \(w\in\mathcal{C}^0\cap\mathcal{L}_\infty\), \(x_0\in\R^n\), \(t_0\in\R_{\geq 0}\) and \(t\geq t_0\),
+\begin{theorem}[Theorem 2, Sontag, TAC, 1990, Further facts about input to state stabilization]\label{thm:sontag_small_ISS}
+    If \(f:\mathbb{R}^n\times\mathbb{R}^m\to\mathbb{R}^n\) is LLC and if \(\dot{x} = f(x,w)\) is 0-GAS at \(x=0\), then there exist \(\beta\in\mathcal{KL}\), \(\gamma\in\mathcal{K}\), and \(\sigma\in\mathcal{C}^0(\R_{\geq 0},\R_{\geq 0})\) with \(\sigma(s) > 0\) for \(s \geq 0\) such that for all \(w\in\mathcal{C}^0\cap\mathcal{L}_\infty\), \(x_0\in\R^n\), \(t_0\in\R_{\geq 0}\) and \(t\geq t_0\),
     \begin{equation}
-      \sup_{t_0\leq\tau\leq t}\left\lVert w(\tau)\right\rVert \leq \sigma\!\left(\left\lVert x(t_0)\right\rVert\right) \implies \left\lVert x(t)\right\rVert \leq \beta\!\left(\left\lVert x(t_0)\right\rVert,\, t - t_0\right) + \gamma\!\left(\sup_{t_0\leq\tau\leq t}\left\lVert w(\tau)\right\rVert\right).
+      \sup_{t_0\leq\tau\leq t}\left\lVert w(\tau)\right\rVert \leq \sigma\!\left(\left\lVert x_0 \right\rVert\right) \implies \left\lVert x(t)\right\rVert \leq \beta\!\left(\left\lVert x_0 \right\rVert,\, t - t_0\right) + \gamma\!\left(\sup_{t_0\leq\tau\leq t}\left\lVert w(\tau)\right\rVert\right).
     \end{equation}
   \end{theorem}
-\paragraph{Proof (sketch):} 0-GAS of \(\dot{x} = f(x,w)\) at \(x=0\) \(\Rightarrow\) \(\exists\, V\in\mathcal{C}_+^1(\R^n,\R)\) and \(W\in\mathcal{C}_+^0(\R^n,\R)\) such that \(V\) is radially unbounded and \(\frac{\partial V}{\partial x}(x)f(x,0) \leq -W(x)\) for all \(x\in\R^n\). Select \(r > 0\) and let \(L_{f,r}\) be the Lipschitz constant of \(f\) on \(\overline{B}(0,r)\) and let \(\overline{\nabla V} \coloneqq \sup_{x\in\overline{B}(0,r)}\left\lVert\frac{\partial V}{\partial x}(x)\right\rVert\). Then, for all \(x\in\overline{B}(0,r)\), we have
+\paragraph{Proof (sketch):} 0-GAS of \(\dot{x} = f(x,w)\) at \(x=0\) \(\Rightarrow\) \(\exists\, V\in\mathcal{C}_+^1(\R^n,\R)\) and \(W\in\mathcal{C}_+^0(\R^n,\R)\) such that \(V\) is radially unbounded and \(\frac{\partial V}{\partial x}(x)f(x,0) \leq -W(x)\) for all \(x\in\R^n\). Fix \(\overline{w} > 0\); for any \(r > 0\), let \(L_{f,r}\) be the Lipschitz constant of \(f\) on \(\overline{B}(0,r)\times \overline{B}(0,\overline{w})\) and let \(\overline{\nabla V}_r \coloneqq \sup_{x\in\overline{B}(0,r)}\left\lVert\frac{\partial V}{\partial x}(x)\right\rVert\). Then, for all \(x\in\overline{B}(0,r)\) and all \(w\in\overline{B}(0,\overline{w})\), we have
 \begin{align*}
   \frac{\partial V}{\partial x}(x) f(x,w) &= \frac{\partial V}{\partial x}(x) f(x,0) + \frac{\partial V}{\partial x}(x)\!\left(f(x,w) - f(x,0)\right) \\
-  &\leq -W(x) + L_{f,r}\,\overline{\nabla V}\left\lVert w\right\rVert.
+  &\leq -W(x) + L_{f,r}\,\overline{\nabla V}_r\left\lVert w\right\rVert.
 \end{align*}
-Theorem~4.18 does the rest.
+Applying this inequality on the fixed inner ball \(\overline{B}(0,1)\) yields an \(x_0\)-independent gain \(\rho_1\in\mathcal{K}\) and a threshold \(\sigma_0 \in (0,\overline{w}]\), with \(\max_{\|x\|\leq\rho_1(\sigma_0)} V(x) < \min_{\|z\|=1} V(z)\), such that \(\dot{V} \leq -\tfrac{1}{2}W(x)\) whenever \(\|x\|\in[\rho_1(\|w\|),1]\) and \(\|w\|\leq\sigma_0\). For any \(x_0\in\R^n\), pick \(r \geq 1\) so that the sublevel set \(\{x : V(x) \leq \max\{\max_{\|z\|\leq\|x_0\|} V(z),\,\min_{\|z\|=1} V(z)\}\}\) lies in \(\overline{B}(0,r)\), and choose \(\sigma(\|x_0\|) \leq \sigma_0\) small enough that \(L_{f,r}\,\overline{\nabla V}_r\,\sigma(\|x_0\|) \leq \tfrac{1}{2}\min_{1\leq \|x\|\leq r} W(x)\). Then \(\|x\| \geq \rho_1(\|w\|)\) implies \(\dot{V} \leq -\tfrac{1}{2}W(x)\) throughout \(\overline{B}(0,r)\) whenever \(\|w\| \leq \sigma(\|x_0\|)\), and the argument of Theorem~4.18 in Khalil yields \(x_0\)-independent \(\beta\in\mathcal{KL}\) and \(\gamma\in\mathcal{K}\).
 
 \begin{exercise}
   Complete this proof. \emph{Hint:} See proof of Theorem~4.18 in Khalil.
@@ -132,364 +153,486 @@ The theorem leads to the following useful result.
 
 \begin{tcolorbox}[imp]
 \begin{lemma}[Lemma 5.3, Krstic et al.]\label{lem:modular_convergence}
-  Suppose a control law \(u = \alpha(x,\theta)\) ensures that the system
+  Suppose a control law \(u = \alpha\left(x,\hat{\theta}\right)\) ensures that for every constant \(\theta\in\R^p\), the system
   \[
-    \dot{x} = f(x) + Y(x)\theta + g(x)\alpha(x,\theta)
+    \dot{x} = f(x) + Y(x)\theta + g(x)\alpha\left(x,\hat{\theta}\right) = F(x,v)
   \]
-  is \textbf{ISS with respect to the input} \(v = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\), where \(f\), \(Y\), \(g\), and \(\alpha\) are LLC. If \(x\in\mathcal{L}_\infty(\R_{\geq 0},\R^n)\), \(\dot{\hat{\theta}}\in\mathcal{C}^0(\R_{\geq 0},\R^p)\), and if \(\lim_{t\to\infty}Y(x(t))\tilde{\theta}(t) = 0\) and \(\lim_{t\to\infty}\dot{\hat{\theta}}(t) = 0\), then \(\lim_{t\to\infty}x(t) = 0\).
+  is \textbf{ISS with respect to the input} \(v = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\), where \(f\), \(Y\), \(g\), and \(\alpha\) are LLC. If \(x\in\mathcal{L}_\infty(\R_{\geq 0},\R^n)\), \(\hat\theta\in\mathcal{L}_\infty(\R_{\geq 0},\R^p)\), \(\dot{\hat{\theta}}\in\mathcal{C}^0(\R_{\geq 0},\R^p)\), \(\lim_{t\to\infty}Y(x(t))\tilde{\theta}(t) = 0\), and \(\lim_{t\to\infty}\dot{\hat{\theta}}(t) = 0\), then \(\lim_{t\to\infty}x(t) = 0\).
 \end{lemma}
 \end{tcolorbox}
 \begin{proof}
-  ISS with respect to \(v\) implies 0-GAS, i.e., GAS whenever \(\hat{\theta} = \theta\) and \(\dot{\hat{\theta}} = 0\), so \(\dot{x} = f(x) + Y(x)\theta + g(x)\alpha(x,\theta)\) is GAS at \(x=0\). Therefore, by Theorem~\ref{thm:sontag_small_ISS}, there exist \(\beta\in\mathcal{KL}\), \(\gamma\in\mathcal{K}\), \(\sigma\in\mathcal{C}^0(\R_{\geq 0},\R_{\geq 0})\) with \(\sigma(s) > 0\) for \(s > 0\) such that for all inputs \(w\in\mathcal{C}^0\cap\mathcal{L}_\infty\), \(x_0\in\R^n\), \(t_0\in\R_{\geq 0}\) and \(t\geq t_0\),
+  Since the proof in Krstic et al. incorrectly invokes the ISS property, we provide an alternative proof here. Define
   \[
-    \sup_{t_0\leq\tau\leq t}\left\lVert w(\tau)\right\rVert \leq \sigma\!\left(\left\lVert x(t_0)\right\rVert\right) \implies \left\lVert x(t)\right\rVert \leq \beta\!\left(\left\lVert x(t_0)\right\rVert,\, t - t_0\right) + \gamma\!\left(\sup_{t_0\leq\tau\leq t}\left\lVert w(\tau)\right\rVert\right).
+    h(z,\theta) \coloneqq f(z) + Y(z)\theta + g(z) \alpha(z,\theta).
   \]
-  In particular, consider the input \(w(t) = \begin{bmatrix} Y(x(t))\tilde{\theta}(t) \\ \dot{\hat{\theta}}(t) \end{bmatrix}\). By hypotheses of the lemma, \(w\in\mathcal{C}^0\cap\mathcal{L}_\infty\) and \(w \to 0\). We want to show that \(x \to 0\).
-  
-  For the sake of contradiction, assume \(x\not\to 0\). Then there exist \(\varepsilon > 0\) and a sequence \(T_k\to\infty\) such that \(\left\lVert x(T_k)\right\rVert \geq \varepsilon\) for all \(k\). 
-  
-  Let \(M>0\) be such that \(\|x\| \leq M\) for all \(t\geq 0\). Let \(\underline{\sigma} = \min\{\sigma(r)\mid \varepsilon \leq r \leq M\} > 0\), which exists because \(\sigma\) is continuous and strictly positive on the compact interval \([\varepsilon, M]\). Since \(w\to 0\) we can always select \(k\) large enough that
+  Since ISS with respect to \(v\) holds for every constant \(\theta\in\R^p\), setting \(v\equiv 0\) in \(\dot{z}=F(z,v)\) shows that the constant-parameter system \(\dot{z} = h(z,\theta)\) is globally asymptotically stable at \(z = 0\) for every constant \(\theta\in\R^p\). In particular, for each \(\theta\in\R^p\) there exists \(\beta_{\theta}\in\mathcal{KL}\) such that every solution \(z\) of \(\dot{z} = h(z,\theta)\) satisfies
   \[
-    \sup_{\tau\geq T_k}\left\lVert w(\tau)\right\rVert \leq \underline{\sigma} \leq \sigma\!\left(\left\lVert x(T_k)\right\rVert\right).
+    \left\lVert z(t)\right\rVert \leq \beta_{\theta}\!\left(\left\lVert z(0)\right\rVert,\, t\right) \qquad \forall\, t \geq 0.
   \]
-  Applying Theorem~\ref{thm:sontag_small_ISS} with \(t_0 = T_k\) gives, for all \(t\geq T_k\),
+
+  Using \(\theta = \hat{\theta} + \tilde{\theta}\), rewrite the closed-loop dynamics along the given trajectory \(x(\cdot)\) as
   \[
-    \left\lVert x(t)\right\rVert \leq \beta\!\left(\left\lVert x(T_k)\right\rVert,\, t - T_k\right) + \gamma\!\left(\sup_{T_k\leq\tau\leq t}\left\lVert w(\tau)\right\rVert\right).
+    \dot{x}(t) = h\!\left(x(t),\hat{\theta}(t)\right) + d(t), \qquad d(t) \coloneqq Y(x(t))\tilde{\theta}(t).
   \]
-  Therefore,
+  By hypothesis, \(\lim_{t\to\infty} d(t) = 0\), \(\lim_{t\to\infty}\dot{\hat{\theta}}(t) = 0\), and there exist \(R > 0\) and a compact set \(\Theta \subset \R^p\) such that \(x(t) \in \overline{B}(0,R)\) and \(\hat{\theta}(t) \in \Theta\) for all \(t \geq 0\). Since \(f\), \(Y\), \(g\), and \(\alpha\) are LLC, \(h\) is continuous on \(\R^n\times\R^p\) and hence uniformly continuous and bounded on the compact set \(\overline{B}(0,R)\times\Theta\); let
   \[
-    \limsup_{t\to\infty}\left\lVert x(t)\right\rVert \leq \gamma\!\left(\sup_{\tau\geq T_k}\left\lVert w(\tau)\right\rVert\right).
+    M_h \coloneqq \sup_{(z,\vartheta)\in\overline{B}(0,R)\times\Theta}\left\lVert h(z,\vartheta)\right\rVert < \infty.
   \]
-  Because \(w(t)\to 0\), the right-hand side can be made arbitrarily small by taking \(k\) large enough. Therefore, \(x(t)\to 0\), which is a contradiction.
+  Note also that since \(x\) and \(\hat{\theta}\) are continuous and \(Y\) is LLC, \(d(t) = Y(x(t))\tilde{\theta}(t)\) is continuous on \(\R_{\geq 0}\); combined with \(\lim_{t\to\infty} d(t) = 0\), we have \(M_d \coloneqq \sup_{t\geq 0}\left\lVert d(t)\right\rVert < \infty\).
+
+  For the sake of contradiction, suppose \(x(t) \not\to 0\). Then there exist \(\varepsilon > 0\) and a sequence \(t_k \to \infty\) such that \(\left\lVert x(t_k)\right\rVert \geq \varepsilon\) for all \(k\). Since \((x(t_k),\hat{\theta}(t_k)) \in \overline{B}(0,R)\times\Theta\) and \(\overline{B}(0,R)\times\Theta\) is compact, passing to a subsequence, still denoted by \(\{t_k\}\), gives
+  \[
+    \lim_{k\to\infty}\left(x(t_k),\hat{\theta}(t_k)\right) = \left(\bar{x},\bar{\vartheta}\right) \in \overline{B}(0,R)\times\Theta,
+  \]
+  with \(\left\lVert \bar{x}\right\rVert \geq \varepsilon\).
+
+  Since \(\lim_{t\to\infty}\beta_{\bar{\vartheta}}(R, t) = 0\), choose a fixed \(T > 0\) such that
+  \[
+    \beta_{\bar{\vartheta}}(R, T) < \varepsilon.
+  \]
+  Discarding the finitely many indices with \(t_k < T\), so that \(t_k \geq T\) for all \(k\), define the shifted functions on \([0, T]\) by
+  \[
+    x_k(s) \coloneqq x(t_k - T + s), \qquad \hat{\theta}_k(s) \coloneqq \hat{\theta}(t_k - T + s), \qquad d_k(s) \coloneqq d(t_k - T + s).
+  \]
+  Since \(\lim_{t\to\infty} d(t) = 0\) and \(t_k - T + s \geq t_k - T \to \infty\), we have
+  \[
+    \sup_{s \in [0, T]}\left\lVert d_k(s)\right\rVert \leq \sup_{\tau \geq t_k - T}\left\lVert d(\tau)\right\rVert \xrightarrow[k\to\infty]{} 0,
+  \]
+  so \(d_k \to 0\) uniformly on \([0, T]\). Similarly, for every \(s \in [0, T]\),
+  \[
+    \left\lVert \hat{\theta}_k(s) - \hat{\theta}_k(T)\right\rVert
+    = \left\lVert \int_{s}^{T} \dot{\hat{\theta}}(t_k - T + \tau)\diff\tau \right\rVert
+    \leq T \sup_{\tau \geq t_k - T}\left\lVert \dot{\hat{\theta}}(\tau)\right\rVert \xrightarrow[k\to\infty]{} 0,
+  \]
+  which together with \(\hat{\theta}_k(T) = \hat{\theta}(t_k) \to \bar{\vartheta}\) implies that \(\hat{\theta}_k \to \bar{\vartheta}\) uniformly on \([0, T]\).
+
+  Furthermore, \(\left\lVert x_k(s)\right\rVert \leq R\) and \(\left\lVert \dot{x}_k(s)\right\rVert \leq M_h + M_d\) for all \(k\) and all \(s \in [0, T]\). Thus the sequence \(\{x_k\}\) is uniformly bounded and uniformly Lipschitz on \([0, T]\), with common Lipschitz constant \(M_h + M_d\), and is therefore equicontinuous on \([0, T]\). By the Arzel\`a--Ascoli theorem, passing to a further subsequence, still denoted by \(\{x_k\}\), there exists a continuous function \(\bar{\phi} : [0, T] \to \overline{B}(0,R)\) such that \(x_k \to \bar{\phi}\) uniformly on \([0, T]\). In particular, \(\left\lVert \bar{\phi}(0)\right\rVert \leq R\) and \(\bar{\phi}(T) = \lim_{k\to\infty} x_k(T) = \lim_{k\to\infty} x(t_k) = \bar{x}\).
+
+  For every \(k\) and every \(s \in [0, T]\),
+  \[
+    x_k(s) = x_k(0) + \int_{0}^{s} \left[h\!\left(x_k(\tau),\hat{\theta}_k(\tau)\right) + d_k(\tau)\right]\diff\tau.
+  \]
+  Because \((x_k,\hat{\theta}_k) \to (\bar{\phi},\bar{\vartheta})\) uniformly on \([0, T]\) inside the compact set \(\overline{B}(0,R)\times\Theta\), where \(h\) is uniformly continuous, \(h(x_k(\cdot),\hat{\theta}_k(\cdot)) \to h(\bar{\phi}(\cdot),\bar{\vartheta})\) uniformly on \([0, T]\). Since \(d_k \to 0\) uniformly on \([0, T]\) as well, taking the limit as \(k\to\infty\) yields
+  \[
+    \bar{\phi}(s) = \bar{\phi}(0) + \int_{0}^{s} h\!\left(\bar{\phi}(\tau),\bar{\vartheta}\right)\diff\tau \qquad \forall\, s \in [0, T].
+  \]
+  Hence \(\bar{\phi}\) is a \(\mathcal{C}^1\) solution of the constant-parameter system \(\dot{z} = h(z,\bar{\vartheta})\) on \([0, T]\) starting from \(\bar{\phi}(0)\) with \(\left\lVert \bar{\phi}(0)\right\rVert \leq R\). Because \(h(\cdot,\bar{\vartheta})\) is LLC, this solution is unique and agrees on \([0, T]\) with the global solution of \(\dot{z} = h(z,\bar{\vartheta})\) starting from \(\bar{\phi}(0)\). By GAS of \(\dot{z} = h(z,\bar{\vartheta})\) at the origin,
+  \[
+    \left\lVert \bar{x}\right\rVert = \left\lVert \bar{\phi}(T)\right\rVert \leq \beta_{\bar{\vartheta}}\!\left(\left\lVert \bar{\phi}(0)\right\rVert,\, T\right) \leq \beta_{\bar{\vartheta}}(R, T) < \varepsilon,
+  \]
+  contradicting \(\left\lVert \bar{x}\right\rVert \geq \varepsilon\). Therefore, \(\lim_{t\to\infty} x(t) = 0\).
 \end{proof}
 
-\section{ISS adaptive controld design}
-How do we design controllers that are ISS with respect to \(y\coloneqq\begin{bmatrix}\tilde{\theta} \\ \dot{\hat{\theta}}\end{bmatrix}\)? If \(g\) has a right-pseudoinverse, this is easy.
-\begin{example}
-  Consider the system \(\dot{x} = f(x) + Y(x)\theta + g(x)u\) where there exists a right-pseudoinverse \(g^{\dagger}\) of \(g\) such that for all \(x\), \(g(x)g^{\dagger}(x) = I_n\). Note that the existence of such a right-pseudoinverse implies that \(g\) has full row rank, so \(g\) is necessarily "fat" (i.e., more columns than rows), which means that the system has to be fully actuated or overactuated, i.e., \(m\geq n\).
-  
-  Assume further that we know a function \(\overline{y}\in\mathcal{C}^{1}(\mathbb{R}^n,\,\mathbb{R})\) such that for all \(x\in\mathbb{R}^n\), \(\overline{y}(x) \geq \left\lVert Y(x)\right\rVert\). If we do not need the control law to be continuosly differentiable, we can just select \(\overline{y}(x) = \left\lVert Y(x)\right\rVert\).
-  
-  Let \(u = \alpha(x,\hat{\theta}) = -g^{\dagger}(x)\!\left[f(x) + Y(x)\hat{\theta} + kx + x\overline{y}(x)\right]\), where \(k=k^\top > 0\) is a constant. Then, the closed-loop dynamics are
+Figure~\ref{fig:arzela-ascoli-proof} illustrates the contradiction argument in the proof of Lemma~\ref{lem:modular_convergence}.
+
+\begin{center}
+  \begin{tikzpicture}[x=1.0cm, y=0.95cm, >=latex]
+    % ---------- Left panel: original trajectory ----------
+    \node[above, font=\small\bfseries] at (3.1, 3.60) {Original trajectory (\(d \to 0,\; \dot{\hat{\theta}} \to 0\))};
+
+    % Shaded backward windows [t_k - T, t_k]
+    \fill[blue!7] (0.30, 0) rectangle (1.15, 2.70);
+    \fill[blue!10] (2.25, 0) rectangle (3.10, 2.70);
+    \fill[blue!13] (4.25, 0) rectangle (5.10, 2.70);
+    \draw[blue!35, thin] (0.30, 0) -- (0.30, 2.70) (1.15, 0) -- (1.15, 2.70);
+    \draw[blue!45, thin] (2.25, 0) -- (2.25, 2.70) (3.10, 0) -- (3.10, 2.70);
+    \draw[blue!55, thin] (4.25, 0) -- (4.25, 2.70) (5.10, 0) -- (5.10, 2.70);
+
+    % Bounds R and epsilon
+    \draw[gray, densely dashed] (0, 2.70) -- (6.05, 2.70);
+    \draw[gray, densely dashed] (0, 1.45) -- (6.05, 1.45);
+    \node[left, font=\footnotesize] at (0, 2.70) {\(R\)};
+    \node[left, font=\footnotesize] at (0, 1.45) {\(\varepsilon\)};
+
+    % Axes
+    \draw[->] (0, 0) -- (6.25, 0) node[right, font=\footnotesize] {\(t\)};
+    \draw[->] (0, 0) -- (0, 3.15) node[above, font=\footnotesize] {\(\|x(t)\|\)};
+
+    % Bounded trajectory repeatedly peaking above epsilon
+    \draw[darkblue, thick] plot[smooth, tension=0.65] coordinates {
+      (0.10, 2.25) (0.30, 1.55) (0.72, 1.12) (1.15, 2.18) (1.65, 1.00)
+      (2.25, 0.65) (2.68, 1.18) (3.10, 1.92) (3.65, 0.85)
+      (4.25, 0.55) (4.68, 1.12) (5.10, 1.74) (5.65, 0.82) (6.00, 0.60)
+    };
+
+    % Dots at t_1, t_2, t_3
+    \foreach \tx/\ty/\lbl in {1.15/2.18/t_1, 3.10/1.92/t_2, 5.10/1.74/t_3} {
+      \draw[gray, dotted] (\tx, 0) -- (\tx, \ty);
+      \fill[red] (\tx, \ty) circle (2.2pt);
+      \node[below, font=\footnotesize] at (\tx, 0) {\(\lbl\)};
+    }
+
+    % Window width brace on the third window
+    \draw[decorate, decoration={brace, amplitude=3.5pt, mirror}, black!75]
+      (4.25, -0.46) -- (5.10, -0.46) node[midway, below=3.5pt, font=\footnotesize] {\(T\)};
+
+    % ---------- Middle shift arrow ----------
+    \draw[->, very thick, black!70] (6.55, 1.50) -- (7.95, 1.50)
+      node[midway, above=2pt, font=\footnotesize] {shift}
+      node[midway, below=2pt, font=\footnotesize] {\(s = t - (t_k - T)\)};
+
+    % ---------- Right panel: shifted windows & contradiction at s = T ----------
+    \node[above, font=\small\bfseries] at (11.05, 3.60) {Shifted windows on \([0, T]\)};
+
+    \pgfmathsetmacro{\betaval}{2.85*exp(-0.38*4.0)}
+
+    % Allowed frozen-parameter GAS region under beta_{\bar{vartheta}}(R, s)
+    \fill[lightgreen!45]
+      (9.05, 0) --
+      plot[domain=9.05:13.05, samples=50] (\x, {2.85*exp(-0.38*(\x-9.05))})
+      -- (13.05, 0) -- cycle;
+
+    % Bounds R and epsilon
+    \draw[gray, densely dashed] (9.05, 2.70) -- (13.25, 2.70);
+    \draw[gray, densely dashed] (9.05, 1.45) -- (13.25, 1.45);
+    \node[left, font=\footnotesize] at (9.05, 2.70) {\(R\)};
+    \node[left, font=\footnotesize] at (9.05, 1.45) {\(\varepsilon\)};
+
+    % Vertical guide at s = T
+    \draw[gray, dotted] (13.05, 0) -- (13.05, 2.70);
+    \node[below, font=\footnotesize] at (9.05, 0) {\(0\)};
+    \node[below, font=\footnotesize] at (13.05, 0) {\(T\)};
+
+    % Axes
+    \draw[->] (9.05, 0) -- (13.65, 0) node[right, font=\footnotesize] {\(s\)};
+    \draw[->] (9.05, 0) -- (9.05, 3.15) node[above, font=\footnotesize] {norm};
+
+    % Frozen-parameter GAS envelope beta_{\bar{vartheta}}(R, s)
+    \draw[darkgreen, very thick, domain=9.05:13.05, samples=50]
+      plot (\x, {2.85*exp(-0.38*(\x-9.05))});
+    \node[darkgreen, font=\scriptsize, fill=lightgreen!45, inner sep=1pt]
+      at (10.75, 0.72) {\(\beta_{\bar{\vartheta}}(R, s)\)};
+
+    % Shifted trajectories ||x_k(s)|| converging uniformly to ||\bar{\phi}(s)||
+    \draw[blue!35, semithick] plot[smooth, tension=0.65] coordinates {
+      (9.05, 1.55) (10.15, 1.12) (11.35, 1.48) (12.25, 1.95) (13.05, 2.18)
+    };
+    \draw[blue!60, semithick] plot[smooth, tension=0.65] coordinates {
+      (9.05, 1.80) (10.15, 1.38) (11.35, 1.52) (12.25, 1.80) (13.05, 1.92)
+    };
+    \draw[blue!85, semithick] plot[smooth, tension=0.65] coordinates {
+      (9.05, 1.98) (10.15, 1.62) (11.35, 1.58) (12.25, 1.70) (13.05, 1.74)
+    };
+    \node[blue!80, font=\scriptsize, above, fill=white, inner sep=1pt] at (12.15, 2.02) {\(\|x_k(s)\|\)};
+
+    % Uniform limit curve ||\bar{\phi}(s)|| (hypothetical solution of frozen system)
+    \draw[red, very thick, densely dashed] plot[smooth, tension=0.65] coordinates {
+      (9.05, 2.10) (10.15, 1.80) (11.25, 1.68) (12.20, 1.65) (13.05, 1.65)
+    };
+    \node[red, font=\scriptsize, above, fill=white, inner sep=1pt] at (10.15, 1.92) {\(\|\bar{\phi}(s)\|\)};
+
+    % Key points at s = T: ||\bar{x}|| >= epsilon vs beta_{\bar{vartheta}}(R, T) < epsilon
+    \fill[red] (13.05, 1.65) circle (2.3pt);
+    \node[red, font=\scriptsize, right, inner sep=2pt]
+      at (13.16, 1.65) {\(\|\bar{x}\| \geq \varepsilon\)};
+
+    \fill[darkgreen] (13.05, \betaval) circle (2.3pt);
+    \node[darkgreen, font=\scriptsize, right, inner sep=2pt]
+      at (13.16, \betaval) {\(\beta_{\bar{\vartheta}}(R, T)\)};
+
+    % Double arrow highlighting the contradiction at s = T
+    \draw[<->, black!75, semithick] (13.05, {\betaval + 0.08}) -- (13.05, 1.57);
+    \node[black!80, font=\scriptsize, right, inner sep=2pt]
+      at (13.16, {0.5*(\betaval + 1.65)}) {contradiction};
+  \end{tikzpicture}
+  \captionof{figure}[Arzel\`a--Ascoli contradiction argument]{Left: bounded trajectory \(\|x(t)\| \leq R\) repeatedly returning to \(\|x(t_k)\| \geq \varepsilon\), with backward windows \([t_k - T, t_k]\) over which \(d \to 0\) and \(\dot{\hat{\theta}} \to 0\). Right: shifted curves \(\|x_k(s)\|\) on \([0, T]\) converge uniformly to \(\|\bar{\phi}(s)\|\), where \(\bar{\phi}\) solves the constant-parameter system \(\dot{z} = h(z, \bar{\vartheta})\) with \(\|\bar{\phi}(0)\| \leq R\); GAS confines \(\|\bar{\phi}(s)\|\) to the shaded envelope, forcing \(\|\bar{x}\| = \|\bar{\phi}(T)\| \leq \beta_{\bar{\vartheta}}(R, T) < \varepsilon\) at the end of the interval, contradicting \(\|\bar{x}\| \geq \varepsilon\).}
+  \label{fig:arzela-ascoli-proof}
+\end{center}
+
+\begin{example}[Necessity of ISS for all constant \(\theta\)]
+  Consider the scalar system \(\dot{x} = Y(x)\theta + u\) with \(f(x) = 0\), \(Y(x) = x(x - 1)\), \(g(x) = 1\), true parameter \(\theta = 0\), and control law \(u = \alpha(x,\hat{\theta}) = -x + \hat{\theta}\). At the single true parameter \(\theta = 0\), the closed-loop system \(\dot{x} = -x - \tilde{\theta}\) is ISS with respect to \(v = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\). However, taking \(\hat{\theta}(t) \equiv 1\) and \(x(0) = 1\) gives \(\dot{x} = -x + 1 = 0\), so \(x(t) \equiv 1 \in \mathcal{L}_\infty\), \(\hat{\theta}\in\mathcal{L}_\infty\), \(\dot{\hat{\theta}} \equiv 0 \to 0\), and \(Y(x(t))\tilde{\theta}(t) = x(t)(x(t) - 1)(-1) \equiv 0 \to 0\), yet \(x(t) \not\to 0\). In this example, the constant-parameter system \(\dot{z} = h(z, 1) = z(z - 1) - z + 1 = (z - 1)^2\) is not GAS at \(z = 0\), showing that ISS at a single parameter value \(\theta\) is not enough in Lemma~\ref{lem:modular_convergence}.
+\end{example}
+
+\begin{example}[Necessity of \(\hat{\theta}\in\mathcal{L}_\infty\)]
+  Consider the scalar system \(\dot{x} = \theta_1 x + u\) with \(\theta = \begin{bmatrix} \theta_1 \\ \theta_2 \end{bmatrix} \in \R^2\), \(Y(x) = \begin{bmatrix} x & 0 \end{bmatrix}\), \(g(x) = 1\), and control law \(u = \alpha(x,\hat{\theta}) = -\hat{\theta}_1 x - \frac{x + x^3}{1 + \hat{\theta}_2^2}\). For every constant \(\theta\in\R^2\), the closed-loop system \(\dot{x} = \tilde{\theta}_1 x - \frac{x + x^3}{1 + (\theta_2 - \tilde{\theta}_2)^2}\) is ISS with respect to \(v = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\). Indeed, letting \(V(x) = \frac{1}{2}x^2\), \(D \coloneqq 1 + (\theta_2 - \tilde{\theta}_2)^2 \leq 1 + 2\theta_2^2 + 2\|v\|^2\), and \(\rho_\theta(r) \coloneqq \sqrt{2r(1 + 2\theta_2^2 + 2r^2)}\), whenever \(|x| \geq \rho_\theta(\|v\|)\) we have \(\frac{x^2}{D} \geq 2\|v\| \geq 2|\tilde{\theta}_1|\), and hence
   \[
-    \dot{x} = -kx - x\overline{y}(x) + Y(x)\tilde{\theta} = f(x,\tilde{\theta},\dot{\hat{\theta}}).
+    \dot{V} = \tilde{\theta}_1 x^2 - \frac{x^2 + x^4}{D} \leq -\frac{x^2}{D} - \frac{x^4}{2D} \leq -\frac{1}{3 + 2\theta_2^2}x^2.
+  \]
+  The last inequality follows from \(D \leq 3 + 2\theta_2^2\) when \(\|v\| \leq 1\), and from \(\frac{x^2}{D} > 2\) when \(\|v\| > 1\), so Theorem~\ref{thm:ISS_Lyapunov} guarantees ISS for every constant \(\theta\in\R^2\). Now take \(\hat{\theta}_1(t) \equiv \theta_1\), \(\hat{\theta}_2(t) = (1 + t)^{3/4}\), and \(x(0) = 1\). Then \(Y(x(t))\tilde{\theta}(t) \equiv 0 \to 0\), \(\dot{\hat{\theta}}(t) = \begin{bmatrix} 0 \\ \frac{3}{4}(1+t)^{-1/4} \end{bmatrix} \to 0\), and the closed-loop dynamics \(\dot{x} = -\frac{x + x^3}{1 + (1+t)^{3/2}}\) keep \(0 < x(t) \leq 1\), so \(x\in\mathcal{L}_\infty\). Yet \(\frac{\dot{x}}{x} = -\frac{1 + x^2}{1 + (1+t)^{3/2}} \geq -\frac{2}{(1+t)^{3/2}}\), so integrating from \(0\) to \(t\) yields \(x(t) \geq \exp\!\left(-4\bigl(1 - (1+t)^{-1/2}\bigr)\right) > \e^{-4}\) for all \(t \geq 0\), and therefore \(x(t) \not\to 0\).
+\end{example}
+
+\section{ISS adaptive control design}
+How do we design controllers that are ISS with respect to \(y\coloneqq\begin{bmatrix}\tilde{\theta} \\ \dot{\hat{\theta}}\end{bmatrix}\)? If \(g\) has a right-pseudoinverse, such a controller is easy to design.
+\begin{example}
+  Consider the system \(\dot{x} = f(x) + Y(x)\theta + g(x)u\) where there exists a right-pseudoinverse \(g^{\dagger}\) of \(g\) such that for all \(x\), \(g(x)g^{\dagger}(x) = I_n\). Note that the existence of such a right-pseudoinverse implies that \(g\) has full row rank, so \(g\) is necessarily ``fat'' (i.e., at least as many columns as rows), which means that the system has to be fully actuated or overactuated, i.e., \(m\geq n\).
+  
+  Assume further that we know a function \(\overline{y}\in\mathcal{C}^{1}(\mathbb{R}^n,\,\mathbb{R})\) such that for all \(x\in\mathbb{R}^n\), \(\overline{y}(x) \geq \left\lVert Y(x)\right\rVert\). If we do not need the control law to be continuously differentiable, we can just select \(\overline{y}(x) = \left\lVert Y(x)\right\rVert\).
+  
+  Let \(u = \alpha(x,\hat{\theta}) = -g^{\dagger}(x)\!\left[f(x) + Y(x)\hat{\theta} + kx + x\overline{y}(x)\right]\), where \(k=k^\top > 0\) is a constant matrix with minimum eigenvalue \(\underline{k} \coloneqq \lambda_{\min}(k) > 0\). Then, the closed-loop dynamics are
+  \[
+    \dot{x} = -kx - x\overline{y}(x) + Y(x)\tilde{\theta} = f_{\mathrm{cl}}(x,\tilde{\theta},\dot{\hat{\theta}}).
   \]
   Let \(V(x) = x^{\top}x\). Then, the Lie derivative of \(V\) along the closed-loop dynamics is
   \begin{align*}
-    \frac{\partial V}{\partial x}(x)f(x,\tilde{\theta},\dot{\hat{\theta}}) &= 2x^{\top}\left(-kx - x\overline{y}(x) + Y(x)\tilde{\theta}\right) \\
+    \frac{\partial V}{\partial x}(x)f_{\mathrm{cl}}(x,\tilde{\theta},\dot{\hat{\theta}}) &= 2x^{\top}\left(-kx - x\overline{y}(x) + Y(x)\tilde{\theta}\right) \\
     &= -2x^{\top}kx - 2\|x\|^2\overline{y}(x) + 2x^{\top}Y(x)\tilde{\theta}\\
-    &\leq-2\underline{k}\|x\|^2 - 2\|x\|\overline{y}(x)\left(\|x\| - \frac{\|Y(x)\|}{\overline{y}(x)}\|\tilde{\theta}\|\right).
+    &\leq-2\underline{k}\|x\|^2 - 2\|x\|^2\overline{y}(x) + 2\|x\|\|Y(x)\|\|\tilde{\theta}\|.
   \end{align*}
-  That is, 
+  Since \(- 2\|x\|^2\overline{y}(x) + 2\|x\|\|Y(x)\|\|\tilde{\theta}\| \leq -2\|x\|\overline{y}(x)\left(\|x\| - \|\tilde\theta\|\right)\), we conclude that
   \[
-    \|x\| \geq \|\tilde{\theta}\| \implies \frac{\partial V}{\partial x}(x)f(x,\tilde{\theta},\dot{\hat{\theta}}) \leq -2\underline{k}\|x\|^2.
+    \|x\| \geq \|\tilde{\theta}\| \implies \frac{\partial V}{\partial x}(x)f_{\mathrm{cl}}(x,\tilde{\theta},\dot{\hat{\theta}}) \leq -2\underline{k}\|x\|^2.
   \]
   Since \(\|x\| \geq \left\|\begin{bmatrix}\tilde{\theta} \\ \dot{\hat{\theta}}\end{bmatrix}\right\| \implies \|x\|\geq \|\tilde{\theta}\|\), we have
   \[
-    \|x\| \geq \left\|\begin{bmatrix}\tilde{\theta} \\ \dot{\hat{\theta}}\end{bmatrix}\right\| \implies \frac{\partial V}{\partial x}(x)f(x,\tilde{\theta},\dot{\hat{\theta}}) \leq -2\underline{k}\|x\|^2.
+    \|x\| \geq \left\|\begin{bmatrix}\tilde{\theta} \\ \dot{\hat{\theta}}\end{bmatrix}\right\| \implies \frac{\partial V}{\partial x}(x)f_{\mathrm{cl}}(x,\tilde{\theta},\dot{\hat{\theta}}) \leq -2\underline{k}\|x\|^2.
   \]
   Therefore, by Theorem~\ref{thm:ISS_Lyapunov} with \(\alpha_1(r) = \alpha_2(r) = r^2\), \(\rho(r) = r\), and \(\alpha_3(r) = 2\underline{k}r^2\), the closed-loop system is ISS with respect to \(\begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\).
 \end{example}
 
 \section{ISS backstepping}
-We can now apply the backstepping design procedure to get ISS with respect to \(\left(\tilde{\theta},\dot{\hat{\theta}}\right)\) for more general systems. For simplicity, we will consider the case where \(x\) is a scalar, but the same procedure works for the vector case as well provided \(g\) is invertible and a pointwise bound on \(\|Y\|\) is available.
+We can now apply the backstepping design procedure to get ISS with respect to \(\left(\tilde{\theta},\dot{\hat{\theta}}\right)\) for more general systems. For simplicity, we will consider the case where \(x\) and \(\xi\) are scalars, but the same procedure works for the vector case as well.
 
 % Example from Krstic et al.: ISS-Backstepping
 \begin{lemma}[Krstic et al., Lemma 5.4]\label{lem:ISS_backstepping}
-    If the system
+    Consider the system
     \begin{equation}
         \label{eq:5.43}
-        \dot{x} = f(x) + F(x)\theta + g(x)u
+        \dot{x} = f(x) + Y(x)\theta + g(x)u,
     \end{equation}
-    is input-to-state stabilizable with respect to
-    $y = \begin{bmatrix}
+    where \(f\), \(Y\), and \(g\) are LLC. Suppose \eqref{eq:5.43} is input-to-state stabilizable with respect to
+    \(y = \begin{bmatrix}
                 \tilde{\theta} \\ \dot{\hat{\theta}}
-            \end{bmatrix}$ using $\alpha \in C^1$,
-    and $\tilde{\theta}$ is bounded, then the augmented system
+            \end{bmatrix}\) using a control law \(\alpha \in \mathcal{C}^2\) satisfying \(\alpha(0,\hat{\theta}) = 0\) for all \(\hat{\theta}\), and suppose \(\hat{\theta}\in\mathcal{C}^1(\R_{\geq 0},\Theta)\) for some compact set \(\Theta\). Then the augmented system
     \begin{equation}
         \label{eq:5.44}
         \begin{aligned}
-            \dot{x} &= f(x) + F(x)\theta + g(x)\xi \\
+            \dot{x} &= f(x) + Y(x)\theta + g(x)\xi \\
             \dot{\xi} &= u
         \end{aligned}
     \end{equation}
-    is also input-to-state stabilizable with respect to $y$.
+    is also input-to-state stabilizable with respect to \(y\) over all \(\hat{\theta}\in\mathcal{C}^1(\R_{\geq 0},\Theta)\), with comparison functions depending on \(\Theta\).
 \end{lemma}
 
 \begin{proof}
-    Since \eqref{eq:5.43} is input-to-state stabilizable with respect to
-    $y = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}$ using a control law $\alpha \in C^1(\mathbb{R}^n \times \mathbb{R}^p, \mathbb{R}^m)$, there exist functions $\rho\in\mathcal{K}_\infty$, $V\in\mathcal{C}^1(\mathbb{R}^n,\mathbb{R})$, and $\mu\in\mathcal{K}$ such that
+    Since \eqref{eq:5.43} with $u = \alpha(x,\hat{\theta}) = \alpha(x,\theta - \tilde{\theta})$ is time-invariant in $(x,y)$ and ISS with respect to $y = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}$ for $\alpha \in \mathcal{C}^2$, the converse part of Theorem~\ref{thm:ISS_Lyapunov} (Sontag and Wang, Systems and Control Letters, 1995) yields a smooth ISS-Lyapunov function $V\in\mathcal{C}^\infty(\mathbb{R},\mathbb{R})$ independent of $\hat{\theta}$. To allow the construction below to be applied inductively across multiple integrators, we carry out the proof more generally for any ISS-Lyapunov function $V\in\mathcal{C}^2(\mathbb{R}\times\mathbb{R}^p,\mathbb{R})$, time-varying through $\hat{\theta}(t)$, with $V(0,\hat{\theta}) = 0$ and $V(x,\hat{\theta}) \geq 0$ for all $x\in\mathbb{R}$ and $\hat{\theta}\in\mathbb{R}^p$, along with functions $\rho,\underline{\alpha},\overline{\alpha}\in\mathcal{K}_\infty$ and $\mu\in\mathcal{K}$ such that for all $x\in\mathbb{R}$, $\hat{\theta}\in\Theta$, and $\dot{\hat{\theta}}\in\mathbb{R}^p$, with $\tilde{\theta} = \theta - \hat{\theta}$ and $y = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}$,
+    \begin{equation*}
+        \underline{\alpha}(|x|) \leq V(x,\hat{\theta}) \leq \overline{\alpha}(|x|)
+    \end{equation*}
+    and
     \begin{equation}
         \label{eq:5.45}
-        |x| \geq \rho\!\left(
-            \left\|
-            y
-            \right\|
-        \right)
+        |x| \geq \rho\!\left(\left\|y\right\|\right)
         \implies
-        \frac{\partial V}{\partial x}(x)
-            \bigl[f(x)+F(x)\theta+g(x)\alpha(x,\hat{\theta})\bigr]
+        \frac{\partial V}{\partial x}(x,\hat{\theta})
+            \bigl[f(x)+Y(x)\theta+g(x)\alpha(x,\hat{\theta})\bigr]
+        + \frac{\partial V}{\partial \hat{\theta}}(x,\hat{\theta})\dot{\hat{\theta}}
         \leq -\mu(|x|).
     \end{equation}
-    In fact, without loss of generality we can assume that $\mu$ is class
-    $\mathcal{K}_\infty$. It was shown by Sontag (TAC, 1989, coprime
-    factorization) that if $\mu$ is only in class $\mathcal{K}$, the given
-    Lyapunov function $V$ can be modified so that the new $\mu$ be in class
-    $\mathcal{K}_\infty$. For $\mu \in \mathcal{K}_\infty$, it was shown by
-    Sontag and Wang (Systems and Control Letters, 1994, Further facts) that
-    \eqref{eq:5.45} is equivalent to the following `dissipation' type of
-    characterization:
+    Because $V$ and $\alpha$ are $\mathcal{C}^2$, the partial derivatives $\frac{\partial V}{\partial x}$, $\frac{\partial \alpha}{\partial x}$, and $\frac{\partial \alpha}{\partial \hat{\theta}}$ are LLC, which ensures that the control law $\alpha_1$ in \eqref{eq:5.49} is LLC. In fact, without loss of generality we can assume that $\mu$ is class $\mathcal{K}_\infty$. It was shown by Sontag (TAC, 1989, coprime factorization) that if $\mu$ is only in class $\mathcal{K}$, the given Lyapunov function $V$ can be modified by composition with a $\mathcal{C}^2$ class $\mathcal{K}_\infty$ function so that the new $\mu$ is in class $\mathcal{K}_\infty$, preserving the form $V(x,\hat{\theta})$.
+
+    We next show that \eqref{eq:5.45} implies the dissipation inequality
     \begin{equation}
         \label{eq:5.46}
-        \frac{\partial V}{\partial x}(x)
-            \bigl[f(x)+F(x)\theta+g(x)\alpha(x,\hat{\theta})\bigr]
-        \leq -\mu(|x|)+\pi\!\left(
-            \left\|
-            y
-            \right\|
-        \right),
+        \frac{\partial V}{\partial x}(x,\hat{\theta})
+            \bigl[f(x)+Y(x)\theta+g(x)\alpha(x,\hat{\theta})\bigr]
+        + \frac{\partial V}{\partial \hat{\theta}}(x,\hat{\theta})\dot{\hat{\theta}}
+        \leq -\mu(|x|)+\pi\!\left(\left\|y\right\|\right)
     \end{equation}
-    where $\pi$ is a class $\mathcal{K}$ function.
-    % Since the proof of the affine case considered here is simple, we give
-    % it for completeness. It is clear that \eqref{eq:5.46} implies
-    % \eqref{eq:5.45}. To see the converse, one only needs to consider the
-    % case $|x| \leq \rho\!\left(\left\|\begin{bmatrix}\tilde{\theta}\\
-    % \dot{\hat{\theta}}\end{bmatrix}\right\|\right)$. Since
-    % $\dot{\hat{\theta}}$ is bounded, with Young's inequality one obtains
-    % \begin{align}
-    %     \label{eq:5.47}
-    %     &\frac{\partial V}{\partial x}
-    %         \bigl[f(x)+F(x)\hat{\theta}+g(x)\alpha(x,\hat{\theta})\bigr]
-    %     +\frac{\partial V}{\partial x}F(x)\tilde{\theta}
-    %     +\frac{\partial V}{\partial \hat{\theta}}\dot{\hat{\theta}}
-    %     +\mu(|x|)
-    %     \notag\\
-    %     &\quad\leq
-    %     \frac{\partial V}{\partial x}
-    %         \bigl[f(x)+F(x)\hat{\theta}+g(x)\alpha(x,\hat{\theta})\bigr]
-    %     +\mu(|x|)
-    %     +\frac{1}{4}
-    %     \left\|
-    %     \begin{bmatrix}
-    %         \dfrac{\partial V}{\partial x}F(x),\,
-    %         \dfrac{\partial V}{\partial \hat{\theta}}
-    %     \end{bmatrix}^{\top}
-    %     \right\|^2
-    %     +
-    %     \left\|
-    %     \begin{bmatrix}
-    %         \tilde{\theta} \\ \dot{\hat{\theta}}
-    %     \end{bmatrix}
-    %     \right\|^2
-    %     \notag\\
-    %     &\quad\leq
-    %     \bar{\mu}(|x|)
-    %     +
-    %     \left\|
-    %     \begin{bmatrix}
-    %         \tilde{\theta} \\ \dot{\hat{\theta}}
-    %     \end{bmatrix}
-    %     \right\|^2
-    %     \leq
-    %     \bar{\mu}\circ\rho\!\left(
-    %         \left\|
-    %         \begin{bmatrix}
-    %             \tilde{\theta} \\ \dot{\hat{\theta}}
-    %         \end{bmatrix}
-    %         \right\|
-    %     \right)
-    %     +
-    %     \left\|
-    %     \begin{bmatrix}
-    %         \tilde{\theta} \\ \dot{\hat{\theta}}
-    %     \end{bmatrix}
-    %     \right\|^2
-    %     \notag\\
-    %     &\quad\triangleq
-    %     \pi\!\left(
-    %         \left\|
-    %         \begin{bmatrix}
-    %             \tilde{\theta} \\ \dot{\hat{\theta}}
-    %         \end{bmatrix}
-    %         \right\|
-    %     \right),
-    % \end{align}
-    % where $\bar{\mu}$ is a class $\mathcal{K}_\infty$ function. This
-    % completes the proof of \eqref{eq:5.46}.
+    for all $x\in\mathbb{R}$, $\hat{\theta}\in\Theta$, and $\dot{\hat{\theta}}\in\mathbb{R}^p$, with $\tilde{\theta} = \theta - \hat{\theta}$ and $y = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}$, where $\pi\in\mathcal{K}_\infty$. When $|x| \geq \rho(\|y\|)$, \eqref{eq:5.45} already implies \eqref{eq:5.46}. When $|x| \leq \rho(\|y\|)$, substitute $\theta = \hat{\theta} + \tilde{\theta}$ and apply Young's inequality to obtain
+    \begin{align*}
+        &\frac{\partial V}{\partial x}(x,\hat{\theta})
+            \bigl[f(x)+Y(x)\theta+g(x)\alpha(x,\hat{\theta})\bigr]
+        + \frac{\partial V}{\partial \hat{\theta}}(x,\hat{\theta})\dot{\hat{\theta}}
+        + \mu(|x|) \\
+        &\quad = \frac{\partial V}{\partial x}(x,\hat{\theta})
+            \bigl[f(x)+Y(x)\hat{\theta}+g(x)\alpha(x,\hat{\theta})\bigr]
+        + \mu(|x|)
+        + \begin{bmatrix}
+            \dfrac{\partial V}{\partial x}(x,\hat{\theta})Y(x),\,
+            \dfrac{\partial V}{\partial \hat{\theta}}(x,\hat{\theta})
+        \end{bmatrix} y \\
+        &\quad \leq H(x,\hat{\theta}) + \|y\|^2,
+    \end{align*}
+    where
+    \begin{equation*}
+        H(x,\hat{\theta}) \coloneqq
+        \frac{\partial V}{\partial x}(x,\hat{\theta})
+            \bigl[f(x)+Y(x)\hat{\theta}+g(x)\alpha(x,\hat{\theta})\bigr]
+        + \mu(|x|)
+        + \frac{1}{4}\left\|
+            \begin{bmatrix}
+                \dfrac{\partial V}{\partial x}(x,\hat{\theta})Y(x),\,
+                \dfrac{\partial V}{\partial \hat{\theta}}(x,\hat{\theta})
+            \end{bmatrix}^{\top}
+        \right\|^2.
+    \end{equation*}
+    Since $V(0,\hat{\theta}) = 0$ and $V(x,\hat{\theta}) \geq 0$ for all $x$ and $\hat{\theta}$, both $\frac{\partial V}{\partial x}(0,\hat{\theta}) = 0$ and $\frac{\partial V}{\partial \hat{\theta}}(0,\hat{\theta}) = 0$, so $H(0,\hat{\theta}) = 0$ for all $\hat{\theta}\in\Theta$. Because $H$ is continuous and $\Theta$ is compact, the function
+    \begin{equation*}
+        \bar{\mu}(r) \coloneqq r + \max_{|x|\leq r,\;\hat{\theta}\in\Theta}\max\{0,H(x,\hat{\theta})\}, \qquad r \geq 0,
+    \end{equation*}
+    belongs to $\mathcal{K}_\infty$ and satisfies $H(x,\hat{\theta}) \leq \bar{\mu}(|x|)$ for all $x\in\mathbb{R}$ and $\hat{\theta}\in\Theta$. Using $|x| \leq \rho(\|y\|)$ yields
+    \begin{equation*}
+        H(x,\hat{\theta}) + \|y\|^2 \leq \bar{\mu}(\rho(\|y\|)) + \|y\|^2 \eqqcolon \pi(\|y\|),
+    \end{equation*}
+    where $\pi\in\mathcal{K}_\infty$. Combining the two cases $|x| \geq \rho(\|y\|)$ and $|x| \leq \rho(\|y\|)$ establishes \eqref{eq:5.46}.
+
     We will now use \eqref{eq:5.46} to show that with \(z = \begin{bmatrix}
         x \\ \xi
     \end{bmatrix}\), the control law
     \begin{align}
         \label{eq:5.49}
         u = \alpha_1(z,\hat{\theta})
-        &= -\frac{\partial V}{\partial x}g
-        - (\xi-\alpha)
-        + \frac{\partial \alpha}{\partial x}
-            \bigl(f+F\hat{\theta}+g\xi\bigr)
+        &= -\frac{\partial V}{\partial x}(x,\hat{\theta})g(x)
+        - \bigl(\xi-\alpha(x,\hat{\theta})\bigr)
+        + \frac{\partial \alpha}{\partial x}(x,\hat{\theta})
+            \bigl(f(x)+Y(x)\hat{\theta}+g(x)\xi\bigr)
         \notag\\
         &\quad
         - \left\|
             \begin{bmatrix}
-                \dfrac{\partial \alpha}{\partial x}F(x),\,
-                \dfrac{\partial \alpha}{\partial \hat{\theta}}
+                \dfrac{\partial \alpha}{\partial x}(x,\hat{\theta})Y(x),\,
+                \dfrac{\partial \alpha}{\partial \hat{\theta}}(x,\hat{\theta})
             \end{bmatrix}^{\top}
         \right\|^2
-        (\xi - \alpha)
+        \bigl(\xi - \alpha(x,\hat{\theta})\bigr)
     \end{align}
     makes the closed-loop system
     \[
       \dot{z} = \begin{bmatrix}
         \dot{x}\\\dot{\xi}
       \end{bmatrix} = \begin{bmatrix}
-        f(x) + F(x)\theta + g(x)\xi \\
+        f(x) + Y(x)\theta + g(x)\xi \\
         \alpha_1(z,\hat{\theta})
       \end{bmatrix} = f_1(z,y)
     \]
-    ISS with respect to \(y\). 
-    We show ISS using the candidate ISS Lyapunov function
+    ISS with respect to \(y\).
+    We show ISS using the candidate ISS-Lyapunov function
     \begin{equation}
         \label{eq:5.48}
-        V_1(t,z)
-        = V(x)
-        + \frac{1}{2}\bigl(\xi - \alpha(x,\hat{\theta}(t))\bigr)^2
+        V_1(z,\hat{\theta})
+        = V(x,\hat{\theta})
+        + \frac{1}{2}\bigl(\xi - \alpha(x,\hat{\theta})\bigr)^2.
     \end{equation}
+    To relate \(z\) uniformly to the error coordinates \(\eta(z,\hat{\theta}) \coloneqq \begin{bmatrix} x \\ \xi - \alpha(x,\hat{\theta}) \end{bmatrix}\) for all \(\hat{\theta} \in \Theta\), define
+    \[
+      \underline{\psi}(r) \coloneqq \inf_{\|z\|\geq r,\; \hat{\theta}\in\Theta} \|\eta(z,\hat{\theta})\|,
+      \qquad
+      \overline{\psi}(r) \coloneqq \sup_{\|z\|\leq r,\; \hat{\theta}\in\Theta} \|\eta(z,\hat{\theta})\|,
+      \qquad r \geq 0.
+    \]
+    Because \(\alpha\) is continuous, \(\alpha(0,\hat{\theta}) = 0\) for all \(\hat{\theta}\), and \(\Theta\) is compact:
+    \begin{itemize}
+      \item \(\underline{\psi}(0) = \overline{\psi}(0) = 0\), and both \(\underline{\psi}\) and \(\overline{\psi}\) are nondecreasing.
+      \item For any \(M > 0\), if \(\|\eta(z,\hat{\theta})\| \leq M\) and \(\hat{\theta}\in\Theta\), then \(|x| \leq M\) and \(|\xi| \leq M + \max_{|x|\leq M,\;\hat{\theta}\in\Theta}|\alpha(x,\hat{\theta})| \eqqcolon M + C_M\), so \(\|z\| \leq \sqrt{M^2 + (M+C_M)^2}\). By contrapositive, \(\lim_{r\to\infty}\underline{\psi}(r) = \infty\).
+      \item For any \(r > 0\), choosing \(R_r > r\) so that \(\|\eta(z,\hat{\theta})\| \geq 1\) for \(\|z\| > R_r\) and \(\hat{\theta}\in\Theta\), the continuous function \(\|\eta(z,\hat{\theta})\|\) never vanishes on the compact set \(\{z : r \leq \|z\| \leq R_r\}\times\Theta\), because \(\eta(z,\hat{\theta})=0\) implies \(x=0\) and \(\xi=\alpha(0,\hat{\theta})=0\). Hence \(\|\eta(z,\hat{\theta})\|\) attains a minimum \(m_r > 0\) on that compact set, so \(\underline{\psi}(r) \geq \min\{1,m_r\} > 0\).
+      \item By uniform continuity of \(\|\eta\|\) on compact sets, \(\overline{\psi}\) is continuous, and evaluating at \(z = (r,0)\) gives \(\overline{\psi}(r) \geq r\).
+    \end{itemize}
+    Consequently, there exist \(\underline{\gamma},\overline{\gamma}\in\mathcal{K}_\infty\), with \(\underline{\gamma}(r) \leq \underline{\psi}(r)\) and \(\overline{\gamma}(r) \coloneqq \overline{\psi}(r) + r\), such that for all \(z\) and all \(\hat{\theta}\in\Theta\),
+    \[
+      \underline{\gamma}(\|z\|) \leq \|\eta(z,\hat{\theta})\| \leq \overline{\gamma}(\|z\|).
+    \]
+    In particular, picking \(\alpha_{V,\min}\in\mathcal{K}_\infty\) with \(\alpha_{V,\min}(r) \leq \min\{\underline{\alpha}(r/\sqrt{2}),\, r^2/4\}\) and setting \(\alpha_{1,1} \coloneqq \alpha_{V,\min}\circ\underline{\gamma}\in\mathcal{K}_\infty\) and \(\alpha_{1,2}(r) \coloneqq \overline{\alpha}(\overline{\gamma}(r)) + \frac{1}{2}\overline{\gamma}(r)^2\in\mathcal{K}_\infty\), we obtain the uniform upper and lower bounds
+    \[
+      \alpha_{1,1}(\|z\|)
+      \leq \max\!\bigl\{\underline{\alpha}(|x|),\,\tfrac{1}{2}(\xi-\alpha)^2\bigr\}
+      \leq V_1(z,\hat{\theta})
+      \leq \overline{\alpha}(\|\eta(z,\hat{\theta})\|) + \tfrac{1}{2}\|\eta(z,\hat{\theta})\|^2
+      \leq \alpha_{1,2}(\|z\|)
+    \]
+    for all \(z\) and all \(\hat{\theta}\in\Theta\).
     The total derivative of \(V_1\) along the closed-loop dynamics is
     \begin{multline}
         \label{eq:5.50}
-        \frac{\partial V_1}{\partial z}(t,z)f_1(z,y) + \frac{\partial V_1}{\partial t}(t,z)=
-        \left(\frac{\partial V}{\partial x}(x) - (\xi - \alpha(x,\hat{\theta}(t))) \frac{\partial \alpha}{\partial x}(x,\hat{\theta}(t)) \right)
-            \bigl[f(x)+F(x)\theta+g(x)\xi\bigr]\\
-        +(\xi-\alpha(x,\hat{\theta}(t)))\alpha_1(z,\hat{\theta}(t)) + (\xi-\alpha(x,\hat{\theta}(t)))\frac{\partial \alpha}{\partial \hat{\theta}}(x,\hat{\theta}(t))\dot{\hat{\theta}}.
+        \frac{\partial V_1}{\partial z}(z,\hat{\theta})f_1(z,y) + \frac{\partial V_1}{\partial \hat{\theta}}(z,\hat{\theta})\dot{\hat{\theta}}
+        = \left(\frac{\partial V}{\partial x}(x,\hat{\theta}) - (\xi - \alpha(x,\hat{\theta})) \frac{\partial \alpha}{\partial x}(x,\hat{\theta}) \right)
+            \bigl[f(x)+Y(x)\theta+g(x)\xi\bigr] \\
+        + (\xi-\alpha(x,\hat{\theta}))\alpha_1(z,\hat{\theta})
+        + \left(\frac{\partial V}{\partial \hat{\theta}}(x,\hat{\theta}) - (\xi-\alpha(x,\hat{\theta}))\frac{\partial \alpha}{\partial \hat{\theta}}(x,\hat{\theta})\right)\dot{\hat{\theta}}.
     \end{multline}
-    Simplifying the right-hand side of \eqref{eq:5.50}, dropping functional dependencies for brevity, and adding and subtracting \(\frac{\partial V}{\partial x}g\alpha\) and \(-(\xi-\alpha)\frac{\partial \alpha}{\partial x}F\hat{\theta}\) we get
+    Simplifying the right-hand side of \eqref{eq:5.50}, dropping functional dependencies for brevity, and adding and subtracting \(\frac{\partial V}{\partial x}g\alpha\) and \(-(\xi-\alpha)\frac{\partial \alpha}{\partial x}Y\hat{\theta}\), we get
     \begin{multline}
-        \frac{\partial V_1}{\partial z}(t,z)f_1(z,y) + \frac{\partial V_1}{\partial t}(t,z)=\frac{\partial V}{\partial x}
-            \bigl[f+F\theta+g\alpha\bigr]
-        +(\xi-\alpha)\left(
+        \frac{\partial V_1}{\partial z}(z,\hat{\theta})f_1(z,y) + \frac{\partial V_1}{\partial \hat{\theta}}(z,\hat{\theta})\dot{\hat{\theta}}
+        = \frac{\partial V}{\partial x}\bigl[f+Y\theta+g\alpha\bigr]
+        + \frac{\partial V}{\partial \hat{\theta}}\dot{\hat{\theta}} \\
+        + (\xi-\alpha)\left(
             u
             +\frac{\partial V}{\partial x}g
-            -\frac{\partial \alpha}{\partial x}
-                (f+F\hat{\theta}+g\xi)
+            -\frac{\partial \alpha}{\partial x}(f+Y\hat{\theta}+g\xi)
         \right)
-        \\
-        -(\xi-\alpha)\frac{\partial \alpha}{\partial x}F\tilde{\theta}
-        -(\xi-\alpha)
-            \frac{\partial \alpha}{\partial \hat{\theta}}\dot{\hat{\theta}}.
+        - (\xi-\alpha)\frac{\partial \alpha}{\partial x}Y\tilde{\theta}
+        - (\xi-\alpha)\frac{\partial \alpha}{\partial \hat{\theta}}\dot{\hat{\theta}}.
     \end{multline}
-    Substituting \eqref{eq:5.49} and using the Lyapunov bound from the first inequality \eqref{eq:5.46}, we get
+    Substituting \eqref{eq:5.49} and using the dissipation inequality \eqref{eq:5.46}, we get
     \begin{align}
-        \frac{\partial V_1}{\partial z}(t,z)f_1(z,y) + \frac{\partial V_1}{\partial t}(t,z)&\leq
-        -\mu(\|x\|)
-        +\pi\!\left(
-            \left\|
-            y
-            \right\|
-        \right)
-        +(\xi-\alpha)\left(
+        \frac{\partial V_1}{\partial z}(z,\hat{\theta})f_1(z,y) + \frac{\partial V_1}{\partial \hat{\theta}}(z,\hat{\theta})\dot{\hat{\theta}}
+        &\leq -\mu(|x|) + \pi\!\left(\left\|y\right\|\right)
+        + (\xi-\alpha)\left(
             u
             +\frac{\partial V}{\partial x}g
-            -\frac{\partial \alpha}{\partial x}
-                (f+F\hat{\theta}+g\xi)
+            -\frac{\partial \alpha}{\partial x}(f+Y\hat{\theta}+g\xi)
         \right)
         \notag\\
-        &\quad
-        -(\xi-\alpha)\frac{\partial \alpha}{\partial x}F\tilde{\theta}
-        -(\xi-\alpha)
-            \frac{\partial \alpha}{\partial \hat{\theta}}\dot{\hat{\theta}}
+        &\quad - (\xi-\alpha)\frac{\partial \alpha}{\partial x}Y\tilde{\theta}
+        - (\xi-\alpha)\frac{\partial \alpha}{\partial \hat{\theta}}\dot{\hat{\theta}}
         \notag\\
-        &\leq
-        -\mu(\|x\|)
-        +\pi\!\left(
-            \left\|
-            y
-            \right\|
-        \right)
-        -(\xi-\alpha)^2
-        -\left|
+        &\leq -\mu(|x|) + \pi\!\left(\left\|y\right\|\right)
+        - (\xi-\alpha)^2
+        - \left\|
             \begin{bmatrix}
-                \dfrac{\partial \alpha}{\partial x}F,\,
+                \dfrac{\partial \alpha}{\partial x}Y,\,
                 \dfrac{\partial \alpha}{\partial \hat{\theta}}
             \end{bmatrix}^{\top}
-        \right|^2
+        \right\|^2
         (\xi-\alpha)^2
         \notag\\
-        &\quad
-        -(\xi-\alpha)
+        &\quad - (\xi-\alpha)
         \begin{bmatrix}
-            \dfrac{\partial \alpha}{\partial x}F,\,
+            \dfrac{\partial \alpha}{\partial x}Y,\,
             \dfrac{\partial \alpha}{\partial \hat{\theta}}
-        \end{bmatrix}
-        y
+        \end{bmatrix} y
         \notag\\
-        &\leq
-        -\mu(\|x\|)
-        +\pi\!\left(
-            \left\|
-            y
-            \right\|
-        \right)
-        -(\xi-\alpha)^2
-        +\frac{1}{4}
-        \left\|
-        \begin{bmatrix}
-            \tilde{\theta} \\ \dot{\hat{\theta}}
-        \end{bmatrix}
+        &\leq -\mu(|x|) + \pi\!\left(\left\|y\right\|\right)
+        - (\xi-\alpha)^2
+        + \frac{1}{4}\left\|
+            \begin{bmatrix}
+                \tilde{\theta} \\ \dot{\hat{\theta}}
+            \end{bmatrix}
         \right\|^2,
     \end{align}
-    where the last step uses the Young's inequality. Denoting $\pi_1(r) = \pi(r) + \frac{1}{4}r^2$ and picking a class
-    $\mathcal{K}_\infty$ function $\mu_1(r) \leq \min\{\mu(r), r^2\}$, we get
+    where the last step uses Young's inequality. Denoting $\pi_1(r) = \pi(r) + \frac{1}{4}r^2$ and picking a class
+    $\mathcal{K}_\infty$ function $\mu_1(r) \leq \min\{\mu(r/\sqrt{2}),\, r^2/2\}$, we have $\mu(|x|) + (\xi-\alpha)^2 \geq \max\{\mu(|x|),\, (\xi-\alpha)^2\} \geq \mu_1(\|[x,\, \xi-\alpha]^\top\|)$, and hence
     \begin{equation*}
-        \frac{\partial V_1}{\partial z}(t,z)f_1(z,y) + \frac{\partial V_1}{\partial t}(t,z)
-        \leq
-        -\mu_1\!\left(
+        \frac{\partial V_1}{\partial z}(z,\hat{\theta})f_1(z,y) + \frac{\partial V_1}{\partial \hat{\theta}}(z,\hat{\theta})\dot{\hat{\theta}}
+        \leq -\mu_1\!\left(
             \left\|
             \begin{bmatrix}
                 x \\ \xi - \alpha(x,\hat{\theta})
             \end{bmatrix}
             \right\|
         \right)
-        +\pi_1\!\left(
-            \left\|
-            y
-            \right\|
-        \right)
-        \end{equation*}
-        Because \(\hat{\theta}\) is bounded, we can select\footnote{For example, let \(\mu_2(\|z\|) = \mu_1\left(\min\left\{\|z\|,\min_{\hat{\theta}\in \Theta} \left\|\begin{bmatrix}
-          x \\ \xi - \alpha(x,\hat{\theta})
-        \end{bmatrix}\right\|\right\}\right)\), where \(\Theta\) is a compact set such that \(\hat{\theta}(t)\in\Theta\) for all \(t\).} a class \(\mathcal{K}_\infty\) function \(\mu_2\) that satisfies \(\mu_1\left(\left\|\begin{bmatrix}
-          x \\ \xi - \alpha(x,\hat{\theta})
-        \end{bmatrix}\right\|\right) \geq \mu_2(\|z\|) \) for all \(z\), and as a result, we have
-        \begin{equation}
+        + \pi_1\!\left(\left\|y\right\|\right).
+    \end{equation*}
+    Setting \(\mu_2 \coloneqq \mu_1 \circ \underline{\gamma} \in \mathcal{K}_\infty\), we have \(\mu_1(\|\eta(z,\hat{\theta})\|) \geq \mu_2(\|z\|)\) for all \(z\) and all \(\hat{\theta}\in\Theta\), and therefore, for all \(z\in\R^2\), \(\hat{\theta}\in\Theta\), and \(\dot{\hat{\theta}}\in\R^p\), with \(\tilde{\theta} = \theta - \hat{\theta}\) and \(y = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\),
+    \begin{equation}
         \label{eq:5.51}
-        \frac{\partial V_1}{\partial z}(t,z)f_1(z,y) + \frac{\partial V_1}{\partial t}(t,z)\leq
-        -\mu_2\!\left(
-            \left\|
-            z
-            \right\|
-        \right)
-        +\pi_1\!\left(
-            \left\|
-            y
-            \right\|
-        \right),
+        \frac{\partial V_1}{\partial z}(z,\hat{\theta})f_1(z,y) + \frac{\partial V_1}{\partial \hat{\theta}}(z,\hat{\theta})\dot{\hat{\theta}}
+        \leq -\mu_2\!\left(\left\|z\right\|\right) + \pi_1\!\left(\left\|y\right\|\right),
     \end{equation}
-    where $\mu_2$ is a class $\mathcal{K}_\infty$ function. Thus, $V_1$ is
-    an ISS-Lyapunov function. By applying Theorem~\ref{thm:ISS_dissipation} to
-    \eqref{eq:5.51} with $\rho = \mu_2^{-1} \circ 2\pi_1$, we prove that
-    system \eqref{eq:5.44} with control law \eqref{eq:5.49} is ISS with
-    respect to $y$.
+    where \(\mu_2\in\mathcal{K}_\infty\) and \(\pi_1(r) = \pi(r) + \frac{1}{4}r^2 \in \mathcal{K}_\infty\). Since \(f,Y,g\) are LLC and \(\alpha,V\in\mathcal{C}^2\), the control law \(\alpha_1\) in \eqref{eq:5.49} is LLC. Along any signal \(\hat{\theta}\in\mathcal{C}^1(\R_{\geq 0},\Theta)\), the time-varying Lyapunov function \(t \mapsto V_1(z(t),\hat{\theta}(t))\) is \(\mathcal{C}^1\) and satisfies \(\alpha_{1,1}(\|z\|) \leq V_1(z,\hat{\theta}(t)) \leq \alpha_{1,2}(\|z\|)\) and, by \eqref{eq:5.51},
+    \[
+      \|z(t)\| \geq \mu_2^{-1}\!\bigl(2\pi_1(\|y(t)\|)\bigr)
+      \implies
+      \frac{\mathrm{d}}{\mathrm{d}t}V_1(z(t),\hat{\theta}(t)) \leq -\frac{1}{2}\mu_2(\|z(t)\|),
+    \]
+    where \(\alpha_{1,1}\), \(\alpha_{1,2}\), \(\mu_2\), and \(\pi_1\) depend only on \(\Theta\) and not on the particular signal \(\hat{\theta}\). Hence the proofs of Theorems~\ref{thm:ISS_Lyapunov} and~\ref{thm:ISS_dissipation} yield a single pair of class \(\mathcal{KL}\) and class \(\mathcal{K}\) functions, depending only on \(\Theta\), that establish ISS of \eqref{eq:5.44} with control law \eqref{eq:5.49} over all \(\hat{\theta}\in\mathcal{C}^1(\R_{\geq 0},\Theta)\). Because \(V_1(z,\hat{\theta})\) has the same \(\hat{\theta}\)-dependent form as \(V(x,\hat{\theta})\), the backstepping construction can be repeated across multiple integrators when \(f(0) = 0\), \(Y(0) = 0\), and \(f\), \(Y\), \(g\), \(V\), and \(\alpha\) are sufficiently smooth, since then \(\alpha_1(0,\hat{\theta}) = 0\) for all \(\hat{\theta}\).
 \end{proof}
+
+\begin{example}[Role of \(\alpha(0,\hat{\theta}) = 0\) and bounded \(\hat{\theta}\) in the backstepping proof]
+  Consider first \(\dot{x} = \theta + u\) with virtual control \(\alpha(x,\hat{\theta}) = -x - \hat{\theta}\). The \(x\)-subsystem \(\dot{x} = -x + \tilde{\theta}\) is ISS with respect to \(y = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\), yet \(\alpha(0,\hat{\theta}) = -\hat{\theta} \neq 0\). For the augmented system \(\dot{x} = \theta + \xi\), \(\dot{\xi} = u\), when \(y = 0\) we have \(\dot{x}|_{(x,\xi)=(0,0)} = \theta \neq 0\) whenever \(\theta \neq 0\), so the origin \(z = 0\) is not an equilibrium, and \(V_1(z,\hat{\theta})\) vanishes at \(z = \begin{bmatrix} 0 \\ -\hat{\theta} \end{bmatrix}\), preventing a class \(\mathcal{K}_\infty\) lower bound in \(\|z\|\).
+
+  Next, consider \(\dot{x} = x\theta + u\) with \(\alpha(x,\hat{\theta}) = -x - x\hat{\theta}\), which satisfies \(\alpha(0,\hat{\theta}) = 0\). At \(z = \begin{bmatrix} 1 \\ -1 - \hat{\theta} \end{bmatrix}\), the error coordinate is \(\eta(z,\hat{\theta}) = \begin{bmatrix} 1 \\ 0 \end{bmatrix}\), so \(\|\eta(z,\hat{\theta})\| = 1\) while \(\|z\| = \sqrt{1 + (1 + \hat{\theta})^2} \to \infty\) as \(|\hat{\theta}| \to \infty\). Thus no \(\hat{\theta}\)-independent class \(\mathcal{K}_\infty\) lower bound \(\underline{\gamma}(\|z\|) \leq \|\eta(z,\hat{\theta})\|\) exists without confining \(\hat{\theta}\) to a compact set \(\Theta\). This example shows why the proof of Lemma~\ref{lem:ISS_backstepping} restricts \(\hat{\theta}\) to \(\Theta\) to obtain uniform Lyapunov bounds in \(z\), although the example does not rule out ISS of every backstepping design when \(\hat{\theta}\) is unbounded.
+\end{example}
 
 \begin{example}[Backstepping example]
   Consider
   \[
     \dot{x}_1 = Y(x_1)\theta + x_2,\qquad \dot{x}_2 = u,
   \]
-  where \(\gamma:\R\to\R\) is LLC and \(\theta\in\R\) is an unknown constant. Let \(\tilde{\theta} = \theta - \hat{\theta}\).
+  where \(Y\in\mathcal{C}^2(\R,\R)\) and \(\theta\in\R\) is an unknown constant. Let \(\tilde{\theta} = \theta - \hat{\theta}\).
 
   \textbf{Step 1 (virtual control):} Design a virtual control \(x_{2d} = k_0(x_1,\hat{\theta})\) so that the desired closed-loop \(x_1\)-subsystem \(\dot{x}_1 = Y(x_1)\theta + k_0(x_1,\hat{\theta}) \eqqcolon f_0(x_1,\tilde{\theta})\) is ISS with respect to \(\tilde{\theta}\). For example, select
   \[
-    x_{2d} = k_0(x_1,\hat{\theta}) \coloneqq -x_1 - Y(x_1)\hat{\theta} - \frac{x_1 Y^2(x_1)}{2}
+    x_{2d} = k_0(x_1,\hat{\theta}) \coloneqq -x_1 - Y(x_1)\hat{\theta} - \frac{x_1 Y^2(x_1)}{2}.
   \]
    For \(V_0(x_1) = \frac{1}{2}x_1^2\), the Lie derivative of \(V_0\) along the closed-loop dynamics is
   \[
@@ -501,6 +644,7 @@ We can now apply the backstepping design procedure to get ISS with respect to \(
     \dot{x}_1 = Y(x_1)\theta +x_{2d} + (x_2 - x_{2d}) = Y(x_1)\tilde{\theta} - x_1 - \frac{x_1 Y^2(x_1)}{2} + \eta, \label{eq:real_x_1}
   \end{equation}
   where \(\eta = x_2 - x_{2d}\) is the virtual control error.
+  
   \textbf{Step 2 (\(\eta\)-dynamics):} Express the \(\eta\)-dynamics in terms of \(x_1\), \(\eta\), \(\tilde{\theta}\), and \(\dot{\hat{\theta}}\):
   \begin{align*}
     \dot{\eta}
@@ -509,21 +653,21 @@ We can now apply the backstepping design procedure to get ISS with respect to \(
   \end{align*}
   where
   \[
-    g(x_1,\hat{\theta}) \coloneqq 1 + Y'(x_1)\hat{\theta} + (x_1Y(x_1))\bigl(Y(x_1) + x_1Y'(x_1)\bigr),
+    g(x_1,\hat{\theta}) \coloneqq 1 + Y'(x_1)\hat{\theta} + \frac{1}{2}Y^2(x_1) + x_1Y(x_1)Y'(x_1),
   \]
-  and \(Y'\) is the derivative of \(Y\) with respect to \(x_1\). Substituting \(\dot{x}_1\) from \eqref{eq:real_x_1}, separating known and unknown terms, and removing the functional dependencies for brevity, we get
+  and \(Y'\) is the derivative of \(Y\) with respect to \(x_1\). Substituting \(\dot{x}_1\) from \eqref{eq:real_x_1} and separating known and unknown terms, we get
   \[
-    \dot{\eta} = u + Y\dot{\hat{\theta}} + gY\tilde{\theta} + g\left(\eta - x_1 - \frac{x_1Y^2}{2}\right).
+    \dot{\eta} = u + Y(x_1)\dot{\hat{\theta}} + g(x_1,\hat{\theta})Y(x_1)\tilde{\theta} + g(x_1,\hat{\theta})\!\left(\eta - x_1 - \frac{x_1Y^2(x_1)}{2}\right).
   \]
   Choose
   \[
-    u = -\eta - x_1 - g(x_1,\hat{\theta})\!\left(\eta - x_1 - \frac{x_1Y^2(x_1)}{2}\right)  - \eta\frac{Y^2(x_1)}{2} - \eta\frac{g(x_1,\hat{\theta})^2Y(x_1)^2}{2}.
+    u = -\eta - x_1 - g(x_1,\hat{\theta})\!\left(\eta - x_1 - \frac{x_1Y^2(x_1)}{2}\right)  - \eta\frac{Y^2(x_1)}{2} - \eta\frac{g^2(x_1,\hat{\theta})Y^2(x_1)}{2}.
   \]
   Then
   \[
-    \dot{\eta} = -\eta - x_1 - \eta\frac{Y^2}{2} - \eta\frac{g^2Y^2}{2} + Y\dot{\hat{\theta}} + gY\tilde{\theta}.
+    \dot{\eta} = -\eta - x_1 - \eta\frac{Y^2(x_1)}{2} - \eta\frac{g^2(x_1,\hat{\theta})Y^2(x_1)}{2} + Y(x_1)\dot{\hat{\theta}} + g(x_1,\hat{\theta})Y(x_1)\tilde{\theta}.
   \]
-  The closed loop system with state \(z = \begin{bmatrix}
+  The closed-loop system with state \(z = \begin{bmatrix}
     x_1 \\ \eta
   \end{bmatrix}\) is then given by
   \[
@@ -537,11 +681,13 @@ We can now apply the backstepping design procedure to get ISS with respect to \(
       \dot{\hat{\theta}}
     \end{bmatrix}\).
 
-  \textbf{Step 3 (full closed-loop system):} Now we show that the closed-loop system is ISS with respect to \(y\)
+  \textbf{Step 3 (full closed-loop system):} Now we show that the closed-loop system is ISS with respect to \(y\).
   With \(V_1(z) = V_0(x_1) + \frac{1}{2}\eta^2\),  we get
   \begin{align*}
-    \frac{\partial V_1}{\partial z}f_1(z,y) &= x_1\left(Y\tilde{\theta} - x_1 - \frac{x_1 Y^2}{2} + \eta\right) + \eta\left(-\eta - x_1 - \eta\frac{Y^2}{2} - \eta\frac{g^2Y^2}{2} + Y\dot{\hat{\theta}} + gY\tilde{\theta}\right)\\
-    &=  - x_1^2 - \eta^2 + ({\color{red}x_1Y\tilde{\theta}} - \frac{x_1^2 Y^2}{2}) + ({\color{red}\eta Y\dot{\hat{\theta}}} - \eta^2\frac{Y^2}{2}) + ({\color{red}\eta gY\tilde{\theta}} - \eta^2\frac{g^2Y^2}{2})
+    \frac{\partial V_1}{\partial z}f_1(z,y) &= x_1\left(Y(x_1)\tilde{\theta} - x_1 - \frac{x_1 Y^2(x_1)}{2} + \eta\right) \\
+    &\quad + \eta\left(-\eta - x_1 - \eta\frac{Y^2(x_1)}{2} - \eta\frac{g^2(x_1,\hat{\theta})Y^2(x_1)}{2} + Y(x_1)\dot{\hat{\theta}} + g(x_1,\hat{\theta})Y(x_1)\tilde{\theta}\right)\\
+    &= - x_1^2 - \eta^2 + \left({\color{red}x_1Y(x_1)\tilde{\theta}} - \frac{x_1^2 Y^2(x_1)}{2}\right) \\
+    &\quad + \left({\color{red}\eta Y(x_1)\dot{\hat{\theta}}} - \eta^2\frac{Y^2(x_1)}{2}\right) + \left({\color{red}\eta g(x_1,\hat{\theta})Y(x_1)\tilde{\theta}} - \eta^2\frac{g^2(x_1,\hat{\theta})Y^2(x_1)}{2}\right).
   \end{align*}
   Using Young's inequality on the red terms, we get
  \[
