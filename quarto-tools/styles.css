@@ -140,7 +140,7 @@ table caption {
 }
 
 /* Proof styling */
-.proof > p:last-child::after {
+.proof > p:last-of-type::after {
   content: "□";
   float: right;
 }

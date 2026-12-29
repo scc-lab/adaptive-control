@@ -252,8 +252,11 @@ L_{f, r(s)+\epsilon}\overline{\nabla V}_{r(s)+\epsilon}\sigma(s) \le \frac{1}{2}
 $$
 
 ::: {#exr-4.18-khalil}
+
 Show that all hypotheses of Theorem 4.18 in Khalil hold on $D\coloneqq B(0, r(s) + \epsilon)$ with $\mu := \rho_1\big(\sup_{t_0 \le \tau \le t} \|w(\tau)\|\big)$ and complete the proof.
+
 :::
+
 ::::
 
 The theorem leads to the following useful result.
