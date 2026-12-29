@@ -85,7 +85,9 @@ $$
 $$
 :::
 
-**Proof (sketch):**
+::: {.proof}
+
+## Sketch of the proof
 
 $$
 \begin{aligned}
@@ -96,9 +98,16 @@ $$
 
 Apply @thm-iss-lyapunov with $\tilde{\alpha}_3 = \tfrac{1}{2}\alpha_3$ and $\rho(r) = \alpha_3^{-1}(2\sigma(r))$. $\square$
 
-**Note:** For the definition of $\rho$ to make sense, we need $\alpha_3^{-1}(2\sigma(r))$ to be well-defined for all $r\geq 0$. In particular, we need $2\sigma(r)$ to be in the range of $\alpha_3$, which is guaranteed if $\alpha_3$ is a $\mathcal{K}_\infty$ function. Furthermore, since we can always majorize $\sigma$ by a $\mathcal{K}_\infty$ function, there is no loss of generality in requiring $\sigma$ to be a $\mathcal{K}_\infty$ function in @thm-iss-dissipation.
+:::
 
-**Note:** If $f$ and $V$ are time-invariant, $f = f(x,u)$ and $V = V(x)$, then the implication and dissipation forms are equivalent (possibly after rescaling $V$ when $\alpha_3$ is not a $\mathcal{K}_\infty$ function), and as such, are both necessary and sufficient for ISS of $\dot{x} = f(x,u)$.
+::: {.callout-note title="Note on the definition of $\rho$"}
+For the definition of $\rho$ to make sense, we need $\alpha_3^{-1}(2\sigma(r))$ to be well-defined for all $r\geq 0$. In particular, we need $2\sigma(r)$ to be in the range of $\alpha_3$, which is guaranteed if $\alpha_3$ is a $\mathcal{K}_\infty$ function. Furthermore, since we can always majorize $\sigma$ by a $\mathcal{K}_\infty$ function, there is no loss of generality in requiring $\sigma$ to be a $\mathcal{K}_\infty$ function in @thm-iss-dissipation.
+
+:::
+
+::: {.callout-note title="Note on time-invariant systems"}
+If $f$ and $V$ are time-invariant, $f = f(x,u)$ and $V = V(x)$, then the implication and dissipation forms are equivalent (possibly after rescaling $V$ when $\alpha_3$ is not a $\mathcal{K}_\infty$ function), and as such, are both necessary and sufficient for ISS of $\dot{x} = f(x,u)$.
+:::
 
 ::: {#exm-dissipation-not-necessary}
 
