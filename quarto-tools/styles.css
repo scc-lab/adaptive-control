@@ -22,6 +22,16 @@ mjx-container[jax="CHTML"][display="true"] {
 
 /* Accessibility improvements */
 
+/* Give the mobile sidebar toggle a minimum 44px touch target */
+button.quarto-btn-toggle.btn {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin: 0.25rem;
+}
+
 /* Ensure readable minimum line-height (>= 1.5) across body, headings, nav, callouts, and tables */
 body,
 p,
