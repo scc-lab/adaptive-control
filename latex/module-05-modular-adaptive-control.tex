@@ -102,27 +102,26 @@ UISS implies several nice properties that are useful for modular adaptive contro
 Along similar lines, the following relations hold for 0-UGAS systems:
 \begin{tcolorbox}[imp]
   \begin{itemize}
-    \item 0-UGAS, \(x\in\mathcal{L}_\infty\), and \(u\to 0\) \(\Rightarrow\) \(x\to 0\): \textbf{Bounded-state CICS} (needs \(f\) to be PC in \(t\) and LLC in \((x,u)\), uniformly in \(t\)).
+    \item 0-UGAS, \(x\in\mathcal{L}_\infty\), and \(u\to 0\) \(\Rightarrow\) \(x\to 0\): \textbf{Bounded-state CICS} (if, for example, \(f\) is PC in \(t\) and LLC in \((x,u)\), uniformly in \(t\)).
     \item For linear, time-invariant systems: 0-GAS \(\Rightarrow\) ISS. \textcolor{red}{\textbf{Not true for nonlinear systems!}}
   \end{itemize}
 \end{tcolorbox}
 \begin{example}[Necessity of uniformity in \(t\) for bounded-state CICS]
   Consider the scalar time-varying system \(\dot{x} = -x + (1 + t^2)u\). For \(u = 0\), the dynamics reduce to \(\dot{x} = -x\), which is 0-UGAS at \(x = 0\). The vector field \(f(t,x,u) = -x + (1 + t^2)u\) is smooth in all arguments, but is not LLC in \(u\) uniformly in \(t\). Taking the converging input \(u(t) = (1 + t^2)^{-1} \to 0\) yields \(\dot{x} = -x + 1\), whose solution \(x(t) = 1 + \e^{-t}(x(0) - 1)\) is bounded, yet \(\lim_{t\to\infty} x(t) = 1 \neq 0\).
 \end{example}
-\begin{example}
-  \(\dot{x} = \theta x^2 + u\), \quad \(u = -x - \hat{\theta}x^2 - x^3\) \(\Rightarrow\) \(\dot{x} = \tilde{\theta}x^2 - x - x^3 = f(x,\tilde{\theta})\).
+\begin{example}[ISS analysis]
+  Consider the scalar system \(\dot{x} = \theta x^2 + u\) with control law \(u = -x - \hat{\theta}x^2 - x^3\) resulting in the closed-loop system \(\dot{x} = \tilde{\theta}x^2 - x - x^3 = f(x,\tilde{\theta})\).
 
-  \(V(x) = \frac{x^2}{2}\),
+  Define the candidate Lyapunov function \(V(x) = \frac{x^2}{2}\). The Lie derivative of \(V\) along the closed-loop dynamics is
   \[
     \frac{\partial V}{\partial x}(x)f(x,\tilde{\theta}) = \tilde{\theta}x^3 - x^2 - x^4 \leq -x^2 - \left\lvert x\right\rvert^3\!\left(\left\lvert x\right\rvert - \left\lvert\tilde{\theta}\right\rvert\right) \leq -x^2 \quad\text{if}\quad \left\lvert x\right\rvert \geq \left\lvert\tilde{\theta}\right\rvert.
   \]
-  Use Theorem~\ref{thm:ISS_Lyapunov} with \(\alpha_1(r) = \alpha_2(r) = \frac{r^2}{2}\), \(\rho(r) = r\), and \(\alpha_3(r) = r^2\):
+  Use Theorem~\ref{thm:ISS_Lyapunov} with \(\alpha_1(r) = \alpha_2(r) = \frac{r^2}{2}\), \(\rho(r) = r\), and \(\alpha_3(r) = r^2\) to conclude that
   \[
-    \Rightarrow \quad \dot{x} = f(x,\tilde{\theta}) = \tilde{\theta}x^2 - x - x^3 \text{ is ISS with input } \tilde{\theta} \text{ with } \gamma = \rho.
+    \dot{x} = f(x,\tilde{\theta}) = \tilde{\theta}x^2 - x - x^3 \text{ is ISS with input } \tilde{\theta} \text{ with } \gamma = \rho.
   \]
+  Properties of ISS then imply that if \(\tilde{\theta}\in\mathcal{L}_\infty\), then \(x\in\mathcal{L}_\infty\). If \(\tilde{\theta}\to 0\), then \(x\to 0\).
 \end{example}
-
-\paragraph{Conclusion:} If \(\tilde{\theta}\in\mathcal{L}_\infty\), then \(x\in\mathcal{L}_\infty\). If \(\tilde{\theta}\to 0\), then \(x\to 0\).
 
 \begin{tcolorbox}[note, title={A remark on terminology}]
   We are viewing \(\tilde{\theta}\) as an external input. However, once the tuning law which generates \(\hat{\theta}\) is in place, it is more accurate to think of \(\tilde{\theta}\) as an \emph{output} of the overall adaptive system, and not as an input. Indeed, \(\tilde{\theta}\) is determined by \(\theta\) and \(\hat{\theta}\), which are internal system parameters. Then, a more accurate term is \emph{output-to-state stability (OSS)}, which is a form of detectability (small output implies small state, etc.). Changing the terminology does not affect the theory, but the distinction helps achieve conceptual clarity.
@@ -133,21 +132,52 @@ Requiring the update law to satisfy \(\tilde{\theta}\to 0\) is strong; we need a
 We start with the fact that while 0-GAS \(\not\Rightarrow\) ISS in general, 0-GAS does give us an ISS-like bound for small control inputs.
 
 \begin{theorem}[Theorem 2, Sontag, TAC, 1990, Further facts about input to state stabilization]\label{thm:sontag_small_ISS}
-    If \(f:\mathbb{R}^n\times\mathbb{R}^m\to\mathbb{R}^n\) is LLC and if \(\dot{x} = f(x,w)\) is 0-GAS at \(x=0\), then there exist \(\beta\in\mathcal{KL}\), \(\gamma\in\mathcal{K}\), and \(\sigma\in\mathcal{C}^0(\R_{\geq 0},\R_{\geq 0})\) with \(\sigma(s) > 0\) for \(s \geq 0\) such that for all \(w\in\mathcal{C}^0\cap\mathcal{L}_\infty\), \(x_0\in\R^n\), \(t_0\in\R_{\geq 0}\) and \(t\geq t_0\),
+    If \(f:\mathbb{R}^n\times\mathbb{R}^m\to\mathbb{R}^n\) is LLC and if \(\dot{x} = f(x,w)\) is 0-GAS at \(x=0\), then there exist \(\beta\in\mathcal{KL}\), \(\gamma\in\mathcal{K}\), and \(\sigma\in\mathcal{C}^0(\R_{\geq 0},\R_{> 0})\) such that for all \(w\in\mathcal{C}^0\cap\mathcal{L}_\infty\), \(x_0\in\R^n\), \(t_0\in\R_{\geq 0}\) and \(t\geq t_0\),
     \begin{equation}
       \sup_{t_0\leq\tau\leq t}\left\lVert w(\tau)\right\rVert \leq \sigma\!\left(\left\lVert x_0 \right\rVert\right) \implies \left\lVert x(t)\right\rVert \leq \beta\!\left(\left\lVert x_0 \right\rVert,\, t - t_0\right) + \gamma\!\left(\sup_{t_0\leq\tau\leq t}\left\lVert w(\tau)\right\rVert\right).
     \end{equation}
   \end{theorem}
-\paragraph{Proof (sketch):} 0-GAS of \(\dot{x} = f(x,w)\) at \(x=0\) \(\Rightarrow\) \(\exists\, V\in\mathcal{C}_+^1(\R^n,\R)\) and \(W\in\mathcal{C}_+^0(\R^n,\R)\) such that \(V\) is radially unbounded and \(\frac{\partial V}{\partial x}(x)f(x,0) \leq -W(x)\) for all \(x\in\R^n\). Fix \(\overline{w} > 0\); for any \(r > 0\), let \(L_{f,r}\) be the Lipschitz constant of \(f\) on \(\overline{B}(0,r)\times \overline{B}(0,\overline{w})\) and let \(\overline{\nabla V}_r \coloneqq \sup_{x\in\overline{B}(0,r)}\left\lVert\frac{\partial V}{\partial x}(x)\right\rVert\). Then, for all \(x\in\overline{B}(0,r)\) and all \(w\in\overline{B}(0,\overline{w})\), we have
-\begin{align*}
-  \frac{\partial V}{\partial x}(x) f(x,w) &= \frac{\partial V}{\partial x}(x) f(x,0) + \frac{\partial V}{\partial x}(x)\!\left(f(x,w) - f(x,0)\right) \\
-  &\leq -W(x) + L_{f,r}\,\overline{\nabla V}_r\left\lVert w\right\rVert.
-\end{align*}
-Applying this inequality on the fixed inner ball \(\overline{B}(0,1)\) yields an \(x_0\)-independent gain \(\rho_1\in\mathcal{K}\) and a threshold \(\sigma_0 \in (0,\overline{w}]\), with \(\max_{\|x\|\leq\rho_1(\sigma_0)} V(x) < \min_{\|z\|=1} V(z)\), such that \(\dot{V} \leq -\tfrac{1}{2}W(x)\) whenever \(\|x\|\in[\rho_1(\|w\|),1]\) and \(\|w\|\leq\sigma_0\). For any \(x_0\in\R^n\), pick \(r \geq 1\) so that the sublevel set \(\{x : V(x) \leq \max\{\max_{\|z\|\leq\|x_0\|} V(z),\,\min_{\|z\|=1} V(z)\}\}\) lies in \(\overline{B}(0,r)\), and choose \(\sigma(\|x_0\|) \leq \sigma_0\) small enough that \(L_{f,r}\,\overline{\nabla V}_r\,\sigma(\|x_0\|) \leq \tfrac{1}{2}\min_{1\leq \|x\|\leq r} W(x)\). Then \(\|x\| \geq \rho_1(\|w\|)\) implies \(\dot{V} \leq -\tfrac{1}{2}W(x)\) throughout \(\overline{B}(0,r)\) whenever \(\|w\| \leq \sigma(\|x_0\|)\), and the argument of Theorem~4.18 in Khalil yields \(x_0\)-independent \(\beta\in\mathcal{KL}\) and \(\gamma\in\mathcal{K}\).
+\begin{proof}
+  0-GAS of \(\dot{x} = f(x, w)\) at \(x = 0 \implies \exists V \in \mathcal{C}^1_{\mathrm{PD}}(\R^n, \R)\) and \(W \in \mathcal{C}^0_{\mathrm{PD}}(\R^n, \R)\) such that \(V\) is radially unbounded and \(\frac{\partial V}{\partial x}(x) f(x, 0) \le -W(x)\) for all \(x \in \R^n\). Since \(V\) is continuous, positive definite, and radially unbounded, there exist \(\alpha_1, \alpha_2 \in \mathcal{K}_\infty\) such that
+  \[
+    \alpha_1(\|x\|) \le V(x) \le \alpha_2(\|x\|) \quad \forall x \in \R^n.
+  \]
 
-\begin{exercise}
-  Complete this proof. \emph{Hint:} See proof of Theorem~4.18 in Khalil.
-\end{exercise}
+  Fix \(\overline{w} > 0\). For any \(r > 0\), let \(L_{f, r}\) be the Lipschitz constant of \(f\) on \(\overline{B}(0, r) \times \overline{B}(0, \overline{w})\) and let \(\overline{\nabla V}_r := \sup_{x \in \overline{B}(0, r)} \left\|\frac{\partial V}{\partial x}(x)\right\|\). Then, for all \(x \in \overline{B}(0, r)\) and \(w \in \overline{B}(0, \overline{w})\),
+  \begin{align*}
+    \frac{\partial V}{\partial x}(x) f(x, w) &= \frac{\partial V}{\partial x}(x) f(x, 0) + \frac{\partial V}{\partial x}(x)\big(f(x, w) - f(x, 0)\big) \\
+    &\le -W(x) + L_{f, r}\overline{\nabla V}_r \|w\|.
+  \end{align*}
+
+  \begin{exercise}
+    Because \(W \in \mathcal{C}^0_{\mathrm{PD}}(\R^n, \R)\), we can find \(\alpha_3 \in \mathcal{K}_\infty\) such that \(\alpha_3(\|x\|) \le W(x)\) for all \(x \in \overline{B}(0, 1)\).
+  \end{exercise}
+
+  Let \(C_1 := L_{f, 1}\overline{\nabla V}_1 + 1\) and define \(\rho_1 \in \mathcal{K}_\infty \subset \mathcal{K}\) by
+  \[
+    \rho_1(s) := \alpha_3^{-1}(2 C_1 s).
+  \]
+  Choose \(\delta \in \big(0,\, \alpha_2^{-1}(\alpha_1(1))\big)\) (note that \(\alpha_1(1) \le \alpha_2(1)\) implies \(\delta < 1\)) and set
+  \[
+    \sigma_0 := \min\left\{\overline{w},\, \rho_1^{-1}(\delta)\right\}.
+  \]
+
+  Then \(\rho_1(\|w\|) \le \rho_1(\sigma_0) \le \delta < \alpha_2^{-1}(\alpha_1(1)) \le 1\) whenever \(\|w\| \le \sigma_0\), so \([\rho_1(\|w\|), 1]\) is nonempty. Moreover, for all \(\|w\| \le \sigma_0\) and \(\|x\| \in [\rho_1(\|w\|), 1]\), we have \(\alpha_3(\|x\|) \ge 2 C_1 \|w\|\), which gives
+  \[
+    \frac{\partial V}{\partial x}(x) f(x, w) \le -\frac{1}{2}W(x) - \left(\frac{1}{2}\alpha_3(\|x\|) - C_1\|w\|\right) \le -\frac{1}{2}W(x).
+  \]
+
+  The bound above only holds on the annulus \(\|x\| \in [\rho_1(\|w\|), 1]\). To apply Theorem~4.18 in Khalil, we need to extend the outer radius of the annulus from \(1\) to arbitrary \(r\geq 1\).
+
+  To that end, for each \(s \ge 0\), define \(r(s) := \max\{1,\, \alpha_1^{-1}(\alpha_2(s))\}\). Because \(r\) is nondecreasing, we can choose \(\epsilon > 0\), \(\sigma \in \mathcal{C}^0(\R_{\ge 0}, \R_{> 0})\) satisfying \(\sigma(s) \le \sigma_0\) and
+  \[
+    L_{f, r(s)+\epsilon}\overline{\nabla V}_{r(s)+\epsilon}\sigma(s) \le \frac{1}{2} \min_{1 \le \|x\| \le r(s)+\epsilon} W(x) \quad \forall s \ge 0.
+  \]
+
+  \begin{exercise}
+    Show that all hypotheses of Theorem~4.18 in Khalil hold on \(D\coloneqq B(0, r(s) + \epsilon)\) with \(\mu := \rho_1\big(\sup_{t_0 \le \tau \le t} \|w(\tau)\|\big)\) and complete the proof.
+  \end{exercise}
+\end{proof}
 
 The theorem leads to the following useful result.
 
@@ -404,7 +434,10 @@ We can now apply the backstepping design procedure to get ISS with respect to \(
 \end{lemma}
 
 \begin{proof}
-    Since \eqref{eq:5.43} with $u = \alpha(x,\hat{\theta}) = \alpha(x,\theta - \tilde{\theta})$ is time-invariant in $(x,y)$ and ISS with respect to $y = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}$ for $\alpha \in \mathcal{C}^2$, the converse part of Theorem~\ref{thm:ISS_Lyapunov} (Sontag and Wang, Systems and Control Letters, 1995) yields a smooth ISS-Lyapunov function $V\in\mathcal{C}^\infty(\mathbb{R},\mathbb{R})$ independent of $\hat{\theta}$. To allow the construction below to be applied inductively across multiple integrators, we carry out the proof more generally for any ISS-Lyapunov function $V\in\mathcal{C}^2(\mathbb{R}\times\mathbb{R}^p,\mathbb{R})$, time-varying through $\hat{\theta}(t)$, with $V(0,\hat{\theta}) = 0$ and $V(x,\hat{\theta}) \geq 0$ for all $x\in\mathbb{R}$ and $\hat{\theta}\in\mathbb{R}^p$, along with functions $\rho,\underline{\alpha},\overline{\alpha}\in\mathcal{K}_\infty$ and $\mu\in\mathcal{K}$ such that for all $x\in\mathbb{R}$, $\hat{\theta}\in\Theta$, and $\dot{\hat{\theta}}\in\mathbb{R}^p$, with $\tilde{\theta} = \theta - \hat{\theta}$ and $y = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}$,
+    Since \eqref{eq:5.43} with $u = \alpha(x,\hat{\theta}) = \alpha(x,\theta - \tilde{\theta})$ is time-invariant in $(x,y)$ and ISS with respect to $y = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}$ for $\alpha \in \mathcal{C}^2$, the converse part of Theorem~\ref{thm:ISS_Lyapunov} (Sontag and Wang, Systems and Control Letters, 1995) yields a smooth ISS-Lyapunov function $V\in\mathcal{C}^\infty(\mathbb{R},\mathbb{R})$ independent of $\hat{\theta}$. 
+    We will assume that $V$ is also independent of \(\theta\).
+    To allow the construction below to be applied inductively across multiple integrators, we carry out the proof more generally for any ISS-Lyapunov function $V\in\mathcal{C}^2(\mathbb{R}\times\mathbb{R}^p,\mathbb{R})$, time-varying through $\hat{\theta}(t)$, with $V(0,\hat{\theta}) = 0$ and $V(x,\hat{\theta}) \geq 0$ for all $x\in\mathbb{R}$ and $\hat{\theta}\in\mathbb{R}^p$.
+    The converse part of Theorem~\ref{thm:ISS_Lyapunov} also yields functions $\rho,\underline{\alpha},\overline{\alpha}\in\mathcal{K}_\infty$ and $\mu\in\mathcal{K}$ such that for all $x\in\mathbb{R}$, $\hat{\theta}\in\Theta$, and $\dot{\hat{\theta}}\in\mathbb{R}^p$, with $\tilde{\theta} = \theta - \hat{\theta}$ and $y = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}$,
     \begin{equation*}
         \underline{\alpha}(|x|) \leq V(x,\hat{\theta}) \leq \overline{\alpha}(|x|)
     \end{equation*}
@@ -418,7 +451,11 @@ We can now apply the backstepping design procedure to get ISS with respect to \(
         + \frac{\partial V}{\partial \hat{\theta}}(x,\hat{\theta})\dot{\hat{\theta}}
         \leq -\mu(|x|).
     \end{equation}
-    Because $V$ and $\alpha$ are $\mathcal{C}^2$, the partial derivatives $\frac{\partial V}{\partial x}$, $\frac{\partial \alpha}{\partial x}$, and $\frac{\partial \alpha}{\partial \hat{\theta}}$ are LLC, which ensures that the control law $\alpha_1$ in \eqref{eq:5.49} is LLC. In fact, without loss of generality we can assume that $\mu$ is class $\mathcal{K}_\infty$. It was shown by Sontag (TAC, 1989, coprime factorization) that if $\mu$ is only in class $\mathcal{K}$, the given Lyapunov function $V$ can be modified by composition with a $\mathcal{C}^2$ class $\mathcal{K}_\infty$ function so that the new $\mu$ is in class $\mathcal{K}_\infty$, preserving the form $V(x,\hat{\theta})$.
+    Because $V$ and $\alpha$ are $\mathcal{C}^2$, the partial derivatives $\frac{\partial V}{\partial x}$, $\frac{\partial \alpha}{\partial x}$, and $\frac{\partial \alpha}{\partial \hat{\theta}}$ are LLC, which ensures that the control law $\alpha_1$ in \eqref{eq:5.49} is LLC. 
+    In fact, without loss of generality we can assume that $\mu$ is class $\mathcal{K}_\infty$.
+    \begin{tcolorbox}[note, title={Class \(\mathcal{K}_\infty\) bound}]
+      It was shown by Sontag (TAC, 1989, coprime factorization) that if $\mu$ is only in class $\mathcal{K}$, the given Lyapunov function $V$ can be modified by composition with a $\mathcal{C}^2$ class $\mathcal{K}_\infty$ function so that the new $\mu$ is in class $\mathcal{K}_\infty$, preserving the form $V(x,\hat{\theta})$.
+    \end{tcolorbox}
 
     We next show that \eqref{eq:5.45} implies the dissipation inequality
     \begin{equation}
@@ -614,7 +651,7 @@ We can now apply the backstepping design procedure to get ISS with respect to \(
       \implies
       \frac{\mathrm{d}}{\mathrm{d}t}V_1(z(t),\hat{\theta}(t)) \leq -\frac{1}{2}\mu_2(\|z(t)\|),
     \]
-    where \(\alpha_{1,1}\), \(\alpha_{1,2}\), \(\mu_2\), and \(\pi_1\) depend only on \(\Theta\) and not on the particular signal \(\hat{\theta}\). Hence the proofs of Theorems~\ref{thm:ISS_Lyapunov} and~\ref{thm:ISS_dissipation} yield a single pair of class \(\mathcal{KL}\) and class \(\mathcal{K}\) functions, depending only on \(\Theta\), that establish ISS of \eqref{eq:5.44} with control law \eqref{eq:5.49} over all \(\hat{\theta}\in\mathcal{C}^1(\R_{\geq 0},\Theta)\). Because \(V_1(z,\hat{\theta})\) has the same \(\hat{\theta}\)-dependent form as \(V(x,\hat{\theta})\), the backstepping construction can be repeated across multiple integrators when \(f(0) = 0\), \(Y(0) = 0\), and \(f\), \(Y\), \(g\), \(V\), and \(\alpha\) are sufficiently smooth, since then \(\alpha_1(0,\hat{\theta}) = 0\) for all \(\hat{\theta}\).
+    where \(\alpha_{1,1}\), \(\alpha_{1,2}\), \(\mu_2\), and \(\pi_1\) depend only on \(\Theta\) and not on the particular signal \(\hat{\theta}\). Hence the proofs of Theorems~\ref{thm:ISS_Lyapunov} and~\ref{thm:ISS_dissipation} yield a single pair of class \(\mathcal{KL}\) and class \(\mathcal{K}\) functions, depending only on \(\Theta\), that establish ISS of \eqref{eq:5.44} with control law \eqref{eq:5.49} over all \(\hat{\theta}\in\mathcal{C}^1(\R_{\geq 0},\Theta)\). Because \(V_1(z,\hat{\theta})\) has the same \(\hat{\theta}\)-dependent form as \(V(x,\hat{\theta})\), the backstepping construction can be repeated across multiple integrators when \(f(0) = 0\) and \(Y(0) = 0\), (needed to get \(\alpha_1(0,\hat{\theta}) = 0\) for all \(\hat{\theta}\)) and \(f\), \(Y\), \(g\), \(V\), and \(\alpha\) are sufficiently smooth.
 \end{proof}
 
 \begin{example}[Role of \(\alpha(0,\hat{\theta}) = 0\) and bounded \(\hat{\theta}\) in the backstepping proof]
