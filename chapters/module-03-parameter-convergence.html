@@ -298,10 +298,16 @@ V(t, z) = \frac{k_e}{2} e^\top e + \frac{1}{2} r^\top M r + \frac{1}{2} \tilde{\
 \]</span></p>
 <p>where <span class="math inline">\(0 &lt; \underline{m} I \le M(q) \le \overline{m} I\)</span> for all <span class="math inline">\(q\)</span> and <span class="math inline">\(0 &lt; \underline{\Gamma} I \le \Gamma(t) \le \overline{\Gamma} I\)</span> for all <span class="math inline">\(t \geq t_0\)</span>. Along any trajectory of the complete closed-loop system on its maximal interval of existence <span class="math inline">\([t_0, t_0 + S)\)</span>, the time derivative of <span class="math inline">\(V\)</span> satisfies</p>
 <p><span class="math display">\[
-\dot{V}(t,z(t)) = \begin{cases}
-  -k_e e^\top \alpha e - r^\top k_r r - \dfrac{1}{2} \tilde{\theta}^\top \dfrac{Y_f^\top Y_f}{1 + \left\lVert Y_f \right\rVert^2} \tilde{\theta} - \dfrac{\beta}{2} \tilde{\theta}^\top \Gamma^{-1} \tilde{\theta}, &amp; t &lt; t_s, \\[1em]
+\begin{aligned}
+&amp;\dot{V}(t,z(t)) = \\
+&amp;\begin{cases}
+  \begin{aligned}[t]
+    &amp;-k_e e^\top \alpha e - r^\top k_r r \\
+    &amp;\quad - \dfrac{1}{2} \tilde{\theta}^\top \dfrac{Y_f^\top Y_f}{1 + \left\lVert Y_f \right\rVert^2} \tilde{\theta} - \dfrac{\beta}{2} \tilde{\theta}^\top \Gamma^{-1} \tilde{\theta},
+  \end{aligned} &amp; t &lt; t_s, \\[2.4em]
   -k_e e^\top \alpha e - r^\top k_r r - \tilde{\theta}^\top \dfrac{Y_f^\top Y_f}{1 + \left\lVert Y_f \right\rVert^2} \tilde{\theta}, &amp; t \geq t_s.
 \end{cases}
+\end{aligned}
 \]</span></p>
 <p>In either case,</p>
 <p><span class="math display">\[
@@ -352,13 +358,19 @@ P(s,t) \coloneqq \int_s^t \frac{Y_f^\top(\sigma) Y_f(\sigma)}{m^2(\sigma)} \,\ma
 <p>Note that <span class="math inline">\(P(s,s) = 0\)</span> and <span class="math inline">\(\frac{\partial P(s,t)}{\partial t} = \frac{Y_f^\top(t) Y_f(t)}{m^2(t)}\)</span>. Consider the integral and apply integration by parts:</p>
 <p><span class="math display">\[
 \begin{aligned}
-  \int_s^t \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau &amp;= \tilde{\theta}^\top(t) P(s,t) \tilde{\theta}(t) - \underbrace{\tilde{\theta}^\top(s) P(s,s) \tilde{\theta}(s)}_{=0} \\
-  &amp;\quad - \int_s^t \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau - \int_s^t \tilde{\theta}^\top(\tau) \frac{Y_f^\top(\tau) Y_f(\tau)}{m^2(\tau)} \tilde{\theta}(\tau) \,\mathrm{d}\tau.
+  &amp;\int_s^t \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau \\
+  &amp;\quad = \tilde{\theta}^\top(t) P(s,t) \tilde{\theta}(t) - \underbrace{\tilde{\theta}^\top(s) P(s,s) \tilde{\theta}(s)}_{=0} \\
+  &amp;\qquad - \int_s^t \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau \\
+  &amp;\qquad - \int_s^t \tilde{\theta}^\top(\tau) \frac{Y_f^\top(\tau) Y_f(\tau)}{m^2(\tau)} \tilde{\theta}(\tau) \,\mathrm{d}\tau.
 \end{aligned}
 \]</span></p>
 <p>Rearranging with <span class="math inline">\(t = s + T\)</span>, we obtain</p>
 <p><span class="math display">\[
-\tilde{\theta}^\top(s+T) P(s, s+T) \tilde{\theta}(s+T) = 2 \int_s^{s+T} \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau + \int_s^{s+T} \frac{\tilde{\theta}^\top(\tau) Y_f^\top(\tau) Y_f(\tau) \tilde{\theta}(\tau)}{m^2(\tau)} \,\mathrm{d}\tau.
+\begin{aligned}
+  &amp;\tilde{\theta}^\top(s+T) P(s, s+T) \tilde{\theta}(s+T) \\
+  &amp;\quad = 2 \int_s^{s+T} \tilde{\theta}^\top(\tau) P(s,\tau) \dot{\tilde{\theta}}(\tau) \,\mathrm{d}\tau \\
+  &amp;\qquad + \int_s^{s+T} \frac{\tilde{\theta}^\top(\tau) Y_f^\top(\tau) Y_f(\tau) \tilde{\theta}(\tau)}{m^2(\tau)} \,\mathrm{d}\tau.
+\end{aligned}
 \]</span></p>
 <p>Using the persistent excitation condition, <span class="math inline">\(P(s, s+T) \geq \underline{\rho} I\)</span>, so</p>
 <p><span class="math display">\[
@@ -406,7 +418,10 @@ u_f - Y_{df} \hat{\theta} = Y_f\theta - Y_{df} \hat{\theta} \pm Y_{df}\theta = Y
 \]</span></p>
 <p>where, by linearity of the convolution operator,</p>
 <p><span class="math display">\[
-\tilde{Y}_f := Y_{df} - Y_f = f * Y_{1d} + Y_{2d} - (f * Y_1 + Y_2) = f * \tilde{Y}_{1}+\tilde{Y}_{2} = \tilde{Y}_{1f}+\tilde{Y}_{2},
+\begin{aligned}
+\tilde{Y}_f &amp;:= Y_{df} - Y_f = f * Y_{1d} + Y_{2d} - (f * Y_1 + Y_2) \\
+&amp;= f * \tilde{Y}_{1}+\tilde{Y}_{2} = \tilde{Y}_{1f}+\tilde{Y}_{2},
+\end{aligned}
 \]</span></p>
 <p>where <span class="math inline">\(\tilde{Y}_{1} := Y_{1d} - Y_1\)</span>, <span class="math inline">\(\tilde{Y}_{2} := Y_{2d} - Y_2\)</span>, and <span class="math inline">\(\tilde{Y}_{1f} := f * \tilde{Y}_{1}\)</span>. The resulting parameter estimation error dynamics are</p>
 <p><span class="math display">\[
@@ -434,7 +449,10 @@ u_f - Y_{df} \hat{\theta} = Y_f\theta - Y_{df} \hat{\theta} \pm Y_{df}\theta = Y
 <p>Notice a key advantage of including <span class="math inline">\(\mathrm{vec}(\tilde{Y}_{1f})\)</span> in <span class="math inline">\(z\)</span>: because <span class="math inline">\(Y_d\)</span> and <span class="math inline">\(Y_{df}\)</span> depend only on the desired trajectory (and not on the plant state), the ODE <span class="math inline">\(\dot{z} = g(t,z)\)</span> is completely self-contained. Since <span class="math inline">\(q_d,\dot{q}_d\in\mathcal{L}_\infty\)</span> and the exponential filter is BIBO-stable, <span class="math inline">\(Y_{df}\)</span> is uniformly bounded, so weak Lyapunov theory applies directly to <span class="math inline">\(\dot{z} = g(t,z)\)</span>. Moreover, the filter states <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1df}\)</span> actually implemented in the controller are generated by BIBO-stable LTI filters driven by <span class="math inline">\(\tau\)</span> and <span class="math inline">\(Y_{1d}\)</span>, so as long as <span class="math inline">\(z\)</span> stays bounded on an interval <span class="math inline">\([t_0,t_0+S)\)</span>, <span class="math inline">\(u_f\)</span> and <span class="math inline">\(Y_{1df}\)</span> stay bounded there too; thus the complete closed-loop solution exists for all <span class="math inline">\(t \geq t_0\)</span> and the identity <span class="math inline">\(u_f = Y_f\theta\)</span> holds for all <span class="math inline">\(t \geq t_0\)</span>.</p>
 <p>Note that by adding and subtracting <span class="math inline">\(Y_d\theta\)</span>, the dynamics of <span class="math inline">\(r\)</span> can be rewritten as</p>
 <p><span class="math display">\[
-M\dot{r} = Y_d\tilde{\theta} - V_m r - k_r r - k_e e + (Y\theta - Y_d\theta) = Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y} \theta,
+\begin{aligned}
+M\dot{r} &amp;= Y_d\tilde{\theta} - V_m r - k_r r - k_e e + (Y\theta - Y_d\theta) \\
+&amp;= Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y} \theta,
+\end{aligned}
 \]</span></p>
 <p>where <span class="math inline">\(\tilde{Y} := Y_d - Y\)</span>.</p>
 <p>Consider the candidate Lyapunov function</p>
@@ -444,21 +462,27 @@ V(t,z) = \frac{k_e}{2} e^\top e + \frac{1}{2} r^\top M r + \frac{1}{2} \tilde{\t
 <p>The Lie derivative along the trajectories of the error dynamics is</p>
 <p><span class="math display">\[
 \begin{aligned}
-  L_{g,t}V(t,z) &amp;= k_e e^\top (r - \alpha e) + r^\top (Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y} \theta) + \frac{1}{2} r^\top \dot{M} r\\
+  L_{g,t}V(t,z) &amp;= k_e e^\top (r - \alpha e) + \frac{1}{2} r^\top \dot{M} r \\
+  &amp;\quad + r^\top (Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y} \theta) \\
   &amp;\quad + \tilde{\theta}^\top \Gamma^{-1}(-\Gamma Y_d^\top r - k_\varepsilon \Gamma Y_{df}^\top Y_{df} \tilde{\theta} + k_\varepsilon \Gamma Y_{df}^\top \tilde{Y}_f \theta)\\
   &amp;\quad + \mathrm{vec}(\tilde{Y}_{1f})^\top(-\beta \mathrm{vec}(\tilde{Y}_{1f}) + \beta \mathrm{vec}(\tilde{Y}_{1}))\\
-  &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - k_\varepsilon \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \mathrm{vec}(\tilde{Y}_{1f}) \right\rVert^2\\
-  &amp;\quad - r^\top \tilde{Y} \theta + k_\varepsilon \tilde{\theta}^\top Y_{df}^\top \tilde{Y}_f \theta  + \beta \mathrm{vec}(\tilde{Y}_{1f})^\top \mathrm{vec}(\tilde{Y}_{1}),
+  &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 \\
+  &amp;\quad - k_\varepsilon \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \mathrm{vec}(\tilde{Y}_{1f}) \right\rVert^2 - r^\top \tilde{Y} \theta \\
+  &amp;\quad + k_\varepsilon \tilde{\theta}^\top Y_{df}^\top \tilde{Y}_f \theta + \beta \mathrm{vec}(\tilde{Y}_{1f})^\top \mathrm{vec}(\tilde{Y}_{1}),
 \end{aligned}
 \]</span></p>
 <p>where the skew-symmetry property <span class="math inline">\(r^\top (\dot{M} - 2V_m) r = 0\)</span> is used to cancel the terms.</p>
 <p>Substituting for <span class="math inline">\(\tilde{Y}_f = \tilde{Y}_{1f}+\tilde{Y}_{2}\)</span>, we get</p>
 <p><span class="math display">\[
 \begin{aligned}
-  L_{g,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - k_\varepsilon \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \mathrm{vec}(\tilde{Y}_{1f}) \right\rVert^2\\
-  &amp;\quad - r^\top \tilde{Y} \theta + k_\varepsilon \tilde{\theta}^\top Y_{df}^\top \tilde{Y}_{2} \theta + k_\varepsilon \tilde{\theta}^\top Y_{df}^\top \tilde{Y}_{1f} \theta  + \beta \mathrm{vec}(\tilde{Y}_{1f})^\top \mathrm{vec}(\tilde{Y}_{1})\\
-  &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - k_\varepsilon \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \tilde{Y}_{1f} \right\rVert_F^2\\
-  &amp;\quad + {\color{red}\|r\| \|\tilde{Y}\|_F \|\theta\|} + {\color{blue}k_\varepsilon \|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{2}\|_{F} \|\theta\|} + {\color{green}k_\varepsilon \|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{1f}\|_F \|\theta\|}  + {\color{orange}\beta \|\tilde{Y}_{1f}\|_F \|\tilde{Y}_{1}\|_F}.
+  L_{g,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 \\
+  &amp;\quad - k_\varepsilon \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \mathrm{vec}(\tilde{Y}_{1f}) \right\rVert^2 - r^\top \tilde{Y} \theta \\
+  &amp;\quad + k_\varepsilon \tilde{\theta}^\top Y_{df}^\top \tilde{Y}_{2} \theta + k_\varepsilon \tilde{\theta}^\top Y_{df}^\top \tilde{Y}_{1f} \theta \\
+  &amp;\quad + \beta \mathrm{vec}(\tilde{Y}_{1f})^\top \mathrm{vec}(\tilde{Y}_{1})\\
+  &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 \\
+  &amp;\quad - k_\varepsilon \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 \\
+  &amp;\quad + {\color{red}\|r\| \|\tilde{Y}\|_F \|\theta\|} + {\color{blue}k_\varepsilon \|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{2}\|_{F} \|\theta\|} \\
+  &amp;\quad + {\color{green}k_\varepsilon \|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{1f}\|_F \|\theta\|} + {\color{orange}\beta \|\tilde{Y}_{1f}\|_F \|\tilde{Y}_{1}\|_F}.
 \end{aligned}
 \]</span></p>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -477,9 +501,12 @@ Important
 <p>Let <span class="math inline">\(\delta &gt; 0\)</span> be an arbitrary analysis constant. Using Young’s inequality (weighted by <span class="math inline">\(\delta\)</span> on the red term), we can further bound this as</p>
 <p><span class="math display">\[
 \begin{aligned}
-  L_{g,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - k_\varepsilon \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \tilde{Y}_{1f} \right\rVert_F^2\\
-  &amp;\quad + {\color{red}\frac{\|\theta\|^2}{4\delta}\|r\|^2 + \delta\|\tilde{Y}\|_F^2} + {\color{blue}\frac{k_\varepsilon}{4}\|Y_{df}\tilde{\theta}\|^2 + k_\varepsilon\|\theta\|^2\|\tilde{Y}_{2}\|_{F}^2}\\
-  &amp;\quad + {\color{green}\frac{k_\varepsilon}{4}\|Y_{df}\tilde{\theta}\|^2 + k_\varepsilon\|\theta\|^2\|\tilde{Y}_{1f}\|_F^2} + {\color{orange}\frac{\beta}{2} \|\tilde{Y}_{1f}\|_F^2 + \frac{\beta}{2} \|\tilde{Y}_{1}\|_F^2}.
+  L_{g,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 \\
+  &amp;\quad - k_\varepsilon \|Y_{df} \tilde{\theta}\|^2 - \beta \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 \\
+  &amp;\quad + {\color{red}\frac{\|\theta\|^2}{4\delta}\|r\|^2 + \delta\|\tilde{Y}\|_F^2} \\
+  &amp;\quad + {\color{blue}\frac{k_\varepsilon}{4}\|Y_{df}\tilde{\theta}\|^2 + k_\varepsilon\|\theta\|^2\|\tilde{Y}_{2}\|_{F}^2} \\
+  &amp;\quad + {\color{green}\frac{k_\varepsilon}{4}\|Y_{df}\tilde{\theta}\|^2 + k_\varepsilon\|\theta\|^2\|\tilde{Y}_{1f}\|_F^2} \\
+  &amp;\quad + {\color{orange}\frac{\beta}{2} \|\tilde{Y}_{1f}\|_F^2 + \frac{\beta}{2} \|\tilde{Y}_{1}\|_F^2}.
 \end{aligned}
 \]</span></p>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -506,7 +533,8 @@ k_\varepsilon \|Y_{df}\tilde{\theta}\| \|\tilde{Y}_{2}\|_{F} \|\theta\|\leq k_\v
 <p>Rearranging the terms, we get</p>
 <p><span class="math display">\[
 \begin{aligned}
-  L_{g,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \left(\lambda_{\min}(k_r)-\frac{\|\theta\|^2}{4\delta}\right)\|r\|^2 - \left(\frac{\beta}{2} - k_\varepsilon\|\theta\|^2\right) \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 - \frac{k_\varepsilon}{2}\|Y_{df} \tilde{\theta}\|^2\\
+  L_{g,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \left(\lambda_{\min}(k_r)-\frac{\|\theta\|^2}{4\delta}\right)\|r\|^2 \\
+  &amp;\quad - \left(\frac{\beta}{2} - k_\varepsilon\|\theta\|^2\right) \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 - \frac{k_\varepsilon}{2}\|Y_{df} \tilde{\theta}\|^2 \\
   &amp;\quad + \delta\|\tilde{Y}\|_F^2 + k_\varepsilon\|\theta\|^2\|\tilde{Y}_{2}\|_{F}^2 + \frac{\beta}{2} \|\tilde{Y}_{1}\|_F^2.
 \end{aligned}
 \]</span></p>
@@ -519,28 +547,44 @@ z \in \overline{B}(0,\chi+\epsilon) \implies \begin{bmatrix} q \\ \dot{q} \end{b
 <p>We can now use Lipschitz continuity (uniform in <span class="math inline">\(t\)</span>) of <span class="math inline">\(Y\)</span>, <span class="math inline">\(Y_1\)</span>, and <span class="math inline">\(Y_2\)</span> on <span class="math inline">\(\overline{B}(0,\sigma)\)</span>. Recall from <a href="module-02-performance-enhancement.html#exm-el-iir" class="quarto-xref">Example&nbsp;<span>3.3</span></a> that <span class="math inline">\(Y_1\)</span> and <span class="math inline">\(Y_2\)</span> depend affinely on <span class="math inline">\(\beta\)</span> (with <span class="math inline">\(Y_1(q,\dot{q})\theta = -\beta M(q,\theta)\dot{q} + \bar{N}(q,\dot{q},\theta)\)</span> and <span class="math inline">\(Y_2(t,q,\dot{q})\theta = \beta M(q,\theta)\dot{q} - \beta \mathrm{e}^{-\beta(t-t_0)}M(q_0,\theta)\dot{q}_0\)</span>), so restricting <span class="math inline">\(\beta \in (0,1]\)</span> yields constants <span class="math inline">\(L(\chi), L_1(\chi), L_2(\chi) &gt; 0\)</span> independent of <span class="math inline">\(\beta\)</span> such that for all <span class="math inline">\(z\in \overline{B}(0,\chi+\epsilon)\)</span> and all <span class="math inline">\(t\geq t_0\)</span>,</p>
 <p><span class="math display">\[
 \begin{aligned}
-  \|\tilde{Y}_1\|^2_F&amp;=\|Y_{1}(q_d,\dot{q}_d) - Y_{1}(q,\dot{q})\|_F^2 \leq L_1(\chi) \left\Vert\begin{bmatrix} e\\\dot{e} \end{bmatrix}\right\Vert^2 = L_1(\chi) \|e\|^2 + L_1(\chi) \|\dot{e}\|^2 \\
+  \|\tilde{Y}_1\|^2_F &amp;= \|Y_{1}(q_d,\dot{q}_d) - Y_{1}(q,\dot{q})\|_F^2 \\
+  &amp;\leq L_1(\chi) \left\Vert\begin{bmatrix} e\\\dot{e} \end{bmatrix}\right\Vert^2 = L_1(\chi) \|e\|^2 + L_1(\chi) \|\dot{e}\|^2 \\
   &amp;\leq L_1(\chi) \|e\|^2 + L_1(\chi) \left(\|r\| + \|\alpha\|\|e\|\right)^2 \\
-  &amp;\leq L_1(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L_1(\chi)(1+\|\alpha\|) \|r\|^2,
+  &amp;\leq L_1(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 \\
+  &amp;\quad + L_1(\chi)(1+\|\alpha\|) \|r\|^2,
 \end{aligned}
 \]</span></p>
 <p>where we use <span class="math inline">\(\|\dot{e}\|^2 \leq \left(\|r\| + \|\alpha\|\|e\|\right)^2\)</span> and apply Young’s inequality <span class="math inline">\(2\|\alpha\|\|e\|\|r\| \leq \|\alpha\|\|e\|^2 + \|\alpha\|\|r\|^2\)</span> to the cross term that comes from expanding the square. Similarly,</p>
 <p><span class="math display">\[
-\|\tilde{Y}_{2}\|_F^2 = \|Y_2(t,q_d,\dot{q}_d) - Y_2(t,q,\dot{q})\|_F^2 \leq L_2(\chi) (1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L_2(\chi)(1+\|\alpha\|) \|r\|^2
+\begin{aligned}
+\|\tilde{Y}_{2}\|_F^2 &amp;= \|Y_2(t,q_d,\dot{q}_d) - Y_2(t,q,\dot{q})\|_F^2 \\
+&amp;\leq L_2(\chi) (1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 \\
+&amp;\quad + L_2(\chi)(1+\|\alpha\|) \|r\|^2
+\end{aligned}
 \]</span></p>
 <p>and</p>
 <p><span class="math display">\[
-\|\tilde{Y}\|^2_F = \|Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d) - Y(q_d,\dot{q}_d,q_d,\dot{q}_d,\ddot{q}_d)\|_F^2 \leq L(\chi) (1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2.
+\begin{aligned}
+\|\tilde{Y}\|^2_F &amp;= \|Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d) - Y(q_d,\dot{q}_d,q_d,\dot{q}_d,\ddot{q}_d)\|_F^2 \\
+&amp;\leq L(\chi) (1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 \\
+&amp;\quad + L(\chi)(1+\|\alpha\|) \|r\|^2.
+\end{aligned}
 \]</span></p>
 <p>Substituting these bounds into the Lie derivative expression, we get that <strong>for all <span class="math inline">\(z\in \overline{B}(0,\chi+\epsilon)\)</span></strong> and all <span class="math inline">\(t\geq t_0\)</span>,</p>
 <p><span class="math display">\[
 \begin{aligned}
-  L_{g,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \left(\lambda_{\min}(k_r)-\frac{\|\theta\|^2}{4\delta}\right)\|r\|^2 - \left(\frac{\beta}{2} - k_\varepsilon\|\theta\|^2\right) \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 - \frac{k_\varepsilon}{2}\|Y_{df} \tilde{\theta}\|^2\\
-  &amp;\quad + \delta \left( L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2 \right)\\
-  &amp;\quad + k_\varepsilon\|\theta\|^2 \left( L_2(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L_2(\chi)(1+\|\alpha\|) \|r\|^2 \right)\\
-  &amp;\quad + \frac{\beta}{2} \left( L_1(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L_1(\chi)(1+\|\alpha\|) \|r\|^2 \right)\\
-  &amp;= - \left( k_e\lambda_{\min}(\alpha) - (1+\|\alpha\|^2+\|\alpha\|) \left( \delta L(\chi) + k_\varepsilon\|\theta\|^2 L_2(\chi) + \frac{\beta}{2} L_1(\chi) \right) \right) \left\lVert e \right\rVert^2\\
-  &amp;\quad - \left( \lambda_{\min}(k_r) - \frac{\|\theta\|^2}{4\delta}-(1+\|\alpha\|) \left( \delta L(\chi) + k_\varepsilon\|\theta\|^2 L_2(\chi) + \frac{\beta}{2} L_1(\chi) \right) \right) \|r\|^2\\
+  L_{g,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \left(\lambda_{\min}(k_r)-\frac{\|\theta\|^2}{4\delta}\right)\|r\|^2 \\
+  &amp;\quad - \left(\frac{\beta}{2} - k_\varepsilon\|\theta\|^2\right) \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 - \frac{k_\varepsilon}{2}\|Y_{df} \tilde{\theta}\|^2 \\
+  &amp;\quad + \delta \bigl( L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 \\
+  &amp;\qquad + L(\chi)(1+\|\alpha\|) \|r\|^2 \bigr) \\
+  &amp;\quad + k_\varepsilon\|\theta\|^2 \bigl( L_2(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 \\
+  &amp;\qquad + L_2(\chi)(1+\|\alpha\|) \|r\|^2 \bigr) \\
+  &amp;\quad + \frac{\beta}{2} \bigl( L_1(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 \\
+  &amp;\qquad + L_1(\chi)(1+\|\alpha\|) \|r\|^2 \bigr) \\
+  &amp;= - \biggl( k_e\lambda_{\min}(\alpha) - (1+\|\alpha\|^2+\|\alpha\|) \\
+  &amp;\qquad \times \left( \delta L(\chi) + k_\varepsilon\|\theta\|^2 L_2(\chi) + \frac{\beta}{2} L_1(\chi) \right) \biggr) \left\lVert e \right\rVert^2 \\
+  &amp;\quad - \biggl( \lambda_{\min}(k_r) - \frac{\|\theta\|^2}{4\delta} - (1+\|\alpha\|) \\
+  &amp;\qquad \times \left( \delta L(\chi) + k_\varepsilon\|\theta\|^2 L_2(\chi) + \frac{\beta}{2} L_1(\chi) \right) \biggr) \|r\|^2 \\
   &amp;\quad - \left(\frac{\beta}{2} - k_\varepsilon\|\theta\|^2\right) \left\lVert \tilde{Y}_{1f} \right\rVert_F^2 - \frac{k_\varepsilon}{2}\|Y_{df} \tilde{\theta}\|^2.
 \end{aligned}
 \]</span></p>
@@ -560,9 +604,12 @@ Note
 <p>Keeping <span class="math inline">\(k_e &gt; 0\)</span>, <span class="math inline">\(\alpha &gt; 0\)</span>, and <span class="math inline">\(\Gamma &gt; 0\)</span> fixed (independent of <span class="math inline">\(\chi\)</span>), we can select the analysis constant <span class="math inline">\(\delta &gt; 0\)</span>, the filter parameter <span class="math inline">\(\beta \in (0,1]\)</span>, and the composite gain <span class="math inline">\(k_\varepsilon &gt; 0\)</span> small enough and the control gain <span class="math inline">\(k_r\)</span> large enough such that</p>
 <p><span class="math display">\[
 \begin{aligned}
-  \delta L(\chi) &amp;&lt; \frac{k_e\lambda_{\min}(\alpha)}{3(1+\|\alpha\|^2+\|\alpha\|)}, &amp; \frac{\beta}{2} L_1(\chi) &amp;&lt; \frac{k_e\lambda_{\min}(\alpha)}{3(1+\|\alpha\|^2+\|\alpha\|)},\\
-  k_\varepsilon\|\theta\|^2 &amp;&lt; \frac{\beta}{2}, &amp; k_\varepsilon\|\theta\|^2 L_2(\chi) &amp;&lt; \frac{k_e\lambda_{\min}(\alpha)}{3(1+\|\alpha\|^2+\|\alpha\|)},\\
-  \lambda_{\min}(k_r) &amp;&gt; \frac{\|\theta\|^2}{4\delta}+(1+\|\alpha\|) \left( \delta L(\chi) + k_\varepsilon\|\theta\|^2 L_2(\chi) + \frac{\beta}{2} L_1(\chi) \right).
+  \delta L(\chi) &amp;&lt; \frac{k_e\lambda_{\min}(\alpha)}{3(1+\|\alpha\|^2+\|\alpha\|)}, \\
+  \frac{\beta}{2} L_1(\chi) &amp;&lt; \frac{k_e\lambda_{\min}(\alpha)}{3(1+\|\alpha\|^2+\|\alpha\|)}, \\
+  k_\varepsilon\|\theta\|^2 &amp;&lt; \frac{\beta}{2}, \\
+  k_\varepsilon\|\theta\|^2 L_2(\chi) &amp;&lt; \frac{k_e\lambda_{\min}(\alpha)}{3(1+\|\alpha\|^2+\|\alpha\|)}, \\
+  \lambda_{\min}(k_r) &amp;&gt; \frac{\|\theta\|^2}{4\delta} + (1+\|\alpha\|) \\
+  &amp;\quad \times \left( \delta L(\chi) + k_\varepsilon\|\theta\|^2 L_2(\chi) + \frac{\beta}{2} L_1(\chi) \right).
 \end{aligned}
 \]</span></p>
 <p>Then we can use weak Lyapunov theory to compute a set <span class="math inline">\(\Omega \subset \overline{B}(0,\chi+\epsilon)\)</span> such that for all initial conditions <span class="math inline">\((t_0,z_0)\)</span> in <span class="math inline">\([0,\infty) \times \Omega\)</span>, the signals <span class="math inline">\(e, r, \tilde{\theta}, \tilde{Y}_{1f} \in \mathcal{L}_\infty\)</span> and <span class="math inline">\(e, r, \tilde{Y}_{1f} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>.</p>
@@ -581,7 +628,10 @@ Note
 </div>
 <p>In particular, we have <span class="math inline">\(D = B(0,\chi+\epsilon)\)</span> and</p>
 <p><span class="math display">\[
-W_1(z) = \frac{1}{2}\min\left\{ k_e, \underline{m}, \frac{1}{\overline{\Gamma}},1 \right\}\|z\|^2, \qquad W_2(z) = \frac{1}{2}\max\left\{ k_e, \overline{m}, \frac{1}{\underline{\Gamma}},1 \right\}\|z\|^2.
+\begin{gathered}
+W_1(z) = \frac{1}{2}\min\left\{ k_e, \underline{m}, \frac{1}{\overline{\Gamma}},1 \right\}\|z\|^2, \\
+W_2(z) = \frac{1}{2}\max\left\{ k_e, \overline{m}, \frac{1}{\underline{\Gamma}},1 \right\}\|z\|^2.
+\end{gathered}
 \]</span></p>
 <p>The set <span class="math inline">\(\Omega\)</span> can thus be computed by selecting <span class="math inline">\(\rho = (1-\epsilon)\min_{\|z\|=\chi} W_1(z) = \frac{\chi^2(1-\epsilon)}{2}\min\left\{ k_e, \underline{m}, \frac{1}{\overline{\Gamma}},1 \right\}\)</span> to get</p>
 <p><span class="math display">\[
@@ -699,31 +749,35 @@ V(t,z) = \frac{k_e}{2} e^\top e + \frac{1}{2} r^\top M r + \frac{1}{2} \tilde{\t
 <p>The Lie derivative along the trajectories of the closed-loop system is</p>
 <p><span class="math display">\[
 \begin{aligned}
-  L_{f,t}V(t,z) &amp;= k_e e^\top (r - \alpha e) + r^\top (Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y}\theta) + \frac{1}{2} r^\top \dot{M} r\\
-  &amp;\quad + \tilde{\theta}^\top \Gamma^{-1}(-\Gamma Y_d^\top r)\\
+  L_{f,t}V(t,z) &amp;= k_e e^\top (r - \alpha e) + \frac{1}{2} r^\top \dot{M} r \\
+  &amp;\quad + r^\top (Y_d\tilde{\theta} - V_m r - k_r r - k_e e - \tilde{Y}\theta) \\
+  &amp;\quad + \tilde{\theta}^\top \Gamma^{-1}(-\Gamma Y_d^\top r) \\
   &amp;\le - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 - r^\top \tilde{Y}\theta.
 \end{aligned}
 \]</span></p>
 <p>Using the Lipschitz property of <span class="math inline">\(Y\)</span>, we can conclude that given <span class="math inline">\(\epsilon &gt; 0\)</span>, there exists a constant <span class="math inline">\(L(\chi)\)</span> such that for all <span class="math inline">\(q_d,\dot{q}_d,\ddot{q}_d\)</span>, and all <span class="math inline">\(z\in \overline{B}(0,\chi + \epsilon)\)</span>,</p>
 <p><span class="math display">\[
 \begin{aligned}
-  \|Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d) - Y(q_d,\dot{q}_d,q_d,\dot{q}_d,\ddot{q}_d)\|_F^2 &amp;\leq L(\chi) \left\Vert\begin{bmatrix} e\\\dot{e} \end{bmatrix}\right\Vert^2 \\
-  &amp;\leq L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2.
+  &amp;\|Y(q,\dot{q},q_d,\dot{q}_d,\ddot{q}_d) - Y(q_d,\dot{q}_d,q_d,\dot{q}_d,\ddot{q}_d)\|_F^2 \\
+  &amp;\quad \leq L(\chi) \left\Vert\begin{bmatrix} e\\\dot{e} \end{bmatrix}\right\Vert^2 \\
+  &amp;\quad \leq L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2.
 \end{aligned}
 \]</span></p>
 <p>Using this bound, we have</p>
 <p><span class="math display">\[
 \begin{aligned}
   L_{f,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 \\
-  &amp;\qquad + \|r\| \|\theta\| \sqrt{L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + L(\chi)(1+\|\alpha\|) \|r\|^2}.
+  &amp;\quad + \|r\| \|\theta\| \bigl(L(\chi)(1+\|\alpha\|^2+\|\alpha\|)\|e\|^2 \\
+  &amp;\qquad + L(\chi)(1+\|\alpha\|)\|r\|^2\bigr)^{1/2}.
 \end{aligned}
 \]</span></p>
 <p>Using weighted Young’s inequality with an arbitrary analysis constant <span class="math inline">\(\delta &gt; 0\)</span>, we can further bound this as</p>
 <p><span class="math display">\[
 \begin{aligned}
-  L_{f,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2\\
-  &amp;\quad + \frac{\|\theta\|^2}{4\delta}\|r\|^2 + \delta L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 + \delta L(\chi)(1+\|\alpha\|) \|r\|^2\\
-  &amp;= - \left( k_e\lambda_{\min}(\alpha) - \delta L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \right) \left\lVert e \right\rVert^2\\
+  L_{f,t}V(t,z) &amp;\leq - k_e\lambda_{\min}(\alpha) \left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\|r\|^2 \\
+  &amp;\quad + \frac{\|\theta\|^2}{4\delta}\|r\|^2 + \delta L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \|e\|^2 \\
+  &amp;\quad + \delta L(\chi)(1+\|\alpha\|) \|r\|^2 \\
+  &amp;= - \left( k_e\lambda_{\min}(\alpha) - \delta L(\chi)(1+\|\alpha\|^2+\|\alpha\|) \right) \left\lVert e \right\rVert^2 \\
   &amp;\quad - \left( \lambda_{\min}(k_r) - \delta L(\chi)(1+\|\alpha\|) - \frac{\|\theta\|^2}{4\delta} \right) \|r\|^2.
 \end{aligned}
 \]</span></p>
@@ -774,13 +828,16 @@ f * Y_f^\top Y_f = \int_{t_0}^t \beta \mathrm{e}^{-\beta(t-\tau)} Y_f^\top(\tau)
 <h4 data-number="4.3.1.1" class="anchored" data-anchor-id="option-1-saturated-integrals"><span class="header-section-number">4.3.1.1</span> Option 1: Saturated integrals</h4>
 <p>Define (with <span class="math inline">\(\mathcal{U}(t_0) = 0\)</span> and <span class="math inline">\(\mathcal{Y}(t_0) = 0\)</span>)</p>
 <p><span class="math display">\[
+\begin{gathered}
 \dot{\mathcal{U}}(t) = \begin{cases}
   Y_f^\top(t) u_f(t) &amp; \text{if } \left\lVert \mathcal{Y} \right\rVert &lt; \bar{s}, \\
   0 &amp; \text{otherwise},
-\end{cases} \qquad \dot{\mathcal{Y}}(t) = \begin{cases}
+\end{cases} \\[0.6em]
+\dot{\mathcal{Y}}(t) = \begin{cases}
   Y_f^\top(t) Y_f(t) &amp; \text{if } \left\lVert \mathcal{Y} \right\rVert &lt; \bar{s}, \\
   0 &amp; \text{otherwise},
 \end{cases}
+\end{gathered}
 \]</span></p>
 <p>where <span class="math inline">\(\bar{s} &gt; 0\)</span> is a saturation threshold. Since <span class="math inline">\(Y_f^\top Y_f \succeq 0\)</span>, the norm <span class="math inline">\(\left\lVert \mathcal{Y}(t) \right\rVert\)</span> is nondecreasing, so the saturation switches at most once (at the first time <span class="math inline">\(\|\mathcal{Y}\|\)</span> reaches <span class="math inline">\(\bar{s}\)</span>), after which <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> stay constant. Thus both <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> are bounded, we have</p>
 <p><span class="math display">\[
@@ -800,7 +857,10 @@ f * Y_f^\top Y_f = \int_{t_0}^t \beta \mathrm{e}^{-\beta(t-\tau)} Y_f^\top(\tau)
 \]</span></p>
 <p>Boundedness follows from</p>
 <p><span class="math display">\[
-\left\lVert \mathcal{U}(t) \right\rVert \leq \int_{t_0}^t \mathrm{e}^{-\beta (\sigma - t_0)} \left\lVert Y_f^\top(\sigma) u_f(\sigma) \right\rVert \,\mathrm{d}\sigma \leq \frac{1}{\beta} \sup_{\sigma \in [t_0,t_0+S)} \left\lVert Y_f^\top(\sigma) u_f(\sigma) \right\rVert,
+\begin{aligned}
+\left\lVert \mathcal{U}(t) \right\rVert &amp;\leq \int_{t_0}^t \mathrm{e}^{-\beta (\sigma - t_0)} \left\lVert Y_f^\top(\sigma) u_f(\sigma) \right\rVert \,\mathrm{d}\sigma \\
+&amp;\leq \frac{1}{\beta} \sup_{\sigma \in [t_0,t_0+S)} \left\lVert Y_f^\top(\sigma) u_f(\sigma) \right\rVert,
+\end{aligned}
 \]</span></p>
 <p>and similarly for <span class="math inline">\(\mathcal{Y}(t)\)</span>. Since <span class="math inline">\(\mathcal{Y}\)</span> is locally absolutely continuous with <span class="math inline">\(\|\dot{\mathcal{Y}}(t)\| \leq \|Y_f(t)\|^2\)</span>, together with <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> for <span class="math inline">\((u_f, Y_f)\)</span>, the pair <span class="math inline">\((\mathcal{U}, \mathcal{Y})\)</span> also satisfies <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>.</p>
 </section>
@@ -809,7 +869,10 @@ f * Y_f^\top Y_f = \int_{t_0}^t \beta \mathrm{e}^{-\beta(t-\tau)} Y_f^\top(\tau)
 <h3 data-number="4.3.2" class="anchored" data-anchor-id="convergence-of-the-parameters-under-interval-excitation"><span class="header-section-number">4.3.2</span> Convergence of the parameters under interval excitation</h3>
 <p>Continuing the Euler-Lagrange example (with constant adaptation gain <span class="math inline">\(\Gamma = \Gamma^\top &gt; 0\)</span>), we can design a new update law</p>
 <p><span class="math display">\[
-\dot{\hat{\theta}} = \Gamma Y^\top r + k_{\epsilon}\Gamma Y_f^\top \left(u_f - Y_f\hat{\theta}\right) + k_m\Gamma \left( \mathcal{U} - \mathcal{Y} \hat{\theta} \right) = \Gamma Y^\top r + k_{\epsilon}\Gamma Y_f^\top Y_f\tilde{\theta} + k_m \Gamma \mathcal{Y} \tilde{\theta},
+\begin{aligned}
+\dot{\hat{\theta}} &amp;= \Gamma Y^\top r + k_{\epsilon}\Gamma Y_f^\top \left(u_f - Y_f\hat{\theta}\right) + k_m\Gamma \left( \mathcal{U} - \mathcal{Y} \hat{\theta} \right) \\
+&amp;= \Gamma Y^\top r + k_{\epsilon}\Gamma Y_f^\top Y_f\tilde{\theta} + k_m \Gamma \mathcal{Y} \tilde{\theta},
+\end{aligned}
 \]</span></p>
 <p>where <span class="math inline">\(z = [e^\top, r^\top, \tilde{\theta}^\top]^\top\)</span>.</p>
 <p>The reduced error dynamics (excluding the filter states and the memory states <span class="math inline">\(\mathcal{U}, \mathcal{Y}\)</span>) are</p>
@@ -834,7 +897,11 @@ f * Y_f^\top Y_f = \int_{t_0}^t \beta \mathrm{e}^{-\beta(t-\tau)} Y_f^\top(\tau)
 </ol>
 <p>The presence of the <span class="math inline">\(- k_m\tilde{\theta}^\top \mathcal{Y} \tilde{\theta}\)</span> term allows us to conclude convergence of <span class="math inline">\(\tilde{\theta}\)</span> to zero under a weaker condition. First, we show that starting from all initial conditions, <span class="math inline">\(\tilde{\theta}^\top(t) \mathcal{Y}(t) \tilde{\theta}(t) \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>. We use Barbălat’s lemma to do this. The existence and finiteness of the integral <span class="math inline">\(\int_{t_0}^\infty \tilde{\theta}^\top \mathcal{Y} \tilde{\theta} \,\mathrm{d}t\)</span> follows from the fact that for any <span class="math inline">\(t \geq t_0\)</span>, <span class="math inline">\(k_m \int_{t_0}^t \tilde{\theta}^\top \mathcal{Y} \tilde{\theta} \,\mathrm{d}\tau \leq V(t_0,z(t_0)) - V(t,z(t)) \leq V(t_0,z(t_0))\)</span>. To show that <span class="math inline">\(\tilde{\theta}^\top \mathcal{Y} \tilde{\theta}\)</span> is uniformly continuous, we need to show that its time derivative is bounded. We will do this for the <em>weighted integral</em> memory regressor extension. We have</p>
 <p><span class="math display">\[
-\frac{\mathrm{d}}{\mathrm{d}t} \tilde{\theta}^\top \mathcal{Y} \tilde{\theta} = 2\tilde{\theta}^\top \mathcal{Y} \dot{\tilde{\theta}} + \tilde{\theta}^\top \dot{\mathcal{Y}} \tilde{\theta} = 2\tilde{\theta}^\top \mathcal{Y} \left( -\Gamma Y^\top r - k_{\epsilon}\Gamma Y_f^\top Y_f\tilde{\theta} - k_m \Gamma \mathcal{Y}\tilde{\theta} \right) + \mathrm{e}^{-\beta (t-t_0)}\tilde{\theta}^\top Y_f^\top Y_f \tilde{\theta}.
+\begin{aligned}
+\frac{\mathrm{d}}{\mathrm{d}t} \tilde{\theta}^\top \mathcal{Y} \tilde{\theta} &amp;= 2\tilde{\theta}^\top \mathcal{Y} \dot{\tilde{\theta}} + \tilde{\theta}^\top \dot{\mathcal{Y}} \tilde{\theta} \\
+&amp;= 2\tilde{\theta}^\top \mathcal{Y} \left( -\Gamma Y^\top r - k_{\epsilon}\Gamma Y_f^\top Y_f\tilde{\theta} - k_m \Gamma \mathcal{Y}\tilde{\theta} \right) \\
+&amp;\quad + \mathrm{e}^{-\beta (t-t_0)}\tilde{\theta}^\top Y_f^\top Y_f \tilde{\theta}.
+\end{aligned}
 \]</span></p>
 <p>We have already established that <span class="math inline">\(z, u_f, Y_f, \mathcal{U}, \mathcal{Y}\in\mathcal{L}_{\infty}\)</span>. You can verify on your own that all terms on the right-hand side of the above expression are bounded, which implies that <span class="math inline">\(\tilde{\theta}^\top \mathcal{Y} \tilde{\theta}\)</span> is uniformly continuous. Thus, by Barbălat’s lemma, we have <span class="math inline">\(\tilde{\theta}^\top(t) \mathcal{Y}(t) \tilde{\theta}(t) \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>. From here, we can use the following condition to conclude that <span class="math inline">\(\tilde{\theta} \to 0\)</span> as <span class="math inline">\(t \to \infty\)</span>:</p>
 <div id="def-ie" class="theorem definition">
@@ -850,11 +917,17 @@ f * Y_f^\top Y_f = \int_{t_0}^t \beta \mathrm{e}^{-\beta(t-\tau)} Y_f^\top(\tau)
 </div>
 <p>Under the uniform interval excitation condition, we already know that the complete closed-loop solution exists on <span class="math inline">\([t_0,\infty)\)</span> and that <span class="math inline">\(\lambda_{\min}\{\mathcal{Y}(t)\} \geq \underline{y}\)</span> for all <span class="math inline">\(t \geq t_0+T\)</span>. Letting <span class="math inline">\(\underline{v} \coloneqq \frac{1}{2}\min\{k_e, \underline{m}, \lambda_{\min}(\Gamma^{-1})\}\)</span> and <span class="math inline">\(\overline{v} \coloneqq \frac{1}{2}\max\{k_e, \overline{m}, \lambda_{\max}(\Gamma^{-1})\}\)</span>, we have <span class="math inline">\(\underline{v}\|z\|^2 \leq V(t,z) \leq \overline{v}\|z\|^2\)</span>. For all <span class="math inline">\(t \geq t_0+T\)</span>, the derivative of <span class="math inline">\(V\)</span> along the actual closed-loop trajectory satisfies</p>
 <p><span class="math display">\[
-\dot{V}(t,z(t)) \leq -k_e\lambda_{\min}(\alpha)\left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\left\lVert r \right\rVert^2 - k_m \underline{y}\left\lVert \tilde{\theta} \right\rVert^2 \leq -\lambda V(t,z(t)),
+\begin{aligned}
+\dot{V}(t,z(t)) &amp;\leq -k_e\lambda_{\min}(\alpha)\left\lVert e \right\rVert^2 - \lambda_{\min}(k_r)\left\lVert r \right\rVert^2 - k_m \underline{y}\left\lVert \tilde{\theta} \right\rVert^2 \\
+&amp;\leq -\lambda V(t,z(t)),
+\end{aligned}
 \]</span></p>
 <p>where <span class="math inline">\(\lambda \coloneqq \frac{\min\{k_e\lambda_{\min}(\alpha),\, \lambda_{\min}(k_r),\, k_m\underline{y}\}}{\overline{v}} &gt; 0\)</span> is independent of the initial condition. By the comparison lemma, for all <span class="math inline">\(t \geq t_0+T\)</span>,</p>
 <p><span class="math display">\[
-V(t,z(t)) \leq \mathrm{e}^{-\lambda(t-t_0-T)} V(t_0+T,z(t_0+T)) \leq \mathrm{e}^{-\lambda(t-t_0-T)} V(t_0,z(t_0)),
+\begin{aligned}
+V(t,z(t)) &amp;\leq \mathrm{e}^{-\lambda(t-t_0-T)} V(t_0+T,z(t_0+T)) \\
+&amp;\leq \mathrm{e}^{-\lambda(t-t_0-T)} V(t_0,z(t_0)),
+\end{aligned}
 \]</span></p>
 <p>and since <span class="math inline">\(V\)</span> is nonincreasing, <span class="math inline">\(V(t,z(t)) \leq V(t_0,z(t_0)) \leq \mathrm{e}^{-\lambda(t-t_0-T)}V(t_0,z(t_0))\)</span> holds on <span class="math inline">\([t_0,t_0+T]\)</span> as well. Using <span class="math inline">\(\underline{v}\|z\|^2 \leq V(t,z) \leq \overline{v}\|z\|^2\)</span>, we conclude that for all admissible initial conditions and all <span class="math inline">\(t \geq t_0\)</span>,</p>
 <p><span class="math display">\[
@@ -990,7 +1063,13 @@ Important
 \]</span></p>
 <p>where <span class="math inline">\(\beta(t) \geq 0\)</span> is a time-varying forgetting factor. Note that</p>
 <p><span class="math display">\[
-\frac{\mathrm{d}}{\mathrm{d}t}[\mathcal{Y}\theta] = -\beta(t) \mathcal{Y}\theta + Y_f^\top(t) Y_f(t) \theta = -\beta(t) \mathcal{Y}\theta + Y_f^\top(t) u_f(t), \quad [\mathcal{Y}\theta](t_0) = 0.
+\begin{gathered}
+\begin{aligned}
+\frac{\mathrm{d}}{\mathrm{d}t}[\mathcal{Y}\theta] &amp;= -\beta(t) \mathcal{Y}\theta + Y_f^\top(t) Y_f(t) \theta \\
+&amp;= -\beta(t) \mathcal{Y}\theta + Y_f^\top(t) u_f(t),
+\end{aligned} \\
+[\mathcal{Y}\theta](t_0) = 0.
+\end{gathered}
 \]</span></p>
 <p>Since <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\theta\)</span> satisfy the same ODE with the same initial condition, we have</p>
 <p><span class="math display">\[
@@ -1168,7 +1247,10 @@ E_n := I_n \cap (s_n-\delta,\; s_n+\delta).
 \]</span></p>
 <p>For the Euler-Lagrange system, a composite DREM update law with memory takes the form</p>
 <p><span class="math display">\[
-\dot{\hat{\theta}} = \Gamma Y^\top r + k_{\varepsilon} \Gamma \Delta_{Y_f^\top Y_f}\left(\operatorname{adj}(Y_f^\top Y_f)Y_f^\top u_f - \Delta_{Y_f^\top Y_f} \hat{\theta}\right) + k_m \Gamma \Delta_{\mathcal{Y}}\left( \operatorname{adj}(\mathcal{Y}) \mathcal{U} - \Delta_{\mathcal{Y}} \hat{\theta} \right).
+\begin{aligned}
+\dot{\hat{\theta}} &amp;= \Gamma Y^\top r + k_{\varepsilon} \Gamma \Delta_{Y_f^\top Y_f}\left(\operatorname{adj}(Y_f^\top Y_f)Y_f^\top u_f - \Delta_{Y_f^\top Y_f} \hat{\theta}\right) \\
+&amp;\quad + k_m \Gamma \Delta_{\mathcal{Y}}\left( \operatorname{adj}(\mathcal{Y}) \mathcal{U} - \Delta_{\mathcal{Y}} \hat{\theta} \right).
+\end{aligned}
 \]</span></p>
 <p>The error dynamics become</p>
 <p><span class="math display">\[

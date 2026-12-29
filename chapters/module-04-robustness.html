@@ -319,13 +319,13 @@ V(z)
 <p>to get the Lie derivative</p>
 <p><span class="math display">\[
 \begin{aligned}
-  L_{f,t}V(t,z)
-  = \frac{\partial V(z)}{\partial z}f(t,z)
-  &amp;=
+  &amp;L_{f,t}V(t,z)
+  = \frac{\partial V(z)}{\partial z}f(t,z) \\
+  &amp;\quad =
   e^\top(-Y\tilde{\theta}-ke-d)
   +\tilde{\theta}^\top\Gamma^{-1}
     (\Gamma Y^\top e+\Gamma\sigma\hat{\theta}) \\
-  &amp;=
+  &amp;\quad =
   -e^\top Y\tilde{\theta}
   -e^\top ke-e^\top d
   +\tilde{\theta}^\top Y^\top e
@@ -482,7 +482,10 @@ L_{f,t}V(t,z) \leq -W_3(z), \quad \forall\ \left\Vert z\right\Vert \geq \mu &gt;
 \]</span></p>
 <p>Using the comparison lemma (Khalil, Lemma 3.4), for all <span class="math inline">\(t \geq t_0 + T\)</span>,</p>
 <p><span class="math display">\[
-W(e(t)) \leq W(e(t_0+T))e^{-\underline{k}(t-(t_0+T))} + \frac{\left(\overline{Y}(N)N + \bar{d}\right)^2}{2\underline{k}^2}\!\left(1 - e^{-\underline{k}(t-(t_0+T))}\right).
+\begin{aligned}
+W(e(t)) &amp;\leq W(e(t_0+T))e^{-\underline{k}(t-(t_0+T))} \\
+&amp;\quad + \frac{\left(\overline{Y}(N)N + \bar{d}\right)^2}{2\underline{k}^2}\!\left(1 - e^{-\underline{k}(t-(t_0+T))}\right).
+\end{aligned}
 \]</span></p>
 <p>Taking the limits as <span class="math inline">\(t \to \infty\)</span>,</p>
 <p><span class="math display">\[
@@ -518,7 +521,10 @@ W(e(t)) \leq W(e(t_0+T))e^{-\underline{k}(t-(t_0+T))} + \frac{\left(\overline{Y}
 <p>In this case, we get the same bound on the Lie derivative of the Lyapunov function as before, but now the bound only holds on a compact set. To be precise, select <span class="math inline">\(\chi,\epsilon &gt; 0\)</span> and note that if <span class="math inline">\(z \in \overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{n+p}\)</span>, then <span class="math inline">\(e \in \overline{B}(0,\chi+\epsilon)\subset \mathbb{R}^n\)</span> and as a result, <span class="math inline">\(x = x_d - e \in \overline{B}(0,\chi + \epsilon + \overline{x}_{d})\)</span>, where <span class="math inline">\(\overline{x}_{d}\)</span> is the bound on the desired trajectory. As a result, we have the bound <span class="math inline">\(\left\Vert d(t,x) \right\Vert \leq \bar{d}(\chi + \epsilon + \overline{x}_{d})\)</span> for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(z \in \overline{B}(0,\chi + \epsilon)\)</span>.</p>
 <p>The bound on the Lie derivative of the Lyapunov function we derived before now only holds for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(z \in \overline{B}(0,\chi + \epsilon)\)</span>. That is, for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(z \in \overline{B}(0,\chi + \epsilon)\)</span>, we have</p>
 <p><span class="math display">\[
-L_{f,t}V(t,z) \leq -\frac{1}{2}\min\!\left(\underline{k},\sigma\right)\left\Vert z\right\Vert^{2} \quad\text{if}\quad \left\Vert z\right\Vert \geq \frac{2\sqrt{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}}{\min\{\underline{k},\sigma\}}.
+\begin{gathered}
+L_{f,t}V(t,z) \leq -\frac{1}{2}\min\!\left(\underline{k},\sigma\right)\left\Vert z\right\Vert^{2} \\
+\text{if}\quad \left\Vert z\right\Vert \geq \frac{2\sqrt{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}}{\min\{\underline{k},\sigma\}}.
+\end{gathered}
 \]</span></p>
 <p>Note that this equation only holds if <span class="math inline">\(\frac{2\sqrt{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}}{\min\{\underline{k},\sigma\}} \leq \|z\| \leq \chi + \epsilon\)</span>.</p>
 <p>This situation is exactly why the condition <span class="math inline">\(\mu &lt; \alpha_2^{-1}(\alpha_1(r))\)</span> is needed in <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a>. Applying <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a> with <span class="math inline">\(D = B(0,\chi+\epsilon)\)</span>, <span class="math inline">\(r = \chi\)</span>, and</p>
@@ -537,8 +543,9 @@ z(t_0) \in \left\{ z^{o} : \left\Vert z^{o}\right\Vert \leq \chi\sqrt{\frac{\min
 <p><span class="math display">\[
 \begin{aligned}
   \left\Vert z(t)\right\Vert &amp;\leq \beta\!\left(\left\Vert z(t_0)\right\Vert, t - t_0\right) \quad \forall\ t_0 \leq t \leq t_0 + T, \\
-  \left\Vert z(t) \right\Vert &amp;\leq \alpha_{1}^{-1}\!\left(\alpha_{2}\!\left(\mu\right)\right) = \sqrt{\frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{\min\{1,\frac{1}{\overline{\Gamma}}\}}}\left(2\sqrt{\frac{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}{\min\{\underline{k}^2,\sigma^2\}}}\right)
-  \quad \forall\ t\geq t_0+T.
+  \left\Vert z(t) \right\Vert &amp;\leq \alpha_{1}^{-1}\!\left(\alpha_{2}\!\left(\mu\right)\right) \\
+  &amp;= \sqrt{\frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{\min\{1,\frac{1}{\overline{\Gamma}}\}}}\left(2\sqrt{\frac{(\bar{d}(\chi + \epsilon + \overline{x}_{d}))^2 + \sigma^2\|\theta\|^2}{\min\{\underline{k}^2,\sigma^2\}}}\right) \\
+  &amp;\qquad \forall\ t\geq t_0+T.
 \end{aligned}
 \]</span></p>
 <p>We can then select one such initial condition that satisfies <a href="#eq-initial-condition-restrictions" class="quarto-xref">Equation&nbsp;<span>5.8</span></a>, with gains satisfying <a href="#eq-ultimate-bound-condition" class="quarto-xref">Equation&nbsp;<span>5.7</span></a>, and analyze <span class="math inline">\(e\)</span> separately using <span class="math inline">\(W(e) = \frac{1}{2}e^\top e\)</span> as before to get a bound on the tracking error that can be made arbitrarily small by increasing <span class="math inline">\(\underline{k}\)</span> while keeping <a href="#eq-ultimate-bound-condition" class="quarto-xref">Equation&nbsp;<span>5.7</span></a> satisfied, which means we achieve practical asymptotic tracking for those initial conditions.</p>
@@ -583,10 +590,19 @@ Important
 <div class="callout-body-container callout-body">
 <p>Given a convex and continuously differentiable function <span class="math inline">\(g:\mathbb{R}^p\to\mathbb{R}\)</span> with LLC gradient and <span class="math inline">\(g(\vartheta_*)&lt;0\)</span> for some <span class="math inline">\(\vartheta_*\in\mathbb{R}^p\)</span>, and a compact sublevel set <span class="math inline">\(S_g := \{\hat{\theta} \in \mathbb{R}^{p} : g(\hat{\theta}) \leq 0\}\)</span>, the projection operator <span class="math inline">\(\operatorname{Proj}_g:S_g \times \mathbb{R}^p \times \mathbb{S}_{++}^p \to \mathbb{R}^p\)</span>, where <span class="math inline">\(\mathbb{S}_{++}^p=\{\Gamma\in\mathbb{R}^{p\times p}:\Gamma=\Gamma^\top&gt;0\}\)</span>, is given by</p>
 <p><span class="math display">\[
-\operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) = \begin{cases}
-  \phi_d &amp; \text{if } (g(\hat{\theta}) &lt; 0) \text{ or } (g(\hat{\theta}) = 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d \leq 0), \\
-  \left(I - \Gamma \frac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta})}{\nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\right) \phi_d &amp; \text{if } (g(\hat{\theta}) = 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d &gt; 0).
+\begin{aligned}
+&amp;\operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) = \\
+&amp;\begin{cases}
+  \phi_d, &amp; \begin{aligned}[t]
+    &amp;\text{if } g(\hat{\theta}) &lt; 0 \text{ or}\\
+    &amp;\quad (g(\hat{\theta}) = 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d \leq 0),
+  \end{aligned} \\[1.6em]
+  \left(I - \Gamma \dfrac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta})}{\nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\right) \phi_d, &amp; \begin{aligned}[t]
+    &amp;\text{if } g(\hat{\theta}) = 0\\
+    &amp;\quad \text{and } \nabla g^\top(\hat{\theta}) \phi_d &gt; 0.
+  \end{aligned}
 \end{cases}
+\end{aligned}
 \]</span></p>
 <p>Given an update law with desired right-hand side <span class="math inline">\(\phi_d(t)\)</span>, we can modify it to <span class="math inline">\(\dot{\hat{\theta}} = \operatorname{Proj}_g(\hat{\theta},\phi_d(t),\Gamma)\)</span> to ensure that <span class="math inline">\(\hat{\theta}(t) \in S_g\)</span> throughout its interval of existence if <span class="math inline">\(\hat{\theta}(t_0) \in S_g\)</span>. For example, for gradient update law, if we want the norm of <span class="math inline">\(\hat{\theta}\)</span> to be bounded in the ball of radius <span class="math inline">\(\hat{\theta}_{\max}&gt;0\)</span>, we can select, <span class="math inline">\(g(\hat{\theta}) = \|\hat{\theta}\|^2 - \hat{\theta}_{\max}^2\)</span> and <span class="math inline">\(\phi_d(t) = -\Gamma Y^\top(t,x(t)) e(t)\)</span>.</p>
 <p>To derive the projection operator, we decompose <span class="math inline">\(\phi_d\)</span> into a component <span class="math inline">\(\phi_{d,\nabla}\)</span> along <span class="math inline">\(\Gamma\nabla g(\hat{\theta})\)</span> and a tangential component <span class="math inline">\(\phi_{d,\tau}\)</span>. If <span class="math inline">\(\phi_d\)</span> points inside <span class="math inline">\(S_g\)</span> or is tangent to the boundary (i.e., <span class="math inline">\(\nabla g^\top(\hat{\theta}) \phi_d \leq 0\)</span> at <span class="math inline">\(g(\hat{\theta})=0\)</span>), we keep <span class="math inline">\(\dot{\hat{\theta}} = \phi_d\)</span>. Otherwise, at the boundary, we remove <span class="math inline">\(\phi_{d,\nabla}\)</span> and set <span class="math inline">\(\dot{\hat{\theta}} = \phi_{d,\tau}\)</span>. The decomposition is chosen to be along <span class="math inline">\(\Gamma\nabla g(\hat{\theta})\)</span> rather than the outward normal <span class="math inline">\(\nabla g(\hat{\theta})\)</span> to get favorable properties with respect to the Lyapunov function <span class="math inline">\(V = \tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}/2\)</span> (see Property 4 in <a href="#lem-gamma-projection-properties" class="quarto-xref">Lemma&nbsp;<span>5.1</span></a>).</p>
@@ -608,7 +624,7 @@ c = \frac{\nabla g^\top(\hat{\theta}) \phi_{d}}{\nabla g^\top(\hat{\theta}) \Gam
 \]</span></p>
 <div id="cell-fig-gamma-projection-operator" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-gamma-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g.">
+<div id="fig-gamma-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-gamma-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-04-robustness_files/figure-html/fig-gamma-projection-operator-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g.">
@@ -622,10 +638,19 @@ Figure&nbsp;5.1: Decomposition of the desired update direction into tangential a
 </div>
 <p>As written, the projection operator is not continuous at the boundary of <span class="math inline">\(S_g\)</span>. To get continuity, we can use the following approximation, defined on <span class="math inline">\(\mathbb{R}^p\times\mathbb{R}^p\times\mathbb{S}_{++}^p\)</span>:</p>
 <p><span class="math display">\[
-\operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) := \begin{cases}
-  \phi_d &amp; \text{if } g(\hat{\theta}) \leq 0 \text{ OR } \nabla g^\top(\hat{\theta}) \phi_d \leq 0, \\
-  \left( I - \sigma(\hat{\theta}) \Gamma\frac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta}) }{ \nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\right)\phi_d &amp; \text{if } g(\hat{\theta}) &gt; 0 \text{ and } \nabla g^\top(\hat{\theta}) \phi_d &gt; 0,
+\begin{aligned}
+&amp;\operatorname{Proj}_g(\hat{\theta},\phi_d,\Gamma) := \\
+&amp;\begin{cases}
+  \phi_d, &amp; \begin{aligned}[t]
+    &amp;\text{if } g(\hat{\theta}) \leq 0 \text{ OR}\\
+    &amp;\quad \nabla g^\top(\hat{\theta}) \phi_d \leq 0,
+  \end{aligned} \\[1.6em]
+  \left( I - \sigma(\hat{\theta}) \Gamma\dfrac{\nabla g(\hat{\theta}) \nabla g^\top(\hat{\theta}) }{ \nabla g^\top(\hat{\theta}) \Gamma \nabla g(\hat{\theta})}\right)\phi_d, &amp; \begin{aligned}[t]
+    &amp;\text{if } g(\hat{\theta}) &gt; 0\\
+    &amp;\quad \text{and } \nabla g^\top(\hat{\theta}) \phi_d &gt; 0,
+  \end{aligned}
 \end{cases}
+\end{aligned}
 \]</span></p>
 <p>where, for example, <span class="math inline">\(\sigma(\hat{\theta}) = \min\{1,\frac{g(\hat{\theta})}{\delta}\}\)</span> for some small <span class="math inline">\(\delta &gt; 0\)</span>. Instead of <span class="math inline">\(\hat{\theta}\)</span> being confined to the set <span class="math inline">\(S_g\)</span>, we allow it to be in the slightly larger set <span class="math inline">\(S_{g,\delta}:=\{\hat{\theta} : g(\hat{\theta}) \le \delta\}\)</span>, which allows us to get continuity of the projection operator. The constant <span class="math inline">\(\delta\)</span> is selected to be small so that <span class="math inline">\(S_{g,\delta}\)</span> is also compact.</p>
 <div id="lem-gamma-projection-properties" class="theorem lemma">
@@ -651,8 +676,8 @@ Figure&nbsp;5.1: Decomposition of the desired update direction into tangential a
 \dot{e} = -Y(t,x_d(t)-e)\tilde{\theta} - ke - d(t,x_d(t)-e).
 \]</span></p>
 <p><span class="math display">\[
-z=\begin{bmatrix}e\\\tilde{\theta}\end{bmatrix},
-\qquad
+\begin{gathered}
+z=\begin{bmatrix}e\\\tilde{\theta}\end{bmatrix}, \\[0.5em]
 \dot{z}
 =
 \begin{bmatrix}
@@ -664,6 +689,7 @@ z=\begin{bmatrix}e\\\tilde{\theta}\end{bmatrix},
   \right)
 \end{bmatrix}
 =f(t,z).
+\end{gathered}
 \]</span></p>
 <p>Since <span class="math inline">\(S_{g,\delta} = \{\hat{\theta} : g(\hat{\theta}) \leq \delta\}\)</span> is compact, by Property 3 of <a href="#lem-gamma-projection-properties" class="quarto-xref">Lemma&nbsp;<span>5.1</span></a>, there exists <span class="math inline">\(\bar{\theta} &gt; 0\)</span> such that <span class="math inline">\(\left\Vert\tilde{\theta}(t)\right\Vert \leq \bar{\theta}\)</span> throughout the interval of existence, where</p>
 <p><span class="math display">\[
@@ -684,15 +710,23 @@ L_{f,t}V(t,z) \leq -\underline{k}\left\Vert e\right\Vert^2 + \bar{d}\left\Vert e
 \]</span></p>
 <p>Select <span class="math inline">\(\chi &gt; 0\)</span>. If <span class="math inline">\(e \in \overline{B}(0,\chi)\)</span>, then <span class="math inline">\(x \in \overline{B}(0, \chi + \overline{x}_d)\)</span>, where <span class="math inline">\(\overline{x}_d \coloneqq \sup_{t \geq 0}\left\Vert x_d(t)\right\Vert&lt;\infty\)</span>. Let <span class="math inline">\(L_{Y}(\chi)\)</span> be the uniform Lipschitz constant of <span class="math inline">\(Y\)</span> on the set <span class="math inline">\(\overline{B}(0, \chi + \overline{x}_d)\)</span>, and let <span class="math inline">\(M_0 \coloneqq \operatorname*{ess\,sup}_{t \geq 0}\left\Vert Y(t,0)\right\Vert\)</span>. Then, for all <span class="math inline">\(e \in \overline{B}(0,\chi)\)</span> and almost all <span class="math inline">\(t\geq0\)</span>,</p>
 <p><span class="math display">\[
-\left\Vert Y(t,x)\right\Vert \leq \left\Vert Y(t,x) - Y(t,0)\right\Vert + \left\Vert Y(t,0)\right\Vert \leq L_{Y}(\chi)\left\Vert x\right\Vert + M_0 \leq L_{Y}(\chi)\left\Vert e\right\Vert + L_{Y}(\chi)\overline{x}_d + M_0.
+\begin{aligned}
+\left\Vert Y(t,x)\right\Vert &amp;\leq \left\Vert Y(t,x) - Y(t,0)\right\Vert + \left\Vert Y(t,0)\right\Vert \\
+&amp;\leq L_{Y}(\chi)\left\Vert x\right\Vert + M_0 \\
+&amp;\leq L_{Y}(\chi)\left\Vert e\right\Vert + L_{Y}(\chi)\overline{x}_d + M_0.
+\end{aligned}
 \]</span></p>
 <p>For all <span class="math inline">\(e \in \overline{B}(0,\chi)\)</span>, <span class="math inline">\(\theta-\tilde{\theta}\in S_{g,\delta}\)</span>, and almost all <span class="math inline">\(t\geq 0\)</span>, we have</p>
 <p><span class="math display">\[
 \begin{aligned}
-  L_{f,t}V(t,z) &amp;\leq -\underline{k}\left\Vert e\right\Vert^2 + \bar{d}\left\Vert e\right\Vert + \bar{\theta} L_{Y}(\chi)\left\Vert e\right\Vert^2 + \bar{\theta}\!\left(L_{Y}(\chi)\overline{x}_d + M_0\right)\!\left\Vert e\right\Vert \\
-  &amp;\leq -(\underline{k} - \bar{\theta} L_{Y}(\chi))\left\Vert e\right\Vert^2 + \left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)\!\left\Vert e\right\Vert \\
-  &amp;= -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 - \frac{\underline{k}}{2}\left\Vert e\right\Vert\!\left(\left\Vert e\right\Vert - \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)}{\underline{k}}\right) \\
-  &amp;\leq -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 \quad\text{if}\quad \left\Vert e\right\Vert \geq \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)}{\underline{k}}.
+  L_{f,t}V(t,z) &amp;\leq -\underline{k}\left\Vert e\right\Vert^2 + \bar{d}\left\Vert e\right\Vert + \bar{\theta} L_{Y}(\chi)\left\Vert e\right\Vert^2 \\
+  &amp;\quad + \bar{\theta}\!\left(L_{Y}(\chi)\overline{x}_d + M_0\right)\!\left\Vert e\right\Vert \\
+  &amp;\leq -(\underline{k} - \bar{\theta} L_{Y}(\chi))\left\Vert e\right\Vert^2 \\
+  &amp;\quad + \left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)\!\left\Vert e\right\Vert \\
+  &amp;= -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 \\
+  &amp;\quad - \frac{\underline{k}}{2}\left\Vert e\right\Vert\!\left(\left\Vert e\right\Vert - \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)}{\underline{k}}\right) \\
+  &amp;\leq -\left(\frac{\underline{k}}{2} - \bar{\theta} L_{Y}(\chi)\right)\!\left\Vert e\right\Vert^2 \\
+  &amp;\qquad \text{if}\quad \left\Vert e\right\Vert \geq \frac{2\!\left(\bar{d} + \bar{\theta}(L_{Y}(\chi)\overline{x}_d + M_0)\right)}{\underline{k}}.
 \end{aligned}
 \]</span></p>
 <p>Since the function <span class="math inline">\(V\)</span> is positive semidefinite, we cannot directly apply <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a> to conclude uniform ultimate boundedness of <span class="math inline">\(e\)</span>. First, we must show that the closed-loop solution exists for all <span class="math inline">\(t \geq t_0\)</span> and that <span class="math inline">\(\hat{\theta}(t)\in S_{g,\delta}\)</span> throughout its interval of existence. Once we have established these two properties, we can then treat <span class="math inline">\(\hat{\theta}\)</span> as a state-independent time-varying signal and apply <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a> to the <span class="math inline">\(e\)</span>-dynamics.</p>
@@ -717,7 +751,7 @@ q_\chi = \bar{d}+\bar{\theta}\left(L_Y(\chi)\overline{x}_d+M_0\right),
 <p>For the sake of contradiction, assume that there exists some <span class="math inline">\(t_1 \in [t_0, t_{\max})\)</span> such that <span class="math inline">\(\|e(t_1)\| &gt; r\)</span>. Let <span class="math inline">\(t_2 = \inf\{t \in [t_0, t_1] : \|e(t)\| &gt; r\}\)</span>. By continuity of the solution, <span class="math inline">\(\|e(t_2)\| = r\)</span>. Since <span class="math inline">\(\mu&lt;r&lt;\chi\)</span>, continuity also gives some <span class="math inline">\(\epsilon&gt;0\)</span> such that <span class="math inline">\(\mu&lt;\|e(t)\|&lt;\chi\)</span> for all <span class="math inline">\(t\in[t_2,t_2+\epsilon]\cap[t_0,t_{\max})\)</span>. The derivative estimate then implies that <span class="math inline">\(\frac{\mathrm{d}}{\mathrm{d}t}\|e(t)\|^2&lt;0\)</span> almost everywhere on this interval, so <span class="math inline">\(\|e(t)\|^2\leq\|e(t_2)\|^2=r^2\)</span> there. This contradicts the definition of <span class="math inline">\(t_2\)</span>, since there must be times with <span class="math inline">\(\|e(t)\|&gt;r\)</span> arbitrarily close to <span class="math inline">\(t_2\)</span> from the right. Therefore, <span class="math inline">\(\|e(t)\|\leq r\)</span> for all <span class="math inline">\(t\in[t_0,t_{\max})\)</span>.</p>
 <div id="cell-fig-forward-invariance-error-ball" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
-<div id="fig-forward-invariance-error-ball" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right.">
+<div id="fig-forward-invariance-error-ball" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-forward-invariance-error-ball-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-04-robustness_files/figure-html/fig-forward-invariance-error-ball-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right.">
@@ -801,8 +835,10 @@ Figure&nbsp;5.2: Left: the nested error sets and inward radial directions. Right
 <p>The Lie derivative of the candidate Lyapunov function <span class="math inline">\(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}\)</span> along the closed-loop dynamics can be expressed as</p>
 <p><span class="math display">\[
 \begin{aligned}
-  L_{g,t}V(t,z) &amp;= -e^\top Y(t,x)\tilde{\theta} - e^\top ke - e^\top d(t,x) + \tilde{\theta}^\top Y^\top e - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top\left(Y_f\tilde{\theta} + d_f\right) - k_m \tilde{\theta}^\top \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right) \\
-  &amp;= -e^\top ke - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top Y_f\tilde{\theta} - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} - e^\top d(t,x) - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top d_f - k_m \tilde{\theta}^\top \mathcal{D}.
+  L_{g,t}V(t,z) &amp;= -e^\top Y(t,x)\tilde{\theta} - e^\top ke - e^\top d(t,x) + \tilde{\theta}^\top Y^\top e \\
+  &amp;\quad - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top\left(Y_f\tilde{\theta} + d_f\right) - k_m \tilde{\theta}^\top \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right) \\
+  &amp;= -e^\top ke - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top Y_f\tilde{\theta} - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} \\
+  &amp;\quad - e^\top d(t,x) - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top d_f - k_m \tilde{\theta}^\top \mathcal{D}.
 \end{aligned}
 \]</span></p>
 <p>The way we proceed from here depends on our assumptions on the disturbance <span class="math inline">\(d\)</span>.</p>
@@ -811,7 +847,11 @@ Figure&nbsp;5.2: Left: the nested error sets and inward radial directions. Right
 <p><strong>Bound on <span class="math inline">\(d_f\)</span>:</strong> If the disturbance is uniformly bounded, that is, for all <span class="math inline">\(t,x\)</span>, <span class="math inline">\(\left\Vert d(t,x)\right\Vert \leq \overline{d}\)</span> for some <span class="math inline">\(\overline{d} &gt; 0\)</span>, then trivially, we can show the existence of a bound <span class="math inline">\(\overline{d}_f\)</span> such that for all <span class="math inline">\(t\)</span>, <em>and independent of the closed-loop trajectories</em>, we have <span class="math inline">\(\left\Vert d_f(t)\right\Vert \leq \overline{d}_f\)</span>.</p>
 <p><strong>Bound on <span class="math inline">\(\mathcal{D}\)</span>:</strong> Due to the presence of the <span class="math inline">\(Y_f\)</span> term in the integral that defines <span class="math inline">\(\mathcal{D}\)</span>, we cannot get a bound on <span class="math inline">\(\mathcal{D}\)</span> that is independent of the closed-loop trajectories. <strong>However, we do not really need a bound on <span class="math inline">\(\mathcal{D}\)</span>, we need a bound on the inner product <span class="math inline">\(\tilde{\theta}^\top\mathcal{D}\)</span>.</strong> Using Cauchy-Schwarz, we can get a useful bound on <span class="math inline">\(\tilde{\theta}^\top\mathcal{D}\)</span> as</p>
 <p><span class="math display">\[
-\|\tilde{\theta}^\top\mathcal{D}(t)\|^2 = \left\Vert \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \tilde{\theta}^\top Y_f^\top(\tau) d_f(\tau)\,d\tau \right\Vert^2 \leq \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|\tilde{\theta}^\top Y_f^\top(\tau)\|^2 d\tau \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|d_f(\tau)\|^2 d\tau.
+\begin{aligned}
+\|\tilde{\theta}^\top\mathcal{D}(t)\|^2 &amp;= \left\Vert \int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \tilde{\theta}^\top Y_f^\top(\tau) d_f(\tau)\,d\tau \right\Vert^2 \\
+&amp;\leq \left(\int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|\tilde{\theta}^\top Y_f^\top(\tau)\|^2\, d\tau\right) \\
+&amp;\quad \times \left(\int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|d_f(\tau)\|^2\, d\tau\right).
+\end{aligned}
 \]</span></p>
 <p>Using the fact that <span class="math inline">\(\|\tilde{\theta}^\top Y_f^\top(\tau)\|^2 = \tilde{\theta}^\top Y_f^\top(\tau) Y_f(\tau)\tilde{\theta}\)</span> and the upper bound <span class="math inline">\(\int_{t_0}^t \mathrm{e}^{-\beta_m(\tau - t_0)} \|d_f(\tau)\|^2 d\tau \leq \frac{\overline{d}_f^2}{\beta_m}\)</span>, we can express the bound as</p>
 <p><span class="math display">\[
@@ -819,18 +859,33 @@ Figure&nbsp;5.2: Left: the nested error sets and inward radial directions. Right
 \]</span></p>
 <p>The Lie derivative now has the bound</p>
 <p><span class="math display">\[
-L_{g,t}V(t,z) \leq -\underline{k}\|e\|^2 - k_{\varepsilon} \|Y_f\tilde{\theta}\|^2 - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} + \overline{d} \|e\| + k_{\varepsilon}\overline{d}_f \|Y_f\tilde{\theta}\| + \sqrt{\frac{k_m^2\overline{d}_f^2}{\beta_m}} \sqrt{\tilde{\theta}^\top \mathcal{Y}\tilde{\theta}}.
+\begin{aligned}
+L_{g,t}V(t,z) &amp;\leq -\underline{k}\|e\|^2 - k_{\varepsilon} \|Y_f\tilde{\theta}\|^2 - k_m \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} \\
+&amp;\quad + \overline{d} \|e\| + k_{\varepsilon}\overline{d}_f \|Y_f\tilde{\theta}\| + \sqrt{\frac{k_m^2\overline{d}_f^2}{\beta_m}} \sqrt{\tilde{\theta}^\top \mathcal{Y}\tilde{\theta}}.
+\end{aligned}
 \]</span></p>
 <p>Using Young’s inequality, we get</p>
 <p><span class="math display">\[
-L_{g,t}V(t,z) \leq -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m}{2} \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} +  \frac{k_m\overline{d}_f^2}{2\beta_m}.
+\begin{aligned}
+L_{g,t}V(t,z) &amp;\leq -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m}{2} \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} \\
+&amp;\quad + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} + \frac{k_m\overline{d}_f^2}{2\beta_m}.
+\end{aligned}
 \]</span></p>
 <p>Under the uniform interval excitation condition, we get</p>
 <p><span class="math display">\[
-L_{g,t}V(t,z) \leq \begin{cases}
-  -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m \underline{y}}{2} \|\tilde{\theta}\|^2 + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} +  \frac{k_m\overline{d}_f^2}{2\beta_m} &amp; t\geq t_0 + T \\
-  -\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m}{2} \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} +  \frac{k_m\overline{d}_f^2}{2\beta_m} &amp; t \in [t_0, t_0 + T)
-\end{cases}.
+\begin{aligned}
+&amp;L_{g,t}V(t,z) \leq \\
+&amp;\begin{cases}
+  \begin{aligned}[t]
+    &amp;-\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m \underline{y}}{2} \|\tilde{\theta}\|^2 \\
+    &amp;\quad + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} + \frac{k_m\overline{d}_f^2}{2\beta_m},
+  \end{aligned} &amp; t\geq t_0 + T, \\[2.2em]
+  \begin{aligned}[t]
+    &amp;-\frac{\underline{k}}{2}\|e\|^2 - \frac{k_{\varepsilon}}{2} \|Y_f\tilde{\theta}\|^2 - \frac{k_m}{2} \tilde{\theta}^\top \mathcal{Y}\tilde{\theta} \\
+    &amp;\quad + \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{\varepsilon}\overline{d}_f^2}{2} + \frac{k_m\overline{d}_f^2}{2\beta_m},
+  \end{aligned} &amp; t \in [t_0, t_0 + T).
+\end{cases}
+\end{aligned}
 \]</span></p>
 <p>You will notice that the case after the excitation time <span class="math inline">\(t_0 + T\)</span> is in a form suitable for invoking arguments similar to <a href="#thm-uub-khalil" class="quarto-xref">Theorem&nbsp;<span>5.1</span></a>, while the case before the excitation time is not, because we cannot bound the term <span class="math inline">\(-\tilde{\theta}^\top \mathcal{Y}\tilde{\theta}\)</span> by <span class="math inline">\(-\underline{y}\|\tilde{\theta}\|^2\)</span> on <span class="math inline">\([t_0, t_0+T)\)</span>. However, the pre-excitation bound still gives the constant upper bound</p>
 <p><span class="math display">\[
@@ -868,13 +923,16 @@ L_{g,t}V(t,z) \leq C \coloneqq \frac{\overline{d}^2}{2\underline{k}} + \frac{k_{
 <p>If we only assume that the disturbance is locally bounded, the terms <span class="math inline">\(d_f\)</span> and <span class="math inline">\(\mathcal{D}\)</span> depend dynamically on the closed-loop state <span class="math inline">\(z\)</span>, so we cannot bound them <em>independent of the closed-loop trajectories</em> even if we restrict the analysis to a bounded domain.</p>
 <p><strong>Bound on <span class="math inline">\(d_f\)</span>:</strong> The term <span class="math inline">\(d_f\)</span> is easy to address, we simply add it to the closed-loop state to get</p>
 <p><span class="math display">\[
-\dot{z} = \begin{bmatrix}
-  \dot{e} \\ \dot{\tilde{\theta}} \\ \dot{d}_f
-\end{bmatrix} = \begin{bmatrix}
+\begin{aligned}
+\dot{z} &amp;= \begin{bmatrix}
+  \dot{e}^\top &amp; \dot{\tilde{\theta}}^\top &amp; \dot{d}_f^\top
+\end{bmatrix}^\top =: g(t,z) \\
+&amp;= \begin{bmatrix}
 -Y(t,x)\tilde{\theta} - ke - d(t,x) \\
 \Gamma Y^\top e - k_{\varepsilon} \Gamma Y_f^\top\left(Y_f\tilde{\theta} + d_f\right) - k_m \Gamma \left(\mathcal{Y}\tilde{\theta} + \mathcal{D}\right) \\
 -\beta_f d_f + \beta_f d(t,x)
-\end{bmatrix} =: g(t,z).
+\end{bmatrix}.
+\end{aligned}
 \]</span></p>
 <p>Using the candidate Lyapunov function <span class="math inline">\(V(z) = \frac{1}{2}e^\top e + \frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta} + \frac{1}{2} d_f^\top d_f\)</span>, we get the Lie derivative</p>
 <p><span class="math display">\[

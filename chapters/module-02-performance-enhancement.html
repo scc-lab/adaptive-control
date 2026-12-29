@@ -407,15 +407,15 @@ x\\
 -\frac{\mathrm{d}}{\mathrm{d}t}V(t,z(t))
 \]</span> for almost all <span class="math inline">\(t\geq t_0\)</span>. Integrating both sides from <span class="math inline">\(t_0\)</span> to <span class="math inline">\(t\)</span> gives <span class="math display">\[
 \begin{aligned}
-\int_{t_0}^t
+&amp;\int_{t_0}^t
 \left[
 \lambda_{\min}\{k\}\|x(\tau)\|^2
 +
 \|Y_f(\tau)\tilde{\theta}(\tau)\|^2
 \right]
-\,\mathrm{d}\tau
-&amp;\le V(t_0,z(t_0))-V(t,z(t))\\
-&amp;\le V(t_0,z(t_0)).
+\,\mathrm{d}\tau \\
+&amp;\quad \le V(t_0,z(t_0))-V(t,z(t))\\
+&amp;\quad \le V(t_0,z(t_0)).
 \end{aligned}
 \]</span> Using the Monotone Convergence Theorem, we conclude that the limit <span class="math display">\[
 \lim_{t\to\infty}
@@ -658,11 +658,13 @@ k_e\lambda_{\min}\{\alpha\}\|e\|^2
 \]</span></p>
 <p>Convolution operators interact nicely with derivatives. If <span class="math inline">\(f\)</span> and <span class="math inline">\(g\)</span> are differentiable, with <span class="math inline">\(f\)</span> and <span class="math inline">\(\dot{f}\)</span> supported on <span class="math inline">\([0,\infty)\)</span> and <span class="math inline">\(g\)</span> and <span class="math inline">\(\dot{g}\)</span> supported on <span class="math inline">\([t_0,\infty)\)</span>, then integration by parts gives, for all <span class="math inline">\(t\ge t_0\)</span>,</p>
 <p><span class="math display">\[
+\begin{aligned}
 \int_{t_0}^t f(t-\tau)\dot{g}(\tau)\,\mathrm{d}\tau
-=
-f(0)g(t)-f(t-t_0)g(t_0)
-+
+&amp;=
+f(0)g(t)-f(t-t_0)g(t_0) \\
+&amp;\quad +
 \int_{t_0}^t\dot{f}(t-\tau)g(\tau)\,\mathrm{d}\tau.
+\end{aligned}
 \]</span></p>
 <p>That is,</p>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -721,16 +723,18 @@ g_f(t)\coloneqq(f*g)(t)
 \]</span></p>
 <p>Using the above two properties and the formula for differentiation of integrals, we have, for all <span class="math inline">\(t\ge t_0\)</span>,</p>
 <p><span class="math display">\[
+\begin{aligned}
 \frac{\mathrm{d}}{\mathrm{d}t}g_f(t)
-=
+&amp;=
 \beta\left(
 \mathrm{e}^{-\beta(t-t)}g(t)
 +
 \int_{t_0}^t
 -\beta\mathrm{e}^{-\beta(t-\tau)}g(\tau)\,\mathrm{d}\tau
-\right)
-=
+\right) \\
+&amp;=
 \beta(g(t)-g_f(t)).
+\end{aligned}
 \]</span></p>
 <p>That is,</p>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -987,61 +991,70 @@ v_f+\beta x-\beta e^{-\beta(t-t_0)}x(t_0).
 <p>the closed-loop system satisfies condition C4 of <a href="#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>.</p>
 <p>Define the closed-loop state <span class="math inline">\(\xi\coloneqq [x^\top,\hat{\theta}^\top,v_f^\top,\operatorname{vec}(Y_f)^\top]^\top\)</span> and let <span class="math inline">\(u_f(t,x,v_f)\coloneqq v_f+\beta x-\beta e^{-\beta(t-t_0)}x(t_0)\)</span>. The closed-loop dynamics can then be written as</p>
 <p><span class="math display">\[
+\begin{aligned}
 \dot{\xi}
-=
+&amp;=
 \begin{bmatrix}
-\dot{x}\\
-\dot{\hat{\theta}}\\
-\dot{v}_f\\
-\operatorname{vec}(\dot{Y}_f)
-\end{bmatrix}
-=
+\dot{x}^\top &amp;
+\dot{\hat{\theta}}^\top &amp;
+\dot{v}_f^\top &amp;
+\operatorname{vec}(\dot{Y}_f)^\top
+\end{bmatrix}^\top
+\eqqcolon F(t,\xi) \\
+&amp;=
 \begin{bmatrix}
 Y(t,x)\theta + g(t,x)\mu(t,x,\hat{\theta})\\
 \phi\big(t,x,\hat{\theta},u_f(t,x,v_f),Y_f\big)\\
 -\beta v_f + \beta\big(-\beta x - g(t,x)\mu(t,x,\hat{\theta})\big)\\
 \operatorname{vec}\big(-\beta Y_f + \beta Y(t,x)\big)
-\end{bmatrix}
-\eqqcolon F(t,\xi).
+\end{bmatrix}.
+\end{aligned}
 \]</span></p>
 <p>We verify the regularity properties of <span class="math inline">\(F\)</span> required by standard ODE existence, uniqueness, and continuation theory (using the Euclidean norm on vectors and the Frobenius norm on matrices, so that <span class="math inline">\(\|Y_f\|_F=\|\operatorname{vec}(Y_f)\|\)</span>):</p>
 <ol type="1">
 <li><p><strong>Piecewise continuity in <span class="math inline">\(t\)</span>:</strong> For each fixed <span class="math inline">\(\xi\)</span>, the first, third, and fourth block components of <span class="math inline">\(F(t,\xi)\)</span> are sums and products of functions that are piecewise continuous in <span class="math inline">\(t\)</span>, and are therefore piecewise continuous in <span class="math inline">\(t\)</span>. For the second block component, observe that <span class="math inline">\(t\mapsto u_f(t,x,v_f)\)</span> is continuous and bounded on <span class="math inline">\([t_0,\infty)\)</span>. On any compact interval <span class="math inline">\([a,b]\subset[t_0,\infty)\)</span>, <span class="math inline">\(\phi\)</span> has at most finitely many discontinuity instants in <span class="math inline">\(t\)</span>, independent of <span class="math inline">\(u_f\)</span>. For any <span class="math inline">\(t^*\in[a,b]\)</span>, letting <span class="math inline">\(u_f^*\coloneqq u_f(t^*,x,v_f)\)</span>, the local Lipschitz continuity of <span class="math inline">\(\phi\)</span> in <span class="math inline">\(u_f\)</span>, uniformly in <span class="math inline">\(t\)</span>, yields a constant <span class="math inline">\(L_\phi&gt;0\)</span> such that</p>
 <p><span class="math display">\[
-\big\|\phi\big(t,x,\hat{\theta},u_f(t,x,v_f),Y_f\big)-\phi\big(t,x,\hat{\theta},u_f^*,Y_f\big)\big\|
-\le
+\begin{aligned}
+&amp;\big\|\phi\big(t,x,\hat{\theta},u_f(t,x,v_f),Y_f\big)-\phi\big(t,x,\hat{\theta},u_f^*,Y_f\big)\big\| \\
+&amp;\quad \le
 L_\phi\big\|u_f(t,x,v_f)-u_f^*\big\|
 \to 0
+\end{aligned}
 \]</span></p>
 <p>as <span class="math inline">\(t\to t^*\)</span>. Thus <span class="math inline">\(t\mapsto\phi(t,x,\hat{\theta},u_f(t,x,v_f),Y_f)\)</span> has the same one-sided limits at <span class="math inline">\(t^*\)</span> as <span class="math inline">\(t\mapsto\phi(t,x,\hat{\theta},u_f^*,Y_f)\)</span>: it is continuous away from the discontinuity instants of <span class="math inline">\(\phi\)</span> and admits finite one-sided limits at each discontinuity instant. Hence <span class="math inline">\(F(\cdot,\xi)\)</span> is piecewise continuous in <span class="math inline">\(t\)</span> for each fixed <span class="math inline">\(\xi\)</span>.</p></li>
 <li><p><strong>Local Lipschitz continuity in <span class="math inline">\(\xi\)</span>, uniformly in <span class="math inline">\(t\)</span>:</strong> Fix any <span class="math inline">\(R&gt;0\)</span> and let <span class="math inline">\(\xi_1,\xi_2\)</span> satisfy <span class="math inline">\(\|\xi_1\|,\|\xi_2\|\le R\)</span> (so that <span class="math inline">\(\|x_i\|,\|\hat{\theta}_i\|,\|v_{f,i}\|,\|Y_{f,i}\|_F\le R\)</span> for <span class="math inline">\(i=1,2\)</span>). Since <span class="math inline">\(g\)</span> and <span class="math inline">\(\mu\)</span> are LLC in their state arguments uniformly in <span class="math inline">\(t\)</span> and <span class="math inline">\(g(\cdot,0),\mu(\cdot,0,0)\in\mathcal{L}_\infty\)</span>, there exist constants <span class="math inline">\(L_g,L_\mu,M_g,M_\mu&gt;0\)</span>, independent of <span class="math inline">\(t\)</span>, such that whenever <span class="math inline">\(\|x\|,\|\hat{\theta}\|\le R\)</span>,</p>
 <p><span class="math display">\[
-\|g(t,x)\|\le \|g(t,0)\|+L_g\|x\|\le M_g,
-\qquad
+\begin{gathered}
+\|g(t,x)\|\le \|g(t,0)\|+L_g\|x\|\le M_g, \\
 \|\mu(t,x,\hat{\theta})\|\le \|\mu(t,0,0)\|+L_\mu(\|x\|+\|\hat{\theta}\|)\le M_\mu.
+\end{gathered}
 \]</span></p>
 <p>Hence, for all <span class="math inline">\(t\ge t_0\)</span>,</p>
 <p><span class="math display">\[
 \begin{aligned}
 &amp;\|g(t,x_1)\mu(t,x_1,\hat{\theta}_1)-g(t,x_2)\mu(t,x_2,\hat{\theta}_2)\|\\
-&amp;\quad\le \|g(t,x_1)\|\,\|\mu(t,x_1,\hat{\theta}_1)-\mu(t,x_2,\hat{\theta}_2)\|
-+ \|g(t,x_1)-g(t,x_2)\|\,\|\mu(t,x_2,\hat{\theta}_2)\|\\
+&amp;\quad\le \|g(t,x_1)\|\,\|\mu(t,x_1,\hat{\theta}_1)-\mu(t,x_2,\hat{\theta}_2)\| \\
+&amp;\qquad + \|g(t,x_1)-g(t,x_2)\|\,\|\mu(t,x_2,\hat{\theta}_2)\|\\
 &amp;\quad\le M_gL_\mu(\|x_1-x_2\|+\|\hat{\theta}_1-\hat{\theta}_2\|)+M_\mu L_g\|x_1-x_2\|,
 \end{aligned}
 \]</span></p>
 <p>so <span class="math inline">\((t,x,\hat{\theta})\mapsto g(t,x)\mu(t,x,\hat{\theta})\)</span> is LLC in <span class="math inline">\((x,\hat{\theta})\)</span>, uniformly in <span class="math inline">\(t\)</span>.</p>
 <p>Next, for all <span class="math inline">\(t\ge t_0\)</span> and <span class="math inline">\(\|\xi\|\le R\)</span>,</p>
 <p><span class="math display">\[
+\begin{aligned}
 \|u_f(t,x,v_f)\|
-\le \|v_f\|+\beta\|x\|+\beta e^{-\beta(t-t_0)}\|x(t_0)\|
-\le (1+\beta)R+\beta\|x(t_0)\|
+&amp;\le \|v_f\|+\beta\|x\|+\beta e^{-\beta(t-t_0)}\|x(t_0)\| \\
+&amp;\le (1+\beta)R+\beta\|x(t_0)\|
 \eqqcolon R_u,
+\end{aligned}
 \]</span></p>
 <p>and <span class="math inline">\(\|u_f(t,x_1,v_{f,1})-u_f(t,x_2,v_{f,2})\|\le \|v_{f,1}-v_{f,2}\|+\beta\|x_1-x_2\|\)</span>. Using the local Lipschitz continuity of <span class="math inline">\(\phi\)</span> uniformly in <span class="math inline">\(t\)</span> on the compact set where <span class="math inline">\(\|x\|,\|\hat{\theta}\|,\|Y_f\|_F\le R\)</span> and <span class="math inline">\(\|u_f\|\le R_u\)</span> (with Lipschitz constant <span class="math inline">\(L_\phi&gt;0\)</span>), we obtain</p>
 <p><span class="math display">\[
 \begin{aligned}
-&amp;\big\|\phi\big(t,x_1,\hat{\theta}_1,u_f(t,x_1,v_{f,1}),Y_{f,1}\big)-\phi\big(t,x_2,\hat{\theta}_2,u_f(t,x_2,v_{f,2}),Y_{f,2}\big)\big\|\\
-&amp;\quad\le L_\phi\Big((1+\beta)\|x_1-x_2\|+\|\hat{\theta}_1-\hat{\theta}_2\|+\|v_{f,1}-v_{f,2}\|+\|Y_{f,1}-Y_{f,2}\|_F\Big)\\
+&amp;\big\|\phi\big(t,x_1,\hat{\theta}_1,u_f(t,x_1,v_{f,1}),Y_{f,1}\big) \\
+&amp;\qquad -\phi\big(t,x_2,\hat{\theta}_2,u_f(t,x_2,v_{f,2}),Y_{f,2}\big)\big\|\\
+&amp;\quad\le L_\phi\Big((1+\beta)\|x_1-x_2\|+\|\hat{\theta}_1-\hat{\theta}_2\| \\
+&amp;\qquad +\|v_{f,1}-v_{f,2}\|+\|Y_{f,1}-Y_{f,2}\|_F\Big)\\
 &amp;\quad\le L_\phi\sqrt{(1+\beta)^2+3}\,\|\xi_1-\xi_2\|.
 \end{aligned}
 \]</span></p>
@@ -1182,8 +1195,8 @@ Y(t,x(t))-Y(t-T,x(t-T)),&amp;t\ge t_0+T,
 \]</span> Similarly, <span class="math display">\[
 \begin{aligned}
 \dot u_f(t)&amp;=\dot{x}(t)-g(t,x(t))u(t),&amp;&amp;t_0\le t&lt;t_0+T,\\
-\dot u_f(t)&amp;=\dot{x}(t)-\dot{x}(t-T)\\
-&amp;\quad-g(t,x(t))u(t)+g(t-T,x(t-T))u(t-T),&amp;&amp;t\ge t_0+T.
+\dot u_f(t)&amp;=\dot{x}(t)-\dot{x}(t-T)-g(t,x(t))u(t)\\
+&amp;\quad+g(t-T,x(t-T))u(t-T),&amp;&amp;t\ge t_0+T.
 \end{aligned}
 \]</span> Let <span class="math inline">\(\Delta Y(t,T)\)</span> denote the piecewise defined right-hand side of the expression for <span class="math inline">\(\dot Y_f(t)\)</span> above. Substituting the plant dynamics into the expression for <span class="math inline">\(\dot u_f\)</span> gives <span class="math inline">\(\dot u_f(t)=\Delta Y(t,T)\theta\)</span>. With the controller <span class="math inline">\(u=\mu(t,x,\hat{\theta})\)</span> and update law <span class="math inline">\(\dot{\hat{\theta}}=\phi(t,x,\hat{\theta},u_f,Y_f)\)</span>, define the closed-loop state <span class="math inline">\(\xi\coloneqq[x^\top,\hat{\theta}^\top,u_f^\top,\operatorname{vec}(Y_f)^\top]^\top\)</span>. The closed-loop system is given by the piecewise-defined delay differential equation <span class="math display">\[
 \dot{\xi}(t)
@@ -1269,13 +1282,14 @@ M(q(T_0(t)),\theta)\dot{q}(T_0(t))
 \]</span></p>
 <p>The terms <span class="math inline">\(Y_f\)</span> and <span class="math inline">\(u_f\)</span> are then given by</p>
 <p><span class="math display">\[
+\begin{gathered}
 Y_f(t)
 =
 Y_1(t,q(t),\dot{q}(t))
 +
-\int_{T_0(t)}^tY_2(\tau,q(\tau),\dot{q}(\tau))\,\mathrm{d}\tau,
-\qquad
+\int_{T_0(t)}^tY_2(\tau,q(\tau),\dot{q}(\tau))\,\mathrm{d}\tau, \\
 u_f(t)=\int_{T_0(t)}^t\tau(\sigma)\,\mathrm{d}\sigma.
+\end{gathered}
 \]</span></p>
 <div class="callout callout-style-simple callout-tip no-icon">
 <div class="callout-body d-flex">
@@ -1760,7 +1774,7 @@ c(t)
 \]</span></p>
 <div id="cell-fig-projection-operator" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
+<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-02-performance-enhancement_files/figure-html/fig-projection-operator-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
@@ -1774,41 +1788,50 @@ Figure&nbsp;3.1: Decomposition of the desired update direction into tangential a
 </div>
 <p>The projection operator <span class="math inline">\(\operatorname{Proj}_g:\mathbb{R}^p\times\mathbb{R}^p\to\mathbb{R}^p\)</span> is thus defined as</p>
 <p><span class="math display">\[
-\operatorname{Proj}_g(\gamma,\gamma_d)
-:=
-\begin{cases}
+\begin{aligned}
+&amp;\operatorname{Proj}_g(\gamma,\gamma_d) := \\
+&amp;\begin{cases}
 \gamma_d,
-&amp; \text{if }(g(\gamma)&lt;0)
-  \text{ OR }(g(\gamma)=0
-  \text{ and }\nabla g^\top(\gamma)\gamma_d\le0),\\
+&amp; \begin{aligned}[t]
+  &amp;\text{if }(g(\gamma)&lt;0)\text{ OR}\\
+  &amp;\quad(g(\gamma)=0\text{ and }\nabla g^\top(\gamma)\gamma_d\le0),
+  \end{aligned}\\[1.6em]
 \left(
 I-
 \dfrac{\nabla g(\gamma)\nabla g^\top(\gamma)}
 {\nabla g^\top(\gamma)\nabla g(\gamma)}
 \right)\gamma_d,
-&amp; \text{if }g(\gamma)=0
-  \text{ and }\nabla g^\top(\gamma)\gamma_d&gt;0,
+&amp; \begin{aligned}[t]
+  &amp;\text{if }g(\gamma)=0\\
+  &amp;\quad\text{and }\nabla g^\top(\gamma)\gamma_d&gt;0,
+  \end{aligned}
 \end{cases}
+\end{aligned}
 \]</span></p>
 <p>where <span class="math inline">\(I\)</span> is the identity matrix of appropriate dimension. The formula specifies the operator for <span class="math inline">\(\gamma\in S_g\)</span>; it does not specify its values outside <span class="math inline">\(S_g\)</span>.</p>
 <p>As written, the projection operator is not continuous at the boundary of <span class="math inline">\(S_g\)</span>. To get continuity, we can use the following approximation:</p>
 <p><span class="math display">\[
-\operatorname{Proj}_g(\gamma,\gamma_d)
-:=
-\begin{cases}
+\begin{aligned}
+&amp;\operatorname{Proj}_g(\gamma,\gamma_d) := \\
+&amp;\begin{cases}
 \gamma_d,
-&amp; \text{if }(g(\gamma)&lt;0)
-  \text{ OR }(0\le g(\gamma)\le\delta
-  \text{ and }\nabla g^\top(\gamma)\gamma_d\le0),\\
+&amp; \begin{aligned}[t]
+  &amp;\text{if }g(\gamma)&lt;0\text{ OR}\\
+  &amp;\quad(0\le g(\gamma)\le\delta\\
+  &amp;\quad\text{and }\nabla g^\top(\gamma)\gamma_d\le0),
+  \end{aligned}\\[2.6em]
 \left(
 I-
 \sigma(\gamma)
 \dfrac{\nabla g(\gamma)\nabla g^\top(\gamma)}
 {\nabla g^\top(\gamma)\nabla g(\gamma)}
 \right)\gamma_d,
-&amp; \text{if }0\le g(\gamma)\le\delta
-  \text{ and }\nabla g^\top(\gamma)\gamma_d&gt;0,
+&amp; \begin{aligned}[t]
+  &amp;\text{if }0\le g(\gamma)\le\delta\\
+  &amp;\quad\text{and }\nabla g^\top(\gamma)\gamma_d&gt;0,
+  \end{aligned}
 \end{cases}
+\end{aligned}
 \]</span></p>
 <p>where, for example, <span class="math inline">\(\sigma(\gamma)=\min\{1,g(\gamma)/\delta\}\)</span> for some small <span class="math inline">\(\delta&gt;0\)</span>. Instead of <span class="math inline">\(\gamma\)</span> being confined to the set <span class="math inline">\(S_g\)</span>, we allow it to be in the slightly larger set <span class="math inline">\(S_{g,\delta}:=\{\gamma:g(\gamma)\le\delta\}\)</span>, which allows us to get continuity of the projection operator.</p>
 <div id="lem-projection-properties" class="theorem lemma">
@@ -2000,19 +2023,22 @@ r^\top k_rr
 \end{aligned}
 \]</span></p>
 <p><span class="math display">\[
-L_{f,t}V(t,z)
-=
-\begin{cases}
--k_ee^\top\alpha e-r^\top k_rr
--\dfrac12\tilde{\theta}^\top
+\begin{aligned}
+&amp;L_{f,t}V(t,z) = \\
+&amp;\begin{cases}
+\begin{aligned}[t]
+&amp;-k_ee^\top\alpha e-r^\top k_rr \\
+&amp;\quad -\dfrac12\tilde{\theta}^\top
 \dfrac{Y_f^\top Y_f}{1+\|Y_f\|^2}\tilde{\theta}
 -\dfrac{\beta}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta},
-&amp; \lambda_{\max}\{\Gamma\}&lt;\gamma_{\max},\\
+\end{aligned}
+&amp; \lambda_{\max}\{\Gamma\}&lt;\gamma_{\max},\\[2.4em]
 -k_ee^\top\alpha e-r^\top k_rr
 -\tilde{\theta}^\top
 \dfrac{Y_f^\top Y_f}{1+\|Y_f\|^2}\tilde{\theta},
 &amp; \lambda_{\max}\{\Gamma\}\ge\gamma_{\max}.
 \end{cases}
+\end{aligned}
 \]</span></p>
 <p>In either case, we have</p>
 <p><span class="math display">\[

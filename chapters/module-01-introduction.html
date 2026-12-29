@@ -585,10 +585,12 @@ Important
 <div class="callout-body-container callout-body">
 <p>Note that there are functions <span class="math inline">\(g:\mathbb{R}_{\ge 0}\to\mathbb{R}\)</span> such that <span class="math inline">\(\lim_{t\to\infty}g'(t)=0\)</span> but <span class="math inline">\(g\)</span> does not converge. An example is</p>
 <p><span class="math display">\[
+\begin{gathered}
 g(t)=\sin(\ln t)
 \quad\Rightarrow\quad
-g'(t)=\frac{\cos(\ln t)}{t}\to 0
-\quad\text{while }g(t)\text{ does not converge.}
+g'(t)=\frac{\cos(\ln t)}{t}\to 0,\\
+\text{while }g(t)\text{ does not converge.}
+\end{gathered}
 \]</span></p>
 <!-- Review: this example is defined for t>0, not at t=0. -->
 </div>
@@ -873,7 +875,7 @@ b\int_{y(0)}^{y(t)}sN(s)\,\mathrm{d}s+C.
 <p><strong>Examples:</strong> <span class="math inline">\(N(s)=s\cos s\)</span> or <span class="math inline">\(N(s)=s^2\cos(s^2)\)</span>.</p>
 <div id="cell-fig-nussbaum-intervals" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-nussbaum-intervals" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis." data-fig-align="center">
+<div id="fig-nussbaum-intervals" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nussbaum-intervals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-01-introduction_files/figure-html/fig-nussbaum-intervals-output-1.svg" id="fig-nussbaum-intervals" class="img-fluid quarto-figure quarto-figure-center anchored figure-img" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis.">
@@ -938,9 +940,11 @@ u=-\operatorname{sgn}(b)(kx+\ell r)
 \]</span></p>
 <p>Matching closed-loop and reference models, we get the gain relations</p>
 <p><span class="math display">\[
-a_m = a - |b|k,\qquad b_m = -|b|\ell
-\quad \Longleftrightarrow \quad
+\begin{gathered}
+a_m = a - |b|k,\qquad b_m = -|b|\ell \\
+\Longleftrightarrow \quad
 k = \frac{a - a_m}{|b|},\qquad \ell = -\frac{b_m}{|b|}.
+\end{gathered}
 \]</span></p>
 <p>That is, for this simple scalar case, we can always find <span class="math inline">\(k\)</span> and <span class="math inline">\(\ell\)</span> to match the closed loop and the reference model. These gains are unknown since we do not know <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>, but they exist.</p>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -1689,8 +1693,8 @@ e
 Y_1(x_1,\dot{x}_{1d})\theta_1
 -Y_1(x_1,\dot{x}_{1d})\hat{\theta}_1
 -k_1e
-\bigr)
--\tilde{\theta}_1^\top Y_1(x_1,\dot{x}_{1d})e\\
+\bigr)\\
+&amp;\quad -\tilde{\theta}_1^\top Y_1(x_1,\dot{x}_{1d})e\\
 &amp;=
 eY_1(x_1,\dot{x}_{1d})\tilde{\theta}_1
 -k_1e^2
@@ -1793,15 +1797,17 @@ u
 \]</span></p>
 <p>we get the closed loop</p>
 <p><span class="math display">\[
+\begin{aligned}
 \dot{z}_2
-=
+&amp;=
 \begin{bmatrix}
 \dot{e}\\
 \dot{\eta}\\
 \dot{\tilde{\theta}}_1\\
 \dot{\tilde{\theta}}_2
 \end{bmatrix}
-=
+=: f_2(t,z_2) \\
+&amp;=
 \begin{bmatrix}
 b(Y_1(x_1,\dot{x}_{1d})\tilde{\theta}_1-k_1e-\eta)\\
 \phi_2+Y_2(e,x_2,x_{1d},\hat{\theta}_1)\theta_2
@@ -1809,8 +1815,8 @@ b(Y_1(x_1,\dot{x}_{1d})\tilde{\theta}_1-k_1e-\eta)\\
 -\frac{\partial\phi_1}{\partial e}\dot{x}_{1d} - \frac{\partial\phi_1}{\partial \dot{x}_{1d}}\ddot{x}_{1d}\\
 -\psi_1(e,x_{1d},\hat{\theta}_1)\\
 -\psi_2(e,x_2,x_{1d},\hat{\theta}_1,\hat{\theta}_2)
-\end{bmatrix}
-=:f_2(t,z_2),
+\end{bmatrix},
+\end{aligned}
 \]</span></p>
 <p>where the abbreviated <span class="math inline">\(\psi_1\)</span> in the second row denotes <span class="math inline">\(\psi_1(e,x_{1d},\hat{\theta}_1)\)</span>, <span class="math inline">\(z_2:=[e,\eta,\tilde{\theta}_1,\tilde{\theta}_2]^\top\)</span>, and <span class="math inline">\(\tilde{\theta}_2:=\theta_2-\hat{\theta}_2\)</span>.</p>
 <p>To design <span class="math inline">\(\phi_2\)</span> and <span class="math inline">\(\psi_2\)</span>, consider the candidate Lyapunov function</p>
@@ -1920,7 +1926,8 @@ k=\frac{a-a_m}{b},
 <p>To make backstepping easier, we can express the control design and the update laws as</p>
 <p><span class="math display">\[
 \begin{aligned}
-x_{2d} &amp;= Y_1(x_1, r)\hat{\theta}_1 \coloneqq \phi_1(x_1, r, \hat{\theta}_1), \qquad Y_1 = \begin{bmatrix} -x_1 &amp; -r \end{bmatrix}, \qquad \theta_1 \coloneqq \begin{bmatrix} k \\ \ell \end{bmatrix}, \\
+x_{2d} &amp;= Y_1(x_1, r)\hat{\theta}_1 \coloneqq \phi_1(x_1, r, \hat{\theta}_1), \\
+Y_1 &amp;= \begin{bmatrix} -x_1 &amp; -r \end{bmatrix}, \qquad \theta_1 \coloneqq \begin{bmatrix} k \\ \ell \end{bmatrix}, \\
 \dot{\hat{\theta}}_1 &amp;= \begin{bmatrix} -\Gamma_x x_1 e \\ -\Gamma_r r e \end{bmatrix} \coloneqq \psi_1(x_1, x_m, r).
 \end{aligned}
 \]</span> Letting <span class="math inline">\(z_1:=[e,\tilde{\theta}_1]^\top\)</span>, the closed-loop virtual subsystem is</p>
