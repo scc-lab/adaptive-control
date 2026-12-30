@@ -123,6 +123,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../quarto-tools/styles.css">
+<link rel="stylesheet" href="../simulations/mit-rule/styles.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -274,6 +275,68 @@ window.Quarto = {
 \frac{\partial e}{\partial \hat{\theta}}
 \]</span></p>
 <p>Heuristic, not backed by analytical guarantees.</p>
+<details class="mit-rule-example">
+<summary>Explore the MIT rule</summary>
+<p>Consider a plant, a reference model, and a controller:</p>
+<p><span class="math display">\[
+\dot y=-0.5y+u,\qquad
+\dot y_m=-y_m+r,\qquad
+u=\hat\theta_r r-\hat\theta_y y,\qquad e=y-y_m.
+\]</span></p>
+<p>The reference input <span class="math inline">\(r\)</span> switches between <span class="math inline">\(1\)</span> and <span class="math inline">\(-1\)</span> every four seconds. The output <span class="math inline">\(y_m\)</span> is the desired response. The plant matches the reference-model dynamics when <span class="math inline">\(\hat\theta_r=1\)</span> and <span class="math inline">\(\hat\theta_y=0.5\)</span>. All states and parameter estimates start at zero. We use the approximate MIT-rule update</p>
+<p><span class="math display">\[
+\begin{aligned}
+\dot{\hat\theta}_r&amp;=-k e\phi_r, &amp;
+\dot\phi_r&amp;=-\phi_r+r,\\
+\dot{\hat\theta}_y&amp;=k e\phi_y, &amp;
+\dot\phi_y&amp;=-\phi_y+y.
+\end{aligned}
+\]</span></p>
+<p>Here <span class="math inline">\(\phi_r\)</span> and <span class="math inline">\(-\phi_y\)</span> approximate the sensitivities of the error to <span class="math inline">\(\hat\theta_r\)</span> and <span class="math inline">\(\hat\theta_y\)</span>, respectively, using the reference-model dynamics. Because the controller parameters change with time, these filtered signals are not generally the exact sensitivities.</p>
+<div class="mit-rule-demo" id="mit-rule-demo">
+  <div class="mit-rule-controls" id="mit-rule-controls" hidden="">
+    <label for="mit-rule-gain">Adaptation gain k (slider)</label>
+    <input id="mit-rule-gain" type="range" min="0.1" max="100" step="0.1" value="1" aria-describedby="mit-rule-gain-help">
+    <label for="mit-rule-gain-number">Adaptation gain k (number)</label>
+    <input id="mit-rule-gain-number" type="number" min="0.1" max="100" step="0.1" value="1" aria-describedby="mit-rule-gain-help">
+    <p id="mit-rule-gain-help">Enter a value from 0.1 to 100 in increments of 0.1, or use a preset.</p>
+    <div class="mit-rule-presets">
+      <button type="button" class="btn btn-outline-primary" data-gain="1">Good tracking (k = 1)</button>
+      <button type="button" class="btn btn-outline-primary" data-gain="80">Large excursion (k = 80)</button>
+    </div>
+  </div>
+  <p id="mit-rule-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
+  <figure id="mit-rule-static" class="figure">
+    <img src="../simulations/mit-rule/figure.png" alt="For gain 1, the plant output approaches the reference-model output. For gain 80, the plant output has a large excursion, and the simulation stops before 30 seconds." class="figure-img">
+    <figcaption>Plant and reference-model outputs for two adaptation gains.</figcaption>
+  </figure>
+  <div id="mit-rule-plots"></div>
+  <details id="mit-rule-data" hidden="">
+    <summary>View simulation data table</summary>
+    <div class="mit-rule-table-scroll" role="region" aria-label="Scrollable simulation data table" tabindex="0">
+      
+<table class="caption-top">
+<caption>Values at each accepted integration step, rounded to six decimal places.</caption>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" scope="col">Time (seconds)</th>
+<th data-quarto-table-cell-role="th" scope="col">Plant output y</th>
+<th data-quarto-table-cell-role="th" scope="col">Desired output y_m</th>
+<th data-quarto-table-cell-role="th" scope="col">Tracking error e</th>
+<th data-quarto-table-cell-role="th" scope="col">Parameter theta_r</th>
+<th data-quarto-table-cell-role="th" scope="col">Parameter theta_y</th>
+</tr>
+</thead>
+<tbody id="mit-rule-data-rows">
+</tbody>
+</table>
+
+    </div>
+  </details>
+</div>
+<script type="module" src="../simulations/mit-rule/simulation.js"></script>
+<p>The simulation uses adaptive Dormand–Prince integration with relative tolerance <span class="math inline">\(10^{-8}\)</span>, absolute tolerance <span class="math inline">\(10^{-10}\)</span>, and maximum step <span class="math inline">\(0.02\)</span> seconds, for at most <span class="math inline">\(30\)</span> seconds. The integration restarts at each reference switch. It stops early if a simulated state or parameter reaches a magnitude of approximately <span class="math inline">\(100\)</span>. A large excursion or an early stop illustrates poor behavior over the simulated interval; it does not, by itself, prove instability. In particular, a rule that locally seeks to reduce error does not by itself guarantee stability of the full adaptive system.</p>
+</details>
 <p>Dual objectives: learning and control—need balance between exploration and exploitation.</p>
 </section>
 <section id="stability-theory-1960s1990s" class="level3 unnumbered">
@@ -860,7 +923,7 @@ b\int_{y(0)}^{y(t)}sN(s)\,\mathrm{d}s+C.
 <p><strong>Examples:</strong> <span class="math inline">\(N(s)=s\cos s\)</span> or <span class="math inline">\(N(s)=s^2\cos(s^2)\)</span>.</p>
 <div id="cell-fig-nussbaum-intervals" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-nussbaum-intervals" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis." data-fig-align="center">
+<div id="fig-nussbaum-intervals" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nussbaum-intervals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-01-introduction_files/figure-html/fig-nussbaum-intervals-output-1.svg" id="fig-nussbaum-intervals" class="img-fluid quarto-figure quarto-figure-center anchored figure-img" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis.">
