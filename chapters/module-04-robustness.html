@@ -539,9 +539,9 @@ Explore the effect of feedback gain <span class="math inline">\(K\)</span> on <s
 <div class="sim-demo" id="sigma-mod-gain-demo">
   <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
   <figure class="sim-static figure">
-    <img src="../simulations/sigma-mod-gain/figure.png" alt="Across feedback gains K = 1, 5, 20, and 200 with sigma = 0.05 and d_0 = 0, the state amplitude shrinks by two orders of magnitude, while the parameter estimate decays toward zero and the estimation error |theta_tilde| grows toward 2." class="figure-img">
+    <img src="../simulations/sigma-mod-gain/figure.png" alt="Semilog plots across feedback gains K = 1, 5, 20, and 200 with sigma = 0.05 and d_0 = 0. The tracking error |x(t)| separates clearly across two orders of magnitude, while the parameter estimation error |theta_tilde| stays near or above 1 for all larger gains." class="figure-img">
     <figcaption>
-Effect of feedback gain <span class="math inline">\(K\)</span> on state <span class="math inline">\(x(t)\)</span>, estimate <span class="math inline">\(\hat{\theta}(t)\)</span>, and parameter error <span class="math inline">\(|\tilde{\theta}(t)|\)</span> under <span class="math inline">\(\sigma\)</span>-modification.
+Semilog tracking error <span class="math inline">\(|x(t)|\)</span> and parameter error <span class="math inline">\(|\tilde{\theta}(t)|\)</span> across feedback gains <span class="math inline">\(K \in {1, 5, 20, 200}\)</span> under <span class="math inline">\(\sigma\)</span>-modification.
 </figcaption>
   </figure>
 </div>
@@ -653,7 +653,7 @@ c = \frac{\nabla g^\top(\hat{\theta}) \phi_{d}}{\nabla g^\top(\hat{\theta}) \Gam
 \]</span></p>
 <div id="cell-fig-gamma-projection-operator" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-gamma-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g." data-fig-align="center">
+<div id="fig-gamma-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-gamma-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-04-robustness_files/figure-html/fig-gamma-projection-operator-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g.">
@@ -780,7 +780,7 @@ q_\chi = \bar{d}+\bar{\theta}\left(L_Y(\chi)\overline{x}_d+M_0\right),
 <p>For the sake of contradiction, assume that there exists some <span class="math inline">\(t_1 \in [t_0, t_{\max})\)</span> such that <span class="math inline">\(\|e(t_1)\| &gt; r\)</span>. Let <span class="math inline">\(t_2 = \inf\{t \in [t_0, t_1] : \|e(t)\| &gt; r\}\)</span>. By continuity of the solution, <span class="math inline">\(\|e(t_2)\| = r\)</span>. Since <span class="math inline">\(\mu&lt;r&lt;\chi\)</span>, continuity also gives some <span class="math inline">\(\epsilon&gt;0\)</span> such that <span class="math inline">\(\mu&lt;\|e(t)\|&lt;\chi\)</span> for all <span class="math inline">\(t\in[t_2,t_2+\epsilon]\cap[t_0,t_{\max})\)</span>. The derivative estimate then implies that <span class="math inline">\(\frac{\mathrm{d}}{\mathrm{d}t}\|e(t)\|^2&lt;0\)</span> almost everywhere on this interval, so <span class="math inline">\(\|e(t)\|^2\leq\|e(t_2)\|^2=r^2\)</span> there. This contradicts the definition of <span class="math inline">\(t_2\)</span>, since there must be times with <span class="math inline">\(\|e(t)\|&gt;r\)</span> arbitrarily close to <span class="math inline">\(t_2\)</span> from the right. Therefore, <span class="math inline">\(\|e(t)\|\leq r\)</span> for all <span class="math inline">\(t\in[t_0,t_{\max})\)</span>.</p>
 <div id="cell-fig-forward-invariance-error-ball" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
-<div id="fig-forward-invariance-error-ball" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right." data-fig-align="center">
+<div id="fig-forward-invariance-error-ball" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-forward-invariance-error-ball-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-04-robustness_files/figure-html/fig-forward-invariance-error-ball-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right.">

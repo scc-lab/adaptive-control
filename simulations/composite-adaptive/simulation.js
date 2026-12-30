@@ -7,6 +7,7 @@ export const DEFAULT_PARAMS = {
   beta: 1,
   k: 5,
   gamma: 10,
+  logScale: true,
   theta1: 2,
   theta2: -1.5,
   x0: 2,
@@ -131,20 +132,13 @@ export function buildViewModel(params = DEFAULT_PARAMS) {
   const mTrad = metricsFor("Traditional", traditional, params);
   const mComp = metricsFor("Composite", composite, params);
 
-  const desiredPoints = [];
-  const dt = 0.05;
-  for (let i = 0; ; i++) {
-    const t = Math.min(params.endTime, i * dt);
-    desiredPoints.push({ t, y: referenceAt(t, params.refType).xd });
-    if (t >= params.endTime) break;
-  }
-
+  const yScale = params.logScale === false ? "linear" : "log";
   const refLabel = params.refType === "const" ? "x_d = 1" : "x_d = sin(t)";
   const status =
     `Reference ${refLabel}, true theta = [${params.theta1.toFixed(1)}, ${params.theta2.toFixed(1)}], ` +
     `x(0) = ${params.x0.toFixed(1)}, theta_hat(0) = [${params.thetaHat1_0.toFixed(1)}, ${params.thetaHat2_0.toFixed(1)}]. ` +
     `Final ||theta_tilde||: traditional = ${mTrad.norm.toFixed(4)}, composite = ${mComp.norm.toFixed(4)}. ` +
-    `Peak |e|: traditional = ${mTrad.peakE.toFixed(4)}, composite = ${mComp.peakE.toFixed(4)}.`;
+    `Final |e|: traditional = ${mTrad.finalE.toExponential(2)}, composite = ${mComp.finalE.toExponential(2)}.`;
 
   return {
     status,
@@ -161,80 +155,52 @@ export function buildViewModel(params = DEFAULT_PARAMS) {
     csvFilename: "composite-adaptive-control.csv",
     plots: [
       {
-        title: "State tracking",
-        yLabel: "x(t)",
-        endTime: params.endTime,
-        series: [
-          {
-            name: "Traditional x(t)",
-            color: PALETTE.blue,
-            points: traditional.samples.map((s) => ({ t: s.time, y: s.state[0] })),
-          },
-          {
-            name: "Composite x(t)",
-            color: PALETTE.orange,
-            points: composite.samples.map((s) => ({ t: s.time, y: s.state[0] })),
-          },
-          {
-            name: `Desired ${refLabel}`,
-            color: PALETTE.slate,
-            dash: "6 4",
-            strokeWidth: 1.8,
-            points: desiredPoints,
-          },
-        ],
-      },
-      {
-        title: "Parameter estimate theta_hat_1",
-        yLabel: "theta_hat_1",
+        title: "Tracking error |e(t)| = |x_d(t) - x(t)|",
+        yLabel: "|e(t)|",
+        yScale,
+        logFloor: 1e-6,
         endTime: params.endTime,
         series: [
           {
             name: "Traditional",
             color: PALETTE.blue,
-            points: traditional.samples.map((s) => ({ t: s.time, y: s.state[1] })),
+            points: traditional.samples.map((s) => ({
+              t: s.time,
+              y: Math.abs(referenceAt(s.time, params.refType).xd - s.state[0]),
+            })),
           },
           {
             name: "Composite",
             color: PALETTE.orange,
-            points: composite.samples.map((s) => ({ t: s.time, y: s.state[1] })),
-          },
-          {
-            name: `True theta_1 = ${params.theta1.toFixed(1)}`,
-            color: PALETTE.slate,
-            dash: "6 4",
-            strokeWidth: 1.8,
-            points: [
-              { t: 0, y: params.theta1 },
-              { t: params.endTime, y: params.theta1 },
-            ],
+            points: composite.samples.map((s) => ({
+              t: s.time,
+              y: Math.abs(referenceAt(s.time, params.refType).xd - s.state[0]),
+            })),
           },
         ],
       },
       {
-        title: "Parameter estimate theta_hat_2",
-        yLabel: "theta_hat_2",
+        title: "Parameter estimation error ||theta_tilde(t)||",
+        yLabel: "||theta_tilde(t)||",
+        yScale,
+        logFloor: 1e-5,
         endTime: params.endTime,
         series: [
           {
             name: "Traditional",
             color: PALETTE.blue,
-            points: traditional.samples.map((s) => ({ t: s.time, y: s.state[2] })),
+            points: traditional.samples.map((s) => ({
+              t: s.time,
+              y: Math.hypot(params.theta1 - s.state[1], params.theta2 - s.state[2]),
+            })),
           },
           {
             name: "Composite",
             color: PALETTE.orange,
-            points: composite.samples.map((s) => ({ t: s.time, y: s.state[2] })),
-          },
-          {
-            name: `True theta_2 = ${params.theta2.toFixed(1)}`,
-            color: PALETTE.slate,
-            dash: "6 4",
-            strokeWidth: 1.8,
-            points: [
-              { t: 0, y: params.theta2 },
-              { t: params.endTime, y: params.theta2 },
-            ],
+            points: composite.samples.map((s) => ({
+              t: s.time,
+              y: Math.hypot(params.theta1 - s.state[1], params.theta2 - s.state[2]),
+            })),
           },
         ],
       },
@@ -270,6 +236,7 @@ if (typeof document !== "undefined") {
       { key: "k", label: "Feedback gain k", type: "range", min: 0.5, max: 20, step: 0.5, default: DEFAULT_PARAMS.k },
       { key: "gamma", label: "Adaptation gain gamma", type: "range", min: 1, max: 50, step: 1, default: DEFAULT_PARAMS.gamma },
       { key: "x0", label: "Initial state x(0)", type: "range", min: -5, max: 5, step: 0.5, default: DEFAULT_PARAMS.x0 },
+      { key: "logScale", label: "Log scale y-axis", type: "checkbox", default: DEFAULT_PARAMS.logScale },
     ],
     presets: [
       {

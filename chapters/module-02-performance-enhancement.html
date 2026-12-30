@@ -1078,13 +1078,13 @@ v_f(t) = Y_f(t)\theta - \beta x(t) + \beta e^{-\beta(t-t_0)}x(t_0).
 <summary>
 Explore composite adaptive control (IIR filter)
 </summary>
-<p>Consider the scalar nonlinear plant <span class="math inline">\(\dot{x} = \theta_1 x|x| + \theta_2 x + u = Y(x)\theta + u\)</span> with <span class="math inline">\(Y(x) = [x|x|,\; x]\)</span> and tracking error <span class="math inline">\(e = x_d - x\)</span>. Using the IIR filter <span class="math inline">\(f(t) = \beta \mathrm{e}^{-\beta t}\)</span>, we integrate <span class="math inline">\(\dot{Y}_f = -\beta Y_f + \beta Y(x)\)</span> and <span class="math inline">\(\dot{u}_{f1} = -\beta u_{f1} + \beta(-u - \beta x)\)</span> from zero initial conditions, with <span class="math inline">\(u_f = u_{f1} + \beta x - \beta \mathrm{e}^{-\beta t} x(0)\)</span> and prediction error <span class="math inline">\(\varepsilon = u_f - Y_f \hat{\theta}\)</span>. With <span class="math inline">\(u = -Y(x)\hat{\theta} + k e + \dot{x}_d\)</span>, the simulation compares the traditional gradient update <span class="math inline">\(\dot{\hat{\theta}} = -\gamma Y^\top(x) e\)</span> against the composite update <span class="math inline">\(\dot{\hat{\theta}} = -\gamma Y^\top(x) e + \gamma Y_f^\top \varepsilon\)</span>.</p>
+<p>Consider the scalar nonlinear plant <span class="math inline">\(\dot{x} = \theta_1 x|x| + \theta_2 x + u = Y(x)\theta + u\)</span> with <span class="math inline">\(Y(x) = [x|x|,\; x]\)</span> and tracking error <span class="math inline">\(e = x_d - x\)</span>. Using the IIR filter <span class="math inline">\(f(t) = \beta \mathrm{e}^{-\beta t}\)</span>, we integrate <span class="math inline">\(\dot{Y}_f = -\beta Y_f + \beta Y(x)\)</span> and <span class="math inline">\(\dot{u}_{f1} = -\beta u_{f1} + \beta(-u - \beta x)\)</span> from zero initial conditions, with <span class="math inline">\(u_f = u_{f1} + \beta x - \beta \mathrm{e}^{-\beta t} x(0)\)</span> and prediction error <span class="math inline">\(\varepsilon = u_f - Y_f \hat{\theta}\)</span>. With <span class="math inline">\(u = -Y(x)\hat{\theta} + k e + \dot{x}_d\)</span>, the simulation compares the traditional gradient update <span class="math inline">\(\dot{\hat{\theta}} = -\gamma Y^\top(x) e\)</span> against the composite update <span class="math inline">\(\dot{\hat{\theta}} = -\gamma Y^\top(x) e + \gamma Y_f^\top \varepsilon\)</span> using semilog error plots (toggleable to linear scale).</p>
 <div class="sim-demo" id="composite-adaptive-demo">
   <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
   <figure class="sim-static figure">
-    <img src="../simulations/composite-adaptive/figure.png" alt="Comparison of traditional gradient and IIR-filtered composite adaptive control tracking a sinusoidal reference x_d(t) = sin(t). Composite tracking hugs the desired sinusoid earlier during the transient, while both parameter estimates remain away from the true values because the regressor components are nearly collinear." class="figure-img">
+    <img src="../simulations/composite-adaptive/figure.png" alt="Semilog plots of tracking error |e(t)| and parameter estimation error ||theta_tilde(t)|| comparing traditional gradient and IIR-filtered composite adaptive control on a sinusoidal reference. Composite adaptation reduces transient tracking error early while both parameter error norms decay slowly because the regressor components are nearly collinear." class="figure-img">
     <figcaption>
-Traditional gradient vs.&nbsp;IIR-filtered composite adaptive control for a sinusoidal reference.
+Semilog tracking error <span class="math inline">\(|e(t)|\)</span> and parameter error <span class="math inline">\(|\tilde{\theta}(t)|\)</span> for traditional gradient vs.&nbsp;IIR-filtered composite adaptive control on a sinusoidal reference.
 </figcaption>
   </figure>
 </div>
@@ -1744,7 +1744,7 @@ c(t)
 \]</span></p>
 <div id="cell-fig-projection-operator" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g." data-fig-align="center">
+<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-02-performance-enhancement_files/figure-html/fig-projection-operator-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
@@ -2044,9 +2044,9 @@ Explore recursive least squares (RLS) composite adaptive control
 <div class="sim-demo" id="rls-adaptive-demo">
   <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
   <figure class="sim-static figure">
-    <img src="../simulations/rls-adaptive/figure.png" alt="Comparison of composite gradient descent and RLS composite adaptive control on a sinusoidal reference. RLS drives both parameter estimates close to the true values theta_1 = 2 and theta_2 = -1.5 while Frobenius projection keeps the gain matrix bounded at 100." class="figure-img">
+    <img src="../simulations/rls-adaptive/figure.png" alt="Semilog plots comparing composite gradient descent and RLS composite adaptive control on a sinusoidal reference. RLS reduces both tracking error and parameter error by orders of magnitude while Frobenius projection keeps the gain matrix bounded at 100." class="figure-img">
     <figcaption>
-Composite gradient descent vs.&nbsp;RLS composite adaptive control (with forgetting factor <span class="math inline">\(\beta = 0.3\)</span>, normalization, and Frobenius projection <span class="math inline">\(\gamma_{F,\max} = 100\)</span>) for a sinusoidal reference.
+Semilog tracking error <span class="math inline">\(|e(t)|\)</span>, parameter error <span class="math inline">\(|\tilde{\theta}(t)|\)</span>, and RLS gain matrix metrics for composite gradient descent vs.&nbsp;RLS composite adaptive control (<span class="math inline">\(\beta = 0.3\)</span>, normalization, <span class="math inline">\(\gamma_{F,\max} = 100\)</span>) on a sinusoidal reference.
 </figcaption>
   </figure>
 </div>
