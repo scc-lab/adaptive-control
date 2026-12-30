@@ -33,5 +33,6 @@ export function runCompositeAdaptiveTests() {
   assert(csvLines.length > 200, "Composite CSV should contain uniformly sampled trajectory rows.");
 
   const vm = buildViewModel(params);
-  assert(vm.plots.length === 3 && vm.tableRows.length === 2, "Expected 3 plots and 2 summary rows.");
+  assert(vm.plots.length === 2 && vm.tableRows.length === 2, "Expected 2 plots and 2 summary rows.");
+  assert(vm.plots[0].yScale === "log" && vm.plots[1].yScale === "log", "Expected semilog plots by default.");
 }

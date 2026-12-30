@@ -6,10 +6,13 @@ import { mountSimulation } from "../shared/ui.js";
 export const DEFAULT_PARAMS = {
   refType: "const",
   paramJump: false,
+  minEigExp: -3,
+  eigImprove: 1.05,
   km: 10,
   kc: 1,
   gamma: 50,
   stackSize: 50,
+  logScale: true,
   beta: 1,
   k: 5,
   theta1: 2,
@@ -22,7 +25,6 @@ export const DEFAULT_PARAMS = {
 
 const LIMIT = 500;
 const DT_STACK = 0.02;
-const MIN_EIG_THRESHOLD = 1e-5;
 const ZERO_EIG_SQ = 1e-20;
 
 export function sym2x2Eigenvalues(a, b, d) {
@@ -102,13 +104,31 @@ function runStandard(params, mode) {
 }
 
 function runMemory(params) {
-  const { refType, paramJump, beta, k, gamma, kc, km, stackSize, x0, thetaHat1_0, thetaHat2_0, endTime } = params;
+  const {
+    refType,
+    paramJump,
+    minEigExp = DEFAULT_PARAMS.minEigExp,
+    eigImprove = DEFAULT_PARAMS.eigImprove,
+    beta,
+    k,
+    gamma,
+    kc,
+    km,
+    stackSize,
+    x0,
+    thetaHat1_0,
+    thetaHat2_0,
+    endTime,
+  } = params;
+
+  const yTarget = Math.pow(10, minEigExp);
+  const delta = eigImprove;
   const N = Math.max(2, Math.round(stackSize));
+  // Ordered oldest (index 0) to newest (index filled - 1)
   const yf1Data = new Float64Array(N);
   const yf2Data = new Float64Array(N);
   const ufData = new Float64Array(N);
-  // Ring buffer: oldest entry sits at cursor, overwritten in place
-  let cursor = 0;
+  let filled = 0;
 
   let scrY00 = 0;
   let scrY01 = 0;
@@ -116,12 +136,18 @@ function runMemory(params) {
   let scrU0 = 0;
   let scrU1 = 0;
   let stackUpdates = 0;
+  let postJumpUpdates = 0;
 
   const tSwitch = endTime / 2;
   const stepBoundaries = [];
   for (let i = 1; ; i++) {
     const t = Math.min(endTime, i * DT_STACK);
-    if (paramJump && stepBoundaries.length > 0 && stepBoundaries[stepBoundaries.length - 1] < tSwitch && t > tSwitch) {
+    if (
+      paramJump &&
+      stepBoundaries.length > 0 &&
+      stepBoundaries[stepBoundaries.length - 1] < tSwitch &&
+      t > tSwitch
+    ) {
       stepBoundaries.push(tSwitch);
     }
     stepBoundaries.push(t);
@@ -132,6 +158,7 @@ function runMemory(params) {
   let tCur = 0;
   let stopped = false;
   const samples = [{ time: 0, state: [...state] }];
+  const eigHistory = [{ t: 0, y: 0 }];
 
   let activeT1 = params.theta1;
   let activeT2 = params.theta2;
@@ -188,63 +215,116 @@ function runMemory(params) {
     }
     if (Math.max(Math.abs(state[0]), Math.abs(state[1]), Math.abs(state[2])) >= LIMIT) {
       samples.push({ time: tCur, state: [...state] });
+      eigHistory.push({ t: tCur, y: Math.max(0, sym2x2Eigenvalues(scrY00, scrY01, scrY11)[0]) });
       stopped = true;
       break;
     }
 
-    // Check history stack update (mirrors scalarMemoryAdaptiveControl.m eventsFun)
+    // Algorithm 1: Concurrent Learning Data Selection
     const x = state[0];
     const yf1 = state[3];
     const yf2 = state[4];
     const uf1 = state[5];
     const uf = uf1 + beta * x - beta * Math.exp(-beta * tCur) * x0;
+    const yf1Sq = yf1 * yf1;
+    const yf12 = yf1 * yf2;
+    const yf2Sq = yf2 * yf2;
 
-    const oldY1 = yf1Data[cursor];
-    const oldY2 = yf2Data[cursor];
-    const oldUf = ufData[cursor];
-
-    const newY00 = scrY00 - oldY1 * oldY1 + yf1 * yf1;
-    const newY01 = scrY01 - oldY1 * oldY2 + yf1 * yf2;
-    const newY11 = scrY11 - oldY2 * oldY2 + yf2 * yf2;
-
-    const [curMinEig] = sym2x2Eigenvalues(scrY00, scrY01, scrY11);
-    const [lam1, lam2] = sym2x2Eigenvalues(newY00, newY01, newY11);
-    const newMinEig = Math.min(lam1, lam2);
-    let newMinEigNz = -Infinity;
-    if (lam1 > ZERO_EIG_SQ) newMinEigNz = Math.min(newMinEigNz === -Infinity ? lam1 : newMinEigNz, lam1);
-    if (lam2 > ZERO_EIG_SQ) newMinEigNz = Math.min(newMinEigNz === -Infinity ? lam2 : newMinEigNz, lam2);
-
-    const improves = newMinEigNz > curMinEig && curMinEig < MIN_EIG_THRESHOLD;
-    const meetsTarget = newMinEig >= MIN_EIG_THRESHOLD;
-
-    if (improves || meetsTarget) {
-      yf1Data[cursor] = yf1;
-      yf2Data[cursor] = yf2;
-      ufData[cursor] = uf;
-      cursor = (cursor + 1) % N;
-      scrY00 = newY00;
-      scrY01 = newY01;
-      scrY11 = newY11;
-      scrU0 = scrU0 - oldY1 * oldUf + yf1 * uf;
-      scrU1 = scrU1 - oldY2 * oldUf + yf2 * uf;
+    if (filled < N) {
+      yf1Data[filled] = yf1;
+      yf2Data[filled] = yf2;
+      ufData[filled] = uf;
+      filled += 1;
+      scrY00 += yf1Sq;
+      scrY01 += yf12;
+      scrY11 += yf2Sq;
+      scrU0 += yf1 * uf;
+      scrU1 += yf2 * uf;
       stackUpdates += 1;
+      if (paramJump && tCur > tSwitch) postJumpUpdates += 1;
+    } else {
+      const [curMinEig] = sym2x2Eigenvalues(scrY00, scrY01, scrY11);
+      let chosen = -1;
+      if (curMinEig >= yTarget) {
+        for (let j = 0; j < N; j++) {
+          const oy1 = yf1Data[j];
+          const oy2 = yf2Data[j];
+          const [l1] = sym2x2Eigenvalues(
+            scrY00 - oy1 * oy1 + yf1Sq,
+            scrY01 - oy1 * oy2 + yf12,
+            scrY11 - oy2 * oy2 + yf2Sq
+          );
+          if (l1 >= yTarget) {
+            chosen = j;
+            break;
+          }
+        }
+      } else {
+        for (let j = 0; j < N; j++) {
+          const oy1 = yf1Data[j];
+          const oy2 = yf2Data[j];
+          const [l1, l2] = sym2x2Eigenvalues(
+            scrY00 - oy1 * oy1 + yf1Sq,
+            scrY01 - oy1 * oy2 + yf12,
+            scrY11 - oy2 * oy2 + yf2Sq
+          );
+          let newMinNz = -Infinity;
+          if (l1 > ZERO_EIG_SQ) newMinNz = l1;
+          if (l2 > ZERO_EIG_SQ) newMinNz = newMinNz === -Infinity ? l2 : Math.min(newMinNz, l2);
+          if (
+            l1 >= yTarget ||
+            (curMinEig > ZERO_EIG_SQ && l1 >= delta * curMinEig) ||
+            (curMinEig <= ZERO_EIG_SQ && newMinNz > curMinEig)
+          ) {
+            chosen = j;
+            break;
+          }
+        }
+      }
+
+      if (chosen >= 0) {
+        for (let m = chosen; m < N - 1; m++) {
+          yf1Data[m] = yf1Data[m + 1];
+          yf2Data[m] = yf2Data[m + 1];
+          ufData[m] = ufData[m + 1];
+        }
+        yf1Data[N - 1] = yf1;
+        yf2Data[N - 1] = yf2;
+        ufData[N - 1] = uf;
+
+        // Recompute exact sums from stored stack entries
+        let y00 = 0;
+        let y01 = 0;
+        let y11 = 0;
+        let u0 = 0;
+        let u1 = 0;
+        for (let m = 0; m < N; m++) {
+          const a = yf1Data[m];
+          const b = yf2Data[m];
+          const c = ufData[m];
+          y00 += a * a;
+          y01 += a * b;
+          y11 += b * b;
+          u0 += a * c;
+          u1 += b * c;
+        }
+        scrY00 = y00;
+        scrY01 = y01;
+        scrY11 = y11;
+        scrU0 = u0;
+        scrU1 = u1;
+        stackUpdates += 1;
+        if (paramJump && tCur > tSwitch) postJumpUpdates += 1;
+      }
     }
 
+    const [curEigAfter] = sym2x2Eigenvalues(scrY00, scrY01, scrY11);
     samples.push({ time: tCur, state: [...state] });
+    eigHistory.push({ t: tCur, y: Math.max(0, curEigAfter) });
   }
 
-  // Recompute final min eigenvalue accurately from stored entries
-  let exactY00 = 0;
-  let exactY01 = 0;
-  let exactY11 = 0;
-  for (let i = 0; i < N; i++) {
-    exactY00 += yf1Data[i] * yf1Data[i];
-    exactY01 += yf1Data[i] * yf2Data[i];
-    exactY11 += yf2Data[i] * yf2Data[i];
-  }
-  const [finalMinEig] = sym2x2Eigenvalues(exactY00, exactY01, exactY11);
-
-  return { samples, stopped, stackUpdates, finalMinEig };
+  const finalMinEig = eigHistory[eigHistory.length - 1].y;
+  return { samples, eigHistory, stopped, stackUpdates, postJumpUpdates, finalMinEig, yTarget };
 }
 
 export function simulateMemoryAdaptive(params = DEFAULT_PARAMS) {
@@ -252,6 +332,23 @@ export function simulateMemoryAdaptive(params = DEFAULT_PARAMS) {
   const composite = runStandard(params, "composite");
   const memory = runMemory(params);
   return { traditional, composite, memory };
+}
+
+function trackingErrorPoints(result, params) {
+  return result.samples.map((s) => ({
+    t: s.time,
+    y: Math.abs(referenceAt(s.time, params.refType).xd - s.state[0]),
+  }));
+}
+
+function paramErrorPoints(result, params) {
+  return result.samples.map((s) => {
+    const [t1, t2] = thetaAt(s.time, params);
+    return {
+      t: s.time,
+      y: Math.hypot(t1 - s.state[1], t2 - s.state[2]),
+    };
+  });
 }
 
 function metricsFor(label, result, params) {
@@ -269,25 +366,20 @@ function metricsFor(label, result, params) {
   const e1 = Math.abs(trueT1 - last.state[1]);
   const e2 = Math.abs(trueT2 - last.state[2]);
   const norm = Math.hypot(e1, e2);
-  return {
-    label,
-    peakE,
-    finalE,
-    e1,
-    e2,
-    norm,
-    stopped,
-    endTime: last.time,
-    extra:
-      typeof result.stackUpdates === "number"
-        ? `${result.stackUpdates} updates; lambda_min = ${result.finalMinEig.toExponential(2)}`
-        : "—",
-  };
+  let extra = "—";
+  if (typeof result.stackUpdates === "number") {
+    const updText = params.paramJump
+      ? `${result.stackUpdates} (${result.postJumpUpdates} post-jump)`
+      : `${result.stackUpdates} updates`;
+    extra = `${updText}; lambda_min = ${result.finalMinEig.toExponential(2)}`;
+  }
+  return { label, peakE, finalE, e1, e2, norm, stopped, endTime: last.time, extra };
 }
 
 export function formatMemoryCsv(params, traditional, composite, memory) {
   const header =
-    "time_seconds,x_desired,theta1_true,theta2_true,x_traditional,x_composite,x_memory,theta1_hat_traditional,theta2_hat_traditional,theta1_hat_composite,theta2_hat_composite,theta1_hat_memory,theta2_hat_memory";
+    "time_seconds,x_desired,theta1_true,theta2_true,e_abs_traditional,e_abs_composite,e_abs_memory,theta_tilde_norm_traditional,theta_tilde_norm_composite,theta_tilde_norm_memory,lambda_min_Y,x_traditional,x_composite,x_memory,theta1_hat_traditional,theta2_hat_traditional,theta1_hat_composite,theta2_hat_composite,theta1_hat_memory,theta2_hat_memory";
+  const eigSamples = memory.eigHistory.map((p) => ({ time: p.t, state: [p.y] }));
   const dt = 0.05;
   const maxT = params.endTime;
   const lines = [];
@@ -295,21 +387,37 @@ export function formatMemoryCsv(params, traditional, composite, memory) {
     const t = Math.min(maxT, i * dt);
     const { xd } = referenceAt(t, params.refType);
     const [t1, t2] = thetaAt(t, params);
+    const xt = interpolateAt(traditional.samples, t, 0);
+    const xc = interpolateAt(composite.samples, t, 0);
+    const xm = interpolateAt(memory.samples, t, 0);
+    const t1t = interpolateAt(traditional.samples, t, 1);
+    const t2t = interpolateAt(traditional.samples, t, 2);
+    const t1c = interpolateAt(composite.samples, t, 1);
+    const t2c = interpolateAt(composite.samples, t, 2);
+    const t1m = interpolateAt(memory.samples, t, 1);
+    const t2m = interpolateAt(memory.samples, t, 2);
     lines.push(
       [
         t.toFixed(4),
         xd,
         t1,
         t2,
-        interpolateAt(traditional.samples, t, 0),
-        interpolateAt(composite.samples, t, 0),
-        interpolateAt(memory.samples, t, 0),
-        interpolateAt(traditional.samples, t, 1),
-        interpolateAt(traditional.samples, t, 2),
-        interpolateAt(composite.samples, t, 1),
-        interpolateAt(composite.samples, t, 2),
-        interpolateAt(memory.samples, t, 1),
-        interpolateAt(memory.samples, t, 2),
+        Math.abs(xd - xt),
+        Math.abs(xd - xc),
+        Math.abs(xd - xm),
+        Math.hypot(t1 - t1t, t2 - t2t),
+        Math.hypot(t1 - t1c, t2 - t2c),
+        Math.hypot(t1 - t1m, t2 - t2m),
+        interpolateAt(eigSamples, t, 0),
+        xt,
+        xc,
+        xm,
+        t1t,
+        t2t,
+        t1c,
+        t2c,
+        t1m,
+        t2m,
       ].join(",")
     );
     if (t >= maxT) break;
@@ -317,153 +425,118 @@ export function formatMemoryCsv(params, traditional, composite, memory) {
   return [header, ...lines, ""].join("\r\n");
 }
 
-function buildTrueThetaSeries(params, index) {
-  const tEnd = params.endTime;
-  const base = index === 0 ? params.theta1 : params.theta2;
-  if (!params.paramJump) {
-    return [
-      { t: 0, y: base },
-      { t: tEnd, y: base },
-    ];
-  }
-  const tSw = tEnd / 2;
-  const jumped = index === 0 ? 2 * params.theta1 : 0.5 * params.theta2;
-  return [
-    { t: 0, y: base },
-    { t: tSw, y: base },
-    { t: tSw, y: jumped },
-    { t: tEnd, y: jumped },
-  ];
-}
-
 export function buildViewModel(params = DEFAULT_PARAMS) {
   const { traditional, composite, memory } = simulateMemoryAdaptive(params);
   const mTrad = metricsFor("Traditional", traditional, params);
   const mComp = metricsFor("Composite", composite, params);
   const mMem = metricsFor("Memory (CL)", memory, params);
-
-  const desiredPoints = [];
-  const dt = 0.05;
-  for (let i = 0; ; i++) {
-    const t = Math.min(params.endTime, i * dt);
-    desiredPoints.push({ t, y: referenceAt(t, params.refType).xd });
-    if (t >= params.endTime) break;
-  }
+  const yScale = params.logScale === false ? "linear" : "log";
+  const yTarget = Math.pow(10, params.minEigExp ?? DEFAULT_PARAMS.minEigExp);
+  const delta = params.eigImprove ?? DEFAULT_PARAMS.eigImprove;
 
   const markers = params.paramJump
     ? [{ time: params.endTime / 2, label: "theta jump", color: "#6c757d" }]
     : [];
   const refLabel = params.refType === "const" ? "x_d = 1" : "x_d = sin(t)";
 
+  const jumpText = params.paramJump
+    ? `post-jump updates: ${memory.postJumpUpdates}, `
+    : "";
   const status =
-    `Reference ${refLabel}, parameter jump ${params.paramJump ? "ON (t = 7.5 s)" : "OFF"}, ` +
-    `theta(0) = [${params.theta1.toFixed(1)}, ${params.theta2.toFixed(1)}]. ` +
-    `Final ||theta_tilde||: traditional = ${mTrad.norm.toFixed(4)}, ` +
-    `composite = ${mComp.norm.toFixed(4)}, memory = ${mMem.norm.toFixed(4)} ` +
-    `(stack updates: ${memory.stackUpdates}, lambda_min = ${memory.finalMinEig.toExponential(2)}).`;
+    `Reference ${refLabel}, jump ${params.paramJump ? "ON (7.5 s)" : "OFF"}, ` +
+    `y_bar = ${yTarget.toExponential(1)}, delta = ${delta.toFixed(2)}. ` +
+    `Final ||theta_tilde||: traditional = ${mTrad.norm.toExponential(2)}, ` +
+    `composite = ${mComp.norm.toExponential(2)}, memory = ${mMem.norm.toExponential(2)} ` +
+    `(${jumpText}total stack updates: ${memory.stackUpdates}, final lambda_min = ${memory.finalMinEig.toExponential(2)}).`;
 
   return {
     status,
-    tableCaption: "Comparison of traditional, composite, and memory-based (concurrent learning) controllers. Values rounded to four decimal places.",
+    tableCaption:
+      "Comparison of traditional, composite, and memory-based (Algorithm 1 concurrent learning) controllers.",
     tableRows: [mTrad, mComp, mMem].map((m) => [
       m.stopped ? `${m.label} (cutoff ${m.endTime.toFixed(1)}s)` : m.label,
       m.peakE.toFixed(4),
-      m.finalE.toFixed(4),
-      m.e1.toFixed(4),
-      m.e2.toFixed(4),
-      m.norm.toFixed(4),
+      m.finalE.toExponential(2),
+      m.e1.toExponential(2),
+      m.e2.toExponential(2),
+      m.norm.toExponential(2),
       m.extra,
     ]),
     csv: formatMemoryCsv(params, traditional, composite, memory),
     csvFilename: "memory-adaptive-control.csv",
     plots: [
       {
-        title: "State tracking",
-        yLabel: "x(t)",
+        title: "Tracking error |e(t)| = |x_d(t) - x(t)|",
+        yLabel: "|e(t)|",
+        yScale,
+        logFloor: 1e-6,
         endTime: params.endTime,
         verticalMarkers: markers,
         series: [
           {
             name: "Traditional",
             color: PALETTE.blue,
-            points: traditional.samples.map((s) => ({ t: s.time, y: s.state[0] })),
+            points: trackingErrorPoints(traditional, params),
           },
           {
             name: "Composite",
             color: PALETTE.orange,
-            points: composite.samples.map((s) => ({ t: s.time, y: s.state[0] })),
+            points: trackingErrorPoints(composite, params),
           },
           {
             name: "Memory (CL)",
             color: PALETTE.green,
-            points: memory.samples.map((s) => ({ t: s.time, y: s.state[0] })),
-          },
-          {
-            name: `Desired ${refLabel}`,
-            color: PALETTE.slate,
-            dash: "6 4",
-            strokeWidth: 1.8,
-            points: desiredPoints,
+            points: trackingErrorPoints(memory, params),
           },
         ],
       },
       {
-        title: "Parameter estimate theta_hat_1",
-        yLabel: "theta_hat_1",
+        title: "Parameter estimation error ||theta_tilde(t)||",
+        yLabel: "||theta_tilde(t)||",
+        yScale,
+        logFloor: 1e-5,
         endTime: params.endTime,
         verticalMarkers: markers,
         series: [
           {
             name: "Traditional",
             color: PALETTE.blue,
-            points: traditional.samples.map((s) => ({ t: s.time, y: s.state[1] })),
+            points: paramErrorPoints(traditional, params),
           },
           {
             name: "Composite",
             color: PALETTE.orange,
-            points: composite.samples.map((s) => ({ t: s.time, y: s.state[1] })),
+            points: paramErrorPoints(composite, params),
           },
           {
             name: "Memory (CL)",
             color: PALETTE.green,
-            points: memory.samples.map((s) => ({ t: s.time, y: s.state[1] })),
-          },
-          {
-            name: "True theta_1(t)",
-            color: PALETTE.slate,
-            dash: "6 4",
-            strokeWidth: 1.8,
-            points: buildTrueThetaSeries(params, 0),
+            points: paramErrorPoints(memory, params),
           },
         ],
       },
       {
-        title: "Parameter estimate theta_hat_2",
-        yLabel: "theta_hat_2",
+        title: "History stack conditioning lambda_min(Y(t))",
+        yLabel: "lambda_min(Y)",
+        yScale,
+        logFloor: 1e-6,
         endTime: params.endTime,
         verticalMarkers: markers,
         series: [
           {
-            name: "Traditional",
-            color: PALETTE.blue,
-            points: traditional.samples.map((s) => ({ t: s.time, y: s.state[2] })),
-          },
-          {
-            name: "Composite",
-            color: PALETTE.orange,
-            points: composite.samples.map((s) => ({ t: s.time, y: s.state[2] })),
-          },
-          {
-            name: "Memory (CL)",
+            name: "lambda_min(Y)",
             color: PALETTE.green,
-            points: memory.samples.map((s) => ({ t: s.time, y: s.state[2] })),
+            points: memory.eigHistory,
           },
           {
-            name: "True theta_2(t)",
+            name: `Target y_bar = ${yTarget.toExponential(1)}`,
             color: PALETTE.slate,
             dash: "6 4",
             strokeWidth: 1.8,
-            points: buildTrueThetaSeries(params, 1),
+            points: [
+              { t: 0, y: yTarget },
+              { t: params.endTime, y: yTarget },
+            ],
           },
         ],
       },
@@ -506,23 +579,85 @@ if (typeof document !== "undefined") {
         default: DEFAULT_PARAMS.paramJump,
         help: "Switches theta to [2 theta_1, 0.5 theta_2] halfway through.",
       },
-      { key: "km", label: "Memory gain k_m", type: "range", min: 0, max: 30, step: 0.5, default: DEFAULT_PARAMS.km },
-      { key: "kc", label: "Composite gain k_c", type: "range", min: 0, max: 10, step: 0.5, default: DEFAULT_PARAMS.kc },
-      { key: "gamma", label: "Adaptation gain gamma", type: "range", min: 5, max: 100, step: 5, default: DEFAULT_PARAMS.gamma },
-      { key: "stackSize", label: "History stack size N", type: "range", min: 10, max: 100, step: 5, default: DEFAULT_PARAMS.stackSize },
+      {
+        key: "minEigExp",
+        label: "Target eigenvalue log10(y_bar)",
+        type: "range",
+        min: -5,
+        max: 0.5,
+        step: 0.25,
+        default: DEFAULT_PARAMS.minEigExp,
+        help: "Target threshold y_bar = 10^(value). Raising above ~10^-1 prevents post-jump refresh.",
+      },
+      {
+        key: "eigImprove",
+        label: "Improvement factor delta",
+        type: "range",
+        min: 1.0,
+        max: 2.0,
+        step: 0.05,
+        default: DEFAULT_PARAMS.eigImprove,
+        help: "Algorithm 1 minimum eigenvalue multiplier when below y_bar.",
+      },
+      {
+        key: "stackSize",
+        label: "History stack size N",
+        type: "range",
+        min: 10,
+        max: 100,
+        step: 5,
+        default: DEFAULT_PARAMS.stackSize,
+      },
+      {
+        key: "km",
+        label: "Memory gain k_m",
+        type: "range",
+        min: 0,
+        max: 30,
+        step: 0.5,
+        default: DEFAULT_PARAMS.km,
+      },
+      {
+        key: "kc",
+        label: "Composite gain k_c",
+        type: "range",
+        min: 0,
+        max: 10,
+        step: 0.5,
+        default: DEFAULT_PARAMS.kc,
+      },
+      {
+        key: "gamma",
+        label: "Adaptation gain gamma",
+        type: "range",
+        min: 5,
+        max: 100,
+        step: 5,
+        default: DEFAULT_PARAMS.gamma,
+      },
+      {
+        key: "logScale",
+        label: "Log scale y-axis",
+        type: "checkbox",
+        default: DEFAULT_PARAMS.logScale,
+      },
     ],
     presets: [
       {
         label: "Interval excitation (x_d = 1, fixed theta)",
-        values: { ...DEFAULT_PARAMS, refType: "const", paramJump: false },
+        values: { ...DEFAULT_PARAMS, refType: "const", paramJump: false, minEigExp: -3, eigImprove: 1.05 },
       },
       {
-        label: "Alertness with PE (x_d = sin t, midpoint jump)",
-        values: { ...DEFAULT_PARAMS, refType: "sin", paramJump: true },
+        label: "Alert CL (x_d = sin t, jump, y_bar = 1e-2)",
+        values: { ...DEFAULT_PARAMS, refType: "sin", paramJump: true, minEigExp: -2, eigImprove: 1.05 },
       },
       {
-        label: "Stale memory (x_d = 1, midpoint jump)",
-        values: { ...DEFAULT_PARAMS, refType: "const", paramJump: true },
+        label: "Stale CL: high threshold (y_bar = 10^-0.5)",
+        values: { ...DEFAULT_PARAMS, refType: "sin", paramJump: true, minEigExp: -0.5, eigImprove: 1.05 },
+      },
+      {
+        label: "Stale CL: no excitation (x_d = 1, jump)",
+        values: { ...DEFAULT_PARAMS, refType: "const", paramJump: true, minEigExp: -3, eigImprove: 1.05 },
       },
     ],
     randomize: {
@@ -535,8 +670,16 @@ if (typeof document !== "undefined") {
         thetaHat2_0: round1(-10 + 20 * Math.random()),
       }),
     },
-    tableColumns: ["Controller", "Peak |e|", "Final |e|", "Final |theta_tilde_1|", "Final |theta_tilde_2|", "Final ||theta_tilde||", "History stack"],
-    csvNote: "The CSV samples all three controllers on a uniform 0.05-second grid.",
+    tableColumns: [
+      "Controller",
+      "Peak |e|",
+      "Final |e|",
+      "Final |theta_tilde_1|",
+      "Final |theta_tilde_2|",
+      "Final ||theta_tilde||",
+      "History stack",
+    ],
+    csvNote: "The CSV samples errors, states, estimates, and lambda_min(Y) on a uniform 0.05-second grid.",
     run: buildViewModel,
   });
 }

@@ -925,15 +925,15 @@ If $\delta = 1$ and the discrete uniform interval excitation condition is met an
 
 **Disadvantage compared to FCL:** Harder to implement, needs to store data points, needs to compute eigenvalues online. There is a way to modify MRE/FCL to achieve alertness using a variable forgetting factor, which we explore next.
 
-:::: {.simulation name="memory-adaptive" title="Explore memory-based adaptive control (concurrent learning)" pdf-title="Exploring memory-based adaptive control (concurrent learning)" caption="Traditional, composite, and memory-based (concurrent learning) adaptive control under interval excitation ($x_d = 1$, fixed $\theta$)." alt="All three controllers track the constant reference x_d = 1, but traditional and composite parameter estimates stall at incorrect constants while the concurrent learning controller converges to both true parameters theta_1 = 2 and theta_2 = -1.5."}
+:::: {.simulation name="memory-adaptive" title="Explore memory-based adaptive control (concurrent learning)" pdf-title="Exploring memory-based adaptive control (concurrent learning)" caption="Semilog tracking error $|e(t)|$, parameter error $\|\tilde{\theta}(t)\|$, and history-stack conditioning $\lambda_{\min}(\mathcal{Y}(t))$ for traditional, composite, and Algorithm 1 concurrent learning controllers under interval excitation ($x_d = 1$, fixed $\theta$)." alt="Semilog plots showing tracking error |e(t)|, parameter error ||theta_tilde(t)||, and minimum eigenvalue of the history stack. Under a constant reference with fixed parameters, traditional and composite parameter errors stall near 10^0 while Algorithm 1 concurrent learning drops five decades to 10^-5 as lambda_min(Y) tracks the target threshold 10^-3."}
 
-Using the same scalar nonlinear plant $\dot{x} = \theta_1(t) x|x| + \theta_2(t) x + u$ and IIR filter $(Y_f, u_f)$ as in Module 2, this simulation compares three update laws side by side:
+Using the same scalar nonlinear plant $\dot{x} = \theta_1(t) x|x| + \theta_2(t) x + u$ and IIR filter $(Y_f, u_f)$ as in Module 2, this simulation compares three update laws side by side on semilog error plots (toggleable to linear scale):
 
 - **Traditional:** $\dot{\hat{\theta}} = -\gamma Y^\top(x) e$,
 - **Composite:** $\dot{\hat{\theta}} = -\gamma Y^\top(x) e + k_c \gamma Y_f^\top \varepsilon$,
 - **Memory (CL):** $\dot{\hat{\theta}} = -\gamma Y^\top(x) e + k_c \gamma Y_f^\top \varepsilon + k_m \gamma (\mathcal{U} - \mathcal{Y}\hat{\theta})$.
 
-The memory controller maintains a history stack of $N$ filtered data pairs checked every $0.02\text{ s}$, replacing the oldest entry whenever the minimum nonzero eigenvalue of $\mathcal{Y}$ improves (below $10^{-5}$) or $\lambda_{\min}(\mathcal{Y})$ stays at or above $10^{-5}$. Toggle the midpoint jump to switch $\theta$ to $[2\theta_1,\, 0.5\theta_2]^\top$ at $t = 7.5\text{ s}$ and observe alertness under persistent vs. constant references.
+The memory controller runs Algorithm 1 above on a history stack of $N$ filtered data pairs checked every $0.02\text{ s}$ with tunable target eigenvalue $\underline{y} = 10^{\log_{10}(\underline{y})}$ and improvement factor $\delta$. Toggle the midpoint jump (or use the *Alert CL* and *Stale CL* presets) to switch $\theta$ to $[2\theta_1,\, 0.5\theta_2]^\top$ at $t = 7.5\text{ s}$ and see how the threshold $\underline{y}$ controls alertness.
 
 ::: {.sim-widget}
 :::

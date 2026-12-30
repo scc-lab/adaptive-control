@@ -8,6 +8,7 @@ export const DEFAULT_PARAMS = {
   gamma0: 20,
   gammaMax: 100,
   normalize: true,
+  logScale: true,
   betaFilt: 1,
   k: 5,
   theta1: 2,
@@ -231,14 +232,7 @@ export function buildViewModel(params = DEFAULT_PARAMS) {
     `[${lMinEnd.toFixed(3)}, ${lMaxEnd.toFixed(2)}]`
   );
 
-  const desiredPoints = [];
-  const dt = 0.05;
-  for (let i = 0; ; i++) {
-    const t = Math.min(params.endTime, i * dt);
-    desiredPoints.push({ t, y: referenceAt(t, params.refType).xd });
-    if (t >= params.endTime) break;
-  }
-
+  const yScale = params.logScale === false ? "linear" : "log";
   const lambdaMinPts = [];
   const lambdaMaxPts = [];
   const frobPts = [];
@@ -272,86 +266,60 @@ export function buildViewModel(params = DEFAULT_PARAMS) {
     csvFilename: "rls-adaptive-control.csv",
     plots: [
       {
-        title: "State tracking",
-        yLabel: "x(t)",
+        title: "Tracking error |e(t)| = |x_d(t) - x(t)|",
+        yLabel: "|e(t)|",
+        yScale,
+        logFloor: 1e-6,
         endTime: params.endTime,
         series: [
           {
             name: "Composite gradient",
             color: PALETTE.blue,
-            points: composite.samples.map((s) => ({ t: s.time, y: s.state[0] })),
+            points: composite.samples.map((s) => ({
+              t: s.time,
+              y: Math.abs(referenceAt(s.time, params.refType).xd - s.state[0]),
+            })),
           },
           {
             name: "RLS composite",
             color: PALETTE.orange,
-            points: rls.samples.map((s) => ({ t: s.time, y: s.state[0] })),
-          },
-          {
-            name: `Desired ${refLabel}`,
-            color: PALETTE.slate,
-            dash: "6 4",
-            strokeWidth: 1.8,
-            points: desiredPoints,
+            points: rls.samples.map((s) => ({
+              t: s.time,
+              y: Math.abs(referenceAt(s.time, params.refType).xd - s.state[0]),
+            })),
           },
         ],
       },
       {
-        title: "Parameter estimate theta_hat_1",
-        yLabel: "theta_hat_1",
+        title: "Parameter estimation error ||theta_tilde(t)||",
+        yLabel: "||theta_tilde(t)||",
+        yScale,
+        logFloor: 1e-5,
         endTime: params.endTime,
         series: [
           {
             name: "Composite gradient",
             color: PALETTE.blue,
-            points: composite.samples.map((s) => ({ t: s.time, y: s.state[1] })),
+            points: composite.samples.map((s) => ({
+              t: s.time,
+              y: Math.hypot(params.theta1 - s.state[1], params.theta2 - s.state[2]),
+            })),
           },
           {
             name: "RLS composite",
             color: PALETTE.orange,
-            points: rls.samples.map((s) => ({ t: s.time, y: s.state[1] })),
-          },
-          {
-            name: `True theta_1 = ${params.theta1.toFixed(1)}`,
-            color: PALETTE.slate,
-            dash: "6 4",
-            strokeWidth: 1.8,
-            points: [
-              { t: 0, y: params.theta1 },
-              { t: params.endTime, y: params.theta1 },
-            ],
-          },
-        ],
-      },
-      {
-        title: "Parameter estimate theta_hat_2",
-        yLabel: "theta_hat_2",
-        endTime: params.endTime,
-        series: [
-          {
-            name: "Composite gradient",
-            color: PALETTE.blue,
-            points: composite.samples.map((s) => ({ t: s.time, y: s.state[2] })),
-          },
-          {
-            name: "RLS composite",
-            color: PALETTE.orange,
-            points: rls.samples.map((s) => ({ t: s.time, y: s.state[2] })),
-          },
-          {
-            name: `True theta_2 = ${params.theta2.toFixed(1)}`,
-            color: PALETTE.slate,
-            dash: "6 4",
-            strokeWidth: 1.8,
-            points: [
-              { t: 0, y: params.theta2 },
-              { t: params.endTime, y: params.theta2 },
-            ],
+            points: rls.samples.map((s) => ({
+              t: s.time,
+              y: Math.hypot(params.theta1 - s.state[1], params.theta2 - s.state[2]),
+            })),
           },
         ],
       },
       {
         title: "RLS gain matrix Gamma(t)",
         yLabel: "Gain norm / eig",
+        yScale,
+        logFloor: 1e-3,
         endTime: params.endTime,
         series: [
           {
@@ -422,6 +390,12 @@ if (typeof document !== "undefined") {
         label: "Normalize regressor (1 + ||Y_f||^2)",
         type: "checkbox",
         default: DEFAULT_PARAMS.normalize,
+      },
+      {
+        key: "logScale",
+        label: "Log scale y-axis",
+        type: "checkbox",
+        default: DEFAULT_PARAMS.logScale,
       },
     ],
     presets: [

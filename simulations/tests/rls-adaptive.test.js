@@ -70,5 +70,6 @@ export function runRlsAdaptiveTests() {
   assert(csvLines[0].includes("lambda_min_gamma") && csvLines[0].includes("frob_norm_gamma"), "CSV header missing Gamma metrics.");
 
   const vm = buildViewModel(params);
-  assert(vm.plots.length === 4 && vm.tableRows.length === 2, "Expected 4 plots and 2 summary rows.");
+  assert(vm.plots.length === 3 && vm.tableRows.length === 2, "Expected 3 plots and 2 summary rows.");
+  assert(vm.plots[0].yScale === "log" && vm.plots[1].yScale === "log", "Expected semilog plots by default.");
 }

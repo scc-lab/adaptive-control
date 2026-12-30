@@ -931,12 +931,12 @@ Since $Y_f$ and $x$ are uniformly bounded on $[t_0,t_0+S)$ and $0<e^{-\beta(t-t_
 
 :::::
 
-:::: {.simulation name="composite-adaptive" title="Explore composite adaptive control (IIR filter)" pdf-title="Exploring composite adaptive control (IIR filter)" caption="Traditional gradient vs. IIR-filtered composite adaptive control for a sinusoidal reference." alt="Comparison of traditional gradient and IIR-filtered composite adaptive control tracking a sinusoidal reference x_d(t) = sin(t). Composite tracking hugs the desired sinusoid earlier during the transient, while both parameter estimates remain away from the true values because the regressor components are nearly collinear."}
+:::: {.simulation name="composite-adaptive" title="Explore composite adaptive control (IIR filter)" pdf-title="Exploring composite adaptive control (IIR filter)" caption="Semilog tracking error $|e(t)|$ and parameter error $\|\tilde{\theta}(t)\|$ for traditional gradient vs. IIR-filtered composite adaptive control on a sinusoidal reference." alt="Semilog plots of tracking error |e(t)| and parameter estimation error ||theta_tilde(t)|| comparing traditional gradient and IIR-filtered composite adaptive control on a sinusoidal reference. Composite adaptation reduces transient tracking error early while both parameter error norms decay slowly because the regressor components are nearly collinear."}
 
 Consider the scalar nonlinear plant $\dot{x} = \theta_1 x|x| + \theta_2 x + u = Y(x)\theta + u$ with $Y(x) = [x|x|,\; x]$ and tracking error $e = x_d - x$.
 Using the IIR filter $f(t) = \beta \mathrm{e}^{-\beta t}$, we integrate
 $\dot{Y}_f = -\beta Y_f + \beta Y(x)$ and $\dot{u}_{f1} = -\beta u_{f1} + \beta(-u - \beta x)$ from zero initial conditions, with $u_f = u_{f1} + \beta x - \beta \mathrm{e}^{-\beta t} x(0)$ and prediction error $\varepsilon = u_f - Y_f \hat{\theta}$.
-With $u = -Y(x)\hat{\theta} + k e + \dot{x}_d$, the simulation compares the traditional gradient update $\dot{\hat{\theta}} = -\gamma Y^\top(x) e$ against the composite update $\dot{\hat{\theta}} = -\gamma Y^\top(x) e + \gamma Y_f^\top \varepsilon$.
+With $u = -Y(x)\hat{\theta} + k e + \dot{x}_d$, the simulation compares the traditional gradient update $\dot{\hat{\theta}} = -\gamma Y^\top(x) e$ against the composite update $\dot{\hat{\theta}} = -\gamma Y^\top(x) e + \gamma Y_f^\top \varepsilon$ using semilog error plots (toggleable to linear scale).
 
 ::: {.sim-widget}
 :::
@@ -2126,7 +2126,7 @@ Re-do the analysis for the case where we use projection instead of saturation. Y
 
 :::::
 
-:::: {.simulation name="rls-adaptive" title="Explore recursive least squares (RLS) composite adaptive control" pdf-title="Exploring recursive least squares (RLS) composite adaptive control" caption="Composite gradient descent vs. RLS composite adaptive control (with forgetting factor $\beta = 0.3$, normalization, and Frobenius projection $\gamma_{F,\max} = 100$) for a sinusoidal reference." alt="Comparison of composite gradient descent and RLS composite adaptive control on a sinusoidal reference. RLS drives both parameter estimates close to the true values theta_1 = 2 and theta_2 = -1.5 while Frobenius projection keeps the gain matrix bounded at 100."}
+:::: {.simulation name="rls-adaptive" title="Explore recursive least squares (RLS) composite adaptive control" pdf-title="Exploring recursive least squares (RLS) composite adaptive control" caption="Semilog tracking error $|e(t)|$, parameter error $\|\tilde{\theta}(t)\|$, and RLS gain matrix metrics for composite gradient descent vs. RLS composite adaptive control ($\beta = 0.3$, normalization, $\gamma_{F,\max} = 100$) on a sinusoidal reference." alt="Semilog plots comparing composite gradient descent and RLS composite adaptive control on a sinusoidal reference. RLS reduces both tracking error and parameter error by orders of magnitude while Frobenius projection keeps the gain matrix bounded at 100."}
 
 Using the same scalar nonlinear plant $\dot{x} = \theta_1 x|x| + \theta_2 x + u = Y(x)\theta + u$ and exponential IIR filter $(Y_f, u_f)$ as the composite adaptive control simulation above, this demo compares a constant-gain **composite gradient** update ($\Gamma = \gamma_0 I_2$) against an **RLS composite** update with forgetting factor $\beta$, optional regressor normalization $d_n = 1 + \|Y_f\|^2$, and smooth Frobenius-norm projection onto $\|\Gamma\|_F \le \gamma_{F,\max}$:
 

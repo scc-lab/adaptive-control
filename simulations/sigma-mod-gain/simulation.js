@@ -12,6 +12,7 @@ export const DEFAULT_PARAMS = {
   sigma: 0.05,
   d0: 0,
   endTime: 20,
+  logScale: true,
 };
 
 export function disturbanceAt(t, d0) {
@@ -109,6 +110,7 @@ export function buildViewModel(params = DEFAULT_PARAMS) {
     `Tail max |x| shrinks from ${rows[0].tailX.toFixed(4)} (K = 1) to ${rows[rows.length - 1].tailX.toFixed(4)} (K = 200), ` +
     `while final |theta_tilde| changes from ${rows[0].finalTilde.toFixed(4)} (K = 1) to ${rows[rows.length - 1].finalTilde.toFixed(4)} (K = 200).`;
 
+  const yScale = params.logScale === false ? "linear" : "log";
   return {
     status,
     tableCaption: "Steady-state tail max |x| (second half of horizon) and final parameter error across feedback gains K.",
@@ -122,40 +124,22 @@ export function buildViewModel(params = DEFAULT_PARAMS) {
     csvFilename: "sigma-mod-gain-sweep.csv",
     plots: [
       {
-        title: "State x(t) for K in {1, 5, 20, 200}",
-        yLabel: "x(t)",
+        title: "Tracking error |x(t)| for K in {1, 5, 20, 200}",
+        yLabel: "|x(t)|",
+        yScale,
+        logFloor: 1e-4,
         endTime: params.endTime,
         series: runs.map(({ K, result }, i) => ({
           name: `K = ${K}`,
           color: K_COLORS[i],
-          points: result.samples.map((s) => ({ t: s.time, y: s.state[0] })),
+          points: result.samples.map((s) => ({ t: s.time, y: Math.abs(s.state[0]) })),
         })),
-      },
-      {
-        title: "Parameter estimate theta_hat(t) for K in {1, 5, 20, 200}",
-        yLabel: "theta_hat(t)",
-        endTime: params.endTime,
-        series: [
-          ...runs.map(({ K, result }, i) => ({
-            name: `K = ${K}`,
-            color: K_COLORS[i],
-            points: result.samples.map((s) => ({ t: s.time, y: s.state[1] })),
-          })),
-          {
-            name: "True theta = 2",
-            color: PALETTE.slate,
-            dash: "6 4",
-            strokeWidth: 1.8,
-            points: [
-              { t: 0, y: TRUE_THETA },
-              { t: params.endTime, y: TRUE_THETA },
-            ],
-          },
-        ],
       },
       {
         title: "Parameter estimation error |theta_tilde(t)| = |2 - theta_hat(t)|",
         yLabel: "|theta_tilde(t)|",
+        yScale,
+        logFloor: 1e-3,
         endTime: params.endTime,
         series: runs.map(({ K, result }, i) => ({
           name: `K = ${K}`,
@@ -174,6 +158,7 @@ if (typeof document !== "undefined") {
       { key: "sigma", label: "Modification gain sigma", type: "range", min: 0.0001, max: 0.5, step: 0.0001, default: DEFAULT_PARAMS.sigma },
       { key: "d0", label: "Disturbance bias d_0", type: "range", min: 0, max: 2, step: 0.1, default: DEFAULT_PARAMS.d0 },
       { key: "endTime", label: "Simulation horizon t_f (s)", type: "range", min: 10, max: 60, step: 5, default: DEFAULT_PARAMS.endTime },
+      { key: "logScale", label: "Log scale y-axis", type: "checkbox", default: DEFAULT_PARAMS.logScale },
     ],
     presets: [
       { label: "Clear sigma-leakage (sigma = 0.05, d_0 = 0)", values: { sigma: 0.05, d0: 0, endTime: 20 } },

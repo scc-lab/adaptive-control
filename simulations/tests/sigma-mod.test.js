@@ -41,5 +41,7 @@ export function runSigmaModTests() {
     Math.abs(2 - result.samples[result.samples.length - 1].state[1])
   );
   assert(finalTilde[3] > 1.0, `Expected large |theta_tilde| at K=200, got ${finalTilde[3]}.`);
-  assert(sigmaGain.buildViewModel(sigmaGain.DEFAULT_PARAMS).plots.length === 3, "Expected 3 plots for sigma-mod-gain.");
+  const sgVm = sigmaGain.buildViewModel(sigmaGain.DEFAULT_PARAMS);
+  assert(sgVm.plots.length === 2, "Expected 2 plots for sigma-mod-gain.");
+  assert(sgVm.plots[0].yScale === "log" && sgVm.plots[1].yScale === "log", "Expected semilog plots by default.");
 }

@@ -17,7 +17,7 @@ function escapeXml(value) {
     .replaceAll("'", "&apos;");
 }
 
-export function downsampleSeries(points, maxPoints = 900) {
+export function downsampleSeries(points, maxPoints = 900, transformY = (v) => v) {
   if (!Array.isArray(points) || points.length <= maxPoints || maxPoints < 4) {
     return points;
   }
@@ -32,9 +32,18 @@ export function downsampleSeries(points, maxPoints = 900) {
     if (start >= end) continue;
     let minIndex = start;
     let maxIndex = start;
+    let minVal = transformY(points[start].y);
+    let maxVal = minVal;
     for (let i = start + 1; i < end; i++) {
-      if (points[i].y < points[minIndex].y) minIndex = i;
-      if (points[i].y > points[maxIndex].y) maxIndex = i;
+      const val = transformY(points[i].y);
+      if (val < minVal) {
+        minVal = val;
+        minIndex = i;
+      }
+      if (val > maxVal) {
+        maxVal = val;
+        maxIndex = i;
+      }
     }
     if (minIndex === maxIndex) {
       result.push(points[minIndex]);
@@ -102,12 +111,19 @@ function buildPlotInner({
   endTime,
   series,
   verticalMarkers = [],
+  yScale = "linear",
+  logFloor = 1e-6,
   width = 700,
   height = 260,
   showTitle = false,
   offsetY = 0,
 }) {
   const parts = [];
+  const isLog = yScale === "log";
+  const safeFloor = Number.isFinite(logFloor) && logFloor > 0 ? logFloor : 1e-6;
+  const toLog = (v) => Math.log10(Math.max(Number.isFinite(v) ? v : safeFloor, safeFloor));
+  const transformY = isLog ? toLog : (v) => v;
+
   const legendRows = layoutLegendRows(series, width - 85, 11.5);
   const titleOffset = showTitle ? 22 : 0;
   const legendHeight = legendRows.length * 18 + 6;
@@ -125,25 +141,39 @@ function buildPlotInner({
     for (const pt of item.points) {
       if (Number.isFinite(pt.t) && pt.t > maxTime) maxTime = pt.t;
       if (Number.isFinite(pt.y)) {
-        if (pt.y < minY) minY = pt.y;
-        if (pt.y > maxY) maxY = pt.y;
+        const ty = transformY(pt.y);
+        if (ty < minY) minY = ty;
+        if (ty > maxY) maxY = ty;
       }
     }
   }
   if (!Number.isFinite(minY) || !Number.isFinite(maxY)) {
-    minY = -1;
-    maxY = 1;
+    minY = isLog ? Math.log10(safeFloor) : -1;
+    maxY = isLog ? 0 : 1;
   }
-  const rawSpan = maxY - minY;
-  const padding = Math.max(rawSpan * 0.08, 0.05);
-  let low = minY - padding;
-  let high = maxY + padding;
-  if (minY >= 0 && minY <= rawSpan * 0.15) low = Math.min(low, 0);
-  if (maxY <= 0 && -maxY <= rawSpan * 0.15) high = Math.max(high, 0);
+
+  let low;
+  let high;
+  if (isLog) {
+    low = Math.floor(minY);
+    high = Math.ceil(maxY);
+    if (high <= low) {
+      low -= 1;
+      high += 1;
+    }
+  } else {
+    const rawSpan = maxY - minY;
+    const padding = Math.max(rawSpan * 0.08, 0.05);
+    low = minY - padding;
+    high = maxY + padding;
+    if (minY >= 0 && minY <= rawSpan * 0.15) low = Math.min(low, 0);
+    if (maxY <= 0 && -maxY <= rawSpan * 0.15) high = Math.max(high, 0);
+  }
   const span = high - low;
 
   const x = (t) => left + (t / maxTime) * plotWidth;
-  const y = (v) => bottom - ((v - low) / span) * plotHeight;
+  const y = (v) => bottom - ((transformY(v) - low) / span) * plotHeight;
+  const yFromLog = (lv) => bottom - ((lv - low) / span) * plotHeight;
 
   if (showTitle && title) {
     parts.push(
@@ -169,16 +199,39 @@ function buildPlotInner({
   });
 
   // Grid lines and ticks
-  const yTicks = 4;
-  for (let i = 0; i <= yTicks; i++) {
-    const value = low + (span * i) / yTicks;
-    const py = y(value);
-    parts.push(
-      `<line x1="${left}" y1="${py.toFixed(2)}" x2="${right}" y2="${py.toFixed(2)}" stroke="#e2e6ea" stroke-width="1" />`
-    );
-    parts.push(
-      `<text x="${left - 8}" y="${(py + 4).toFixed(2)}" text-anchor="end" font-family="${FONT_FAMILY}" font-size="11.5" fill="#212529">${escapeXml(formatTick(value, span))}</text>`
-    );
+  if (isLog) {
+    const step = span <= 7 ? 1 : 2;
+    if (span <= 6) {
+      for (let d = low; d < high; d++) {
+        for (const mult of [2, 5]) {
+          const py = yFromLog(d + Math.log10(mult));
+          parts.push(
+            `<line x1="${left}" y1="${py.toFixed(2)}" x2="${right}" y2="${py.toFixed(2)}" stroke="#f3f5f7" stroke-width="1" />`
+          );
+        }
+      }
+    }
+    for (let d = low; d <= high; d += step) {
+      const py = yFromLog(d);
+      parts.push(
+        `<line x1="${left}" y1="${py.toFixed(2)}" x2="${right}" y2="${py.toFixed(2)}" stroke="#e2e6ea" stroke-width="1" />`
+      );
+      parts.push(
+        `<text x="${left - 8}" y="${(py + 4).toFixed(2)}" text-anchor="end" font-family="${FONT_FAMILY}" font-size="11.5" fill="#212529">10<tspan dy="-4" font-size="8.5">${d}</tspan></text>`
+      );
+    }
+  } else {
+    const yTicks = 4;
+    for (let i = 0; i <= yTicks; i++) {
+      const value = low + (span * i) / yTicks;
+      const py = y(value);
+      parts.push(
+        `<line x1="${left}" y1="${py.toFixed(2)}" x2="${right}" y2="${py.toFixed(2)}" stroke="#e2e6ea" stroke-width="1" />`
+      );
+      parts.push(
+        `<text x="${left - 8}" y="${(py + 4).toFixed(2)}" text-anchor="end" font-family="${FONT_FAMILY}" font-size="11.5" fill="#212529">${escapeXml(formatTick(value, span))}</text>`
+      );
+    }
   }
 
   const xTicks = 5;
@@ -193,8 +246,8 @@ function buildPlotInner({
     );
   }
 
-  // Zero axis line
-  if (low < 0 && high > 0) {
+  // Zero axis line (linear mode only)
+  if (!isLog && low < 0 && high > 0) {
     const py0 = y(0);
     parts.push(
       `<line x1="${left}" y1="${py0.toFixed(2)}" x2="${right}" y2="${py0.toFixed(2)}" stroke="#adb5bd" stroke-width="1.2" />`
@@ -225,7 +278,7 @@ function buildPlotInner({
 
   // Series polylines
   for (const item of series) {
-    const sampled = downsampleSeries(item.points);
+    const sampled = downsampleSeries(item.points, 900, transformY);
     const pts = sampled
       .filter((p) => Number.isFinite(p.t) && Number.isFinite(p.y))
       .map((p) => `${x(p.t).toFixed(2)},${y(p.y).toFixed(2)}`)
@@ -260,11 +313,14 @@ export function renderPlotSvg({
   endTime,
   series,
   verticalMarkers = [],
+  yScale = "linear",
+  logFloor = 1e-6,
   width = 700,
   height = 260,
 }) {
   const legendNames = series.map((item) => item.name).join("; ");
-  const ariaLabel = `${title} over time. ${legendNames}.`;
+  const scaleLabel = yScale === "log" ? " (log scale)" : "";
+  const ariaLabel = `${title}${scaleLabel} over time. ${legendNames}.`;
   const inner = buildPlotInner({
     title,
     yLabel,
@@ -272,6 +328,8 @@ export function renderPlotSvg({
     endTime,
     series,
     verticalMarkers,
+    yScale,
+    logFloor,
     width,
     height,
     showTitle: false,
