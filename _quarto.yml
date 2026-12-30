@@ -5,14 +5,31 @@ project:
     - simulations/mit-rule/simulation.js
     - simulations/mit-rule/figure.png
     - simulations/shared/simulation.js
+    - simulations/shared/svg.js
+    - simulations/shared/ui.js
     - simulations/shared/vendor/dopri-1.0.1.js
     - simulations/shared/vendor/dopri-LICENCE
+    - simulations/scalar-adaptive/simulation.js
+    - simulations/scalar-adaptive/figure.png
+    - simulations/composite-adaptive/simulation.js
+    - simulations/composite-adaptive/figure.png
+    - simulations/rls-adaptive/simulation.js
+    - simulations/rls-adaptive/figure.png
+    - simulations/memory-adaptive/simulation.js
+    - simulations/memory-adaptive/figure.png
+    - simulations/parameter-creep/simulation.js
+    - simulations/parameter-creep/figure.png
+    - simulations/sigma-mod-creep/simulation.js
+    - simulations/sigma-mod-creep/figure.png
+    - simulations/sigma-mod-gain/simulation.js
+    - simulations/sigma-mod-gain/figure.png
   post-render:
     - python3 quarto-tools/fix-a11y.py
 
 filters:
   - quarto-tools/condition-list.lua
   - quarto-tools/fix-gathered.lua
+  - quarto-tools/simulation.lua
 
 crossref:
   cnj-title: "Assumption"
@@ -40,7 +57,7 @@ format:
     theme: cosmo
     css:
       - quarto-tools/styles.css
-      - simulations/mit-rule/styles.css
+      - simulations/shared/styles.css
     include-in-header:
       text: |
         <script>

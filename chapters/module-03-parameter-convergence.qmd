@@ -925,6 +925,23 @@ If $\delta = 1$ and the discrete uniform interval excitation condition is met an
 
 **Disadvantage compared to FCL:** Harder to implement, needs to store data points, needs to compute eigenvalues online. There is a way to modify MRE/FCL to achieve alertness using a variable forgetting factor, which we explore next.
 
+:::: {.simulation name="memory-adaptive" title="Explore memory-based adaptive control (concurrent learning)" pdf-title="Exploring memory-based adaptive control (concurrent learning)" caption="Traditional, composite, and memory-based (concurrent learning) adaptive control under interval excitation ($x_d = 1$, fixed $\theta$)." alt="All three controllers track the constant reference x_d = 1, but traditional and composite parameter estimates stall at incorrect constants while the concurrent learning controller converges to both true parameters theta_1 = 2 and theta_2 = -1.5."}
+
+Using the same scalar nonlinear plant $\dot{x} = \theta_1(t) x|x| + \theta_2(t) x + u$ and IIR filter $(Y_f, u_f)$ as in Module 2, this simulation compares three update laws side by side:
+
+- **Traditional:** $\dot{\hat{\theta}} = -\gamma Y^\top(x) e$,
+- **Composite:** $\dot{\hat{\theta}} = -\gamma Y^\top(x) e + k_c \gamma Y_f^\top \varepsilon$,
+- **Memory (CL):** $\dot{\hat{\theta}} = -\gamma Y^\top(x) e + k_c \gamma Y_f^\top \varepsilon + k_m \gamma (\mathcal{U} - \mathcal{Y}\hat{\theta})$.
+
+The memory controller maintains a history stack of $N$ filtered data pairs checked every $0.02\text{ s}$, replacing the oldest entry whenever the minimum nonzero eigenvalue of $\mathcal{Y}$ improves (below $10^{-5}$) or $\lambda_{\min}(\mathcal{Y})$ stays at or above $10^{-5}$. Toggle the midpoint jump to switch $\theta$ to $[2\theta_1,\, 0.5\theta_2]^\top$ at $t = 7.5\text{ s}$ and observe alertness under persistent vs. constant references.
+
+::: {.sim-widget}
+:::
+
+Integration restarts cleanly at every history-stack check interval ($0.02\text{ s}$) and at the optional midpoint parameter jump ($7.5\text{ s}$) using adaptive Dormand--Prince integration (relative tolerance $10^{-6}$, absolute tolerance $10^{-8}$).
+
+::::
+
 ### MRE with a variable forgetting factor
 
 Since $u_f = Y_f \theta$, consider the following ODEs:

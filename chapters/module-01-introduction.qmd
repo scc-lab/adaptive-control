@@ -22,20 +22,7 @@ $$
 
 Heuristic, not backed by analytical guarantees.
 
-::: {.content-visible when-format="html"}
-
-```{=html}
-<details class="mit-rule-example">
-<summary>Explore the MIT rule</summary>
-```
-
-:::
-
-::: {.content-visible when-format="pdf"}
-
-**Exploring the MIT rule**
-
-:::
+:::: {.simulation name="mit-rule" title="Explore the MIT rule" pdf-title="Exploring the MIT rule" caption="Plant and reference-model outputs for two adaptation gains." alt="For gain 1, the plant output approaches the reference-model output. For gain 80, the plant output has a large excursion, and the simulation stops before 30 seconds."}
 
 Consider a plant, a reference model, and a controller:
 
@@ -64,63 +51,7 @@ $\hat\theta_r$ and $\hat\theta_y$, respectively, using the reference-model
 dynamics. Because the controller parameters change with time, these filtered
 signals are not generally the exact sensitivities.
 
-::: {.content-visible when-format="html"}
-
-```{=html}
-<div class="mit-rule-demo" id="mit-rule-demo">
-  <div class="mit-rule-controls" id="mit-rule-controls" hidden>
-    <label for="mit-rule-gain">Adaptation gain k (slider)</label>
-    <input id="mit-rule-gain" type="range" min="0.1" max="100" step="0.1" value="1" aria-describedby="mit-rule-gain-help">
-    <label for="mit-rule-gain-number">Adaptation gain k (number)</label>
-    <input id="mit-rule-gain-number" type="number" min="0.1" max="100" step="0.1" value="1" aria-describedby="mit-rule-gain-help">
-    <p id="mit-rule-gain-help">Enter a value from 0.1 to 100 in increments of 0.1, or use a preset.</p>
-    <div class="mit-rule-presets">
-      <button type="button" class="btn btn-outline-primary" data-gain="1">Good tracking (k = 1)</button>
-      <button type="button" class="btn btn-outline-primary" data-gain="80">Large excursion (k = 80)</button>
-    </div>
-  </div>
-  <p id="mit-rule-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
-  <figure id="mit-rule-static">
-    <img src="../simulations/mit-rule/figure.png" alt="For gain 1, the plant output approaches the reference-model output. For gain 80, the plant output has a large excursion, and the simulation stops before 30 seconds.">
-    <figcaption>Plant and reference-model outputs for two adaptation gains.</figcaption>
-  </figure>
-  <div id="mit-rule-plots"></div>
-  <details id="mit-rule-data" hidden>
-    <summary>View simulation summary table</summary>
-    <div class="mit-rule-table-scroll" role="region" aria-label="Scrollable simulation summary table" tabindex="0">
-      <table>
-        <caption>Start, reference switches, maximum sampled absolute tracking error, and end of the simulation. Values are rounded to six decimal places.</caption>
-        <thead>
-          <tr>
-            <th scope="col">Event</th>
-            <th scope="col">Time (seconds)</th>
-            <th scope="col">Plant output y</th>
-            <th scope="col">Desired output y_m</th>
-            <th scope="col">Tracking error e</th>
-            <th scope="col">Parameter theta_r</th>
-            <th scope="col">Parameter theta_y</th>
-          </tr>
-        </thead>
-        <tbody id="mit-rule-data-rows"></tbody>
-      </table>
-    </div>
-  </details>
-  <div id="mit-rule-download-container" hidden>
-    <p>The CSV contains all accepted integration steps, including the filter states.</p>
-    <a id="mit-rule-download" class="btn btn-outline-primary mit-rule-download no-external" download>Download full data (CSV)</a>
-  </div>
-</div>
-<script type="module" src="../simulations/mit-rule/simulation.js"></script>
-```
-
-:::
-
-::: {.content-visible when-format="pdf"}
-
-![Plant and reference-model outputs for two adaptation gains.](../simulations/mit-rule/figure.png){width=90% fig-alt="For gain 1, the plant output approaches the reference-model output. For gain 80, the plant output has a large excursion, and the simulation stops before 30 seconds."}
-
-The interactive version is available in the online HTML notes.
-
+::: {.sim-widget}
 :::
 
 The simulation uses adaptive Dormand--Prince integration with relative tolerance
@@ -129,13 +60,7 @@ for at most $30$ seconds.
 The integration restarts at each reference switch. It stops early if a
 simulated state or parameter reaches a magnitude of approximately $100$.
 
-::: {.content-visible when-format="html"}
-
-```{=html}
-</details>
-```
-
-:::
+::::
 
 Dual objectives: learning and control—need balance between exploration and exploitation.
 
@@ -641,6 +566,19 @@ The map $t\mapsto\int_0^t x^2(\tau)\,\mathrm{d}\tau$ is monotonically increasing
 Since $x$ and $\hat{\theta}$ are bounded, $\dot{x}=(\theta-1-\hat{\theta})x$ is also bounded. By Barbalat's Lemma, $x(t)\to 0$ as $t\to\infty$.
 
 :::
+
+:::: {.simulation name="scalar-adaptive" title="Explore gradient-based adaptive control" pdf-title="Exploring gradient-based adaptive control" caption="Gradient-based adaptive regulation for $\theta = 3$, $x(0) = 2$, $\hat{\theta}(0) = -2$, and $k = 1$." alt="Plant state x(t) converges to zero after a transient overshoot while the parameter estimate theta_hat(t) increases monotonically to 6.47, well above the true parameter theta = 3."}
+
+This interactive simulation implements @exm-scalar-tracking with setpoint regulation ($x_d \equiv 0$):
+$\dot{x} = \theta x + u$, $u = -(\hat{\theta} + k)x$, and $\dot{\hat{\theta}} = x^2$.
+Because $\dot{\hat{\theta}} \ge 0$, the estimate $\hat{\theta}(t)$ increases monotonically to a constant that generally differs from $\theta$, while $x(t) \to 0$.
+
+::: {.sim-widget}
+:::
+
+The simulation uses adaptive Dormand--Prince integration (relative tolerance $10^{-8}$, absolute tolerance $10^{-10}$, maximum step $0.02\text{ s}$) and stops early if $|x|$ or $|\hat{\theta}|$ reaches $1000$.
+
+::::
 
 ## Universal regulators and Nussbaum gains
 
