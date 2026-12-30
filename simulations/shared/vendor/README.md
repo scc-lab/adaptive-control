@@ -20,3 +20,5 @@ step can be missed; reduce `maxStep` where necessary.
 
 To run the focused browser tests, serve the project root locally and import
 `/simulations/tests/simulation.test.js`, then call `runSimulationTests()`.
+Import `/simulations/tests/mit-rule.test.js` and call `runMitRuleTests()` to
+check the MIT-rule summary and CSV export.

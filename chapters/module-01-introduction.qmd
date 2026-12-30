@@ -86,12 +86,13 @@ signals are not generally the exact sensitivities.
   </figure>
   <div id="mit-rule-plots"></div>
   <details id="mit-rule-data" hidden>
-    <summary>View simulation data table</summary>
-    <div class="mit-rule-table-scroll" role="region" aria-label="Scrollable simulation data table" tabindex="0">
+    <summary>View simulation summary table</summary>
+    <div class="mit-rule-table-scroll" role="region" aria-label="Scrollable simulation summary table" tabindex="0">
       <table>
-        <caption>Values at each accepted integration step, rounded to six decimal places.</caption>
+        <caption>Start, reference switches, maximum sampled absolute tracking error, and end of the simulation. Values are rounded to six decimal places.</caption>
         <thead>
           <tr>
+            <th scope="col">Event</th>
             <th scope="col">Time (seconds)</th>
             <th scope="col">Plant output y</th>
             <th scope="col">Desired output y_m</th>
@@ -104,6 +105,10 @@ signals are not generally the exact sensitivities.
       </table>
     </div>
   </details>
+  <div id="mit-rule-download-container" hidden>
+    <p>The CSV contains all accepted integration steps, including the filter states.</p>
+    <a id="mit-rule-download" class="btn btn-outline-primary mit-rule-download no-external" download>Download full data (CSV)</a>
+  </div>
 </div>
 <script type="module" src="../simulations/mit-rule/simulation.js"></script>
 ```
@@ -123,10 +128,6 @@ $10^{-8}$, absolute tolerance $10^{-10}$, and maximum step $0.02$ seconds,
 for at most $30$ seconds.
 The integration restarts at each reference switch. It stops early if a
 simulated state or parameter reaches a magnitude of approximately $100$.
-A large excursion or an early stop illustrates poor behavior over the
-simulated interval; it does not, by itself, prove instability. In particular,
-a rule that locally seeks to reduce error does not by itself guarantee
-stability of the full adaptive system.
 
 ::: {.content-visible when-format="html"}
 

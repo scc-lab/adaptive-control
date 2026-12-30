@@ -45,14 +45,18 @@
   margin: 0.5rem 0;
 }
 
-.mit-rule-presets .btn {
+.mit-rule-presets .btn,
+.mit-rule-download {
   min-height: 44px;
   color: #005080;
   border-color: #005080;
+  transition: none;
 }
 
 .mit-rule-presets .btn:hover,
-.mit-rule-presets .btn:active {
+.mit-rule-presets .btn:active,
+.mit-rule-download:hover,
+.mit-rule-download:active {
   color: #fff;
   background-color: #005080;
   border-color: #005080;
