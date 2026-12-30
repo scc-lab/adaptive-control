@@ -96,7 +96,7 @@ $$
 \end{aligned}
 $$
 
-Apply @thm-iss-lyapunov with $\tilde{\alpha}_3 = \tfrac{1}{2}\alpha_3$ and $\rho(r) = \alpha_3^{-1}(2\sigma(r))$. $\square$
+Apply @thm-iss-lyapunov with $\tilde{\alpha}_3 = \tfrac{1}{2}\alpha_3$ and $\rho(r) = \alpha_3^{-1}(2\sigma(r))$.
 
 :::
 

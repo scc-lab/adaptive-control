@@ -59,16 +59,21 @@ To get modularity, we need \textbf{input-to-state stability (ISS)}.
     \end{gather*}
   \end{theorem}
 
-  \textbf{Proof (sketch):}
-  \begin{align*}
-    \dot{V}(t,x,u) &\leq -\tfrac{1}{2}\alpha_3(\left\lVert x\right\rVert) - \tfrac{1}{2}\!\left(\alpha_3(\left\lVert x\right\rVert) - 2\sigma(\left\lVert u\right\rVert)\right) \\
-    &\leq -\tfrac{1}{2}\alpha_3(\left\lVert x\right\rVert) \quad\text{if}\quad \left\lVert x\right\rVert \geq \alpha_3^{-1}\!\left(2\sigma(\left\lVert u\right\rVert)\right).
-  \end{align*}
-  Apply Theorem~\ref{thm:ISS_Lyapunov} with \(\tilde{\alpha}_3 = \tfrac{1}{2}\alpha_3\) and \(\rho(r) = \alpha_3^{-1}(2\sigma(r))\). \(\square\)
+  \begin{proof}[Sketch of the proof]
+    \begin{align*}
+      \dot{V}(t,x,u) &\leq -\tfrac{1}{2}\alpha_3(\left\lVert x\right\rVert) - \tfrac{1}{2}\!\left(\alpha_3(\left\lVert x\right\rVert) - 2\sigma(\left\lVert u\right\rVert)\right) \\
+      &\leq -\tfrac{1}{2}\alpha_3(\left\lVert x\right\rVert) \quad\text{if}\quad \left\lVert x\right\rVert \geq \alpha_3^{-1}\!\left(2\sigma(\left\lVert u\right\rVert)\right).
+    \end{align*}
+    Apply Theorem~\ref{thm:ISS_Lyapunov} with \(\tilde{\alpha}_3 = \tfrac{1}{2}\alpha_3\) and \(\rho(r) = \alpha_3^{-1}(2\sigma(r))\).
+  \end{proof}
 
-  \textbf{Note:} For the definition of \(\rho\) to make sense, we need \(\alpha_3^{-1}(2\sigma(r))\) to be well-defined for all \(r\geq 0\). In particular, we need \(2\sigma(r)\) to be in the range of \(\alpha_3\), which is guaranteed if \(\alpha_3\) is a \(\mathcal{K}_\infty\) function. Furthermore, since we can always majorize \(\sigma\) by a \(\mathcal{K}_\infty\) function, there is no loss of generality in requiring \(\sigma\) to be a \(\mathcal{K}_\infty\) function in Theorem~\ref{thm:ISS_dissipation}.
+  \begin{tcolorbox}[note, title={Note on the definition of \(\rho\)}]
+    For the definition of \(\rho\) to make sense, we need \(\alpha_3^{-1}(2\sigma(r))\) to be well-defined for all \(r\geq 0\). In particular, we need \(2\sigma(r)\) to be in the range of \(\alpha_3\), which is guaranteed if \(\alpha_3\) is a \(\mathcal{K}_\infty\) function. Furthermore, since we can always majorize \(\sigma\) by a \(\mathcal{K}_\infty\) function, there is no loss of generality in requiring \(\sigma\) to be a \(\mathcal{K}_\infty\) function in Theorem~\ref{thm:ISS_dissipation}.
+  \end{tcolorbox}
 
-  \textbf{Note:} If \(f\) and \(V\) are time-invariant, \(f = f(x,u)\) and \(V = V(x)\), then the implication and dissipation forms are equivalent (possibly after rescaling \(V\) when \(\alpha_3\) is not a \(\mathcal{K}_\infty\) function), and as such, are both necessary and sufficient for ISS of \(\dot{x} = f(x,u)\).
+  \begin{tcolorbox}[note, title={Note on time-invariant systems}]
+    If \(f\) and \(V\) are time-invariant, \(f = f(x,u)\) and \(V = V(x)\), then the implication and dissipation forms are equivalent (possibly after rescaling \(V\) when \(\alpha_3\) is not a \(\mathcal{K}_\infty\) function), and as such, are both necessary and sufficient for ISS of \(\dot{x} = f(x,u)\).
+  \end{tcolorbox}
 
   \begin{example}[Dissipation form is not necessary for time-varying UISS]
     Consider the scalar time-varying system \(\dot{x} = -(1 + t^2)(x - u)\). With \(V(x) = \frac{1}{2}x^2\), the time derivative satisfies
@@ -93,9 +98,11 @@ UISS implies several nice properties that are useful for modular adaptive contro
   \(\dot{x} = f(t,x,u)\) is UISS \(\Rightarrow\)
   \begin{itemize}
     \item If \(u\in\mathcal{L}_\infty\) then \(x\in\mathcal{L}_\infty\): \textbf{Bounded-input--bounded-state (BIBS)}.
-    \item \begin{exercise}
-      If \(u\to 0\) then \(x\to 0\): \textbf{Convergent-input--convergent-state (CICS)}.
-    \end{exercise}
+  \end{itemize}
+  \begin{exercise}
+    If \(u\to 0\) then \(x\to 0\): \textbf{Convergent-input--convergent-state (CICS)}.
+  \end{exercise}
+  \begin{itemize}
     \item If \(u = 0\) then \(\dot{x} = f(t,x,0)\) is UGAS at \(x=0\) (or \(\dot{x} = f(t,x,u)\) is \textbf{0-UGAS} at \(x=0\)).
   \end{itemize}
 \end{tcolorbox}
@@ -181,7 +188,6 @@ We start with the fact that while 0-GAS \(\not\Rightarrow\) ISS in general, 0-GA
 
 The theorem leads to the following useful result.
 
-\begin{tcolorbox}[imp]
 \begin{lemma}[Lemma 5.3, Krstic et al.]\label{lem:modular_convergence}
   Suppose a control law \(u = \alpha\left(x,\hat{\theta}\right)\) ensures that for every constant \(\theta\in\R^p\), the system
   \[
@@ -189,7 +195,6 @@ The theorem leads to the following useful result.
   \]
   is \textbf{ISS with respect to the input} \(v = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}\), where \(f\), \(Y\), \(g\), and \(\alpha\) are LLC. If \(x\in\mathcal{L}_\infty(\R_{\geq 0},\R^n)\), \(\hat\theta\in\mathcal{L}_\infty(\R_{\geq 0},\R^p)\), \(\dot{\hat{\theta}}\in\mathcal{C}^0(\R_{\geq 0},\R^p)\), \(\lim_{t\to\infty}Y(x(t))\tilde{\theta}(t) = 0\), and \(\lim_{t\to\infty}\dot{\hat{\theta}}(t) = 0\), then \(\lim_{t\to\infty}x(t) = 0\).
 \end{lemma}
-\end{tcolorbox}
 \begin{proof}
   Since the proof in Krstic et al. incorrectly invokes the ISS property, we provide an alternative proof here. Define
   \[

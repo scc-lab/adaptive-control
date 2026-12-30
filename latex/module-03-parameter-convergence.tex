@@ -693,7 +693,6 @@ See \href{https://doi.org/10.1002/rnc.4541}{https://doi.org/10.1002/rnc.4541} fo
 \end{exercise}
 
 To prove property 6 for concurrent learning, you may need the following generalized version of a Barb\u{a}lat-like lemma.
-\begin{tcolorbox}[imp]
 \begin{lemma}[Barbalat-type lemma with dwell time and jumps]
     If $f:[0,\infty)\to\mathbb{R}$ is right-continuous, $\{t_k\}_{k\in\mathbb{N}}$ is a strictly increasing sequence of jump times with minimum dwell time \(t_{k+1}-t_k \ge \tau>0\) for all \(k\), \(f\) is absolutely continuous on each interval \((t_k,t_{k+1})\), wherever \(\dot{f}\) exists, it is bounded by some constant $M\ge 0$, and if \(\lim_{T\to\infty} \int_0^T |f(t)|\,\mathrm{d}t\) exists and is finite, then \( \lim_{t\to\infty} f(t)=0.\)
 \end{lemma}
@@ -754,7 +753,6 @@ Next, extract a subsequence $\{s_{n_j}\}_{j\in\mathbb{N}}$ as follows: set $n_1:
 \]
 contradicting the assumption that $f\in L^1([0,\infty))$. Therefore $f(t)\to 0$ as $t\to\infty$.
 \end{proof}
-\end{tcolorbox}
 
 \begin{exercise}
   Can you combine CL or MRE/FCL with DCAL to get parameter convergence under conditions imposed on the desired trajectory instead of the actual trajectory?

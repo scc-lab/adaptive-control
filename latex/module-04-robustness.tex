@@ -144,8 +144,7 @@ Because the sign of \( -e^\top d(t,x) \) is indefinite, the derivative estimate 
          {\min\{\underline{k},\sigma\}}.
   \end{align*}
   To complete the analysis, we need the perturbed Lyapunov theory. For example, the following theorem will suffice.
-  \begin{tcolorbox}[imp, title={Uniform ultimate boundedness}]
-    \begin{theorem}[Theorem 4.18, Khalil]\label{thm:UUB-Khalil}
+  \begin{theorem}[Uniform ultimate boundedness (Theorem 4.18, Khalil)]\label{thm:UUB-Khalil}
       Consider a dynamical system described by \(\dot{z} = f(t,z)\). Let \(D \subset \R^m\) be an open, connected set that contains the origin, and let \(f:\R_{\geq 0} \times D \to \R^m\) be LLC in \(z\) (uniformly in \(t\)) and piecewise continuous in \(t\) on \(\R_{\geq 0} \times D\). Let \(V : [0,\infty) \times D \to \R\) be a continuously differentiable function such that
       \begin{equation}
         \alpha_1(\left\Vert z\right\Vert) \leq V(t,z) \leq \alpha_2(\left\Vert z\right\Vert) \label{eq:uubLyapunovBounds}
@@ -167,7 +166,6 @@ Because the sign of \( -e^\top d(t,x) \) is indefinite, the derivative estimate 
       \end{equation}
       Moreover, if \(D = \R^m\) and \(\alpha_1\) belongs to class \(\mathcal{K}_\infty\), then \eqref{eq:decayBound} and \eqref{eq:ultimateBound} hold for any initial state \(z(t_0)\), with no restriction on how large \(\mu\) is.
     \end{theorem}
-  \end{tcolorbox}
   Invoking the global version of Theorem \ref{thm:UUB-Khalil} with \(\alpha_{1}\!\left(\left\Vert z\right\Vert\right) = \frac{\min\{1,\frac{1}{\overline{\Gamma}}\}}{2}\left\Vert z\right\Vert^{2}\), \(\alpha_{2}\!\left(\left\Vert z\right\Vert\right) = \frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{2}\left\Vert z\right\Vert^{2}\), \(W_{3}\!\left(z\right) = \frac{1}{2}\min\!\left(\underline{k},\sigma\right)\left\Vert z\right\Vert^{2}\), and \(\mu = \frac{2\sqrt{\bar{d}^2 + \sigma^2\left\Vert\theta\right\Vert^2}}{\min\{\underline{k},\sigma\}}\), we conclude that for every \(z^o\in\mathbb{R}^{n+p}\), there exists \(T\geq 0\) (independent of \(t_0\)) such that for all \(t_0\in\mathbb{R}_{\geq 0}\) and \(t \geq t_0 + T\),
   \begin{equation}\label{eq:sigmaModUltimateBound}
     \left\Vert \phi_f\!\left(t,t_0,z^o\right)\right\Vert \leq \alpha_{1}^{-1}\!\left(\alpha_{2}\!\left(\mu\right)\right) = \sqrt{\frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{\min\{1,\frac{1}{\overline{\Gamma}}\}}}\left(\frac{2\sqrt{\bar{d}^2 + \sigma^2\left\Vert\theta\right\Vert^2}}{\min\{\underline{k},\sigma\}}\right).

@@ -60,13 +60,86 @@ bookmarksdepth=3]{hyperref}
 \setcounter{tocdepth}{3}
 
 \usepackage[breakable]{tcolorbox}
-  \definecolor{backgroundgreen}{RGB}{197,224,180}
-  \definecolor{backgroundorange}{RGB}{253,245,230}
+  \definecolor{tcbNote}{RGB}{39,128,227}
+  \definecolor{tcbImp}{RGB}{192,57,43}
+  \definecolor{tcbMath}{RGB}{184,107,0}
+  \definecolor{tcbThm}{RGB}{31,78,121}
+  \definecolor{tcbDef}{RGB}{27,107,107}
+  \definecolor{tcbExm}{RGB}{61,107,89}
+  \definecolor{tcbExr}{RGB}{166,110,20}
   \tcbset{
-    note/.style={colback=gray!10!white, colframe=white, boxrule=0pt, arc=0pt, breakable, colbacktitle=black, fonttitle=\bfseries},
-    imp/.style={colback=backgroundgreen, colframe=white, boxrule=0pt, arc=0pt, breakable, colbacktitle=backgroundgreen!40!black, fonttitle=\bfseries},
-    math/.style={colback=backgroundorange, colframe=white, boxrule=0pt, arc=0pt, breakable, colbacktitle=backgroundorange!40!black, fonttitle=\bfseries},
+    callout base/.style={
+      breakable,
+      arc=0pt,
+      toprule=0pt,
+      rightrule=0pt,
+      bottomrule=0pt,
+      leftrule=3.5pt,
+      left=8pt,
+      right=8pt,
+      top=6pt,
+      bottom=6pt,
+      before skip=8pt,
+      after skip=8pt,
+      titlerule=0pt,
+      fonttitle=\bfseries,
+    },
+    thm base/.style={
+      callout base,
+      top=2pt,
+      bottom=2pt,
+    },
+    note/.style={
+      callout base,
+      colback=tcbNote!6!white,
+      colframe=tcbNote,
+      colbacktitle=tcbNote!14!white,
+      coltitle=tcbNote!45!black,
+    },
+    imp/.style={
+      callout base,
+      colback=tcbImp!6!white,
+      colframe=tcbImp,
+      colbacktitle=tcbImp!14!white,
+      coltitle=tcbImp!55!black,
+    },
+    math/.style={
+      callout base,
+      colback=tcbMath!6!white,
+      colframe=tcbMath,
+      colbacktitle=tcbMath!15!white,
+      coltitle=tcbMath!55!black,
+    },
+    thm box/.style={
+      thm base,
+      colback=tcbThm!5!white,
+      colframe=tcbThm,
+    },
+    def box/.style={
+      thm base,
+      colback=tcbDef!5!white,
+      colframe=tcbDef,
+    },
+    exm box/.style={
+      thm base,
+      leftrule=3pt,
+      colback=tcbExm!4!white,
+      colframe=tcbExm,
+    },
+    exr box/.style={
+      thm base,
+      leftrule=3pt,
+      colback=tcbExr!7!white,
+      colframe=tcbExr,
+    },
   }
+  \tcolorboxenvironment{theorem}{thm box}
+  \tcolorboxenvironment{lemma}{thm box}
+  \tcolorboxenvironment{corollary}{thm box}
+  \tcolorboxenvironment{definition}{def box}
+  \tcolorboxenvironment{assumption}{def box}
+  \tcolorboxenvironment{example}{exm box}
+  \tcolorboxenvironment{exercise}{exr box}
 
 \renewcommand{\chaptername}{Module}
 
