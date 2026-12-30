@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "dependencies": {
+    "@reside-ic/dopri": "1.0.1"
+  }
+}

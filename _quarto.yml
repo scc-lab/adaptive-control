@@ -1,6 +1,12 @@
 project:
   type: book
   execute-dir: project
+  resources:
+    - simulations/mit-rule/simulation.js
+    - simulations/mit-rule/figure.png
+    - simulations/shared/simulation.js
+    - simulations/shared/vendor/dopri-1.0.1.js
+    - simulations/shared/vendor/dopri-LICENCE
   post-render:
     - python3 quarto-tools/fix-a11y.py
 
@@ -32,7 +38,9 @@ format:
     toc-depth: 6
     number-sections: true
     theme: cosmo
-    css: quarto-tools/styles.css
+    css:
+      - quarto-tools/styles.css
+      - simulations/mit-rule/styles.css
     include-in-header:
       text: |
         <script>
