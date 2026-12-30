@@ -1,0 +1,156 @@
+.sim-example {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.375rem;
+}
+
+.sim-example summary,
+.sim-demo summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  align-content: center;
+}
+
+.sim-demo {
+  margin: 1rem 0;
+}
+
+.sim-control-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.sim-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.sim-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.sim-range-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sim-controls input[type="range"] {
+  flex: 1 1 10rem;
+  min-height: 44px;
+}
+
+.sim-controls input[type="number"] {
+  width: 6.5rem;
+  min-height: 44px;
+  padding: 0.25rem 0.4rem;
+}
+
+.sim-controls select {
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  max-width: 100%;
+}
+
+.sim-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sim-controls input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+}
+
+.sim-help {
+  font-size: 0.875rem;
+  color: #495057;
+  margin: 0.15rem 0 0;
+}
+
+.sim-controls input[aria-invalid="true"] {
+  border: 2px solid #a00000;
+}
+
+.sim-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.sim-presets .btn,
+.sim-download {
+  min-height: 44px;
+  color: #005080;
+  border-color: #005080;
+  transition: none;
+}
+
+.sim-presets .btn:hover,
+.sim-presets .btn:active,
+.sim-download:hover,
+.sim-download:active {
+  color: #fff;
+  background-color: #005080;
+  border-color: #005080;
+}
+
+.sim-example summary:focus-visible,
+.sim-demo :focus-visible {
+  outline: 3px solid #005080;
+  outline-offset: 3px;
+}
+
+.sim-plot {
+  margin: 1rem 0;
+}
+
+.sim-plot figcaption {
+  font-size: 0.92rem;
+  margin-bottom: 0.25rem;
+}
+
+.sim-plot-scroll,
+.sim-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.sim-plot svg {
+  display: block;
+  width: 100%;
+  min-width: 550px;
+  max-width: 720px;
+  height: auto;
+  background: white;
+  color: #212529;
+}
+
+.sim-table-scroll table {
+  width: 100%;
+}
+
+.sim-table-scroll th,
+.sim-table-scroll td {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sim-static img {
+  max-width: 100%;
+  height: auto;
+}

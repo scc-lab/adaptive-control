@@ -123,7 +123,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../quarto-tools/styles.css">
-<link rel="stylesheet" href="../simulations/mit-rule/styles.css">
+<link rel="stylesheet" href="../simulations/shared/styles.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -275,8 +275,10 @@ window.Quarto = {
 \frac{\partial e}{\partial \hat{\theta}}
 \]</span></p>
 <p>Heuristic, not backed by analytical guarantees.</p>
-<details class="mit-rule-example">
-<summary>Explore the MIT rule</summary>
+<details class="sim-example">
+<summary>
+Explore the MIT rule
+</summary>
 <p>Consider a plant, a reference model, and a controller:</p>
 <p><span class="math display">\[
 \dot y=-0.5y+u,\qquad
@@ -293,51 +295,14 @@ u=\hat\theta_r r-\hat\theta_y y,\qquad e=y-y_m.
 \end{aligned}
 \]</span></p>
 <p>Here <span class="math inline">\(\phi_r\)</span> and <span class="math inline">\(-\phi_y\)</span> approximate the sensitivities of the error to <span class="math inline">\(\hat\theta_r\)</span> and <span class="math inline">\(\hat\theta_y\)</span>, respectively, using the reference-model dynamics. Because the controller parameters change with time, these filtered signals are not generally the exact sensitivities.</p>
-<div class="mit-rule-demo" id="mit-rule-demo">
-  <div class="mit-rule-controls" id="mit-rule-controls" hidden="">
-    <label for="mit-rule-gain">Adaptation gain k (slider)</label>
-    <input id="mit-rule-gain" type="range" min="0.1" max="100" step="0.1" value="1" aria-describedby="mit-rule-gain-help">
-    <label for="mit-rule-gain-number">Adaptation gain k (number)</label>
-    <input id="mit-rule-gain-number" type="number" min="0.1" max="100" step="0.1" value="1" aria-describedby="mit-rule-gain-help">
-    <p id="mit-rule-gain-help">Enter a value from 0.1 to 100 in increments of 0.1, or use a preset.</p>
-    <div class="mit-rule-presets">
-      <button type="button" class="btn btn-outline-primary" data-gain="1">Good tracking (k = 1)</button>
-      <button type="button" class="btn btn-outline-primary" data-gain="80">Large excursion (k = 80)</button>
-    </div>
-  </div>
-  <p id="mit-rule-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
-  <figure id="mit-rule-static" class="figure">
+<div class="sim-demo" id="mit-rule-demo">
+  <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
+  <figure class="sim-static figure">
     <img src="../simulations/mit-rule/figure.png" alt="For gain 1, the plant output approaches the reference-model output. For gain 80, the plant output has a large excursion, and the simulation stops before 30 seconds." class="figure-img">
-    <figcaption>Plant and reference-model outputs for two adaptation gains.</figcaption>
+    <figcaption>
+Plant and reference-model outputs for two adaptation gains.
+</figcaption>
   </figure>
-  <div id="mit-rule-plots"></div>
-  <details id="mit-rule-data" hidden="">
-    <summary>View simulation summary table</summary>
-    <div class="mit-rule-table-scroll" role="region" aria-label="Scrollable simulation summary table" tabindex="0">
-      
-<table class="caption-top">
-<caption>Start, reference switches, maximum sampled absolute tracking error, and end of the simulation. Values are rounded to six decimal places.</caption>
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th" scope="col">Event</th>
-<th data-quarto-table-cell-role="th" scope="col">Time (seconds)</th>
-<th data-quarto-table-cell-role="th" scope="col">Plant output y</th>
-<th data-quarto-table-cell-role="th" scope="col">Desired output y_m</th>
-<th data-quarto-table-cell-role="th" scope="col">Tracking error e</th>
-<th data-quarto-table-cell-role="th" scope="col">Parameter theta_r</th>
-<th data-quarto-table-cell-role="th" scope="col">Parameter theta_y</th>
-</tr>
-</thead>
-<tbody id="mit-rule-data-rows">
-</tbody>
-</table>
-
-    </div>
-  </details>
-  <div id="mit-rule-download-container" hidden="">
-    <p>The CSV contains all accepted integration steps, including the filter states.</p>
-    <a id="mit-rule-download" class="btn btn-outline-primary mit-rule-download no-external" download="">Download full data (CSV)</a>
-  </div>
 </div>
 <script type="module" src="../simulations/mit-rule/simulation.js"></script>
 <p>The simulation uses adaptive Dormand–Prince integration with relative tolerance <span class="math inline">\(10^{-8}\)</span>, absolute tolerance <span class="math inline">\(10^{-10}\)</span>, and maximum step <span class="math inline">\(0.02\)</span> seconds, for at most <span class="math inline">\(30\)</span> seconds. The integration restarts at each reference switch. It stops early if a simulated state or parameter reaches a magnitude of approximately <span class="math inline">\(100\)</span>.</p>
@@ -773,6 +738,23 @@ u &amp;= ke+\dot{x}_d-\hat{\theta}x,
 <p>Since <span class="math inline">\(x\)</span> and <span class="math inline">\(\hat{\theta}\)</span> are bounded, <span class="math inline">\(\dot{x}=(\theta-1-\hat{\theta})x\)</span> is also bounded. By Barbalat’s Lemma, <span class="math inline">\(x(t)\to 0\)</span> as <span class="math inline">\(t\to\infty\)</span>.</p>
 </div>
 </div>
+<details class="sim-example">
+<summary>
+Explore gradient-based adaptive control
+</summary>
+<p>This interactive simulation implements <a href="#exm-scalar-tracking" class="quarto-xref">Example&nbsp;<span>2.2</span></a> with setpoint regulation (<span class="math inline">\(x_d \equiv 0\)</span>): <span class="math inline">\(\dot{x} = \theta x + u\)</span>, <span class="math inline">\(u = -(\hat{\theta} + k)x\)</span>, and <span class="math inline">\(\dot{\hat{\theta}} = x^2\)</span>. Because <span class="math inline">\(\dot{\hat{\theta}} \ge 0\)</span>, the estimate <span class="math inline">\(\hat{\theta}(t)\)</span> increases monotonically to a constant that generally differs from <span class="math inline">\(\theta\)</span>, while <span class="math inline">\(x(t) \to 0\)</span>.</p>
+<div class="sim-demo" id="scalar-adaptive-demo">
+  <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
+  <figure class="sim-static figure">
+    <img src="../simulations/scalar-adaptive/figure.png" alt="Plant state x(t) converges to zero after a transient overshoot while the parameter estimate theta_hat(t) increases monotonically to 6.47, well above the true parameter theta = 3." class="figure-img">
+    <figcaption>
+Gradient-based adaptive regulation for <span class="math inline">\(\theta = 3\)</span>, <span class="math inline">\(x(0) = 2\)</span>, <span class="math inline">\(\hat{\theta}(0) = -2\)</span>, and <span class="math inline">\(k = 1\)</span>.
+</figcaption>
+  </figure>
+</div>
+<script type="module" src="../simulations/scalar-adaptive/simulation.js"></script>
+<p>The simulation uses adaptive Dormand–Prince integration (relative tolerance <span class="math inline">\(10^{-8}\)</span>, absolute tolerance <span class="math inline">\(10^{-10}\)</span>, maximum step <span class="math inline">\(0.02\text{ s}\)</span>) and stops early if <span class="math inline">\(|x|\)</span> or <span class="math inline">\(|\hat{\theta}|\)</span> reaches <span class="math inline">\(1000\)</span>.</p>
+</details>
 </section>
 </section>
 <section id="universal-regulators-and-nussbaum-gains" class="level2" data-number="2.3">
@@ -928,7 +910,7 @@ b\int_{y(0)}^{y(t)}sN(s)\,\mathrm{d}s+C.
 <p><strong>Examples:</strong> <span class="math inline">\(N(s)=s\cos s\)</span> or <span class="math inline">\(N(s)=s^2\cos(s^2)\)</span>.</p>
 <div id="cell-fig-nussbaum-intervals" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-nussbaum-intervals" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis.">
+<div id="fig-nussbaum-intervals" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nussbaum-intervals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-01-introduction_files/figure-html/fig-nussbaum-intervals-output-1.svg" id="fig-nussbaum-intervals" class="img-fluid quarto-figure quarto-figure-center anchored figure-img" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis.">

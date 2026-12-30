@@ -123,7 +123,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../quarto-tools/styles.css">
-<link rel="stylesheet" href="../simulations/mit-rule/styles.css">
+<link rel="stylesheet" href="../simulations/shared/styles.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -1022,6 +1022,29 @@ Important
 <p>If <span class="math inline">\(\delta = 1\)</span> and the discrete uniform interval excitation condition is met and <span class="math inline">\(\underline{y}\)</span> is small enough, then this algorithm is guaranteed to find the appropriate <span class="math inline">\(t_1, \ldots, t_N\)</span>. In practice, <span class="math inline">\(\delta\)</span> gives flexibility.</p>
 <p><strong>Advantage: Alertness!</strong> The integrators in filtered CL store everything and delete nothing. So, even if the parameters change, the estimates do not. The “favor new data” part of CL will delete old data and store new data as long as the <span class="math inline">\(\underline{y}\)</span> condition is met. Not perfect, but better. Needs careful (read finicky and not easy!) tuning of <span class="math inline">\(N\)</span>, <span class="math inline">\(\underline{y}\)</span>, and <span class="math inline">\(\delta\)</span>. Can be improved by selecting the oldest possible datum to replace when checking the <span class="math inline">\(\underline{y}\)</span> condition.</p>
 <p><strong>Disadvantage compared to FCL:</strong> Harder to implement, needs to store data points, needs to compute eigenvalues online. There is a way to modify MRE/FCL to achieve alertness using a variable forgetting factor, which we explore next.</p>
+<details class="sim-example">
+<summary>
+Explore memory-based adaptive control (concurrent learning)
+</summary>
+<p>Using the same scalar nonlinear plant <span class="math inline">\(\dot{x} = \theta_1(t) x|x| + \theta_2(t) x + u\)</span> and IIR filter <span class="math inline">\((Y_f, u_f)\)</span> as in Module 2, this simulation compares three update laws side by side:</p>
+<ul>
+<li><strong>Traditional:</strong> <span class="math inline">\(\dot{\hat{\theta}} = -\gamma Y^\top(x) e\)</span>,</li>
+<li><strong>Composite:</strong> <span class="math inline">\(\dot{\hat{\theta}} = -\gamma Y^\top(x) e + k_c \gamma Y_f^\top \varepsilon\)</span>,</li>
+<li><strong>Memory (CL):</strong> <span class="math inline">\(\dot{\hat{\theta}} = -\gamma Y^\top(x) e + k_c \gamma Y_f^\top \varepsilon + k_m \gamma (\mathcal{U} - \mathcal{Y}\hat{\theta})\)</span>.</li>
+</ul>
+<p>The memory controller maintains a history stack of <span class="math inline">\(N\)</span> filtered data pairs checked every <span class="math inline">\(0.02\text{ s}\)</span>, replacing the oldest entry whenever the minimum nonzero eigenvalue of <span class="math inline">\(\mathcal{Y}\)</span> improves (below <span class="math inline">\(10^{-5}\)</span>) or <span class="math inline">\(\lambda_{\min}(\mathcal{Y})\)</span> stays at or above <span class="math inline">\(10^{-5}\)</span>. Toggle the midpoint jump to switch <span class="math inline">\(\theta\)</span> to <span class="math inline">\([2\theta_1,\, 0.5\theta_2]^\top\)</span> at <span class="math inline">\(t = 7.5\text{ s}\)</span> and observe alertness under persistent vs.&nbsp;constant references.</p>
+<div class="sim-demo" id="memory-adaptive-demo">
+  <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
+  <figure class="sim-static figure">
+    <img src="../simulations/memory-adaptive/figure.png" alt="All three controllers track the constant reference x_d = 1, but traditional and composite parameter estimates stall at incorrect constants while the concurrent learning controller converges to both true parameters theta_1 = 2 and theta_2 = -1.5." class="figure-img">
+    <figcaption>
+Traditional, composite, and memory-based (concurrent learning) adaptive control under interval excitation (<span class="math inline">\(x_d = 1\)</span>, fixed <span class="math inline">\(\theta\)</span>).
+</figcaption>
+  </figure>
+</div>
+<script type="module" src="../simulations/memory-adaptive/simulation.js"></script>
+<p>Integration restarts cleanly at every history-stack check interval (<span class="math inline">\(0.02\text{ s}\)</span>) and at the optional midpoint parameter jump (<span class="math inline">\(7.5\text{ s}\)</span>) using adaptive Dormand–Prince integration (relative tolerance <span class="math inline">\(10^{-6}\)</span>, absolute tolerance <span class="math inline">\(10^{-8}\)</span>).</p>
+</details>
 </section>
 <section id="mre-with-a-variable-forgetting-factor" class="level3" data-number="4.4.2">
 <h3 data-number="4.4.2" class="anchored" data-anchor-id="mre-with-a-variable-forgetting-factor"><span class="header-section-number">4.4.2</span> MRE with a variable forgetting factor</h3>

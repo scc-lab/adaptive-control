@@ -123,7 +123,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../quarto-tools/styles.css">
-<link rel="stylesheet" href="../simulations/mit-rule/styles.css">
+<link rel="stylesheet" href="../simulations/shared/styles.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -1074,6 +1074,23 @@ v_f(t) = Y_f(t)\theta - \beta x(t) + \beta e^{-\beta(t-t_0)}x(t_0).
 \]</span></p>
 <p>Since <span class="math inline">\(Y_f\)</span> and <span class="math inline">\(x\)</span> are uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span> and <span class="math inline">\(0&lt;e^{-\beta(t-t_0)}\le 1\)</span> for all <span class="math inline">\(t\ge t_0\)</span>, <span class="math inline">\(v_f\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>. Thus <span class="math inline">\(\xi\)</span> is uniformly bounded on <span class="math inline">\([t_0,t_0+S)\)</span>, so the solution can be continued beyond <span class="math inline">\(t_0+S\)</span>, establishing condition C4 of <a href="#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a>. Note in particular that the controller <span class="math inline">\(u=-Y(t,x)\hat{\theta}-kx\)</span> and composite update law <span class="math inline">\(\dot{\hat{\theta}}=\Gamma Y^\top(t,x)x+\Gamma Y_f^\top(u_f-Y_f\hat{\theta})\)</span> from <a href="#exm-composite-control-affine" class="quarto-xref">Example&nbsp;<span>3.1</span></a> satisfy these assumptions whenever <span class="math inline">\(Y\)</span> satisfies the assumptions of <a href="#exr-iir-control-affine" class="quarto-xref">Exercise&nbsp;<span>3.2</span></a>.</p>
 </div>
+<details class="sim-example">
+<summary>
+Explore composite adaptive control (IIR filter)
+</summary>
+<p>Consider the scalar nonlinear plant <span class="math inline">\(\dot{x} = \theta_1 x|x| + \theta_2 x + u = Y(x)\theta + u\)</span> with <span class="math inline">\(Y(x) = [x|x|,\; x]\)</span> and tracking error <span class="math inline">\(e = x_d - x\)</span>. Using the IIR filter <span class="math inline">\(f(t) = \beta \mathrm{e}^{-\beta t}\)</span>, we integrate <span class="math inline">\(\dot{Y}_f = -\beta Y_f + \beta Y(x)\)</span> and <span class="math inline">\(\dot{u}_{f1} = -\beta u_{f1} + \beta(-u - \beta x)\)</span> from zero initial conditions, with <span class="math inline">\(u_f = u_{f1} + \beta x - \beta \mathrm{e}^{-\beta t} x(0)\)</span> and prediction error <span class="math inline">\(\varepsilon = u_f - Y_f \hat{\theta}\)</span>. With <span class="math inline">\(u = -Y(x)\hat{\theta} + k e + \dot{x}_d\)</span>, the simulation compares the traditional gradient update <span class="math inline">\(\dot{\hat{\theta}} = -\gamma Y^\top(x) e\)</span> against the composite update <span class="math inline">\(\dot{\hat{\theta}} = -\gamma Y^\top(x) e + \gamma Y_f^\top \varepsilon\)</span>.</p>
+<div class="sim-demo" id="composite-adaptive-demo">
+  <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
+  <figure class="sim-static figure">
+    <img src="../simulations/composite-adaptive/figure.png" alt="Comparison of traditional gradient and IIR-filtered composite adaptive control tracking a sinusoidal reference x_d(t) = sin(t). Composite tracking hugs the desired sinusoid earlier during the transient, while both parameter estimates remain away from the true values because the regressor components are nearly collinear." class="figure-img">
+    <figcaption>
+Traditional gradient vs.&nbsp;IIR-filtered composite adaptive control for a sinusoidal reference.
+</figcaption>
+  </figure>
+</div>
+<script type="module" src="../simulations/composite-adaptive/simulation.js"></script>
+<p>The simulation uses adaptive Dormand–Prince integration (relative tolerance <span class="math inline">\(10^{-7}\)</span>, absolute tolerance <span class="math inline">\(10^{-9}\)</span>, maximum step <span class="math inline">\(0.05\text{ s}\)</span>) over <span class="math inline">\(15\text{ s}\)</span> and stops early if any state or parameter estimate reaches magnitude <span class="math inline">\(500\)</span>.</p>
+</details>
 <p><strong>Generalization:</strong></p>
 <p>In general, <span class="math inline">\(f\)</span> can be the impulse response of any strictly proper SISO linear system with transfer function <span class="math inline">\(F\)</span> and a corresponding state space representation <span class="math inline">\(A_f,B_f,C_f\)</span>.</p>
 <p>In this case, <span class="math inline">\(h_f=f*h\)</span> is given by the solution of the LTI system</p>
@@ -1727,7 +1744,7 @@ c(t)
 \]</span></p>
 <div id="cell-fig-projection-operator" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
+<div id="fig-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-02-performance-enhancement_files/figure-html/fig-projection-operator-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="An ellipse labeled S_g, with a boundary point and arrows labeled gamma_d, gamma_d,n, gamma_d,tau, and gradient g.">
@@ -2013,6 +2030,29 @@ r^\top k_rr
 <p><span class="theorem-title"><strong>Exercise 3.8</strong></span> Re-do the analysis for the case where we use projection instead of saturation. You may need to use the properties of the projection operator in <a href="#lem-projection-properties" class="quarto-xref">Lemma&nbsp;<span>3.1</span></a>.</p>
 </div>
 </div>
+<details class="sim-example">
+<summary>
+Explore recursive least squares (RLS) composite adaptive control
+</summary>
+<p>Using the same scalar nonlinear plant <span class="math inline">\(\dot{x} = \theta_1 x|x| + \theta_2 x + u = Y(x)\theta + u\)</span> and exponential IIR filter <span class="math inline">\((Y_f, u_f)\)</span> as the composite adaptive control simulation above, this demo compares a constant-gain <strong>composite gradient</strong> update (<span class="math inline">\(\Gamma = \gamma_0 I_2\)</span>) against an <strong>RLS composite</strong> update with forgetting factor <span class="math inline">\(\beta\)</span>, optional regressor normalization <span class="math inline">\(d_n = 1 + \|Y_f\|^2\)</span>, and smooth Frobenius-norm projection onto <span class="math inline">\(\|\Gamma\|_F \le \gamma_{F,\max}\)</span>:</p>
+<p><span class="math display">\[
+\dot{\hat{\theta}} = \Gamma\!\left(-Y^\top(x) e + \frac{Y_f^\top}{d_n}\varepsilon\right),
+\qquad
+\dot{\Gamma} = \operatorname{Proj}\!\left(\Gamma,\; \beta\Gamma - \Gamma\frac{Y_f^\top Y_f}{d_n}\Gamma\right),
+\]</span></p>
+<p>with <span class="math inline">\(\Gamma(0) = \gamma_0 I_2\)</span>. Try switching between <em>forgetting</em> (<span class="math inline">\(\beta = 0.3\)</span>), <em>pure RLS</em> (<span class="math inline">\(\beta = 0\)</span>, where <span class="math inline">\(\Gamma(t)\)</span> winds down), and the <em>constant reference</em> (<span class="math inline">\(x_d = 1\)</span>, where projection prevents covariance blow-up).</p>
+<div class="sim-demo" id="rls-adaptive-demo">
+  <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
+  <figure class="sim-static figure">
+    <img src="../simulations/rls-adaptive/figure.png" alt="Comparison of composite gradient descent and RLS composite adaptive control on a sinusoidal reference. RLS drives both parameter estimates close to the true values theta_1 = 2 and theta_2 = -1.5 while Frobenius projection keeps the gain matrix bounded at 100." class="figure-img">
+    <figcaption>
+Composite gradient descent vs.&nbsp;RLS composite adaptive control (with forgetting factor <span class="math inline">\(\beta = 0.3\)</span>, normalization, and Frobenius projection <span class="math inline">\(\gamma_{F,\max} = 100\)</span>) for a sinusoidal reference.
+</figcaption>
+  </figure>
+</div>
+<script type="module" src="../simulations/rls-adaptive/simulation.js"></script>
+<p>The simulation uses adaptive Dormand–Prince integration (relative tolerance <span class="math inline">\(10^{-7}\)</span>, absolute tolerance <span class="math inline">\(10^{-9}\)</span>, maximum step <span class="math inline">\(0.05\text{ s}\)</span>) over <span class="math inline">\(20\text{ s}\)</span> and stops early if any state or parameter estimate reaches magnitude <span class="math inline">\(500\)</span>.</p>
+</details>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">

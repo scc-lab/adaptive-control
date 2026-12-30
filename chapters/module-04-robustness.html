@@ -123,7 +123,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../quarto-tools/styles.css">
-<link rel="stylesheet" href="../simulations/mit-rule/styles.css">
+<link rel="stylesheet" href="../simulations/shared/styles.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -290,6 +290,23 @@ z = \begin{bmatrix} e \\ \tilde{\theta} \end{bmatrix}.
 \dot{V} = -e^\top ke - e^\top d(t,x).
 \]</span></p>
 <p>Because the sign of <span class="math inline">\(-e^\top d(t,x)\)</span> is indefinite, the derivative estimate does not establish boundedness of the closed-loop trajectories.</p>
+<details class="sim-example">
+<summary>
+Explore parameter creep under a bounded disturbance
+</summary>
+<p>Consider the scalar plant <span class="math inline">\(\dot{x} = 2x^2 + u + d(t)\)</span> with <span class="math inline">\(Y(x) = x^2\)</span>, control <span class="math inline">\(u = -Y(x)\hat{\theta} - K x\)</span>, unmodified update law <span class="math inline">\(\dot{\hat{\theta}} = \gamma x Y(x)\)</span>, initial state <span class="math inline">\([x(0), \hat{\theta}(0)]^\top = [1, 1]^\top\)</span>, and bounded disturbance <span class="math inline">\(d(t) = d_0 + \sin(t) + \sin(\pi t) + \sin(\mathrm{e}t)\)</span>. With a nonzero bias <span class="math inline">\(d_0\)</span> (so <span class="math inline">\(|d(t)| \le |d_0| + 3\)</span>), the parameter estimate <span class="math inline">\(\hat{\theta}(t)\)</span> drifts steadily away from the true value <span class="math inline">\(\theta = 2\)</span> over time even though <span class="math inline">\(x(t)\)</span> stays small. Set <span class="math inline">\(d_0 = 0\)</span> to inspect the zero-mean case where <span class="math inline">\(\hat{\theta}\)</span> wanders irregularly instead of drifting monotonically.</p>
+<div class="sim-demo" id="parameter-creep-demo">
+  <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
+  <figure class="sim-static figure">
+    <img src="../simulations/parameter-creep/figure.png" alt="Under unmodified gradient adaptation with a bounded biased disturbance, the state x(t) remains small and oscillatory while the parameter estimate theta_hat(t) creeps steadily upward from 1 to about 8.7 over 200 seconds." class="figure-img">
+    <figcaption>
+Parameter creep under unmodified adaptation (<span class="math inline">\(\sigma = 0\)</span>, <span class="math inline">\(K = 5\)</span>, <span class="math inline">\(\gamma = 1\)</span>, <span class="math inline">\(d_0 = 1.5\)</span>).
+</figcaption>
+  </figure>
+</div>
+<script type="module" src="../simulations/parameter-creep/simulation.js"></script>
+<p>The simulation uses adaptive Dormand–Prince integration (relative tolerance <span class="math inline">\(10^{-7}\)</span>, absolute tolerance <span class="math inline">\(10^{-9}\)</span>, maximum step <span class="math inline">\(0.05\text{ s}\)</span>) and stops early if <span class="math inline">\(|x|\)</span> or <span class="math inline">\(|\hat{\theta}|\)</span> reaches <span class="math inline">\(500\)</span>.</p>
+</details>
 <section id="sigma-modification" class="level2" data-number="5.1">
 <h2 data-number="5.1" class="anchored" data-anchor-id="sigma-modification"><span class="header-section-number">5.1</span> <span class="math inline">\(\sigma\)</span>-modification</h2>
 <section id="globally-bounded-disturbance" class="level3" data-number="5.1.1">
@@ -426,6 +443,23 @@ L_{f,t}V(t,z) \leq -W_3(z), \quad \forall\ \left\Vert z\right\Vert \geq \mu &gt;
 \left\Vert \phi_f\!\left(t,t_0,z^o\right)\right\Vert \leq \alpha_{1}^{-1}\!\left(\alpha_{2}\!\left(\mu\right)\right) = \sqrt{\frac{\max\{1,\frac{1}{\underline{\Gamma}}\}}{\min\{1,\frac{1}{\overline{\Gamma}}\}}}\left(\frac{2\sqrt{\bar{d}^2 + \sigma^2\left\Vert\theta\right\Vert^2}}{\min\{\underline{k},\sigma\}}\right).
 \tag{5.6}\]</span></span></p>
 <p>That is, <span class="math inline">\(\dot{z}=f(t,z)\)</span> is globally uniformly ultimately bounded. In particular, the bound <span class="math inline">\(N = \alpha_1^{-1}\!\left(\alpha_2\!\left(\mu\right)\right)\)</span> is such that for all <span class="math inline">\(z^o\in\mathbb{R}^{n+p}\)</span>, there exists <span class="math inline">\(T\geq 0\)</span> such that for all <span class="math inline">\(t_0\in\mathbb{R}_{\geq 0}\)</span> and <span class="math inline">\(t\geq t_0+T\)</span>, <span class="math inline">\(\|\phi_f(t,t_0,z^o)\|\leq N\)</span>. <strong>Notice that the ultimate bound cannot be decreased by increasing <span class="math inline">\(\underline{k}\)</span> once <span class="math inline">\(\underline{k}\geq\sigma\)</span>.</strong></p>
+<details class="sim-example">
+<summary>
+Explore how <span class="math inline">\(\sigma\)</span>-modification arrests parameter creep
+</summary>
+<p>For the same scalar plant <span class="math inline">\(\dot{x} = 2x^2 + u + d(t)\)</span> with <span class="math inline">\(d(t) = d_0 + \sin(t) + \sin(\pi t) + \sin(\mathrm{e}t)\)</span> and <span class="math inline">\(u = -x^2\hat{\theta} - K x\)</span>, adding the damping term <span class="math inline">\(-\gamma\sigma\hat{\theta}\)</span> gives <span class="math inline">\(\dot{\hat{\theta}} = \gamma x^3 - \gamma\sigma\hat{\theta}\)</span>. Comparing <span class="math inline">\(\sigma = 0\)</span> directly against <span class="math inline">\(\sigma &gt; 0\)</span> shows that even a small <span class="math inline">\(\sigma\)</span> keeps <span class="math inline">\(\hat{\theta}(t)\)</span> bounded instead of drifting upward.</p>
+<div class="sim-demo" id="sigma-mod-creep-demo">
+  <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
+  <figure class="sim-static figure">
+    <img src="../simulations/sigma-mod-creep/figure.png" alt="With sigma = 0, theta_hat(t) drifts upward to about 8.7 over 200 seconds. With sigma = 0.05, theta_hat(t) stays bounded near 1.6 while x(t) remains small and oscillatory." class="figure-img">
+    <figcaption>
+Unmodified adaptation (<span class="math inline">\(\sigma = 0\)</span>) vs.&nbsp;<span class="math inline">\(\sigma\)</span>-modification (<span class="math inline">\(\sigma = 0.05\)</span>) for <span class="math inline">\(K = 5\)</span>, <span class="math inline">\(\gamma = 1\)</span>, <span class="math inline">\(d_0 = 1.5\)</span>.
+</figcaption>
+  </figure>
+</div>
+<script type="module" src="../simulations/sigma-mod-creep/simulation.js"></script>
+<p>The simulation uses adaptive Dormand–Prince integration (relative tolerance <span class="math inline">\(10^{-7}\)</span>, absolute tolerance <span class="math inline">\(10^{-9}\)</span>, maximum step <span class="math inline">\(0.05\text{ s}\)</span>) and stops early if <span class="math inline">\(|x|\)</span> or <span class="math inline">\(|\hat{\theta}|\)</span> reaches <span class="math inline">\(500\)</span>.</p>
+</details>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -497,6 +531,23 @@ W(e(t)) &amp;\leq W(e(t_0+T))e^{-\underline{k}(t-(t_0+T))} \\
 <li>Then, the additional analysis using the Lyapunov function <span class="math inline">\(W(e) = \frac{e^\top e}{2}\)</span> tells us that we can select <span class="math inline">\(k\)</span> to make the ultimate bound arbitrarily small.</li>
 </ul></li>
 </ul>
+<details class="sim-example">
+<summary>
+Explore the effect of feedback gain <span class="math inline">\(K\)</span> on <span class="math inline">\(x(t)\)</span> vs.&nbsp;<span class="math inline">\(\tilde{\theta}(t)\)</span>
+</summary>
+<p>Sweeping <span class="math inline">\(K \in \{1, 5, 20, 200\}\)</span> on <span class="math inline">\(\dot{x} = 2x^2 + u + d(t)\)</span> with <span class="math inline">\(d(t) = d_0 + \sin(t) + \sin(\pi t) + \sin(\mathrm{e}t)\)</span>, <span class="math inline">\(\gamma = 1\)</span>, and fixed <span class="math inline">\(\sigma &gt; 0\)</span> illustrates the trade-off established above: increasing <span class="math inline">\(K\)</span> shrinks the steady-state bound on <span class="math inline">\(|x(t)|\)</span>, but once <span class="math inline">\(x\)</span> is small, the leakage term <span class="math inline">\(-\gamma\sigma\hat{\theta}\)</span> pulls <span class="math inline">\(\hat{\theta}(t)\)</span> toward <span class="math inline">\(0\)</span>, so <span class="math inline">\(|\tilde{\theta}(t)| = |2 - \hat{\theta}(t)|\)</span> does not shrink. Use the <em>MATLAB values</em> preset to reproduce the exact <span class="math inline">\(\sigma = 0.0001\)</span>, <span class="math inline">\(d_0 = 0\)</span> setting.</p>
+<div class="sim-demo" id="sigma-mod-gain-demo">
+  <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
+  <figure class="sim-static figure">
+    <img src="../simulations/sigma-mod-gain/figure.png" alt="Across feedback gains K = 1, 5, 20, and 200 with sigma = 0.05 and d_0 = 0, the state amplitude shrinks by two orders of magnitude, while the parameter estimate decays toward zero and the estimation error |theta_tilde| grows toward 2." class="figure-img">
+    <figcaption>
+Effect of feedback gain <span class="math inline">\(K\)</span> on state <span class="math inline">\(x(t)\)</span>, estimate <span class="math inline">\(\hat{\theta}(t)\)</span>, and parameter error <span class="math inline">\(|\tilde{\theta}(t)|\)</span> under <span class="math inline">\(\sigma\)</span>-modification.
+</figcaption>
+  </figure>
+</div>
+<script type="module" src="../simulations/sigma-mod-gain/simulation.js"></script>
+<p>The simulation uses adaptive Dormand–Prince integration (relative tolerance <span class="math inline">\(10^{-6}\)</span>, absolute tolerance <span class="math inline">\(10^{-8}\)</span>, maximum step <span class="math inline">\(0.05\text{ s}\)</span>) and stops early if <span class="math inline">\(|x|\)</span> or <span class="math inline">\(|\hat{\theta}|\)</span> reaches <span class="math inline">\(500\)</span>.</p>
+</details>
 <p>To make the last item rigorous:</p>
 <div id="exr-sigma-mod-global-pas" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 5.1</strong></span> Show that the closed-loop system is partially globally practically asymptotically stable with respect to <span class="math inline">\(e\)</span>, uniformly over <span class="math inline">\(t_0\in\mathbb{R}_{\geq 0}\)</span>, on <span class="math inline">\(\mathbb{R}^p\)</span>.</p>
@@ -602,7 +653,7 @@ c = \frac{\nabla g^\top(\hat{\theta}) \phi_{d}}{\nabla g^\top(\hat{\theta}) \Gam
 \]</span></p>
 <div id="cell-fig-gamma-projection-operator" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-gamma-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g.">
+<div id="fig-gamma-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-gamma-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-04-robustness_files/figure-html/fig-gamma-projection-operator-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g.">
@@ -729,7 +780,7 @@ q_\chi = \bar{d}+\bar{\theta}\left(L_Y(\chi)\overline{x}_d+M_0\right),
 <p>For the sake of contradiction, assume that there exists some <span class="math inline">\(t_1 \in [t_0, t_{\max})\)</span> such that <span class="math inline">\(\|e(t_1)\| &gt; r\)</span>. Let <span class="math inline">\(t_2 = \inf\{t \in [t_0, t_1] : \|e(t)\| &gt; r\}\)</span>. By continuity of the solution, <span class="math inline">\(\|e(t_2)\| = r\)</span>. Since <span class="math inline">\(\mu&lt;r&lt;\chi\)</span>, continuity also gives some <span class="math inline">\(\epsilon&gt;0\)</span> such that <span class="math inline">\(\mu&lt;\|e(t)\|&lt;\chi\)</span> for all <span class="math inline">\(t\in[t_2,t_2+\epsilon]\cap[t_0,t_{\max})\)</span>. The derivative estimate then implies that <span class="math inline">\(\frac{\mathrm{d}}{\mathrm{d}t}\|e(t)\|^2&lt;0\)</span> almost everywhere on this interval, so <span class="math inline">\(\|e(t)\|^2\leq\|e(t_2)\|^2=r^2\)</span> there. This contradicts the definition of <span class="math inline">\(t_2\)</span>, since there must be times with <span class="math inline">\(\|e(t)\|&gt;r\)</span> arbitrarily close to <span class="math inline">\(t_2\)</span> from the right. Therefore, <span class="math inline">\(\|e(t)\|\leq r\)</span> for all <span class="math inline">\(t\in[t_0,t_{\max})\)</span>.</p>
 <div id="cell-fig-forward-invariance-error-ball" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
-<div id="fig-forward-invariance-error-ball" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right.">
+<div id="fig-forward-invariance-error-ball" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-forward-invariance-error-ball-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-04-robustness_files/figure-html/fig-forward-invariance-error-ball-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right.">
