@@ -1,5 +1,41 @@
 import { integrateTrajectory } from "../shared/simulation.js";
 
+const switches = [4, 8, 12, 16, 20, 24, 28];
+
+export function summarize(samples, stopped) {
+  const labels = new Map();
+  const add = (index, label) => {
+    if (!labels.has(index)) labels.set(index, []);
+    labels.get(index).push(label);
+  };
+  add(0, "Start");
+  const last = samples.length - 1;
+  switches.filter((time) => time < samples[last].time - 1e-9).forEach((time) => {
+    const index = samples.findIndex((sample) => Math.abs(sample.time - time) < 1e-9);
+    if (index < 0) throw new Error(`Missing reference switch at ${time} seconds.`);
+    add(index, "Reference switch");
+  });
+  const peak = samples.reduce((best, sample, index) =>
+    Math.abs(sample.state[0] - sample.state[1]) >
+    Math.abs(samples[best].state[0] - samples[best].state[1]) ? index : best, 0
+  );
+  add(peak, "Maximum sampled absolute tracking error");
+  add(last, stopped ? "Cutoff" : "End");
+  return [...labels.entries()].sort(([a], [b]) => a - b).map(([index, events]) => ({
+    ...samples[index],
+    event: events.join("; "),
+  }));
+}
+
+export function formatCsv(k, samples) {
+  const header = "time_seconds,gain_k,reference_input,plant_output_y,desired_output_y_m,tracking_error_e,parameter_theta_r,parameter_theta_y,filter_phi_r,filter_phi_y";
+  const lines = samples.map(({ time, state }) => [
+    time, k, Math.floor(time / 4) % 2 === 0 ? 1 : -1,
+    state[0], state[1], state[0] - state[1], state[2], state[3], state[4], state[5],
+  ].join(","));
+  return [header, ...lines, ""].join("\r\n");
+}
+
 (() => {
 
   const demo = document.getElementById("mit-rule-demo");
@@ -13,10 +49,13 @@ import { integrateTrajectory } from "../shared/simulation.js";
   const plots = document.getElementById("mit-rule-plots");
   const dataDetails = document.getElementById("mit-rule-data");
   const dataRows = document.getElementById("mit-rule-data-rows");
+  const downloadContainer = document.getElementById("mit-rule-download-container");
+  const download = document.getElementById("mit-rule-download");
   const duration = 30;
   const limit = 100;
   const svgNS = "http://www.w3.org/2000/svg";
-  let currentSamples = [];
+  let summaryRows = [];
+  let downloadUrl = null;
 
   function derivative(state, reference, k) {
     const [y, ym, thetaR, thetaY, phiR, phiY] = state;
@@ -35,7 +74,7 @@ import { integrateTrajectory } from "../shared/simulation.js";
     const result = integrateTrajectory({
       initialState: [0, 0, 0, 0, 0, 0],
       endTime: duration,
-      breakpoints: [4, 8, 12, 16, 20, 24, 28],
+      breakpoints: switches,
       derivative: (_time, state, segment) =>
         derivative(state, segment % 2 === 0 ? 1 : -1, k),
       stopEvent: (_time, state) => Math.max(...state.map(Math.abs)) - limit,
@@ -123,10 +162,24 @@ import { integrateTrajectory } from "../shared/simulation.js";
     plots.append(container);
   }
 
+  function updateDownload(k, samples) {
+    const url = URL.createObjectURL(new Blob([formatCsv(k, samples)], {
+      type: "text/csv;charset=utf-8",
+    }));
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    downloadUrl = url;
+    download.href = url;
+    download.download = `mit-rule-k-${k.toFixed(1)}.csv`;
+  }
+
   function updateTable() {
     const rows = document.createDocumentFragment();
-    currentSamples.forEach(({ time, state }) => {
+    summaryRows.forEach(({ event, time, state }) => {
       const row = document.createElement("tr");
+      const label = document.createElement("th");
+      label.scope = "row";
+      label.textContent = event;
+      row.append(label);
       [time, state[0], state[1], state[0] - state[1], state[2], state[3]]
         .forEach((value) => {
           const cell = document.createElement("td");
@@ -146,7 +199,8 @@ import { integrateTrajectory } from "../shared/simulation.js";
       const result = simulate(k);
       const last = result.samples[result.samples.length - 1];
       const error = last.state[0] - last.state[1];
-      currentSamples = result.samples;
+      summaryRows = summarize(result.samples, result.stopped);
+      updateDownload(k, result.samples);
       status.textContent = `${result.stopped ? "Stopped at" : "Completed"} ${last.time.toFixed(2)} seconds. ` +
         `Maximum sampled absolute tracking error: ${result.maxError.toFixed(2)}; ` +
         `final tracking error: ${error.toFixed(2)}; ` +
@@ -166,13 +220,18 @@ import { integrateTrajectory } from "../shared/simulation.js";
       ], result.samples);
       staticFigure.hidden = true;
       dataDetails.hidden = false;
+      downloadContainer.hidden = false;
       if (dataDetails.open) updateTable();
     } catch (error) {
       console.error("MIT-rule simulation failed:", error);
       plots.replaceChildren();
-      currentSamples = [];
+      summaryRows = [];
       dataRows.replaceChildren();
       dataDetails.hidden = true;
+      downloadContainer.hidden = true;
+      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+      downloadUrl = null;
+      download.removeAttribute("href");
       staticFigure.hidden = false;
       status.textContent = `Simulation failed: ${error instanceof Error ? error.message : String(error)}`;
     }

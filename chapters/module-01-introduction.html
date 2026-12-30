@@ -312,13 +312,14 @@ u=\hat\theta_r r-\hat\theta_y y,\qquad e=y-y_m.
   </figure>
   <div id="mit-rule-plots"></div>
   <details id="mit-rule-data" hidden="">
-    <summary>View simulation data table</summary>
-    <div class="mit-rule-table-scroll" role="region" aria-label="Scrollable simulation data table" tabindex="0">
+    <summary>View simulation summary table</summary>
+    <div class="mit-rule-table-scroll" role="region" aria-label="Scrollable simulation summary table" tabindex="0">
       
 <table class="caption-top">
-<caption>Values at each accepted integration step, rounded to six decimal places.</caption>
+<caption>Start, reference switches, maximum sampled absolute tracking error, and end of the simulation. Values are rounded to six decimal places.</caption>
 <thead>
 <tr class="header">
+<th data-quarto-table-cell-role="th" scope="col">Event</th>
 <th data-quarto-table-cell-role="th" scope="col">Time (seconds)</th>
 <th data-quarto-table-cell-role="th" scope="col">Plant output y</th>
 <th data-quarto-table-cell-role="th" scope="col">Desired output y_m</th>
@@ -333,9 +334,13 @@ u=\hat\theta_r r-\hat\theta_y y,\qquad e=y-y_m.
 
     </div>
   </details>
+  <div id="mit-rule-download-container" hidden="">
+    <p>The CSV contains all accepted integration steps, including the filter states.</p>
+    <a id="mit-rule-download" class="btn btn-outline-primary mit-rule-download no-external" download="">Download full data (CSV)</a>
+  </div>
 </div>
 <script type="module" src="../simulations/mit-rule/simulation.js"></script>
-<p>The simulation uses adaptive Dormand–Prince integration with relative tolerance <span class="math inline">\(10^{-8}\)</span>, absolute tolerance <span class="math inline">\(10^{-10}\)</span>, and maximum step <span class="math inline">\(0.02\)</span> seconds, for at most <span class="math inline">\(30\)</span> seconds. The integration restarts at each reference switch. It stops early if a simulated state or parameter reaches a magnitude of approximately <span class="math inline">\(100\)</span>. A large excursion or an early stop illustrates poor behavior over the simulated interval; it does not, by itself, prove instability. In particular, a rule that locally seeks to reduce error does not by itself guarantee stability of the full adaptive system.</p>
+<p>The simulation uses adaptive Dormand–Prince integration with relative tolerance <span class="math inline">\(10^{-8}\)</span>, absolute tolerance <span class="math inline">\(10^{-10}\)</span>, and maximum step <span class="math inline">\(0.02\)</span> seconds, for at most <span class="math inline">\(30\)</span> seconds. The integration restarts at each reference switch. It stops early if a simulated state or parameter reaches a magnitude of approximately <span class="math inline">\(100\)</span>.</p>
 </details>
 <p>Dual objectives: learning and control—need balance between exploration and exploitation.</p>
 </section>
