@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-f96d2219453da0876632d9fd1d208777.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-147b17d018f57cb562f9fa9b04af3dc2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -92,12 +92,41 @@ MathJax = {
 };
 </script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="quarto-tools/styles.css">
 <link rel="stylesheet" href="simulations/shared/styles.css">
 </head>
 
-<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -116,9 +145,9 @@ MathJax = {
   </nav>
 </header>
 <!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="./">EML 6351 — Adaptive Control</a> 
@@ -175,11 +204,17 @@ MathJax = {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <div id="toc-title" class="h2">Table of contents</div>
+   
+  <ul>
+  <li><a href="#course-roadmap" id="toc-course-roadmap" class="nav-link active" data-scroll-target="#course-roadmap">Course roadmap</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
+<main class="content column-body" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -189,7 +224,7 @@ MathJax = {
 
 
 
-<div class="quarto-title-meta">
+<div class="quarto-title-meta column-body">
 
     <div>
     <div class="quarto-title-meta-heading">Author</div>
@@ -216,10 +251,187 @@ MathJax = {
 <li>Krstic, Kanellakopoulos, and Kokotovic, <em>Nonlinear and Adaptive Control Design</em>.</li>
 <li>Ioannou and Sun, <em>Robust Adaptive Control</em>.</li>
 </ul>
+<section id="course-roadmap" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="course-roadmap">Course roadmap</h2>
+<p>These notes build a progression from basic certainty-equivalence regulation to modular nonlinear adaptive control. Each module addresses a limitation left open by the previous one:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>Topic</th>
+<th>Core analysis tool</th>
+<th>Running plant class</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Introduction, MRAC, and adaptive backstepping</td>
+<td>Weak Lyapunov (Khalil Thm. 8.4), Barbălat, LaSalle</td>
+<td>Scalar linear, MRAC, strict-feedback, pendulum</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Performance enhancement (composite &amp; RLS)</td>
+<td>Filtered regressors (C1–C5), RLS covariance bounds, projection</td>
+<td>Control-affine &amp; Euler–Lagrange</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Parameter convergence (PE, DCAL, MRE/CL, VFF, DREM)</td>
+<td>Integral/discrete excitation, dwell-time Barbălat, adjugate mixing</td>
+<td>Control-affine &amp; Euler–Lagrange</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Robustness (<span class="math inline">\(\sigma\)</span>-mod, projection, memory mod)</td>
+<td>Perturbed Lyapunov / UUB (Khalil Thm. 4.18), partial practical stability</td>
+<td>Control-affine with disturbances</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Modular adaptive control</td>
+<td>Input-to-state stability (Khalil Thm. 4.19), ISS backstepping</td>
+<td>Strict-feedback nonlinear systems</td>
+</tr>
+</tbody>
+</table>
+<p>Unstructured functional uncertainty (iterative learning control and neural-network adaptive control) is covered in Modules 6 and 7, which are currently maintained in the LaTeX sources.</p>
 
 
+</section>
 
 </main> <!-- /main -->
+<script>
+(function () {
+  const mql = window.matchMedia("(max-width: 1199.98px)");
+  const sidebar = document.getElementById("quarto-margin-sidebar");
+  const toc = sidebar && sidebar.querySelector("#TOC");
+  if (!sidebar || !toc || !toc.querySelector("a")) return;
+
+  // Floating toggle button (shown on 992px–1199.98px via CSS)
+  const toggleBtn = document.createElement("button");
+  toggleBtn.type = "button";
+  toggleBtn.className = "btn toc-drawer-toggle";
+  toggleBtn.setAttribute("aria-controls", "quarto-margin-sidebar");
+  toggleBtn.setAttribute("aria-expanded", "false");
+  toggleBtn.setAttribute("aria-label", "Toggle table of contents");
+  toggleBtn.innerHTML =
+    '<i class="bi bi-list-nested" aria-hidden="true"></i><span>Contents</span>';
+
+  const toggleBtns = [toggleBtn];
+
+  // Secondary-navbar toggle button (shown on < 992px right next to Search)
+  const navContainer = document.querySelector(
+    "#quarto-header .quarto-secondary-nav .container-fluid"
+  );
+  if (navContainer) {
+    const navBtn = document.createElement("button");
+    navBtn.type = "button";
+    navBtn.className = "btn toc-drawer-nav-toggle";
+    navBtn.setAttribute("aria-controls", "quarto-margin-sidebar");
+    navBtn.setAttribute("aria-expanded", "false");
+    navBtn.setAttribute("aria-label", "Toggle table of contents");
+    navBtn.innerHTML =
+      '<i class="bi bi-list-nested" aria-hidden="true"></i><span class="toc-drawer-nav-label">Contents</span>';
+    navContainer.append(navBtn);
+    toggleBtns.push(navBtn);
+  }
+
+  // Backdrop inserted right before #quarto-margin-sidebar so both share the same stacking context
+  const backdrop = document.createElement("div");
+  backdrop.className = "toc-drawer-backdrop";
+  backdrop.setAttribute("aria-hidden", "true");
+  sidebar.parentNode.insertBefore(backdrop, sidebar);
+
+  // Close button inside the drawer header (shown only below 1200px via CSS)
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "btn toc-drawer-close";
+  closeBtn.setAttribute("aria-label", "Close table of contents");
+  closeBtn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+
+  const tocTitle = toc.querySelector("#toc-title");
+  if (tocTitle) {
+    const header = document.createElement("div");
+    header.className = "toc-drawer-header";
+    tocTitle.parentNode.insertBefore(header, tocTitle);
+    header.append(tocTitle, closeBtn);
+  } else {
+    toc.prepend(closeBtn);
+  }
+
+  document.body.append(toggleBtn);
+
+  let isOpen = false;
+  let lastTrigger = toggleBtn;
+
+  function setInert(value) {
+    sidebar.inert = value;
+    if (!value) sidebar.removeAttribute("inert");
+  }
+
+  function setDrawerState(open, { returnFocus = false } = {}) {
+    isOpen = open && mql.matches;
+    sidebar.classList.toggle("toc-drawer-open", isOpen);
+    backdrop.classList.toggle("is-open", isOpen);
+    for (const btn of toggleBtns) {
+      btn.setAttribute("aria-expanded", String(isOpen));
+    }
+    setInert(mql.matches ? !isOpen : false);
+    if (isOpen) {
+      closeBtn.focus();
+    } else if (returnFocus && lastTrigger) {
+      lastTrigger.focus();
+    }
+  }
+
+  for (const btn of toggleBtns) {
+    btn.addEventListener("click", () => {
+      lastTrigger = btn;
+      setDrawerState(!isOpen, { returnFocus: isOpen });
+    });
+  }
+
+  closeBtn.addEventListener("click", () => {
+    setDrawerState(false, { returnFocus: true });
+  });
+
+  backdrop.addEventListener("click", () => {
+    setDrawerState(false, { returnFocus: true });
+  });
+
+  // Close drawer when navigating to a section link
+  toc.addEventListener("click", (ev) => {
+    if (isOpen && ev.target.closest("a[href]")) {
+      setDrawerState(false, { returnFocus: false });
+    }
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && isOpen) {
+      setDrawerState(false, { returnFocus: true });
+    }
+  });
+
+  function handleMediaChange() {
+    if (!mql.matches) {
+      setDrawerState(false, { returnFocus: false });
+    } else if (!isOpen) {
+      setInert(true);
+    }
+  }
+
+  mql.addEventListener("change", handleMediaChange);
+  handleMediaChange();
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -696,7 +908,7 @@ MathJax = {
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
-<nav class="page-navigation" aria-label="Page">
+<nav class="page-navigation column-body" aria-label="Page">
   <div class="nav-page nav-page-previous">
   </div>
   <div class="nav-page nav-page-next">

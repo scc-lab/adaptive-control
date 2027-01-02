@@ -220,6 +220,7 @@ if (typeof document !== "undefined") {
       theta2: DEFAULT_PARAMS.theta2,
       thetaHat1_0: DEFAULT_PARAMS.thetaHat1_0,
       thetaHat2_0: DEFAULT_PARAMS.thetaHat2_0,
+      endTime: DEFAULT_PARAMS.endTime,
     },
     controls: [
       {

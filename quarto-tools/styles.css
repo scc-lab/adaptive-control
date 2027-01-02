@@ -8,11 +8,6 @@
   -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
 }
 
-/* Slightly reduce display math font size for readability without excessive scrolling */
-mjx-container[jax="CHTML"][display="true"] {
-  font-size: 94%;
-}
-
 /* Slightly reduce math font size on mobile screens */
 @media (max-width: 768px) {
   mjx-container[jax="CHTML"][display="true"] {
@@ -20,16 +15,271 @@ mjx-container[jax="CHTML"][display="true"] {
   }
 }
 
+/* Allow docked sidebar items to wrap so the sidebar can narrow cleanly on medium viewports */
+#quarto-sidebar .sidebar-menu-container {
+  white-space: normal;
+  min-width: 0;
+}
+
+/* Collapsible right-hand TOC drawer below 1200px */
+.toc-drawer-toggle,
+.toc-drawer-nav-toggle,
+.toc-drawer-backdrop,
+.toc-drawer-close {
+  display: none;
+}
+
+.toc-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.toc-drawer-header #toc-title {
+  margin-bottom: 0;
+}
+
+@media (max-width: 1199.98px) {
+  /* Higher specificity than Bootstrap's `#quarto-content.page-columns #quarto-margin-sidebar { z-index: 1; }`
+     and mobile `#quarto-margin-sidebar { display: none; }` */
+  body.docked #quarto-content.page-columns #quarto-margin-sidebar {
+    display: block;
+    position: fixed;
+    top: 0 !important;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: min(300px, 85vw);
+    max-width: 100%;
+    max-height: 100vh;
+    margin: 0;
+    padding: 1rem 1.25rem 2rem;
+    overflow-y: auto;
+    background: var(--bs-body-bg, #fff);
+    border-left: 1px solid var(--bs-border-color, #dee2e6);
+    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.12);
+    z-index: 1060;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s ease;
+  }
+
+  body.docked #quarto-content.page-columns #quarto-margin-sidebar.toc-drawer-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  /* Override Bootstrap's `@media (max-width: 767.98px) { nav[role=doc-toc] { display: none } }` */
+  body.docked #quarto-content.page-columns #quarto-margin-sidebar nav[role="doc-toc"] {
+    display: block;
+  }
+
+  .toc-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.25rem;
+    color: #343a40;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+  }
+
+  .toc-drawer-close:hover {
+    background: rgba(0, 0, 0, 0.06);
+  }
+
+  .toc-drawer-toggle:focus-visible,
+  .toc-drawer-nav-toggle:focus-visible,
+  .toc-drawer-close:focus-visible {
+    outline: 3px solid #005080;
+    outline-offset: 3px;
+  }
+
+  .toc-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 1050;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .toc-drawer-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* 992px–1199.98px: left sidebar is docked (no top bar), so show floating top-right Contents button */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .toc-drawer-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    position: fixed;
+    top: 0.75rem;
+    right: 1rem;
+    z-index: 1040;
+    min-height: 44px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #005080;
+    background: var(--bs-body-bg, #fff);
+    border: 1px solid #005080;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+
+  .toc-drawer-toggle:hover,
+  .toc-drawer-toggle:active {
+    color: #fff;
+    background: #005080;
+    border-color: #005080;
+  }
+}
+
+/* < 992px: left sidebar collapses into the top bar, so show Contents button in the top-right of that bar */
+@media (max-width: 991.98px) {
+  .toc-drawer-nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.25rem 0.6rem;
+    margin: 0.25rem 0 0.25rem 0.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #005080;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    white-space: nowrap;
+  }
+
+  .toc-drawer-nav-toggle:hover,
+  .toc-drawer-nav-toggle:active {
+    color: #fff;
+    background: #005080;
+    border-color: #005080;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .toc-drawer-nav-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.docked #quarto-content.page-columns #quarto-margin-sidebar,
+  .toc-drawer-backdrop {
+    transition: none;
+  }
+}
+
+@media print {
+  .toc-drawer-toggle,
+  .toc-drawer-nav-toggle,
+  .toc-drawer-backdrop,
+  .toc-drawer-close {
+    display: none !important;
+  }
+}
+
+/* Fluid full-layout grid with viewport-scaled sidebars and gutters */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  body.docked #quarto-content.page-layout-full.page-columns {
+    grid-template-columns:
+      [screen-start] 1.25rem
+      [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] minmax(0, 1fr)
+      [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] 1.25rem
+      [screen-end];
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  body.docked #quarto-content.page-layout-full.page-columns {
+    --page-gutter: clamp(1rem, 1.4vw, 1.75rem);
+    --sidebar-w: clamp(195px, 15vw, 260px);
+    grid-template-columns:
+      [screen-start] var(--page-gutter)
+      [screen-start-inset page-start page-start-inset body-start-outset] calc(var(--sidebar-w) - var(--page-gutter))
+      [body-start] var(--page-gutter)
+      [body-content-start] minmax(0, 1fr)
+      [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] var(--page-gutter)
+      [screen-end];
+  }
+}
+
+@media (min-width: 1200px) {
+  body.docked #quarto-content.page-layout-full.page-columns {
+    --page-gutter: clamp(1rem, 1.4vw, 1.75rem);
+    --sidebar-w: clamp(195px, 15vw, 260px);
+    --margin-w: clamp(170px, 13.5vw, 240px);
+    grid-template-columns:
+      [screen-start] var(--page-gutter)
+      [screen-start-inset page-start page-start-inset body-start-outset] calc(var(--sidebar-w) - var(--page-gutter))
+      [body-start] var(--page-gutter)
+      [body-content-start] minmax(0, 1fr)
+      [body-content-end] var(--page-gutter)
+      [body-end body-end-outset page-end-inset] var(--margin-w)
+      [page-end] 0px
+      [screen-end-inset] var(--page-gutter)
+      [screen-end];
+  }
+}
+
 /* Accessibility improvements */
 
-/* Give the mobile sidebar toggle a minimum 44px touch target */
-button.quarto-btn-toggle.btn {
+/* Give all controls in the mobile/tablet secondary navbar >= 44px touch targets and clean spacing */
+.quarto-secondary-nav .container-fluid.d-flex {
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.quarto-secondary-nav .container-fluid.d-flex > a.flex-grow-1 {
+  align-self: stretch;
+  min-height: 44px;
+}
+
+.quarto-secondary-nav button.quarto-btn-toggle.btn {
   display: inline-flex;
   min-width: 44px;
   min-height: 44px;
   align-items: center;
   justify-content: center;
-  margin: 0.25rem;
+  margin: 0.25rem 0.25rem 0.25rem 0;
+}
+
+.quarto-secondary-nav nav.quarto-page-breadcrumbs {
+  margin-left: 0;
+  padding-right: 0.5rem;
+}
+
+.quarto-secondary-nav nav.quarto-page-breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+}
+
+.quarto-secondary-nav button.quarto-search-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  margin: 0.25rem 0;
 }
 
 /* Ensure readable minimum line-height (>= 1.5) across body, headings, nav, callouts, and tables */

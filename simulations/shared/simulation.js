@@ -10,11 +10,13 @@ export function integrateTrajectory({
   relativeTolerance = 1e-8,
   absoluteTolerance = 1e-10,
   maxStep = 0.02,
+  maxSteps = 1e4,
 }) {
   if (!Number.isFinite(startTime) || !Number.isFinite(endTime) || endTime <= startTime ||
       !Array.isArray(initialState) || initialState.length === 0 ||
       initialState.some((value) => !Number.isFinite(value)) ||
       !Number.isFinite(maxStep) || maxStep <= 0 ||
+      !Number.isFinite(maxSteps) || maxSteps < 1 ||
       !Number.isFinite(relativeTolerance) || relativeTolerance <= 0 ||
       !Number.isFinite(absoluteTolerance) || absoluteTolerance <= 0 ||
       typeof derivative !== "function" ||
@@ -56,6 +58,7 @@ export function integrateTrajectory({
       atol: absoluteTolerance,
       rtol: relativeTolerance,
       stepSizeMax: maxStep,
+      maxSteps,
       tcrit: [segmentEnd],
     });
     solver.initialise(segmentStart, samples[samples.length - 1].state);

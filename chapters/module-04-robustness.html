@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-f96d2219453da0876632d9fd1d208777.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-147b17d018f57cb562f9fa9b04af3dc2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -126,7 +126,7 @@ window.Quarto = {
 <link rel="stylesheet" href="../simulations/shared/styles.css">
 </head>
 
-<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -145,9 +145,9 @@ window.Quarto = {
   </nav>
 </header>
 <!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">EML 6351 — Adaptive Control</a> 
@@ -224,11 +224,14 @@ window.Quarto = {
   <li><a href="#globally-bounded-disturbance-2" id="toc-globally-bounded-disturbance-2" class="nav-link" data-scroll-target="#globally-bounded-disturbance-2"><span class="header-section-number">5.3.1</span> Globally bounded disturbance</a></li>
   <li><a href="#locally-bounded-disturbance-2" id="toc-locally-bounded-disturbance-2" class="nav-link" data-scroll-target="#locally-bounded-disturbance-2"><span class="header-section-number">5.3.2</span> Locally bounded disturbance</a></li>
   </ul></li>
+  <li><a href="#other-robust-modifications-and-unstructured-uncertainty" id="toc-other-robust-modifications-and-unstructured-uncertainty" class="nav-link" data-scroll-target="#other-robust-modifications-and-unstructured-uncertainty"><span class="header-section-number">5.4</span> Other robust modifications and unstructured uncertainty</a></li>
+  <li><a href="#comparison-of-robust-modifications" id="toc-comparison-of-robust-modifications" class="nav-link" data-scroll-target="#comparison-of-robust-modifications"><span class="header-section-number">5.5</span> Comparison of robust modifications</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
+<main class="content column-body" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -237,7 +240,7 @@ window.Quarto = {
 
 
 
-<div class="quarto-title-meta">
+<div class="quarto-title-meta column-body">
 
     
   
@@ -306,6 +309,47 @@ Parameter creep under unmodified adaptation (<span class="math inline">\(\sigma 
 </div>
 <script type="module" src="../simulations/parameter-creep/simulation.js"></script>
 <p>The simulation uses adaptive Dormand–Prince integration (relative tolerance <span class="math inline">\(10^{-7}\)</span>, absolute tolerance <span class="math inline">\(10^{-9}\)</span>, maximum step <span class="math inline">\(0.05\text{ s}\)</span>) and stops early if <span class="math inline">\(|x|\)</span> or <span class="math inline">\(|\hat{\theta}|\)</span> reaches <span class="math inline">\(500\)</span>.</p>
+</details>
+<div id="exm-rohrs-state-space" class="theorem example">
+<p><span class="theorem-title"><strong>Example 5.1 (Rohrs’ counterexample in state-space form (unmodeled dynamics))</strong></span> Additive disturbances are not the only mechanism that breaks idealized adaptive laws. Rohrs et al.&nbsp;(1985) demonstrated that even with <strong>zero additive disturbance</strong>, fast unmodeled actuator/sensor dynamics can destabilize a standard MRAC law under high-frequency reference excitation. Written in state-space form, the nominal first-order plant is <span class="math inline">\(\dot{y}_n = -y_n + 2u\)</span>, while the actual plant inserts a stable second-order unmodeled mode <span class="math inline">\(\eta = [\eta_1, \eta_2]^\top\)</span> with natural frequency <span class="math inline">\(\omega_n = \sqrt{229} \approx 15.1\text{ rad/s}\)</span> and damping ratio <span class="math inline">\(\zeta \approx 0.99\)</span>:</p>
+<p><span class="math display">\[
+\dot{y} = -y + 2\eta_1,
+\qquad
+\dot{\eta}_1 = \eta_2,
+\qquad
+\dot{\eta}_2 = -229\eta_1 - 30\eta_2 + 229u.
+\]</span></p>
+<p>With reference model <span class="math inline">\(\dot{y}_m = -3y_m + 3r\)</span>, direct MRAC controller <span class="math inline">\(u = \hat{k}_y y + \hat{k}_r r\)</span>, and unmodified gradient update</p>
+<p><span class="math display">\[
+\dot{\hat{k}}_y = -\gamma(y - y_m)y,
+\qquad
+\dot{\hat{k}}_r = -\gamma(y - y_m)r
+\qquad (\gamma = 1),
+\]</span></p>
+<p>starting from <span class="math inline">\((y, \eta_1, \eta_2, y_m, \hat{k}_y, \hat{k}_r)(0) = (0, 0, 0, 0, -1, 1.5)\)</span> under the bounded reference <span class="math inline">\(r(t) = 0.3 + 1.85\sin(16.1t)\)</span>:</p>
+<ul>
+<li>For frozen feedback gain <span class="math inline">\(\hat{k}_y\)</span>, the characteristic polynomial of the <span class="math inline">\((y, \eta_1, \eta_2)\)</span> loop is <span class="math inline">\(s^3 + 31s^2 + 259s + 229(1 - 2\hat{k}_y)\)</span>. By the Routh–Hurwitz criterion, the closed loop becomes unstable whenever <span class="math inline">\(\hat{k}_y &lt; -\frac{1}{2}\!\left(\frac{31\cdot 259}{229} - 1\right) \approx -17.03\)</span> (crossing the imaginary axis near <span class="math inline">\(\omega = \sqrt{259} \approx 16.09\text{ rad/s}\)</span>).</li>
+<li>On the nominal plant (<span class="math inline">\(\dot{y}_n = -y_n + 2u\)</span>), the matching gains <span class="math inline">\((\hat{k}_y, \hat{k}_r) = (-1, 1.5)\)</span> give exact tracking (<span class="math inline">\(y_n(t) \equiv y_m(t)\)</span>).</li>
+<li>On the plant with unmodeled <span class="math inline">\(\eta\)</span>-dynamics, the phase lag at <span class="math inline">\(\omega = 16.1\text{ rad/s}\)</span> drives <span class="math inline">\(\hat{k}_y(t)\)</span> monotonically downward until it crosses <span class="math inline">\(-17.03\)</span>, triggering rapid divergence (hitting magnitude <span class="math inline">\(100\)</span> near <span class="math inline">\(t \approx 18.6\text{ s}\)</span> for <span class="math inline">\(\gamma = 1\)</span>, or <span class="math inline">\(t \approx 9.8\text{ s}\)</span> for <span class="math inline">\(\gamma = 2\)</span>).</li>
+</ul>
+<p>Notice that this instability arises from <strong>dynamic (unstructured) uncertainty</strong> violating the relative-degree/matching assumption, rather than from a bounded additive disturbance <span class="math inline">\(d(t,x)\)</span>.</p>
+</div>
+<details class="sim-example">
+<summary>
+Explore Rohrs’ counterexample in state space
+</summary>
+<p>Explore how the reference frequency <span class="math inline">\(\omega\)</span>, amplitude <span class="math inline">\(A\)</span>, adaptation gain <span class="math inline">\(\gamma\)</span>, and <span class="math inline">\(\sigma\)</span>-modification gain <span class="math inline">\(\sigma\)</span> interact with the fast unmodeled mode <span class="math inline">\((\eta_1, \eta_2)\)</span>. Compare the <em>Rohrs’ instability</em> preset against <em>Low frequency</em> (<span class="math inline">\(\omega = 2\text{ rad/s}\)</span>) and <em>With <span class="math inline">\(\sigma\)</span>-modification</em> (<span class="math inline">\(\sigma = 0.2\)</span>).</p>
+<div class="sim-demo" id="rohrs-counterexample-demo">
+  <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
+  <figure class="sim-static figure">
+    <img src="../simulations/rohrs-counterexample/figure.png" alt="Comparison of nominal first-order plant and plant with fast second-order unmodeled dynamics in Rohrs' counterexample. The nominal plant achieves exact tracking while the unmodeled-dynamics loop drives k_y past the Routh-Hurwitz boundary -17.03 and diverges before 10 seconds." class="figure-img">
+    <figcaption>
+Tracking error <span class="math inline">\(|y(t) - y_m(t)|\)</span> (semilog) and feedback gain <span class="math inline">\(\hat{k}_y(t)\)</span> for Rohrs’ state-space counterexample (<span class="math inline">\(\omega = 16.1\text{ rad/s}\)</span>, <span class="math inline">\(A = 1.85\)</span>, <span class="math inline">\(\gamma = 2\)</span>, <span class="math inline">\(\sigma = 0\)</span>).
+</figcaption>
+  </figure>
+</div>
+<script type="module" src="../simulations/rohrs-counterexample/simulation.js"></script>
+<p>The simulation uses adaptive Dormand–Prince integration (relative tolerance <span class="math inline">\(10^{-6}\)</span>, absolute tolerance <span class="math inline">\(10^{-8}\)</span>, maximum step <span class="math inline">\(0.02\text{ s}\)</span>) and stops early if <span class="math inline">\(|y|\)</span>, <span class="math inline">\(|y_m|\)</span>, <span class="math inline">\(|\hat{k}_y|\)</span>, or <span class="math inline">\(|\hat{k}_r|\)</span> reaches <span class="math inline">\(100\)</span>.</p>
 </details>
 <section id="sigma-modification" class="level2" data-number="5.1">
 <h2 data-number="5.1" class="anchored" data-anchor-id="sigma-modification"><span class="header-section-number">5.1</span> <span class="math inline">\(\sigma\)</span>-modification</h2>
@@ -555,7 +599,7 @@ Semilog tracking error <span class="math inline">\(|x(t)|\)</span> and parameter
 </section>
 <section id="locally-bounded-disturbance" class="level3" data-number="5.1.2">
 <h3 data-number="5.1.2" class="anchored" data-anchor-id="locally-bounded-disturbance"><span class="header-section-number">5.1.2</span> Locally bounded disturbance</h3>
-<p>If the disturbance is only essentially locally bounded, i.e., for any <span class="math inline">\(\xi &gt; 0\)</span>, there exists <span class="math inline">\(\bar{d}(\xi) &gt; 0\)</span> such that for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(x \in \overline{B}(0,\xi)\)</span>, <span class="math inline">\(\left\Vert d(t,x) \right\Vert \leq \bar{d}(\xi)\)</span>,<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> then for fixed gains <span class="math inline">\(\sigma\)</span> and <span class="math inline">\(k\)</span> we can only conclude that the closed-loop system is locally ultimately bounded, and with some stringent restrictions on how large <span class="math inline">\(\bar{d}\)</span> can be.</p>
+<p>If the disturbance is only essentially locally bounded, i.e., for any <span class="math inline">\(\xi &gt; 0\)</span>, there exists <span class="math inline">\(\bar{d}(\xi) &gt; 0\)</span> such that for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(x \in \overline{B}(0,\xi)\)</span>, <span class="math inline">\(\left\Vert d(t,x) \right\Vert \leq \bar{d}(\xi)\)</span>, then for fixed gains <span class="math inline">\(\sigma\)</span> and <span class="math inline">\(k\)</span> we can only conclude that the closed-loop system is locally ultimately bounded, and with some stringent restrictions on how large <span class="math inline">\(\bar{d}\)</span> can be. This is the case if, for example, <span class="math inline">\(x\mapsto d(t,x)\)</span> is LLC, uniformly in <span class="math inline">\(t\)</span>, and <span class="math inline">\(t\mapsto d(t,0)\in\mathcal{L}_\infty\)</span>.</p>
 <p>In this case, we get the same bound on the Lie derivative of the Lyapunov function as before, but now the bound only holds on a compact set. To be precise, select <span class="math inline">\(\chi,\epsilon &gt; 0\)</span> and note that if <span class="math inline">\(z \in \overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{n+p}\)</span>, then <span class="math inline">\(e \in \overline{B}(0,\chi+\epsilon)\subset \mathbb{R}^n\)</span> and as a result, <span class="math inline">\(x = x_d - e \in \overline{B}(0,\chi + \epsilon + \overline{x}_{d})\)</span>, where <span class="math inline">\(\overline{x}_{d}\)</span> is the bound on the desired trajectory. As a result, we have the bound <span class="math inline">\(\left\Vert d(t,x) \right\Vert \leq \bar{d}(\chi + \epsilon + \overline{x}_{d})\)</span> for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(z \in \overline{B}(0,\chi + \epsilon)\)</span>.</p>
 <p>The bound on the Lie derivative of the Lyapunov function we derived before now only holds for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(z \in \overline{B}(0,\chi + \epsilon)\)</span>. That is, for almost all <span class="math inline">\(t \geq 0\)</span> and all <span class="math inline">\(z \in \overline{B}(0,\chi + \epsilon)\)</span>, we have</p>
 <p><span class="math display">\[
@@ -653,7 +697,7 @@ c = \frac{\nabla g^\top(\hat{\theta}) \phi_{d}}{\nabla g^\top(\hat{\theta}) \Gam
 \]</span></p>
 <div id="cell-fig-gamma-projection-operator" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
-<div id="fig-gamma-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g." data-fig-align="center">
+<div id="fig-gamma-projection-operator" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-gamma-projection-operator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-04-robustness_files/figure-html/fig-gamma-projection-operator-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="An ellipse labeled S_g with boundary g = 0 and a boundary point showing the decomposition of phi_d into tangential component phi_d,tau and Gamma-weighted normal component phi_d,nabla along Gamma nabla g.">
@@ -780,7 +824,7 @@ q_\chi = \bar{d}+\bar{\theta}\left(L_Y(\chi)\overline{x}_d+M_0\right),
 <p>For the sake of contradiction, assume that there exists some <span class="math inline">\(t_1 \in [t_0, t_{\max})\)</span> such that <span class="math inline">\(\|e(t_1)\| &gt; r\)</span>. Let <span class="math inline">\(t_2 = \inf\{t \in [t_0, t_1] : \|e(t)\| &gt; r\}\)</span>. By continuity of the solution, <span class="math inline">\(\|e(t_2)\| = r\)</span>. Since <span class="math inline">\(\mu&lt;r&lt;\chi\)</span>, continuity also gives some <span class="math inline">\(\epsilon&gt;0\)</span> such that <span class="math inline">\(\mu&lt;\|e(t)\|&lt;\chi\)</span> for all <span class="math inline">\(t\in[t_2,t_2+\epsilon]\cap[t_0,t_{\max})\)</span>. The derivative estimate then implies that <span class="math inline">\(\frac{\mathrm{d}}{\mathrm{d}t}\|e(t)\|^2&lt;0\)</span> almost everywhere on this interval, so <span class="math inline">\(\|e(t)\|^2\leq\|e(t_2)\|^2=r^2\)</span> there. This contradicts the definition of <span class="math inline">\(t_2\)</span>, since there must be times with <span class="math inline">\(\|e(t)\|&gt;r\)</span> arbitrarily close to <span class="math inline">\(t_2\)</span> from the right. Therefore, <span class="math inline">\(\|e(t)\|\leq r\)</span> for all <span class="math inline">\(t\in[t_0,t_{\max})\)</span>.</p>
 <div id="cell-fig-forward-invariance-error-ball" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
-<div id="fig-forward-invariance-error-ball" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right." data-fig-align="center">
+<div id="fig-forward-invariance-error-ball" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-forward-invariance-error-ball-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="module-04-robustness_files/figure-html/fig-forward-invariance-error-ball-output-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two-panel diagram showing nested circles of radii mu, r, and chi with inward arrows on the left, and a trajectory ||e(t)|| crossing r at t_2 toward t_1 in the green annulus between mu and chi on the right.">
@@ -959,18 +1003,232 @@ L_{g,t}V(t,z) &amp;= -e^\top ke - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top Y
 \end{aligned}
 \]</span></p>
 <p>where <span class="math inline">\(\overline{\mathcal{U}}\)</span> and <span class="math inline">\(\overline{\mathcal{Y}}\)</span> are user-selected constants. Because the saturation explicitly latches at <span class="math inline">\(t_s\)</span>, <span class="math inline">\(\mathcal{U}\)</span> and <span class="math inline">\(\mathcal{Y}\)</span> remain constant for <span class="math inline">\(t \geq t_s\)</span>, avoiding chattering and preserving existence, uniqueness, and continuation. This way, we get <span class="math inline">\(\left\Vert \mathcal{D}(t) \right\Vert \leq \overline{\mathcal{U}} + \overline{\mathcal{Y}}\|\theta\|\)</span> for all <span class="math inline">\(t\)</span>, <em>independent of the trajectories of the closed-loop system,</em> and we can proceed with the analysis to show semiglobal uniform ultimate boundedness of the closed-loop system under the uniform interval excitation condition on the regressor <span class="math inline">\(\mathcal{Y}\)</span>, or ultimate boundedness of a specific trajectory under interval excitation of the regressor <span class="math inline">\(\mathcal{Y}\)</span> along that trajectory. On <span class="math inline">\(z\in\overline{B}(0,\chi)\)</span>, the growth of <span class="math inline">\(V\)</span> over <span class="math inline">\([t_0, t_0+T]\)</span> is bounded by a linear-in-<span class="math inline">\(\chi\)</span> term from <span class="math inline">\(\mathcal{D}\)</span> plus a term that can be made small by increasing <span class="math inline">\(\underline{k}\)</span>, so choosing <span class="math inline">\(\chi\)</span> and <span class="math inline">\(\underline{k}\)</span> sufficiently large keeps <span class="math inline">\(z\)</span> inside <span class="math inline">\(\overline{B}(0,\chi)\)</span> until the u-IE bound takes effect at <span class="math inline">\(t_0+T\)</span>.</p>
-
-
+<details class="sim-example">
+<summary>
+Explore sigma-modification vs.&nbsp;parameter projection vs.&nbsp;memory modification
+</summary>
+<p>Compare all three robust modifications side by side on <span class="math inline">\(\dot{x} = 2x^2 + u + d(t)\)</span> tracking <span class="math inline">\(x_d(t) = \sin(t)\)</span> with <span class="math inline">\(u = -x^2\hat{\theta} + Ke + \dot{x}_d\)</span> and <span class="math inline">\(d(t) = A_d(1 + \sin t + \sin(\pi t) + \sin(\mathrm{e}t))\)</span>. With <span class="math inline">\(A_d = 0\)</span>, observe that projection and memory modification recover <span class="math inline">\(e(t) \to 0\)</span> whereas <span class="math inline">\(\sigma\)</span>-modification retains a permanent bias; increase <span class="math inline">\(A_d\)</span> to compare all three under a bounded biased disturbance.</p>
+<div class="sim-demo" id="robust-comparison-demo">
+  <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
+  <figure class="sim-static figure">
+    <img src="../simulations/robust-comparison/figure.png" alt="Semilog plots comparing sigma-modification, parameter projection, and memory modification when the disturbance is zero. Sigma-modification retains a permanent bias near 10^-1 to 10^0, parameter projection decays steadily below 10^-2, and memory modification converges rapidly to 10^-6." class="figure-img">
+    <figcaption>
+Semilog tracking error <span class="math inline">\(|e(t)|\)</span> and parameter error <span class="math inline">\(|\tilde{\theta}(t)|\)</span> comparing <span class="math inline">\(\sigma\)</span>-modification, parameter projection, and memory modification on <span class="math inline">\(\dot{x} = 2x^2 + u + d(t)\)</span> with <span class="math inline">\(x_d(t) = \sin(t)\)</span> and <span class="math inline">\(d \equiv 0\)</span>.
+</figcaption>
+  </figure>
+</div>
+<script type="module" src="../simulations/robust-comparison/simulation.js"></script>
+<p>The simulation uses adaptive Dormand–Prince integration (relative tolerance <span class="math inline">\(10^{-7}\)</span>, absolute tolerance <span class="math inline">\(10^{-9}\)</span>, maximum step <span class="math inline">\(0.05\text{ s}\)</span>) and stops early if <span class="math inline">\(|x|\)</span> or <span class="math inline">\(|\hat{\theta}|\)</span> reaches <span class="math inline">\(500\)</span>.</p>
+</details>
 </section>
 </section>
-<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
-<hr>
-<ol>
-<li id="fn1"><p>This is the case if, for example, <span class="math inline">\(x\mapsto d(t,x)\)</span> is LLC, uniformly in <span class="math inline">\(t\)</span>, and <span class="math inline">\(t\mapsto d(t,0)\in\mathcal{L}_\infty\)</span>.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-</ol>
+<section id="other-robust-modifications-and-unstructured-uncertainty" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="other-robust-modifications-and-unstructured-uncertainty"><span class="header-section-number">5.4</span> Other robust modifications and unstructured uncertainty</h2>
+<p>Two additional classical modifications are widely used alongside the three analyzed above:</p>
+<ul>
+<li><strong><span class="math inline">\(e\)</span>-modification (switching <span class="math inline">\(\sigma\)</span>-mod):</strong> Narendra and Annaswamy (1987) replaced the constant leakage term <span class="math inline">\(-\Gamma\sigma\hat{\theta}\)</span> with <span class="math inline">\(-\Gamma\sigma\|e\|\hat{\theta}\)</span>. Because the leakage vanishes when <span class="math inline">\(e = 0\)</span>, <span class="math inline">\(e\)</span>-modification eliminates the steady-state parameter bias in the disturbance-free case (<span class="math inline">\(d \equiv 0\)</span>) while still keeping trajectories bounded when <span class="math inline">\(d\)</span> is bounded.</li>
+<li><strong>Dead-zone modification:</strong> Peterson and Narendra (1982) turned off parameter adaptation whenever the tracking error enters a dead zone <span class="math inline">\(\|e\| \le \delta_0\)</span> (sized using a known bound <span class="math inline">\(\bar{d}\)</span> on the disturbance), halting disturbance-driven parameter creep at the cost of a guaranteed residual tracking error band.</li>
+</ul>
+<p>As illustrated by <a href="#exm-rohrs-state-space" class="quarto-xref">Example&nbsp;<span>5.1</span></a>, additive-disturbance robustness is distinct from robustness to unmodeled dynamics and unstructured functional uncertainty. Iterative learning control and neural-network adaptive control for unstructured uncertainty are covered in Modules 6 and 7 (currently in the LaTeX sources).</p>
+</section>
+<section id="comparison-of-robust-modifications" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="comparison-of-robust-modifications"><span class="header-section-number">5.5</span> Comparison of robust modifications</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Modification</th>
+<th>Prior bound needed?</th>
+<th><span class="math inline">\(e\to 0\)</span> when <span class="math inline">\(d\equiv 0\)</span>?</th>
+<th>Parameter bias (<span class="math inline">\(d\equiv 0\)</span>)</th>
+<th>Parameter convergence (<span class="math inline">\(d\equiv 0\)</span>)</th>
+<th>Global vs.&nbsp;local disturbance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\sigma\)</span>-modification</td>
+<td>None</td>
+<td>No</td>
+<td>Yes (pulls <span class="math inline">\(\hat{\theta}\to 0\)</span>)</td>
+<td>No</td>
+<td>Global (locally UUB)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(e\)</span>-modification</td>
+<td>None</td>
+<td>Yes</td>
+<td>No</td>
+<td>Only with PE</td>
+<td>Global</td>
+</tr>
+<tr class="odd">
+<td>Dead-zone</td>
+<td>Disturbance bound <span class="math inline">\(\bar{d}\)</span></td>
+<td>Only up to dead-zone <span class="math inline">\(\delta_0\)</span></td>
+<td>Stops inside <span class="math inline">\(\delta_0\)</span></td>
+<td>No</td>
+<td>Global (for known <span class="math inline">\(\bar{d}\)</span>)</td>
+</tr>
+<tr class="even">
+<td>Parameter projection</td>
+<td>Compact set <span class="math inline">\(\Theta \ni \theta\)</span></td>
+<td>Yes</td>
+<td>No</td>
+<td>Only with PE</td>
+<td>Global (if <span class="math inline">\(\theta\in\Theta\)</span>)</td>
+</tr>
+<tr class="odd">
+<td>Memory modification (MRE)</td>
+<td>None (uses <span class="math inline">\(\overline{\mathcal{U}}, \overline{\mathcal{Y}}\)</span> for local <span class="math inline">\(d\)</span>)</td>
+<td>Yes</td>
+<td>No</td>
+<td>Yes (under IE / u-IE)</td>
+<td>Global (semi-global/local UUB)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>The robustness crisis in adaptive control—showing how unmodeled dynamics and high-frequency excitation can destabilize idealized MRAC laws—was crystallized by <a href="https://doi.org/10.1109/TAC.1985.1104070">Rohrs, Valavani, Athans, and Stein (IEEE TAC, 1985)</a>. In response, leakage-based <span class="math inline">\(\sigma\)</span>-modification was analyzed by <a href="https://doi.org/10.1016/0005-1098(84)90009-8">Ioannou and Kokotović (Automatica, 1984)</a>, and the bias-free <span class="math inline">\(e\)</span>-modification (switching <span class="math inline">\(\sigma\)</span>-modification) was introduced by <a href="https://doi.org/10.1109/TAC.1987.1104543">Narendra and Annaswamy (IEEE TAC, 1987)</a>.</p>
+<p>Dead-zone modifications date back to <a href="https://doi.org/10.1109/TAC.1982.1103112">Peterson and Narendra (IEEE TAC, 1982)</a>, and a much more detailed modern treatment is given in <a href="https://doi.org/10.1137/1.9781611978438">Karafyllis and Krstić, <em>Robust Adaptive Control: Deadzone-Adapted Disturbance Suppression</em> (SIAM, 2025)</a>. For a unified textbook treatment of <span class="math inline">\(\sigma\)</span>-modification, <span class="math inline">\(e\)</span>-modification, dead zones, normalization, and parameter projection under both disturbances and unmodeled dynamics, see <a href="https://store.doverpublications.com/products/9780486498171">Ioannou and Sun, <em>Robust Adaptive Control</em> (Dover, 2012)</a>, Ch. 8.</p>
+
+
 </section>
 
 </main> <!-- /main -->
+<script>
+(function () {
+  const mql = window.matchMedia("(max-width: 1199.98px)");
+  const sidebar = document.getElementById("quarto-margin-sidebar");
+  const toc = sidebar && sidebar.querySelector("#TOC");
+  if (!sidebar || !toc || !toc.querySelector("a")) return;
+
+  // Floating toggle button (shown on 992px–1199.98px via CSS)
+  const toggleBtn = document.createElement("button");
+  toggleBtn.type = "button";
+  toggleBtn.className = "btn toc-drawer-toggle";
+  toggleBtn.setAttribute("aria-controls", "quarto-margin-sidebar");
+  toggleBtn.setAttribute("aria-expanded", "false");
+  toggleBtn.setAttribute("aria-label", "Toggle table of contents");
+  toggleBtn.innerHTML =
+    '<i class="bi bi-list-nested" aria-hidden="true"></i><span>Contents</span>';
+
+  const toggleBtns = [toggleBtn];
+
+  // Secondary-navbar toggle button (shown on < 992px right next to Search)
+  const navContainer = document.querySelector(
+    "#quarto-header .quarto-secondary-nav .container-fluid"
+  );
+  if (navContainer) {
+    const navBtn = document.createElement("button");
+    navBtn.type = "button";
+    navBtn.className = "btn toc-drawer-nav-toggle";
+    navBtn.setAttribute("aria-controls", "quarto-margin-sidebar");
+    navBtn.setAttribute("aria-expanded", "false");
+    navBtn.setAttribute("aria-label", "Toggle table of contents");
+    navBtn.innerHTML =
+      '<i class="bi bi-list-nested" aria-hidden="true"></i><span class="toc-drawer-nav-label">Contents</span>';
+    navContainer.append(navBtn);
+    toggleBtns.push(navBtn);
+  }
+
+  // Backdrop inserted right before #quarto-margin-sidebar so both share the same stacking context
+  const backdrop = document.createElement("div");
+  backdrop.className = "toc-drawer-backdrop";
+  backdrop.setAttribute("aria-hidden", "true");
+  sidebar.parentNode.insertBefore(backdrop, sidebar);
+
+  // Close button inside the drawer header (shown only below 1200px via CSS)
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "btn toc-drawer-close";
+  closeBtn.setAttribute("aria-label", "Close table of contents");
+  closeBtn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+
+  const tocTitle = toc.querySelector("#toc-title");
+  if (tocTitle) {
+    const header = document.createElement("div");
+    header.className = "toc-drawer-header";
+    tocTitle.parentNode.insertBefore(header, tocTitle);
+    header.append(tocTitle, closeBtn);
+  } else {
+    toc.prepend(closeBtn);
+  }
+
+  document.body.append(toggleBtn);
+
+  let isOpen = false;
+  let lastTrigger = toggleBtn;
+
+  function setInert(value) {
+    sidebar.inert = value;
+    if (!value) sidebar.removeAttribute("inert");
+  }
+
+  function setDrawerState(open, { returnFocus = false } = {}) {
+    isOpen = open && mql.matches;
+    sidebar.classList.toggle("toc-drawer-open", isOpen);
+    backdrop.classList.toggle("is-open", isOpen);
+    for (const btn of toggleBtns) {
+      btn.setAttribute("aria-expanded", String(isOpen));
+    }
+    setInert(mql.matches ? !isOpen : false);
+    if (isOpen) {
+      closeBtn.focus();
+    } else if (returnFocus && lastTrigger) {
+      lastTrigger.focus();
+    }
+  }
+
+  for (const btn of toggleBtns) {
+    btn.addEventListener("click", () => {
+      lastTrigger = btn;
+      setDrawerState(!isOpen, { returnFocus: isOpen });
+    });
+  }
+
+  closeBtn.addEventListener("click", () => {
+    setDrawerState(false, { returnFocus: true });
+  });
+
+  backdrop.addEventListener("click", () => {
+    setDrawerState(false, { returnFocus: true });
+  });
+
+  // Close drawer when navigating to a section link
+  toc.addEventListener("click", (ev) => {
+    if (isOpen && ev.target.closest("a[href]")) {
+      setDrawerState(false, { returnFocus: false });
+    }
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && isOpen) {
+      setDrawerState(false, { returnFocus: true });
+    }
+  });
+
+  function handleMediaChange() {
+    if (!mql.matches) {
+      setDrawerState(false, { returnFocus: false });
+    } else if (!isOpen) {
+      setInert(true);
+    }
+  }
+
+  mql.addEventListener("change", handleMediaChange);
+  handleMediaChange();
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1447,7 +1705,7 @@ L_{g,t}V(t,z) &amp;= -e^\top ke - k_{\varepsilon} \tilde{\theta}^\top Y_f^\top Y
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
-<nav class="page-navigation" aria-label="Page">
+<nav class="page-navigation column-body" aria-label="Page">
   <div class="nav-page nav-page-previous">
       <a href="../chapters/module-03-parameter-convergence.html" class="pagination-link" aria-label="Previous: 4 Parameter identification">
         <i class="bi bi-arrow-left-short" aria-hidden="true"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Parameter identification</span></span>

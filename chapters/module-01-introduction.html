@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-f96d2219453da0876632d9fd1d208777.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-147b17d018f57cb562f9fa9b04af3dc2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -126,7 +126,7 @@ window.Quarto = {
 <link rel="stylesheet" href="../simulations/shared/styles.css">
 </head>
 
-<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -145,9 +145,9 @@ window.Quarto = {
   </nav>
 </header>
 <!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">EML 6351 — Adaptive Control</a> 
@@ -224,20 +224,21 @@ window.Quarto = {
   <ul>
   <li><a href="#early-motivation-pi-control" id="toc-early-motivation-pi-control" class="nav-link" data-scroll-target="#early-motivation-pi-control">Early motivation: PI control</a></li>
   </ul></li>
-  <li><a href="#universal-regulators-and-nussbaum-gains" id="toc-universal-regulators-and-nussbaum-gains" class="nav-link" data-scroll-target="#universal-regulators-and-nussbaum-gains"><span class="header-section-number">2.3</span> Universal regulators and Nussbaum gains</a></li>
-  <li><a href="#direct-mrac" id="toc-direct-mrac" class="nav-link" data-scroll-target="#direct-mrac"><span class="header-section-number">2.4</span> Direct MRAC</a></li>
-  <li><a href="#eulerlagrange-example-adaptive-tracking-for-a-pendulum" id="toc-eulerlagrange-example-adaptive-tracking-for-a-pendulum" class="nav-link" data-scroll-target="#eulerlagrange-example-adaptive-tracking-for-a-pendulum"><span class="header-section-number">2.5</span> Euler–Lagrange example: adaptive tracking for a pendulum</a></li>
-  <li><a href="#matching-conditions-and-integrator-backstepping-unmatched-uncertainty" id="toc-matching-conditions-and-integrator-backstepping-unmatched-uncertainty" class="nav-link" data-scroll-target="#matching-conditions-and-integrator-backstepping-unmatched-uncertainty"><span class="header-section-number">2.6</span> Matching conditions and integrator backstepping (unmatched uncertainty)</a>
+  <li><a href="#direct-mrac" id="toc-direct-mrac" class="nav-link" data-scroll-target="#direct-mrac"><span class="header-section-number">2.3</span> Direct MRAC</a></li>
+  <li><a href="#matching-conditions-and-integrator-backstepping-unmatched-uncertainty" id="toc-matching-conditions-and-integrator-backstepping-unmatched-uncertainty" class="nav-link" data-scroll-target="#matching-conditions-and-integrator-backstepping-unmatched-uncertainty"><span class="header-section-number">2.4</span> Matching conditions and integrator backstepping (unmatched uncertainty)</a>
   <ul>
-  <li><a href="#integrator-backstepping-for-set-point-regulation" id="toc-integrator-backstepping-for-set-point-regulation" class="nav-link" data-scroll-target="#integrator-backstepping-for-set-point-regulation"><span class="header-section-number">2.6.1</span> Integrator backstepping for set point regulation</a></li>
-  <li><a href="#tracking-and-adaptive-backstepping" id="toc-tracking-and-adaptive-backstepping" class="nav-link" data-scroll-target="#tracking-and-adaptive-backstepping"><span class="header-section-number">2.6.2</span> Tracking and adaptive backstepping</a></li>
-  <li><a href="#mrac-flavored-backstepping" id="toc-mrac-flavored-backstepping" class="nav-link" data-scroll-target="#mrac-flavored-backstepping"><span class="header-section-number">2.6.3</span> MRAC-flavored backstepping</a></li>
+  <li><a href="#integrator-backstepping-for-set-point-regulation" id="toc-integrator-backstepping-for-set-point-regulation" class="nav-link" data-scroll-target="#integrator-backstepping-for-set-point-regulation"><span class="header-section-number">2.4.1</span> Integrator backstepping for set point regulation</a></li>
+  <li><a href="#tracking-and-adaptive-backstepping" id="toc-tracking-and-adaptive-backstepping" class="nav-link" data-scroll-target="#tracking-and-adaptive-backstepping"><span class="header-section-number">2.4.2</span> Tracking and adaptive backstepping</a></li>
+  <li><a href="#mrac-flavored-backstepping" id="toc-mrac-flavored-backstepping" class="nav-link" data-scroll-target="#mrac-flavored-backstepping"><span class="header-section-number">2.4.3</span> MRAC-flavored backstepping</a></li>
   </ul></li>
+  <li><a href="#eulerlagrange-systems" id="toc-eulerlagrange-systems" class="nav-link" data-scroll-target="#eulerlagrange-systems"><span class="header-section-number">2.5</span> Euler–Lagrange Systems</a></li>
+  <li><a href="#universal-regulators-and-nussbaum-gains-optional" id="toc-universal-regulators-and-nussbaum-gains-optional" class="nav-link" data-scroll-target="#universal-regulators-and-nussbaum-gains-optional"><span class="header-section-number">2.6</span> Universal regulators and Nussbaum gains [(Optional)]</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
+<main class="content column-body" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -246,7 +247,7 @@ window.Quarto = {
 
 
 
-<div class="quarto-title-meta">
+<div class="quarto-title-meta column-body">
 
     
   
@@ -458,6 +459,19 @@ L_{f,t}V(t,z)
 <p>then for all <span class="math inline">\((t_0,z_0)\in[0,\infty)\times\{z\in B_r\mid W_2(z)\le\rho\}\)</span>, all solutions <span class="math inline">\(t\mapsto z(t)\)</span> of <span class="math inline">\(\dot{z}=f(t,z)\)</span> starting from <span class="math inline">\((t_0,z_0)\)</span> are bounded and satisfy <span class="math inline">\(W_3(z(t))\to 0\)</span> as <span class="math inline">\(t\to\infty\)</span>.</p>
 <p>If the assumptions hold globally and <span class="math inline">\(W_1\)</span> is radially unbounded, the conclusion holds for all <span class="math inline">\(z_0\in\mathbb{R}^n\)</span>.</p>
 </div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why Weak Lyapunov (Barbălat) instead of LaSalle?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In Khalil’s <em>Nonlinear Systems</em>, LaSalle’s invariance principle (Theorem 4.4) applies directly to <strong>autonomous</strong> systems such as the regulation problem in <a href="#exm-pi-control" class="quarto-xref">Example&nbsp;<span>2.1</span></a>, where it immediately characterizes the largest invariant set inside <span class="math inline">\(\{L_f V = 0\}\)</span>. Once we introduce a time-varying desired trajectory <span class="math inline">\(x_d(t)\)</span> (as in <a href="#exm-scalar-tracking" class="quarto-xref">Example&nbsp;<span>2.2</span></a> and MRAC), the closed-loop error dynamics <span class="math inline">\(\dot{z} = f(t,z)\)</span> become <strong>nonautonomous</strong>, so LaSalle’s invariance principle no longer applies. Instead, the Weak Lyapunov theorem (<a href="#thm-weak-lyapunov" class="quarto-xref">Theorem&nbsp;<span>2.1</span></a>, Khalil Theorem 8.4 / Barbălat’s lemma) delivers convergence of the negative semidefinite part <span class="math inline">\(W_3(z(t)) \to 0\)</span> without needing invariance of the limit set—at the cost of giving up automatic convergence of <span class="math inline">\(\tilde{\theta}(t)\)</span> to zero.</p>
+</div>
+</div>
 <p>We can now use the above theorem with</p>
 <ol type="1">
 <li><span class="math inline">\(D = \mathbb{R}^2\)</span>,</li>
@@ -652,8 +666,6 @@ e\to 0,\qquad
 \]</span></p>
 <p>exists and is finite. Thus, by Barbalat’s Lemma <span class="math inline">\(\dot{e}\to 0\)</span>, and from <span class="math inline">\(\dot{e}=-ke-\tilde{\theta}x\)</span> it follows that <span class="math inline">\(\tilde{\theta}x\to 0\)</span>.</p>
 <p>So, the parameter estimation error may not go to zero, but <span class="math inline">\(\tilde{\theta}x\to 0\)</span>. If our desired trajectory is such that <span class="math inline">\(|x_d(t)|\geq c &gt; 0\)</span> for all sufficiently large <span class="math inline">\(t\ge 0\)</span>, then <span class="math inline">\(x(t)\to x_d(t)\)</span> implies that <span class="math inline">\(x\)</span> is eventually bounded away from zero. In that case, we would be able to show that <span class="math inline">\(\tilde{\theta}(t)\to 0\)</span>. This condition on the desired trajectory is known as <strong>persistent excitation</strong>, and we will study it in detail later.</p>
-<!-- Review: pointwise nonzero x_d does not imply a uniform lower
-bound; a nonzero trajectory may decay to zero. -->
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -757,204 +769,10 @@ Gradient-based adaptive regulation for <span class="math inline">\(\theta = 3\)<
 </details>
 </section>
 </section>
-<section id="universal-regulators-and-nussbaum-gains" class="level2" data-number="2.3">
-<h2 data-number="2.3" class="anchored" data-anchor-id="universal-regulators-and-nussbaum-gains"><span class="header-section-number">2.3</span> Universal regulators and Nussbaum gains</h2>
-<p>The general idea here is, given <span class="math inline">\(\dot{x}=f(x,u,\theta)\)</span>, we want to design two functions, <span class="math inline">\(g\)</span> and <span class="math inline">\(h\)</span>, such that the dynamic controller</p>
-<p><span class="math display">\[
-\dot{y}=g(x,y),
-\qquad
-u=h(x,y)
-\]</span></p>
-<p>drives <span class="math inline">\(x\)</span> to zero irrespective of <span class="math inline">\(\theta\)</span>. Such controllers are called <strong>universal regulators</strong>.</p>
-<div id="exm-universal-regulator" class="theorem example">
-<p><span class="theorem-title"><strong>Example 2.3</strong></span> Consider the plant</p>
-<p><span class="math display">\[
-\dot{x}=ax+bu,
-\qquad a\in\mathbb{R},
-\quad b\neq 0.
-\]</span></p>
-<p>The goal is to design a universal regulator that drives <span class="math inline">\(x(t)\to 0\)</span> for all such plants.</p>
-<p><strong>Case 1: sign of <span class="math inline">\(b\)</span> known:</strong></p>
-<p>Assume <span class="math inline">\(b\neq 0\)</span> but <span class="math inline">\(\operatorname{sgn}(b)\)</span> is known. We want a dynamic control law of the form</p>
-<p><span class="math display">\[
-\dot{y}=f(x,y),
-\qquad
-u=g(x,y),
-\]</span></p>
-<p>where <span class="math inline">\(f,g\)</span> are to be designed and <span class="math inline">\(y\)</span> is the internal state of the controller. Define</p>
-<p><span class="math display">\[
-e:=a-|b|y,
-\]</span></p>
-<p>to get the closed-loop system</p>
-<p><span class="math display">\[
-\begin{aligned}
-\dot{z}
-&amp;=
-\begin{bmatrix}
-\dot{x}\\
-\dot{e}
-\end{bmatrix}
-=
-\begin{bmatrix}
-ax+bu\\
--|b|f(x,y)
-\end{bmatrix}\\
-&amp;=
-\begin{bmatrix}
-ax+bg(x,y)\\
--|b|f(x,y)
-\end{bmatrix}
-=:h(z).
-\end{aligned}
-\]</span></p>
-<p>The Lie derivative of the candidate Lyapunov function</p>
-<p><span class="math display">\[
-V(z)=\frac{x^2}{2}+\frac{e^2}{2|b|}
-\]</span></p>
-<p>along the trajectories of the closed-loop system is</p>
-<p><span class="math display">\[
-L_hV(z)=x(ax+bg(x,y))-ef(x,y).
-\]</span></p>
-<p>We design</p>
-<p><span class="math display">\[
-g(x,y)
-=
--\operatorname{sgn}(b)xy-\operatorname{sgn}(b)x
-\]</span></p>
-<p>to get</p>
-<p><span class="math display">\[
-\begin{aligned}
-L_hV(z)
-&amp;=ax^2-|b|x^2-|b|x^2y-ef(x,y)\\
-&amp;=-|b|x^2+x^2(a-|b|y)-ef(x,y).
-\end{aligned}
-\]</span></p>
-<p>With the design</p>
-<p><span class="math display">\[
-f(x,y)=x^2,
-\]</span></p>
-<p>we get</p>
-<p><span class="math display">\[
-L_hV(z)=-|b|x^2.
-\]</span></p>
-<p>Using the weak Lyapunov theorem, for all initial conditions <span class="math inline">\(z_0\in\mathbb{R}^2\)</span>,</p>
-<p><span class="math display">\[
-x(t)\to 0
-\quad\text{as }t\to\infty.
-\]</span></p>
-<p><strong>Case 2: sign of <span class="math inline">\(b\)</span> unknown:</strong></p>
-<p>When <span class="math inline">\(\operatorname{sgn}(b)\)</span> is unknown, no rational static choice of <span class="math inline">\(f,g\)</span> stabilizes the plant (cf.&nbsp;Liberzon, §3.1.2). The key idea is to use <strong>Nussbaum gains</strong>.</p>
-<p>Consider the controller</p>
-<p><span class="math display">\[
-\begin{cases}
-\dot{y}=x^2,\\
-u=-yN(y)x,
-\end{cases}
-\]</span></p>
-<p>where <span class="math inline">\(N\)</span> is a Nussbaum function to be designed.</p>
-<p>The closed-loop system is</p>
-<p><span class="math display">\[
-\dot{z}
-=
-\begin{bmatrix}
-\dot{x}\\
-\dot{y}
-\end{bmatrix}
-=
-\begin{bmatrix}
-ax+bu\\
-x^2
-\end{bmatrix}
-=
-\begin{bmatrix}
-ax-byN(y)x\\
-x^2
-\end{bmatrix}
-=
-h(z).
-\]</span></p>
-<p>For analysis, we need to use a trajectory-based approach. Let <span class="math inline">\(t\mapsto x(t)\)</span>, <span class="math inline">\(t\mapsto y(t)\)</span> be a maximal solution of the closed-loop system with the interval of existence <span class="math inline">\(\mathcal{I}\)</span>. Such a solution is guaranteed to exist by the Picard–Lindelöf theorem.</p>
-<p>The time derivative of <span class="math inline">\(V(x)=x^2/2\)</span> along this solution is</p>
-<p><span id="eq-nussbaum-v"><span class="math display">\[
-\dot{V}(x(t))
-=
-(a-by(t)N(y(t)))x^2
-=
-(a-by(t)N(y(t)))\dot{y}(t).
-\tag{2.9}\]</span></span></p>
-<p>The idea is to apply Barbalat’s lemma. First, we will show that <span class="math inline">\(y\)</span> remains bounded as long as <span class="math inline">\(N\)</span> is designed properly.</p>
-<p>Integrating <a href="#eq-nussbaum-v" class="quarto-xref">Equation&nbsp;<span>2.9</span></a> from <span class="math inline">\(0\)</span> to <span class="math inline">\(t\in\mathcal{I}\)</span>,</p>
-<p><span class="math display">\[
-\frac{x^2(t)}{2}
-=
-\int_0^t
-(a-by(\sigma)N(y(\sigma)))
-\dot{y}(\sigma)\,\mathrm{d}\sigma+C.
-\]</span></p>
-<p>Let <span class="math inline">\(s=y(\sigma)\)</span>. Then <span class="math inline">\(\mathrm{d}s=\dot{y}(\sigma)\,\mathrm{d}\sigma\)</span> and</p>
-<p><span id="eq-nussbaum-star"><span class="math display">\[
-\frac{x^2(t)}{2}
-=
-a\bigl(y(t)-y(0)\bigr)
--
-b\int_{y(0)}^{y(t)}sN(s)\,\mathrm{d}s+C.
-\tag{2.10}\]</span></span></p>
-<p>Equivalently, replace the lower limit by <span class="math inline">\(0\)</span> and absorb the term <span class="math inline">\(b\int_0^{y(0)}sN(s)\,\mathrm{d}s\)</span> into <span class="math inline">\(C\)</span>.</p>
-<p>We select <span class="math inline">\(N\)</span> such that</p>
-<p><span class="math display">\[
-\sup_{y&gt;0}\frac{1}{y}\int_0^y sN(s)\,\mathrm{d}s=+\infty,
-\qquad
-\inf_{y&gt;0}\frac{1}{y}\int_0^y sN(s)\,\mathrm{d}s=-\infty.
-\]</span></p>
-<p>Such functions are called <strong>Nussbaum functions</strong>.</p>
-<p><strong>Examples:</strong> <span class="math inline">\(N(s)=s\cos s\)</span> or <span class="math inline">\(N(s)=s^2\cos(s^2)\)</span>.</p>
-<div id="cell-fig-nussbaum-intervals" class="cell" data-execution_count="1">
-<div class="cell-output cell-output-display">
-<div id="fig-nussbaum-intervals" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis." data-fig-align="center">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-nussbaum-intervals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="module-01-introduction_files/figure-html/fig-nussbaum-intervals-output-1.svg" id="fig-nussbaum-intervals" class="img-fluid quarto-figure quarto-figure-center anchored figure-img" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis.">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-nussbaum-intervals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.1
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p>With such <span class="math inline">\(N\)</span>, if <span class="math inline">\(|y|\to\infty\)</span> then the right-hand side of <a href="#eq-nussbaum-star" class="quarto-xref">Equation&nbsp;<span>2.10</span></a> must become negative at some point (its sign oscillates with unbounded magnitude), which is impossible because the left-hand side is <span class="math inline">\(x^2(t)/2\ge 0\)</span>.</p>
-<p>Hence <span class="math inline">\(y\in\mathcal{L}_\infty\)</span>. Consequently <span class="math inline">\(x\in\mathcal{L}_\infty\)</span>. As a result, the solution <span class="math inline">\((x,y)\)</span> is pre-compact, and as a result, complete, i.e., <span class="math inline">\(\mathcal{I}=[0,\infty)\)</span>.</p>
-<p>Also, since both <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> are bounded, <span class="math inline">\(\dot{x}=(a-byN(y))x\)</span> is bounded. Since <span class="math inline">\(x\in\mathcal{L}_\infty\)</span> and <span class="math inline">\(\dot{x}\in\mathcal{L}_\infty\)</span>, <span class="math inline">\(\dot{y}=x^2\)</span> is uniformly continuous.</p>
-<p>Moreover, since <span class="math inline">\(\dot{y}=x^2\ge 0\)</span> and <span class="math inline">\(y\in\mathcal{L}_\infty\)</span>, there exists a constant <span class="math inline">\(M&gt;0\)</span> such that for all <span class="math inline">\(t\ge 0\)</span>,</p>
-<p><span class="math display">\[
-\int_0^t x^2(\sigma)\,\mathrm{d}\sigma
-=
-y(t)-y(0)\le M.
-\]</span></p>
-<p>The integral is monotonically increasing and bounded, so by the Monotone Convergence Theorem it converges. By Barbalat’s lemma,</p>
-<p><span class="math display">\[
-\lim_{t\to\infty}x(t)=0.
-\]</span></p>
-<p>Thus <span class="math inline">\(x\in\mathcal{L}_2\cap\mathcal{L}_\infty\)</span> and <span class="math inline">\(u,y\in\mathcal{L}_\infty\)</span>.</p>
-<p>In conclusion, the controller</p>
-<p><span class="math display">\[
-\boxed{\dot{y}=x^2,\qquad u=-yN(y)x}
-\]</span></p>
-<p>regulates all plants</p>
-<p><span class="math display">\[
-\dot{x}=ax+bu,
-\qquad x\in\mathbb{R},
-\quad b\neq 0,
-\]</span></p>
-<p>where <span class="math inline">\(N\)</span> is a Nussbaum function as above.</p>
-<p><strong>Fact.</strong> The same controller works for any SISO, minimum-phase, LTI plant with relative degree <span class="math inline">\(1\)</span> (see Liberzon, §3.2–3.3).</p>
-</div>
-<p>Another approach to universal regulation is via <strong>model reference adaptive control (MRAC)</strong>, which is much easier to generalize to MIMO systems. We will study this next.</p>
-</section>
-<section id="direct-mrac" class="level2" data-number="2.4">
-<h2 data-number="2.4" class="anchored" data-anchor-id="direct-mrac"><span class="header-section-number">2.4</span> Direct MRAC</h2>
+<section id="direct-mrac" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="direct-mrac"><span class="header-section-number">2.3</span> Direct MRAC</h2>
 <div id="exm-direct-mrac" class="theorem example">
-<p><span class="theorem-title"><strong>Example 2.4</strong></span> Consider the plant</p>
+<p><span class="theorem-title"><strong>Example 2.3</strong></span> Consider the plant</p>
 <p><span class="math display">\[
 \dot{x}=ax+bu,
 \]</span></p>
@@ -1093,235 +911,14 @@ L_{f,t}V(t,z)=\frac{a_m}{|b|}e^2\le 0
 <li><span class="math inline">\(\lim_{t\to\infty}e(t)=0\)</span>, i.e., <span class="math inline">\(x(t)\to x_m(t)\)</span>,</li>
 <li><span class="math inline">\(\dot{\hat{k}},\dot{\hat{\ell}}\to 0\)</span>.</li>
 </ul>
-<!-- Review: bounded reference input r is needed for the stated
-boundedness conclusions. -->
 </div>
 </section>
-<section id="eulerlagrange-example-adaptive-tracking-for-a-pendulum" class="level2" data-number="2.5">
-<h2 data-number="2.5" class="anchored" data-anchor-id="eulerlagrange-example-adaptive-tracking-for-a-pendulum"><span class="header-section-number">2.5</span> Euler–Lagrange example: adaptive tracking for a pendulum</h2>
-<div id="exm-pendulum-tracking" class="theorem example">
-<p><span class="theorem-title"><strong>Example 2.5</strong></span> Consider the pendulum with dynamics</p>
-<p><span class="math display">\[
-m\ell^2\ddot{q}+c\dot{q}+mg\ell\sin q=u,
-\]</span></p>
-<p>where <span class="math inline">\(q,\dot{q}\)</span> are measurable but the parameters <span class="math inline">\(m,\ell,c\)</span> are unknown.</p>
-<p><strong>Goal:</strong> Design an adaptive controller such that <span class="math inline">\(q(t)\)</span> tracks a bounded reference <span class="math inline">\(q_d(t)\)</span>, where <span class="math inline">\(q_d,\dot{q}_d,\ddot{q}_d,\dddot{q}_d\in\mathcal{L}_\infty\)</span>.</p>
-<p>Define the tracking error and filtered tracking error</p>
-<p><span class="math display">\[
-e:=q_d-q,
-\qquad
-r:=\dot{e}+\alpha e,
-\quad \alpha&gt;0.
-\]</span></p>
-<p>Differentiating <span class="math inline">\(r\)</span> and using the pendulum dynamics, we have</p>
-<p><span class="math display">\[
-\begin{aligned}
-m\ell^2\dot{r}
-&amp;=
-m\ell^2\ddot{e}+m\ell^2\alpha\dot{e}\\
-&amp;=
-m\ell^2\ddot{q}_d-m\ell^2\ddot{q}
-+m\ell^2\alpha\dot{e}\\
-&amp;=
-m\ell^2\ddot{q}_d+c\dot{q}+mg\ell\sin q
--u+m\ell^2\alpha\dot{e}.
-\end{aligned}
-\]</span></p>
-<p>We can rewrite this in the regressor form</p>
-<p><span class="math display">\[
-m\ell^2\dot{r}
-=
-Y(q,\dot{q},\dot{e},\ddot{q}_d)\theta-u,
-\]</span></p>
-<p>where the regressor and parameter vector are</p>
-<p><span class="math display">\[
-Y(q,\dot{q},\dot{e},\ddot{q}_d)
-:=
-\begin{bmatrix}
-\ddot{q}_d+\alpha\dot{e} &amp; \dot{q} &amp; \sin q
-\end{bmatrix},\quad
-\theta:=
-\begin{bmatrix}
-m\ell^2\\
-c\\
-mg\ell
-\end{bmatrix}.
-\]</span></p>
-<p>Choose the adaptive controller</p>
-<p><span class="math display">\[
-u=Y(q,\dot{q},\dot{e},\ddot{q}_d)\hat{\theta}+kr+e,
-\qquad k&gt;0,
-\]</span></p>
-<p>with the adaptation law</p>
-<p><span class="math display">\[
-\dot{\hat{\theta}}=\Gamma Y^\top r,
-\qquad \Gamma=\Gamma^\top&gt;0.
-\]</span></p>
-<p>Let <span class="math inline">\(\tilde{\theta}:=\theta-\hat{\theta}\)</span>. The closed-loop error dynamics become</p>
-<p><span class="math display">\[
-\dot{\xi}
-=
-\begin{bmatrix}
-\dot{e}\\
-\dot{r}\\
-\dot{\tilde{\theta}}
-\end{bmatrix}
-=
-\begin{bmatrix}
-r-\alpha e\\
-\frac{1}{m\ell^2}(Y\tilde{\theta}-kr-e)\\
--\Gamma Y^\top r
-\end{bmatrix}
-=
-f(t,\xi),
-\]</span></p>
-<p>where <span class="math inline">\(\xi=[e,r,\tilde{\theta}]^\top\)</span>.</p>
-<p>Choose the candidate Lyapunov function</p>
-<p><span class="math display">\[
-V(\xi)
-=
-\frac{e^2}{2}
-+
-\frac{m\ell^2r^2}{2}
-+
-\frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}.
-\]</span></p>
-<p>Its Lie derivative is</p>
-<p><span class="math display">\[
-\begin{aligned}
-L_{f,t}V(t,\xi)
-&amp;=
-e\dot{e}
-+m\ell^2r\dot{r}
-+\tilde{\theta}^\top\Gamma^{-1}\dot{\tilde{\theta}}\\
-&amp;=
-e(r-\alpha e)
-+r(Y\tilde{\theta}-kr-e)
--\tilde{\theta}^\top\Gamma^{-1}\dot{\hat{\theta}}\\
-&amp;=
--\alpha e^2-kr^2
-+rY\tilde{\theta}
--\tilde{\theta}^\top Y^\top r\\
-&amp;=
--\alpha e^2-kr^2\le 0.
-\end{aligned}
-\]</span></p>
-<p>By the weak Lyapunov theorem, the signals <span class="math inline">\(e,r,\tilde{\theta}\in\mathcal{L}_\infty\)</span> and <span class="math inline">\(e,r\in\mathcal{L}_2\)</span>. Moreover,</p>
-<p><span class="math display">\[
-\lim_{t\to\infty}e(t)=0,
-\qquad
-\lim_{t\to\infty}r(t)=0,
-\qquad
-\lim_{t\to\infty}\dot{\hat{\theta}}(t)=0.
-\]</span></p>
-<p>Since <span class="math inline">\(q_d,\dot{q}_d\in\mathcal{L}_\infty\)</span> and <span class="math inline">\(e,r\in\mathcal{L}_\infty\)</span>, we also have <span class="math inline">\(q,\dot{q},u\in\mathcal{L}_\infty\)</span>.</p>
-<p>Because <span class="math inline">\(r=\dot{e}+\alpha e\)</span> with <span class="math inline">\(e,r\in\mathcal{L}_\infty\)</span>, it follows that <span class="math inline">\(\dot{e}\in\mathcal{L}_\infty\)</span>. The dynamics of the pendulum can then be used to show that <span class="math inline">\(\ddot{q},\ddot{e}\in\mathcal{L}_\infty\)</span>.</p>
-<p>Differentiating <span class="math inline">\(\dot{r}\)</span>, we get</p>
-<p><span class="math display">\[
-\ddot r=
-\frac{1}{m\ell^2}
-\left(
-\dot Y\,\tilde{\theta}
-+Y\dot{\tilde{\theta}}
--k\dot r-\dot e
-\right).
-\]</span></p>
-<p>Since <span class="math inline">\(Y\)</span> is continuously differentiable and all signals in the above equation are bounded, it follows that <span class="math inline">\(\ddot{r}\in\mathcal{L}_\infty\)</span>. Furthermore,</p>
-<p><span class="math display">\[
-\lim_{t\to\infty}\int_0^t\dot{r}(\tau)\,\mathrm{d}\tau
-=
-\lim_{t\to\infty}r(t)-r(0)
-=
--r(0).
-\]</span></p>
-<p>Since <span class="math inline">\(\ddot{r}\)</span> is bounded and the limit <span class="math inline">\(\lim_{t\to\infty}\int_0^t\dot{r}(\tau)\,\mathrm{d}\tau\)</span> exists and is finite, we can invoke Barbălat’s lemma to conclude that <span class="math inline">\(\dot{r}(t)\to 0\)</span> as <span class="math inline">\(t\to\infty\)</span>.</p>
-<p>Finally, from <span class="math inline">\(m\ell^2\dot{r}=Y\tilde{\theta}-kr-e\)</span>, we get <span class="math inline">\(Y\tilde{\theta}\to 0\)</span>.</p>
-</div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Generalization to control-affine systems
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Consider the nonlinear system</p>
-<p><span class="math display">\[
-\dot{x}=f(x)+g(x)u.
-\]</span></p>
-<p>Assume (matching condition) that:</p>
-<ol type="1">
-<li><p>A static controller of the form</p>
-<p><span class="math display">\[
-u(x)=u_0(x)+Y(x)\theta
-\]</span></p>
-<p>makes the origin of</p>
-<p><span class="math display">\[
-\dot{x}
-=
-f_*(x,\theta)
-:=
-f(x)+g(x)\bigl(u_0(x)+Y(x)\theta\bigr)
-\]</span></p>
-<p>globally asymptotically stable (GAS).</p></li>
-<li><p>The GAS can be established using a Lyapunov function <span class="math inline">\((x,\theta)\mapsto V(x,\theta)\)</span> that is continuously differentiable, positive definite and radially unbounded in <span class="math inline">\(x\)</span>, such that</p>
-<p><span class="math display">\[
-g^\top
-\left(\frac{\partial V}{\partial x}\right)^\top
-\quad\text{is LLC in } x \text{ and independent of }\theta.
-\]</span></p></li>
-<li><p>The functions <span class="math inline">\(f\)</span>, <span class="math inline">\(g\)</span>, <span class="math inline">\(u_0\)</span>, <span class="math inline">\(Y\)</span> are LLC in <span class="math inline">\(x\)</span> and independent of <span class="math inline">\(\theta\)</span>.</p></li>
-</ol>
-<p>Then the adaptive controller</p>
-<p><span class="math display">\[
-\begin{aligned}
-\dot{\hat{\theta}}
-&amp;=
--\Gamma Y(x)^\top g(x)^\top
-\left(
-\frac{\partial V}{\partial x}(x,\hat{\theta})
-\right)^\top,\\
-u&amp;=u_0(x)+Y(x)\hat{\theta},
-\end{aligned}
-\]</span></p>
-<p>with <span class="math inline">\(\Gamma=\Gamma^\top&gt;0\)</span> and <span class="math inline">\(\tilde{\theta}:=\theta-\hat{\theta}\)</span> regulates <span class="math inline">\(x\to 0\)</span> globally if either</p>
-<ol type="a">
-<li><p><span class="math inline">\(\frac{\partial V}{\partial x}(x,\theta)f_*(x,\theta)\)</span> is negative definite, or</p></li>
-<li><p>the closed loop</p></li>
-</ol>
-<p><span class="math display">\[
-\begin{aligned}
-\dot{x}
-&amp;=
-f_*(x,\theta)-g(x)Y(x)\tilde{\theta},\\
-\dot{\tilde{\theta}}
-&amp;=
-\Gamma Y(x)^\top g(x)^\top
-\left(
-\frac{\partial V}{\partial x}(x,\hat{\theta})
-\right)^\top
-\end{aligned}
-\]</span></p>
-<p>is detectable from the output</p>
-<p><span class="math display">\[
-y:=
-\frac{\partial V}{\partial x}(x,\theta)f_*(x,\theta),
-\]</span></p>
-<p>i.e., if <span class="math inline">\(y(t)=0\)</span> for all <span class="math inline">\(t\)</span> then <span class="math inline">\(\lim_{t\to\infty}\|x(t)\|=0\)</span>.</p>
-<!-- Review: with tilde(theta)=theta-hat(theta), substituting the
-stated controller gives f_* - gY tilde(theta), and the estimation
-error derivative is the negative of the stated estimate derivative. -->
-</div>
-</div>
-</section>
-<section id="matching-conditions-and-integrator-backstepping-unmatched-uncertainty" class="level2" data-number="2.6">
-<h2 data-number="2.6" class="anchored" data-anchor-id="matching-conditions-and-integrator-backstepping-unmatched-uncertainty"><span class="header-section-number">2.6</span> Matching conditions and integrator backstepping (unmatched uncertainty)</h2>
-<section id="integrator-backstepping-for-set-point-regulation" class="level3" data-number="2.6.1">
-<h3 data-number="2.6.1" class="anchored" data-anchor-id="integrator-backstepping-for-set-point-regulation"><span class="header-section-number">2.6.1</span> Integrator backstepping for set point regulation</h3>
+<section id="matching-conditions-and-integrator-backstepping-unmatched-uncertainty" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="matching-conditions-and-integrator-backstepping-unmatched-uncertainty"><span class="header-section-number">2.4</span> Matching conditions and integrator backstepping (unmatched uncertainty)</h2>
+<section id="integrator-backstepping-for-set-point-regulation" class="level3" data-number="2.4.1">
+<h3 data-number="2.4.1" class="anchored" data-anchor-id="integrator-backstepping-for-set-point-regulation"><span class="header-section-number">2.4.1</span> Integrator backstepping for set point regulation</h3>
 <div id="exm-backstepping-matching" class="theorem example">
-<p><span class="theorem-title"><strong>Example 2.6 (Adaptive backstepping for regulation)</strong></span> Consider the second-order system</p>
+<p><span class="theorem-title"><strong>Example 2.4 (Adaptive backstepping for regulation)</strong></span> Consider the second-order system</p>
 <p><span class="math display">\[
 \dot{x}_1=ax_1+bx_2,
 \qquad
@@ -1621,10 +1218,10 @@ L_{f_2}V_2(z_2)=-k_1x_1^2-k_2\eta^2\le 0.
 <p>so <span class="math inline">\(x_2\to x_{2d}\)</span> as <span class="math inline">\(t\to\infty\)</span>. Thus, the backstepping design achieves regulation of the original unmatched system without requiring matching conditions to hold.</p>
 </div>
 </section>
-<section id="tracking-and-adaptive-backstepping" class="level3" data-number="2.6.2">
-<h3 data-number="2.6.2" class="anchored" data-anchor-id="tracking-and-adaptive-backstepping"><span class="header-section-number">2.6.2</span> Tracking and adaptive backstepping</h3>
+<section id="tracking-and-adaptive-backstepping" class="level3" data-number="2.4.2">
+<h3 data-number="2.4.2" class="anchored" data-anchor-id="tracking-and-adaptive-backstepping"><span class="header-section-number">2.4.2</span> Tracking and adaptive backstepping</h3>
 <div id="exm-backstepping-tracking" class="theorem example">
-<p><span class="theorem-title"><strong>Example 2.7 (Adaptive backstepping for tracking)</strong></span> Consider the same second-order system as before,</p>
+<p><span class="theorem-title"><strong>Example 2.5 (Adaptive backstepping for tracking)</strong></span> Consider the same second-order system as before,</p>
 <p><span class="math display">\[
 \dot{x}_1=ax_1+bx_2,
 \qquad
@@ -1923,10 +1520,10 @@ L_{f_2,t}V_2(t,z_2)=-k_1e^2-k_2\eta^2\le 0.
 <p>so <span class="math inline">\(x_1\to x_{1d}\)</span> as <span class="math inline">\(t\to\infty\)</span>. Thus, the backstepping design achieves tracking of the original unmatched system without requiring matching conditions to hold.</p>
 </div>
 </section>
-<section id="mrac-flavored-backstepping" class="level3" data-number="2.6.3">
-<h3 data-number="2.6.3" class="anchored" data-anchor-id="mrac-flavored-backstepping"><span class="header-section-number">2.6.3</span> MRAC-flavored backstepping</h3>
+<section id="mrac-flavored-backstepping" class="level3" data-number="2.4.3">
+<h3 data-number="2.4.3" class="anchored" data-anchor-id="mrac-flavored-backstepping"><span class="header-section-number">2.4.3</span> MRAC-flavored backstepping</h3>
 <div id="exm-mrac-backstepping" class="theorem example">
-<p><span class="theorem-title"><strong>Example 2.8 (MRAC with backstepping)</strong></span> Another variant of backstepping combines the reference model approach from MRAC with the virtual control idea. Consider the system</p>
+<p><span class="theorem-title"><strong>Example 2.6 (MRAC with backstepping)</strong></span> Another variant of backstepping combines the reference model approach from MRAC with the virtual control idea. Consider the system</p>
 <p><span class="math display">\[
 \dot{x}_1=ax_1+bx_2,
 \qquad
@@ -1982,12 +1579,552 @@ a_me+bY_1(x_1,r)\tilde{\theta}_1-b\eta\\
 <p>where <span class="math inline">\(\tilde{\theta}_1:=\theta_1-\hat{\theta}_1\)</span> and <span class="math inline">\(\Gamma_1 = \diag(\Gamma_x, \Gamma_r)\)</span>.</p>
 <p>Note that this is almost the same form as the previous example, with <span class="math inline">\(a_me\)</span> in place of <span class="math inline">\(-bk_1e\)</span>. The rest of the backstepping design can thus be carried out as before.</p>
 </div>
-
-
 </section>
+</section>
+<section id="eulerlagrange-systems" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="eulerlagrange-systems"><span class="header-section-number">2.5</span> Euler–Lagrange Systems</h2>
+<p>An important class of systems in robotics and mechanical engineering are Euler–Lagrange systems, which are characterized by their energy-based dynamics. These systems often have unknown parameters, making adaptive control techniques particularly relevant. A useful trick is to express the dynamics in error coordinates using the tracking error and a filtered tracking error.</p>
+<div id="exm-pendulum-tracking" class="theorem example">
+<p><span class="theorem-title"><strong>Example 2.7</strong></span> Consider the pendulum with dynamics</p>
+<p><span class="math display">\[
+m\ell^2\ddot{q}+c\dot{q}+mg\ell\sin q=u,
+\]</span></p>
+<p>where <span class="math inline">\(q,\dot{q}\)</span> are measurable but the parameters <span class="math inline">\(m,\ell,c\)</span> are unknown.</p>
+<p><strong>Goal:</strong> Design an adaptive controller such that <span class="math inline">\(q(t)\)</span> tracks a bounded reference <span class="math inline">\(q_d(t)\)</span>, where <span class="math inline">\(q_d,\dot{q}_d,\ddot{q}_d,\dddot{q}_d\in\mathcal{L}_\infty\)</span>.</p>
+<p>Define the tracking error and filtered tracking error</p>
+<p><span class="math display">\[
+e:=q_d-q,
+\qquad
+r:=\dot{e}+\alpha e,
+\quad \alpha&gt;0.
+\]</span></p>
+<p>Differentiating <span class="math inline">\(r\)</span> and using the pendulum dynamics, we have</p>
+<p><span class="math display">\[
+\begin{aligned}
+m\ell^2\dot{r}
+&amp;=
+m\ell^2\ddot{e}+m\ell^2\alpha\dot{e}\\
+&amp;=
+m\ell^2\ddot{q}_d-m\ell^2\ddot{q}
++m\ell^2\alpha\dot{e}\\
+&amp;=
+m\ell^2\ddot{q}_d+c\dot{q}+mg\ell\sin q
+-u+m\ell^2\alpha\dot{e}.
+\end{aligned}
+\]</span></p>
+<p>We can rewrite this in the regressor form</p>
+<p><span class="math display">\[
+m\ell^2\dot{r}
+=
+Y(q,\dot{q},\dot{e},\ddot{q}_d)\theta-u,
+\]</span></p>
+<p>where the regressor and parameter vector are</p>
+<p><span class="math display">\[
+Y(q,\dot{q},\dot{e},\ddot{q}_d)
+:=
+\begin{bmatrix}
+\ddot{q}_d+\alpha\dot{e} &amp; \dot{q} &amp; \sin q
+\end{bmatrix},\quad
+\theta:=
+\begin{bmatrix}
+m\ell^2\\
+c\\
+mg\ell
+\end{bmatrix}.
+\]</span></p>
+<p>Choose the adaptive controller</p>
+<p><span class="math display">\[
+u=Y(q,\dot{q},\dot{e},\ddot{q}_d)\hat{\theta}+kr+e,
+\qquad k&gt;0,
+\]</span></p>
+<p>with the adaptation law</p>
+<p><span class="math display">\[
+\dot{\hat{\theta}}=\Gamma Y^\top r,
+\qquad \Gamma=\Gamma^\top&gt;0.
+\]</span></p>
+<p>Let <span class="math inline">\(\tilde{\theta}:=\theta-\hat{\theta}\)</span>. The closed-loop error dynamics become</p>
+<p><span class="math display">\[
+\dot{\xi}
+=
+\begin{bmatrix}
+\dot{e}\\
+\dot{r}\\
+\dot{\tilde{\theta}}
+\end{bmatrix}
+=
+\begin{bmatrix}
+r-\alpha e\\
+\frac{1}{m\ell^2}(Y\tilde{\theta}-kr-e)\\
+-\Gamma Y^\top r
+\end{bmatrix}
+=
+f(t,\xi),
+\]</span></p>
+<p>where <span class="math inline">\(\xi=[e,r,\tilde{\theta}]^\top\)</span>.</p>
+<p>Choose the candidate Lyapunov function</p>
+<p><span class="math display">\[
+V(\xi)
+=
+\frac{e^2}{2}
++
+\frac{m\ell^2r^2}{2}
++
+\frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}.
+\]</span></p>
+<p>Its Lie derivative is</p>
+<p><span class="math display">\[
+\begin{aligned}
+L_{f,t}V(t,\xi)
+&amp;=
+e\dot{e}
++m\ell^2r\dot{r}
++\tilde{\theta}^\top\Gamma^{-1}\dot{\tilde{\theta}}\\
+&amp;=
+e(r-\alpha e)
++r(Y\tilde{\theta}-kr-e)
+-\tilde{\theta}^\top\Gamma^{-1}\dot{\hat{\theta}}\\
+&amp;=
+-\alpha e^2-kr^2
++rY\tilde{\theta}
+-\tilde{\theta}^\top Y^\top r\\
+&amp;=
+-\alpha e^2-kr^2\le 0.
+\end{aligned}
+\]</span></p>
+<p>By the weak Lyapunov theorem, the signals <span class="math inline">\(e,r,\tilde{\theta}\in\mathcal{L}_\infty\)</span> and <span class="math inline">\(e,r\in\mathcal{L}_2\)</span>. Moreover,</p>
+<p><span class="math display">\[
+\lim_{t\to\infty}e(t)=0,
+\qquad
+\lim_{t\to\infty}r(t)=0,
+\qquad
+\lim_{t\to\infty}\dot{\hat{\theta}}(t)=0.
+\]</span></p>
+<p>Since <span class="math inline">\(q_d,\dot{q}_d\in\mathcal{L}_\infty\)</span> and <span class="math inline">\(e,r\in\mathcal{L}_\infty\)</span>, we also have <span class="math inline">\(q,\dot{q},u\in\mathcal{L}_\infty\)</span>.</p>
+<p>Because <span class="math inline">\(r=\dot{e}+\alpha e\)</span> with <span class="math inline">\(e,r\in\mathcal{L}_\infty\)</span>, it follows that <span class="math inline">\(\dot{e}\in\mathcal{L}_\infty\)</span>. The dynamics of the pendulum can then be used to show that <span class="math inline">\(\ddot{q},\ddot{e}\in\mathcal{L}_\infty\)</span>.</p>
+<p>Differentiating <span class="math inline">\(\dot{r}\)</span>, we get</p>
+<p><span class="math display">\[
+\ddot r=
+\frac{1}{m\ell^2}
+\left(
+\dot Y\,\tilde{\theta}
++Y\dot{\tilde{\theta}}
+-k\dot r-\dot e
+\right).
+\]</span></p>
+<p>Since <span class="math inline">\(Y\)</span> is continuously differentiable and all signals in the above equation are bounded, it follows that <span class="math inline">\(\ddot{r}\in\mathcal{L}_\infty\)</span>. Furthermore,</p>
+<p><span class="math display">\[
+\lim_{t\to\infty}\int_0^t\dot{r}(\tau)\,\mathrm{d}\tau
+=
+\lim_{t\to\infty}r(t)-r(0)
+=
+-r(0).
+\]</span></p>
+<p>Since <span class="math inline">\(\ddot{r}\)</span> is bounded and the limit <span class="math inline">\(\lim_{t\to\infty}\int_0^t\dot{r}(\tau)\,\mathrm{d}\tau\)</span> exists and is finite, we can invoke Barbălat’s lemma to conclude that <span class="math inline">\(\dot{r}(t)\to 0\)</span> as <span class="math inline">\(t\to\infty\)</span>.</p>
+<p>Finally, from <span class="math inline">\(m\ell^2\dot{r}=Y\tilde{\theta}-kr-e\)</span>, we get <span class="math inline">\(Y\tilde{\theta}\to 0\)</span>.</p>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Generalization to control-affine systems
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Consider the nonlinear system</p>
+<p><span class="math display">\[
+\dot{x}=f(x)+g(x)u.
+\]</span></p>
+<p>Assume (matching condition) that:</p>
+<ol type="1">
+<li><p>A static controller of the form</p>
+<p><span class="math display">\[
+u(x)=u_0(x)+Y(x)\theta
+\]</span></p>
+<p>makes the origin of</p>
+<p><span class="math display">\[
+\dot{x}
+=
+f_*(x,\theta)
+:=
+f(x)+g(x)\bigl(u_0(x)+Y(x)\theta\bigr)
+\]</span></p>
+<p>globally asymptotically stable (GAS).</p></li>
+<li><p>The GAS can be established using a Lyapunov function <span class="math inline">\((x,\theta)\mapsto V(x,\theta)\)</span> that is continuously differentiable, positive definite and radially unbounded in <span class="math inline">\(x\)</span>, such that</p>
+<p><span class="math display">\[
+g^\top
+\left(\frac{\partial V}{\partial x}\right)^\top
+\quad\text{is LLC in } x \text{ and independent of }\theta.
+\]</span></p></li>
+<li><p>The functions <span class="math inline">\(f\)</span>, <span class="math inline">\(g\)</span>, <span class="math inline">\(u_0\)</span>, <span class="math inline">\(Y\)</span> are LLC in <span class="math inline">\(x\)</span> and independent of <span class="math inline">\(\theta\)</span>.</p></li>
+</ol>
+<p>Then the adaptive controller</p>
+<p><span class="math display">\[
+\begin{aligned}
+\dot{\hat{\theta}}
+&amp;=
+-\Gamma Y(x)^\top g(x)^\top
+\left(
+\frac{\partial V}{\partial x}(x,\hat{\theta})
+\right)^\top,\\
+u&amp;=u_0(x)+Y(x)\hat{\theta},
+\end{aligned}
+\]</span></p>
+<p>with <span class="math inline">\(\Gamma=\Gamma^\top&gt;0\)</span> and <span class="math inline">\(\tilde{\theta}:=\theta-\hat{\theta}\)</span> regulates <span class="math inline">\(x\to 0\)</span> globally if either</p>
+<ol type="a">
+<li><p><span class="math inline">\(\frac{\partial V}{\partial x}(x,\theta)f_*(x,\theta)\)</span> is negative definite, or</p></li>
+<li><p>the closed loop</p></li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+\dot{x}
+&amp;=
+f_*(x,\theta)-g(x)Y(x)\tilde{\theta},\\
+\dot{\tilde{\theta}}
+&amp;=
+\Gamma Y(x)^\top g(x)^\top
+\left(
+\frac{\partial V}{\partial x}(x,\hat{\theta})
+\right)^\top
+\end{aligned}
+\]</span></p>
+<p>is detectable from the output</p>
+<p><span class="math display">\[
+y:=
+\frac{\partial V}{\partial x}(x,\theta)f_*(x,\theta),
+\]</span></p>
+<p>i.e., if <span class="math inline">\(y(t)=0\)</span> for all <span class="math inline">\(t\)</span> then <span class="math inline">\(\lim_{t\to\infty}\|x(t)\|=0\)</span>.</p>
+</div>
+</div>
+</section>
+<section id="universal-regulators-and-nussbaum-gains-optional" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="universal-regulators-and-nussbaum-gains-optional"><span class="header-section-number">2.6</span> Universal regulators and Nussbaum gains [(Optional)]</h2>
+<p>This optional section treats plants with unknown control direction ( eq 0$ of unknown sign) and may be skipped on a first reading.</p>
+<p>The general idea here is, given <span class="math inline">\(\dot{x}=f(x,u,\theta)\)</span>, we want to design two functions, <span class="math inline">\(g\)</span> and <span class="math inline">\(h\)</span>, such that the dynamic controller</p>
+<p><span class="math display">\[
+\dot{y}=g(x,y),
+\qquad
+u=h(x,y)
+\]</span></p>
+<p>drives <span class="math inline">\(x\)</span> to zero irrespective of <span class="math inline">\(\theta\)</span>. Such controllers are called <strong>universal regulators</strong>.</p>
+<div id="exm-universal-regulator" class="theorem example">
+<p><span class="theorem-title"><strong>Example 2.8</strong></span> Consider the plant</p>
+<p><span class="math display">\[
+\dot{x}=ax+bu,
+\qquad a\in\mathbb{R},
+\quad b\neq 0.
+\]</span></p>
+<p>The goal is to design a universal regulator that drives <span class="math inline">\(x(t)\to 0\)</span> for all such plants.</p>
+<p><strong>Case 1: sign of <span class="math inline">\(b\)</span> known:</strong></p>
+<p>Assume <span class="math inline">\(b\neq 0\)</span> but <span class="math inline">\(\operatorname{sgn}(b)\)</span> is known. We want a dynamic control law of the form</p>
+<p><span class="math display">\[
+\dot{y}=f(x,y),
+\qquad
+u=g(x,y),
+\]</span></p>
+<p>where <span class="math inline">\(f,g\)</span> are to be designed and <span class="math inline">\(y\)</span> is the internal state of the controller. Define</p>
+<p><span class="math display">\[
+e:=a-|b|y,
+\]</span></p>
+<p>to get the closed-loop system</p>
+<p><span class="math display">\[
+\begin{aligned}
+\dot{z}
+&amp;=
+\begin{bmatrix}
+\dot{x}\\
+\dot{e}
+\end{bmatrix}
+=
+\begin{bmatrix}
+ax+bu\\
+-|b|f(x,y)
+\end{bmatrix}\\
+&amp;=
+\begin{bmatrix}
+ax+bg(x,y)\\
+-|b|f(x,y)
+\end{bmatrix}
+=:h(z).
+\end{aligned}
+\]</span></p>
+<p>The Lie derivative of the candidate Lyapunov function</p>
+<p><span class="math display">\[
+V(z)=\frac{x^2}{2}+\frac{e^2}{2|b|}
+\]</span></p>
+<p>along the trajectories of the closed-loop system is</p>
+<p><span class="math display">\[
+L_hV(z)=x(ax+bg(x,y))-ef(x,y).
+\]</span></p>
+<p>We design</p>
+<p><span class="math display">\[
+g(x,y)
+=
+-\operatorname{sgn}(b)xy-\operatorname{sgn}(b)x
+\]</span></p>
+<p>to get</p>
+<p><span class="math display">\[
+\begin{aligned}
+L_hV(z)
+&amp;=ax^2-|b|x^2-|b|x^2y-ef(x,y)\\
+&amp;=-|b|x^2+x^2(a-|b|y)-ef(x,y).
+\end{aligned}
+\]</span></p>
+<p>With the design</p>
+<p><span class="math display">\[
+f(x,y)=x^2,
+\]</span></p>
+<p>we get</p>
+<p><span class="math display">\[
+L_hV(z)=-|b|x^2.
+\]</span></p>
+<p>Using the weak Lyapunov theorem, for all initial conditions <span class="math inline">\(z_0\in\mathbb{R}^2\)</span>,</p>
+<p><span class="math display">\[
+x(t)\to 0
+\quad\text{as }t\to\infty.
+\]</span></p>
+<p><strong>Case 2: sign of <span class="math inline">\(b\)</span> unknown:</strong></p>
+<p>When <span class="math inline">\(\operatorname{sgn}(b)\)</span> is unknown, no rational static choice of <span class="math inline">\(f,g\)</span> stabilizes the plant (cf.&nbsp;Liberzon, §3.1.2). The key idea is to use <strong>Nussbaum gains</strong>.</p>
+<p>Consider the controller</p>
+<p><span class="math display">\[
+\begin{cases}
+\dot{y}=x^2,\\
+u=-yN(y)x,
+\end{cases}
+\]</span></p>
+<p>where <span class="math inline">\(N\)</span> is a Nussbaum function to be designed.</p>
+<p>The closed-loop system is</p>
+<p><span class="math display">\[
+\dot{z}
+=
+\begin{bmatrix}
+\dot{x}\\
+\dot{y}
+\end{bmatrix}
+=
+\begin{bmatrix}
+ax+bu\\
+x^2
+\end{bmatrix}
+=
+\begin{bmatrix}
+ax-byN(y)x\\
+x^2
+\end{bmatrix}
+=
+h(z).
+\]</span></p>
+<p>For analysis, we need to use a trajectory-based approach. Let <span class="math inline">\(t\mapsto x(t)\)</span>, <span class="math inline">\(t\mapsto y(t)\)</span> be a maximal solution of the closed-loop system with the interval of existence <span class="math inline">\(\mathcal{I}\)</span>. Such a solution is guaranteed to exist by the Picard–Lindelöf theorem.</p>
+<p>The time derivative of <span class="math inline">\(V(x)=x^2/2\)</span> along this solution is</p>
+<p><span id="eq-nussbaum-v"><span class="math display">\[
+\dot{V}(x(t))
+=
+(a-by(t)N(y(t)))x^2
+=
+(a-by(t)N(y(t)))\dot{y}(t).
+\tag{2.9}\]</span></span></p>
+<p>The idea is to apply Barbalat’s lemma. First, we will show that <span class="math inline">\(y\)</span> remains bounded as long as <span class="math inline">\(N\)</span> is designed properly.</p>
+<p>Integrating <a href="#eq-nussbaum-v" class="quarto-xref">Equation&nbsp;<span>2.9</span></a> from <span class="math inline">\(0\)</span> to <span class="math inline">\(t\in\mathcal{I}\)</span>,</p>
+<p><span class="math display">\[
+\frac{x^2(t)}{2}
+=
+\int_0^t
+(a-by(\sigma)N(y(\sigma)))
+\dot{y}(\sigma)\,\mathrm{d}\sigma+C.
+\]</span></p>
+<p>Let <span class="math inline">\(s=y(\sigma)\)</span>. Then <span class="math inline">\(\mathrm{d}s=\dot{y}(\sigma)\,\mathrm{d}\sigma\)</span> and</p>
+<p><span id="eq-nussbaum-star"><span class="math display">\[
+\frac{x^2(t)}{2}
+=
+a\bigl(y(t)-y(0)\bigr)
+-
+b\int_{y(0)}^{y(t)}sN(s)\,\mathrm{d}s+C.
+\tag{2.10}\]</span></span></p>
+<p>Equivalently, replace the lower limit by <span class="math inline">\(0\)</span> and absorb the term <span class="math inline">\(b\int_0^{y(0)}sN(s)\,\mathrm{d}s\)</span> into <span class="math inline">\(C\)</span>.</p>
+<p>We select <span class="math inline">\(N\)</span> such that</p>
+<p><span class="math display">\[
+\sup_{y&gt;0}\frac{1}{y}\int_0^y sN(s)\,\mathrm{d}s=+\infty,
+\qquad
+\inf_{y&gt;0}\frac{1}{y}\int_0^y sN(s)\,\mathrm{d}s=-\infty.
+\]</span></p>
+<p>Such functions are called <strong>Nussbaum functions</strong>.</p>
+<p><strong>Examples:</strong> <span class="math inline">\(N(s)=s\cos s\)</span> or <span class="math inline">\(N(s)=s^2\cos(s^2)\)</span>.</p>
+<div id="cell-fig-nussbaum-intervals" class="cell" data-execution_count="1">
+<div class="cell-output cell-output-display">
+<div id="fig-nussbaum-intervals" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis." data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-nussbaum-intervals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="module-01-introduction_files/figure-html/fig-nussbaum-intervals-output-1.svg" id="fig-nussbaum-intervals" class="img-fluid quarto-figure quarto-figure-center anchored figure-img" alt="Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-nussbaum-intervals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.1
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With such <span class="math inline">\(N\)</span>, if <span class="math inline">\(|y|\to\infty\)</span> then the right-hand side of <a href="#eq-nussbaum-star" class="quarto-xref">Equation&nbsp;<span>2.10</span></a> must become negative at some point (its sign oscillates with unbounded magnitude), which is impossible because the left-hand side is <span class="math inline">\(x^2(t)/2\ge 0\)</span>.</p>
+<p>Hence <span class="math inline">\(y\in\mathcal{L}_\infty\)</span>. Consequently <span class="math inline">\(x\in\mathcal{L}_\infty\)</span>. As a result, the solution <span class="math inline">\((x,y)\)</span> is pre-compact, and as a result, complete, i.e., <span class="math inline">\(\mathcal{I}=[0,\infty)\)</span>.</p>
+<p>Also, since both <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> are bounded, <span class="math inline">\(\dot{x}=(a-byN(y))x\)</span> is bounded. Since <span class="math inline">\(x\in\mathcal{L}_\infty\)</span> and <span class="math inline">\(\dot{x}\in\mathcal{L}_\infty\)</span>, <span class="math inline">\(\dot{y}=x^2\)</span> is uniformly continuous.</p>
+<p>Moreover, since <span class="math inline">\(\dot{y}=x^2\ge 0\)</span> and <span class="math inline">\(y\in\mathcal{L}_\infty\)</span>, there exists a constant <span class="math inline">\(M&gt;0\)</span> such that for all <span class="math inline">\(t\ge 0\)</span>,</p>
+<p><span class="math display">\[
+\int_0^t x^2(\sigma)\,\mathrm{d}\sigma
+=
+y(t)-y(0)\le M.
+\]</span></p>
+<p>The integral is monotonically increasing and bounded, so by the Monotone Convergence Theorem it converges. By Barbalat’s lemma,</p>
+<p><span class="math display">\[
+\lim_{t\to\infty}x(t)=0.
+\]</span></p>
+<p>Thus <span class="math inline">\(x\in\mathcal{L}_2\cap\mathcal{L}_\infty\)</span> and <span class="math inline">\(u,y\in\mathcal{L}_\infty\)</span>.</p>
+<p>In conclusion, the controller</p>
+<p><span class="math display">\[
+\boxed{\dot{y}=x^2,\qquad u=-yN(y)x}
+\]</span></p>
+<p>regulates all plants</p>
+<p><span class="math display">\[
+\dot{x}=ax+bu,
+\qquad x\in\mathbb{R},
+\quad b\neq 0,
+\]</span></p>
+<p>where <span class="math inline">\(N\)</span> is a Nussbaum function as above.</p>
+<p><strong>Fact.</strong> The same controller works for any SISO, minimum-phase, LTI plant with relative degree <span class="math inline">\(1\)</span> (see Liberzon, §3.2–3.3).</p>
+</div>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>For comprehensive textbook treatments of direct MRAC and Lyapunov-based adaptive control, see <a href="https://store.doverpublications.com/products/9780486442266">Narendra and Annaswamy, <em>Stable Adaptive Systems</em> (Dover, 2005)</a>, and <a href="https://my.ece.utah.edu/~bodson/acscr/">Sastry and Bodson, <em>Adaptive Control: Stability, Convergence, and Robustness</em> (Dover, 2011)</a>. For an aerospace-focused development of MRAC that emphasizes transient performance and practical design, see <a href="https://doi.org/10.1007/978-3-031-38314-4">Lavretsky and Wise, <em>Robust and Adaptive Control</em> (2nd ed., Springer, 2024)</a>.</p>
+<p>Adaptive backstepping for systems with unmatched uncertainty is developed in detail in <a href="https://www.wiley.com/en-us/nonlinear-and-adaptive-control-design-p-9780471127321">Krstić, Kanellakopoulos, and Kokotović, <em>Nonlinear and Adaptive Control Design</em> (Wiley, 1995)</a>, Ch. 2–3, while the adaptive tracking framework for Euler–Lagrange manipulators introduced in the pendulum example goes back to <a href="https://doi.org/10.1177/027836498700600303">Slotine and Li (IJRR, 1987)</a>. For the optional material on universal regulators with unknown control direction, see the original paper by <a href="https://doi.org/10.1016/0167-6911(83)90021-X">Nussbaum (Systems &amp; Control Letters, 1983)</a> and the switching-systems treatment in <a href="https://doi.org/10.1007/978-1-4612-0017-8">Liberzon, <em>Switching in Systems and Control</em> (Birkhäuser, 2003)</a>, §§3.2–3.3.</p>
+
+
 </section>
 
 </main> <!-- /main -->
+<script>
+(function () {
+  const mql = window.matchMedia("(max-width: 1199.98px)");
+  const sidebar = document.getElementById("quarto-margin-sidebar");
+  const toc = sidebar && sidebar.querySelector("#TOC");
+  if (!sidebar || !toc || !toc.querySelector("a")) return;
+
+  // Floating toggle button (shown on 992px–1199.98px via CSS)
+  const toggleBtn = document.createElement("button");
+  toggleBtn.type = "button";
+  toggleBtn.className = "btn toc-drawer-toggle";
+  toggleBtn.setAttribute("aria-controls", "quarto-margin-sidebar");
+  toggleBtn.setAttribute("aria-expanded", "false");
+  toggleBtn.setAttribute("aria-label", "Toggle table of contents");
+  toggleBtn.innerHTML =
+    '<i class="bi bi-list-nested" aria-hidden="true"></i><span>Contents</span>';
+
+  const toggleBtns = [toggleBtn];
+
+  // Secondary-navbar toggle button (shown on < 992px right next to Search)
+  const navContainer = document.querySelector(
+    "#quarto-header .quarto-secondary-nav .container-fluid"
+  );
+  if (navContainer) {
+    const navBtn = document.createElement("button");
+    navBtn.type = "button";
+    navBtn.className = "btn toc-drawer-nav-toggle";
+    navBtn.setAttribute("aria-controls", "quarto-margin-sidebar");
+    navBtn.setAttribute("aria-expanded", "false");
+    navBtn.setAttribute("aria-label", "Toggle table of contents");
+    navBtn.innerHTML =
+      '<i class="bi bi-list-nested" aria-hidden="true"></i><span class="toc-drawer-nav-label">Contents</span>';
+    navContainer.append(navBtn);
+    toggleBtns.push(navBtn);
+  }
+
+  // Backdrop inserted right before #quarto-margin-sidebar so both share the same stacking context
+  const backdrop = document.createElement("div");
+  backdrop.className = "toc-drawer-backdrop";
+  backdrop.setAttribute("aria-hidden", "true");
+  sidebar.parentNode.insertBefore(backdrop, sidebar);
+
+  // Close button inside the drawer header (shown only below 1200px via CSS)
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "btn toc-drawer-close";
+  closeBtn.setAttribute("aria-label", "Close table of contents");
+  closeBtn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+
+  const tocTitle = toc.querySelector("#toc-title");
+  if (tocTitle) {
+    const header = document.createElement("div");
+    header.className = "toc-drawer-header";
+    tocTitle.parentNode.insertBefore(header, tocTitle);
+    header.append(tocTitle, closeBtn);
+  } else {
+    toc.prepend(closeBtn);
+  }
+
+  document.body.append(toggleBtn);
+
+  let isOpen = false;
+  let lastTrigger = toggleBtn;
+
+  function setInert(value) {
+    sidebar.inert = value;
+    if (!value) sidebar.removeAttribute("inert");
+  }
+
+  function setDrawerState(open, { returnFocus = false } = {}) {
+    isOpen = open && mql.matches;
+    sidebar.classList.toggle("toc-drawer-open", isOpen);
+    backdrop.classList.toggle("is-open", isOpen);
+    for (const btn of toggleBtns) {
+      btn.setAttribute("aria-expanded", String(isOpen));
+    }
+    setInert(mql.matches ? !isOpen : false);
+    if (isOpen) {
+      closeBtn.focus();
+    } else if (returnFocus && lastTrigger) {
+      lastTrigger.focus();
+    }
+  }
+
+  for (const btn of toggleBtns) {
+    btn.addEventListener("click", () => {
+      lastTrigger = btn;
+      setDrawerState(!isOpen, { returnFocus: isOpen });
+    });
+  }
+
+  closeBtn.addEventListener("click", () => {
+    setDrawerState(false, { returnFocus: true });
+  });
+
+  backdrop.addEventListener("click", () => {
+    setDrawerState(false, { returnFocus: true });
+  });
+
+  // Close drawer when navigating to a section link
+  toc.addEventListener("click", (ev) => {
+    if (isOpen && ev.target.closest("a[href]")) {
+      setDrawerState(false, { returnFocus: false });
+    }
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && isOpen) {
+      setDrawerState(false, { returnFocus: true });
+    }
+  });
+
+  function handleMediaChange() {
+    if (!mql.matches) {
+      setDrawerState(false, { returnFocus: false });
+    } else if (!isOpen) {
+      setInert(true);
+    }
+  }
+
+  mql.addEventListener("change", handleMediaChange);
+  handleMediaChange();
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -2464,7 +2601,7 @@ a_me+bY_1(x_1,r)\tilde{\theta}_1-b\eta\\
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
-<nav class="page-navigation" aria-label="Page">
+<nav class="page-navigation column-body" aria-label="Page">
   <div class="nav-page nav-page-previous">
       <a href="../index.html" class="pagination-link" aria-label="Previous: 1 Preface">
         <i class="bi bi-arrow-left-short" aria-hidden="true"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Preface</span></span>

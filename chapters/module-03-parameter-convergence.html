@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-f96d2219453da0876632d9fd1d208777.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-147b17d018f57cb562f9fa9b04af3dc2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -126,7 +126,7 @@ window.Quarto = {
 <link rel="stylesheet" href="../simulations/shared/styles.css">
 </head>
 
-<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -145,9 +145,9 @@ window.Quarto = {
   </nav>
 </header>
 <!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="../">EML 6351 — Adaptive Control</a> 
@@ -226,11 +226,13 @@ window.Quarto = {
   <li><a href="#mre-with-a-variable-forgetting-factor" id="toc-mre-with-a-variable-forgetting-factor" class="nav-link" data-scroll-target="#mre-with-a-variable-forgetting-factor"><span class="header-section-number">4.4.2</span> MRE with a variable forgetting factor</a></li>
   </ul></li>
   <li><a href="#dynamic-regressor-extension-and-mixing-drem" id="toc-dynamic-regressor-extension-and-mixing-drem" class="nav-link" data-scroll-target="#dynamic-regressor-extension-and-mixing-drem"><span class="header-section-number">4.5</span> Dynamic Regressor Extension and Mixing (DREM)</a></li>
+  <li><a href="#comparison-of-parameter-identification-methods" id="toc-comparison-of-parameter-identification-methods" class="nav-link" data-scroll-target="#comparison-of-parameter-identification-methods"><span class="header-section-number">4.6</span> Comparison of parameter identification methods</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
+<main class="content column-body" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -239,7 +241,7 @@ window.Quarto = {
 
 
 
-<div class="quarto-title-meta">
+<div class="quarto-title-meta column-body">
 
     
   
@@ -1098,7 +1100,6 @@ Figure&nbsp;4.3: Variable forgetting factor <span class="math inline">\(\beta\)<
 <p>The analysis for stability and parameter convergence is similar to that of filtered concurrent learning, with the same excitation condition.</p>
 <p><strong>Pros:</strong> Alertness and easier to implement than concurrent learning.</p>
 <p><strong>Cons:</strong> Have to carefully (try it, you will see why this is a con!) tune <span class="math inline">\(\underline{y}_1\)</span>, <span class="math inline">\(\underline{y}_2\)</span>, and <span class="math inline">\(\beta_{\max}\)</span>. Also, the variable forgetting factor can lead to unbounded <span class="math inline">\(\mathcal{Y}\)</span> even when the regressor is bounded and satisfies the interval excitation condition, which can lead to unbounded adaptation gains, causing numerical issues.</p>
-<p>See <a href="https://doi.org/10.1002/rnc.4541">https://doi.org/10.1002/rnc.4541</a> for more details and <a href="https://doi.org/10.1109/LCSYS.2024.3364588">https://doi.org/10.1109/LCSYS.2024.3364588</a> for a summary of memory-based adaptive control methods.</p>
 <div id="exr-cl-vff-analysis" class="theorem exercise">
 <p><span class="theorem-title"><strong>Exercise 4.5</strong></span> Prove that the concurrent learning adaptive controller and the variable forgetting factor adaptive controller (assuming a safeguard such as projection keeps <span class="math inline">\(\mathcal{Y}\)</span> bounded so that conditions C3–C4 of <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> hold), applied to fully actuated Euler-Lagrange systems, have the following properties:</p>
 <ol type="1">
@@ -1218,12 +1219,276 @@ E_n := I_n \cap (s_n-\delta,\; s_n+\delta).
 \end{cases}
 \]</span></p>
 <p>which leads to the same uniform global exponential stability conclusion with respect to the error state <span class="math inline">\(z\)</span> as before (via conditions C1–C4 of <a href="module-02-performance-enhancement.html#cnj-filtered-regressor" class="quarto-xref">Assumption&nbsp;<span>3.1</span></a> and the comparison lemma, without requiring C5).</p>
-<p>In fact, we can also guarantee parameter convergence under the weaker condition that the determinant is <em>not square integrable</em>. See <a href="https://ieeexplore.ieee.org/abstract/document/9121700">https://ieeexplore.ieee.org/abstract/document/9121700</a> and related references for details.</p>
+<p>In fact, we can also guarantee parameter convergence under the weaker condition that the determinant is <em>not square integrable</em>; see the further reading section below for details.</p>
+<div id="exm-drem-2x2" class="theorem example">
+<p><span class="theorem-title"><strong>Example 4.4 (DREM decoupling example)</strong></span> Let <span class="math inline">\(\theta = [\theta_1, \theta_2]^\top \in \mathbb{R}^2\)</span> and write the symmetric memory regressor and vector as</p>
+<p><span class="math display">\[
+\mathcal{Y}(t) = \begin{bmatrix} y_{11}(t) &amp; y_{12}(t) \\ y_{12}(t) &amp; y_{22}(t) \end{bmatrix},
+\qquad
+\mathcal{U}(t) = \begin{bmatrix} u_1(t) \\ u_2(t) \end{bmatrix},
+\]</span></p>
+<p>with <span class="math inline">\(\mathcal{U}(t) = \mathcal{Y}(t)\theta\)</span>. Then the determinant and adjugate are</p>
+<p><span class="math display">\[
+\Delta_{\mathcal{Y}}(t) = y_{11}(t)y_{22}(t) - y_{12}^2(t),
+\qquad
+\operatorname{adj}(\mathcal{Y}(t)) = \begin{bmatrix} y_{22}(t) &amp; -y_{12}(t) \\ -y_{12}(t) &amp; y_{11}(t) \end{bmatrix}.
+\]</span></p>
+<p>Multiplying <span class="math inline">\(\mathcal{U} = \mathcal{Y}\theta\)</span> by <span class="math inline">\(\operatorname{adj}(\mathcal{Y})\)</span> gives two completely decoupled scalar regressions,</p>
+<p><span class="math display">\[
+\begin{aligned}
+y_{22}u_1 - y_{12}u_2 &amp;= \Delta_{\mathcal{Y}}\,\theta_1,\\
+-y_{12}u_1 + y_{11}u_2 &amp;= \Delta_{\mathcal{Y}}\,\theta_2.
+\end{aligned}
+\]</span></p>
+<p>With a diagonal gain <span class="math inline">\(\Gamma = \operatorname{diag}(\gamma_1, \gamma_2)\)</span>, <span class="math inline">\(\gamma_1, \gamma_2 &gt; 0\)</span>, the memory-only DREM update law yields two independent scalar error ODEs:</p>
+<p><span class="math display">\[
+\dot{\tilde{\theta}}_1 = -\gamma_1 \Delta_{\mathcal{Y}}^2(t)\,\tilde{\theta}_1,
+\qquad
+\dot{\tilde{\theta}}_2 = -\gamma_2 \Delta_{\mathcal{Y}}^2(t)\,\tilde{\theta}_2.
+\]</span></p>
+<p>Consequently, each <span class="math inline">\(|\tilde{\theta}_i(t)|\)</span> is <strong>individually monotonically nonincreasing</strong>, and the convergence rate of <span class="math inline">\(\tilde{\theta}_1\)</span> can be tuned via <span class="math inline">\(\gamma_1\)</span> independently of <span class="math inline">\(\tilde{\theta}_2\)</span> (and vice versa). By contrast, coupled gradient/CL laws guarantee decay only of the composite Lyapunov function, so an individual component <span class="math inline">\(|\tilde{\theta}_i(t)|\)</span> can temporarily grow during transients.</p>
+</div>
+<details class="sim-example">
+<summary>
+Explore DREM componentwise monotonicity vs.&nbsp;concurrent learning
+</summary>
+<p>Using the same scalar nonlinear plant <span class="math inline">\(\dot{x} = \theta_1 x|x| + \theta_2 x + u\)</span> and Algorithm 1 history stack as above, this simulation compares coupled <strong>concurrent learning</strong> against <strong>memory-only DREM</strong> with normalized determinant weighting <span class="math inline">\(\frac{\Delta_{\mathcal{Y}}}{1 + \Delta_{\mathcal{Y}}^2}\)</span>. Try the <em>Decoupled tuning</em> preset (<span class="math inline">\(\gamma_1 = 100, \gamma_2 = 10\)</span>) to see each parameter error decay at its own rate.</p>
+<div class="sim-demo" id="drem-adaptive-demo">
+  <p class="sim-status" role="status">Interactive simulation unavailable. The static example is shown below.</p>
+  <figure class="sim-static figure">
+    <img src="../simulations/drem-adaptive/figure.png" alt="Semilog plots comparing Algorithm 1 concurrent learning and memory-only DREM on a constant reference. DREM drives both individual parameter errors monotonically straight down to the 10^-6 floor while concurrent learning exhibits non-monotonic transients and slower decay." class="figure-img">
+    <figcaption>
+Semilog component parameter errors <span class="math inline">\(|\tilde{\theta}_1(t)|\)</span>, <span class="math inline">\(|\tilde{\theta}_2(t)|\)</span>, and tracking error <span class="math inline">\(|e(t)|\)</span> comparing Algorithm 1 concurrent learning (coupled) against memory-only DREM (decoupled scalar updates) on <span class="math inline">\(x_d = 1\)</span>.
+</figcaption>
+  </figure>
+</div>
+<script type="module" src="../simulations/drem-adaptive/simulation.js"></script>
+<p>Integration restarts cleanly every <span class="math inline">\(0.02\text{ s}\)</span> using adaptive Dormand–Prince integration (relative tolerance <span class="math inline">\(10^{-6}\)</span>, absolute tolerance <span class="math inline">\(10^{-8}\)</span>).</p>
+</details>
+</section>
+<section id="comparison-of-parameter-identification-methods" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="comparison-of-parameter-identification-methods"><span class="header-section-number">4.6</span> Comparison of parameter identification methods</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Excitation needed</th>
+<th><span class="math inline">\(\tilde{\theta}\to 0\)</span>?</th>
+<th>Alertness to <span class="math inline">\(\theta\)</span> jumps</th>
+<th>Tuning / implementation effort</th>
+<th>Compute &amp; memory cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Gradient</td>
+<td>PE</td>
+<td>Only with PE</td>
+<td>Good (no memory)</td>
+<td>Low</td>
+<td>Very low</td>
+</tr>
+<tr class="even">
+<td>Composite gradient</td>
+<td>PE</td>
+<td>Only with PE</td>
+<td>Good (no memory)</td>
+<td>Moderate (<span class="math inline">\(\beta_f, \Gamma\)</span>)</td>
+<td>Low (IIR filter states)</td>
+</tr>
+<tr class="odd">
+<td>RLS (forgetting + projection)</td>
+<td>PE</td>
+<td>Only with PE</td>
+<td>Good (with <span class="math inline">\(\beta &gt; 0\)</span>)</td>
+<td>Moderate (<span class="math inline">\(\beta, \gamma_{F,\max}\)</span>)</td>
+<td>Moderate (<span class="math inline">\(L\times L\)</span> matrix ODE)</td>
+</tr>
+<tr class="even">
+<td>DCAL</td>
+<td>PE on <span class="math inline">\(x_d\)</span></td>
+<td>Only with PE on <span class="math inline">\(x_d\)</span></td>
+<td>Good</td>
+<td>Low</td>
+<td>Low</td>
+</tr>
+<tr class="odd">
+<td>MRE / FCL</td>
+<td>IE / u-IE</td>
+<td>Yes</td>
+<td>Poor (integrals retain old <span class="math inline">\(\theta\)</span>)</td>
+<td>Low–moderate</td>
+<td>Low (matrix integral)</td>
+</tr>
+<tr class="even">
+<td>Concurrent learning (Alg. 1)</td>
+<td>d-IE / du-IE</td>
+<td>Yes</td>
+<td>Improved (finicky thresholds)</td>
+<td>High (<span class="math inline">\(N, \underline{y}, \delta, t_s\)</span>)</td>
+<td>Moderate–high (stack + eig)</td>
+</tr>
+<tr class="odd">
+<td>VFF-MRE</td>
+<td>IE / u-IE</td>
+<td>Yes</td>
+<td>Improved</td>
+<td>Moderate–high</td>
+<td>Moderate</td>
+</tr>
+<tr class="even">
+<td>DREM (memory-only)</td>
+<td><span class="math inline">\(\Delta_{\mathcal{Y}} \notin \mathcal{L}_2\)</span></td>
+<td>Yes (monotone per component)</td>
+<td>Depends on <span class="math inline">\(\mathcal{Y}\)</span> construction</td>
+<td>Low (diagonal <span class="math inline">\(\Gamma\)</span>)</td>
+<td>Moderate (<span class="math inline">\(\det, \operatorname{adj}\)</span>)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="further-reading" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
+<p>Classical necessary and sufficient conditions for parameter convergence under persistent excitation (PE) are developed in <a href="https://doi.org/10.1016/0005-1098(86)90002-6">Boyd and Sastry (Automatica, 1986)</a> and in <a href="https://my.ece.utah.edu/~bodson/acscr/">Sastry and Bodson, <em>Adaptive Control: Stability, Convergence, and Robustness</em> (Dover, 2011)</a>. The desired compensation adaptive law (DCAL) for robotic manipulators, which shifts excitation conditions onto the desired trajectory, originates in <a href="https://doi.org/10.1177/027836499000900305">Sadegh and Horowitz (IJRR, 1990)</a>.</p>
+<p>To relax PE to finite/interval excitation, discrete concurrent learning was developed in <a href="https://doi.org/10.1002/acs.2297">Chowdhary et al.&nbsp;(Int. J. Adapt. Control Signal Process., 2013)</a>, composite adaptive laws under finite excitation in <a href="https://doi.org/10.1109/TAC.2017.2737324">Cho, Shin, Kim, and Tsourdos (IEEE TAC, 2018)</a>, and integral concurrent learning in <a href="https://doi.org/10.1002/acs.2945">Parikh, Kamalapurkar, and Dixon (Int. J. Adapt. Control Signal Process., 2019)</a>. For more details on variable-forgetting-factor memory-based learning see <a href="https://doi.org/10.1002/rnc.4541">Pan, Aranovskiy, Bobtsov, and Yu (IJRNC, 2019)</a>, and for a broader historical overview of memory-based adaptive estimation and control see <a href="https://doi.org/10.1109/LCSYS.2024.3364588">Pan and Shi (IEEE Control Systems Letters, 2024)</a>.</p>
+<p>Dynamic regressor extension and mixing (DREM) was introduced in <a href="https://doi.org/10.1109/TAC.2016.2614889">Aranovskiy, Bobtsov, Ortega, and Pyrkin (IEEE TAC, 2017)</a>, and its relaxation to non-square-integrable determinants (in both continuous and discrete time) is developed in <a href="https://ieeexplore.ieee.org/abstract/document/9121700">Ortega et al.&nbsp;(IEEE TAC, 2021)</a> and related references.</p>
 
 
 </section>
 
 </main> <!-- /main -->
+<script>
+(function () {
+  const mql = window.matchMedia("(max-width: 1199.98px)");
+  const sidebar = document.getElementById("quarto-margin-sidebar");
+  const toc = sidebar && sidebar.querySelector("#TOC");
+  if (!sidebar || !toc || !toc.querySelector("a")) return;
+
+  // Floating toggle button (shown on 992px–1199.98px via CSS)
+  const toggleBtn = document.createElement("button");
+  toggleBtn.type = "button";
+  toggleBtn.className = "btn toc-drawer-toggle";
+  toggleBtn.setAttribute("aria-controls", "quarto-margin-sidebar");
+  toggleBtn.setAttribute("aria-expanded", "false");
+  toggleBtn.setAttribute("aria-label", "Toggle table of contents");
+  toggleBtn.innerHTML =
+    '<i class="bi bi-list-nested" aria-hidden="true"></i><span>Contents</span>';
+
+  const toggleBtns = [toggleBtn];
+
+  // Secondary-navbar toggle button (shown on < 992px right next to Search)
+  const navContainer = document.querySelector(
+    "#quarto-header .quarto-secondary-nav .container-fluid"
+  );
+  if (navContainer) {
+    const navBtn = document.createElement("button");
+    navBtn.type = "button";
+    navBtn.className = "btn toc-drawer-nav-toggle";
+    navBtn.setAttribute("aria-controls", "quarto-margin-sidebar");
+    navBtn.setAttribute("aria-expanded", "false");
+    navBtn.setAttribute("aria-label", "Toggle table of contents");
+    navBtn.innerHTML =
+      '<i class="bi bi-list-nested" aria-hidden="true"></i><span class="toc-drawer-nav-label">Contents</span>';
+    navContainer.append(navBtn);
+    toggleBtns.push(navBtn);
+  }
+
+  // Backdrop inserted right before #quarto-margin-sidebar so both share the same stacking context
+  const backdrop = document.createElement("div");
+  backdrop.className = "toc-drawer-backdrop";
+  backdrop.setAttribute("aria-hidden", "true");
+  sidebar.parentNode.insertBefore(backdrop, sidebar);
+
+  // Close button inside the drawer header (shown only below 1200px via CSS)
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "btn toc-drawer-close";
+  closeBtn.setAttribute("aria-label", "Close table of contents");
+  closeBtn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+
+  const tocTitle = toc.querySelector("#toc-title");
+  if (tocTitle) {
+    const header = document.createElement("div");
+    header.className = "toc-drawer-header";
+    tocTitle.parentNode.insertBefore(header, tocTitle);
+    header.append(tocTitle, closeBtn);
+  } else {
+    toc.prepend(closeBtn);
+  }
+
+  document.body.append(toggleBtn);
+
+  let isOpen = false;
+  let lastTrigger = toggleBtn;
+
+  function setInert(value) {
+    sidebar.inert = value;
+    if (!value) sidebar.removeAttribute("inert");
+  }
+
+  function setDrawerState(open, { returnFocus = false } = {}) {
+    isOpen = open && mql.matches;
+    sidebar.classList.toggle("toc-drawer-open", isOpen);
+    backdrop.classList.toggle("is-open", isOpen);
+    for (const btn of toggleBtns) {
+      btn.setAttribute("aria-expanded", String(isOpen));
+    }
+    setInert(mql.matches ? !isOpen : false);
+    if (isOpen) {
+      closeBtn.focus();
+    } else if (returnFocus && lastTrigger) {
+      lastTrigger.focus();
+    }
+  }
+
+  for (const btn of toggleBtns) {
+    btn.addEventListener("click", () => {
+      lastTrigger = btn;
+      setDrawerState(!isOpen, { returnFocus: isOpen });
+    });
+  }
+
+  closeBtn.addEventListener("click", () => {
+    setDrawerState(false, { returnFocus: true });
+  });
+
+  backdrop.addEventListener("click", () => {
+    setDrawerState(false, { returnFocus: true });
+  });
+
+  // Close drawer when navigating to a section link
+  toc.addEventListener("click", (ev) => {
+    if (isOpen && ev.target.closest("a[href]")) {
+      setDrawerState(false, { returnFocus: false });
+    }
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && isOpen) {
+      setDrawerState(false, { returnFocus: true });
+    }
+  });
+
+  function handleMediaChange() {
+    if (!mql.matches) {
+      setDrawerState(false, { returnFocus: false });
+    } else if (!isOpen) {
+      setInert(true);
+    }
+  }
+
+  mql.addEventListener("change", handleMediaChange);
+  handleMediaChange();
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1700,7 +1965,7 @@ E_n := I_n \cap (s_n-\delta,\; s_n+\delta).
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
-<nav class="page-navigation" aria-label="Page">
+<nav class="page-navigation column-body" aria-label="Page">
   <div class="nav-page nav-page-previous">
       <a href="../chapters/module-02-performance-enhancement.html" class="pagination-link" aria-label="Previous: 3 Performance Enhancement">
         <i class="bi bi-arrow-left-short" aria-hidden="true"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Performance Enhancement</span></span>
