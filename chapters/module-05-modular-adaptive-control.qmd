@@ -137,8 +137,6 @@ $$
 Letting $t_0 \to \infty$ gives $\alpha_1(1 - \mathrm{e}^{-1}) \leq 0$, a contradiction.
 :::
 
-For further reading, see [Edwards, Lin, and Wang, IEEE CDC, 2000](https://ieeexplore.ieee.org/abstract/document/912246) and [Haimovich and Mancilla-Aguilar, Automatica, 2019](https://www.sciencedirect.com/science/article/pii/S0005109819301128).
-
 UISS implies several nice properties that are useful for modular adaptive control design.
 
 :::: {.callout-important}
@@ -920,6 +918,103 @@ Design an adaptive law that guarantees $Y(x_1(t))\tilde{\theta}(t) \to 0$ and $\
 :::
 :::::
 
-For a slight generalization of the above procedure and a not-so-slight generalization to systems with more than one integrator, see Krstic, Kanellakopoulos, and Kokotovic, Nonlinear and Adaptive Control Design, 1995, Sections 5.2 and 5.3.
+## Complete modular synthesis with an IIR identifier
 
-For a different approach to modularity (without using ISS), see [https://ieeexplore.ieee.org/abstract/document/1268059/](https://ieeexplore.ieee.org/abstract/document/1268059/), [https://ieeexplore.ieee.org/abstract/document/5586643/](https://ieeexplore.ieee.org/abstract/document/5586643/), and the more recent [https://ieeexplore.ieee.org/abstract/document/9432951/](https://ieeexplore.ieee.org/abstract/document/9432951/).
+::::: {#exm-mod-iir-complete}
+## Pairing ISS backstepping with a normalized IIR identifier
+
+Return to the exact system and ISS backstepping controller $u$ from @exm-mod-backstepping:
+
+$$
+\dot{x}_1 = Y(x_1)\theta + x_2,
+\qquad
+\dot{x}_2 = u,
+\qquad
+z = \begin{bmatrix} x_1 \\ \eta \end{bmatrix},
+$$
+
+where the Lyapunov analysis established
+
+$$
+\frac{\partial V_1}{\partial z}f_1(z, y) \le -x_1^2 - \eta^2 + \tilde{\theta}^2 + \frac{1}{2}\dot{\hat{\theta}}^2,
+\qquad
+y = \begin{bmatrix} \tilde{\theta} \\ \dot{\hat{\theta}} \end{bmatrix}.
+$$
+
+We now design an identifier **independently of $u$** using the exponential IIR filter $f(t) = \beta \mathrm{e}^{-\beta t}$ ($\beta > 0$) from Module 2 applied to $\dot{x}_1 - x_2 = Y(x_1)\theta$:
+
+$$
+\begin{aligned}
+\dot{Y}_f &= -\beta Y_f + \beta Y(x_1), & Y_f(0) &= 0,\\
+\dot{w}_{f1} &= -\beta w_{f1} + \beta(-x_2 - \beta x_1), & w_{f1}(0) &= 0,\\
+w_f &= w_{f1} + \beta x_1 - \beta \mathrm{e}^{-\beta t}x_1(0).
+\end{aligned}
+$$
+
+By integration by parts, the linear regression identity $w_f(t) = Y_f(t)\theta$ holds for all $t \ge 0$ without differentiating $x_1$ or using $u$. Defining the prediction error $\varepsilon \coloneqq w_f - Y_f\hat{\theta} = Y_f\tilde{\theta}$, choose the normalized gradient update law
+
+$$
+\dot{\hat{\theta}} = \gamma \frac{Y_f}{1 + Y_f^2}\varepsilon
+= \gamma \frac{Y_f^2}{1 + Y_f^2}\tilde{\theta},
+\qquad \gamma > 0.
+$$
+
+**Step 1 (Identifier-only properties):** Along any maximal solution on $[0, S)$, the function $V_{\mathrm{id}}(\tilde{\theta}) = \frac{1}{2}\tilde{\theta}^2$ satisfies
+
+$$
+\dot{V}_{\mathrm{id}}
+= -\gamma \frac{Y_f^2}{1 + Y_f^2}\tilde{\theta}^2
+\le 0.
+$$
+
+Hence $|\tilde{\theta}(t)| \le |\tilde{\theta}(0)|$ for all $t \in [0, S)$, and since $\left|\frac{Y_f}{1+Y_f^2}\right| \le \frac{1}{2}$ and $\frac{Y_f^2}{1+Y_f^2} \le 1$,
+
+$$
+|\dot{\hat{\theta}}(t)| \le \gamma |\tilde{\theta}(0)|,
+\qquad
+\int_0^S \frac{Y_f^2(\tau)}{1 + Y_f^2(\tau)}\tilde{\theta}^2(\tau)\,\mathrm{d}\tau
+\le \frac{\tilde{\theta}^2(0)}{2\gamma}.
+$$
+
+Therefore, $\tilde{\theta}$, $\hat{\theta}$, and $\dot{\hat{\theta}}$ are uniformly bounded independently of $S$, and $\frac{Y_f\tilde{\theta}}{\sqrt{1+Y_f^2}}, \dot{\hat{\theta}} \in \mathcal{L}_2([0,S))$.
+
+**Step 2 (Global existence and boundedness):** Since the $z$-subsystem is ISS with respect to $y = [\tilde{\theta}, \dot{\hat{\theta}}]^\top$ and $y$ is uniformly bounded on $[0, S)$, the state $z = [x_1, \eta]^\top$ is uniformly bounded on $[0, S)$ with a bound independent of $S$. By standard continuation (since $Y \in \mathcal{C}^2$), $x_2, u, Y_f, w_{f1}, w_f$ are all uniformly bounded as well, so $S = \infty$ and all closed-loop signals belong to $\mathcal{L}_\infty$.
+
+**Step 3 (Regulation without PE):** Because $Y_f, \dot{Y}_f, \tilde{\theta}, \dot{\tilde{\theta}} \in \mathcal{L}_\infty$, Barbălat's lemma applied to $\int_0^\infty \frac{(Y_f\tilde{\theta})^2}{1+Y_f^2}\,\mathrm{d}\tau < \infty$ gives $Y_f(t)\tilde{\theta}(t) \to 0$ and hence $\dot{\hat{\theta}}(t) \to 0$. Moreover, differentiating $Y_f\tilde{\theta}$ gives
+
+$$
+\frac{\mathrm{d}}{\mathrm{d}t}(Y_f\tilde{\theta})
+= -\beta Y_f\tilde{\theta} + \beta Y(x_1)\tilde{\theta} - Y_f\dot{\hat{\theta}}.
+$$
+
+Since the derivative of this signal is uniformly continuous (as $\dot{x}_1, \dot{Y}_f, \dot{\hat{\theta}}, \ddot{x}_1$ are bounded) and $Y_f\tilde{\theta} \to 0$, Barbălat's lemma yields $\frac{\mathrm{d}}{\mathrm{d}t}(Y_f\tilde{\theta}) \to 0$, so $Y(x_1(t))\tilde{\theta}(t) \to 0$.
+
+Finally, revisit $\frac{\partial V_1}{\partial z}f_1(z, y)$ from @exm-mod-backstepping without discarding the $Y\tilde{\theta}$ factors via Young's inequality on $\tilde{\theta}^2$ alone: applying Young's inequality directly to $x_1(Y\tilde{\theta})$, $\eta(Y\dot{\hat{\theta}})$, and $\eta g(Y\tilde{\theta})$ gives
+
+$$
+\dot{V}_1(t)
+\le -V_1(t) + \frac{1}{2}\!\left(1 + \bar{g}^2\right)\!\bigl(Y(x_1(t))\tilde{\theta}(t)\bigr)^2
++ \frac{1}{2}\bar{Y}^2\,\dot{\hat{\theta}}^2(t),
+$$
+
+where $\bar{g}$ and $\bar{Y}$ are uniform bounds on $|g(x_1,\hat{\theta})|$ and $|Y(x_1)|$ along the bounded trajectory. Because the forcing term converges to zero, the comparison lemma implies $V_1(t) \to 0$, hence $x_1(t) \to 0$ and $\eta(t) \to 0$.
+
+*Remark:* Replacing the update law with an IIR + weighted-integral MRE identifier from Module 3 leaves the controller $u$ completely unchanged while additionally guaranteeing $\tilde{\theta}(t) \to 0$ exponentially under interval excitation.
+:::::
+
+:::: {.simulation name="modular-iss" title="Explore modular ISS backstepping with swappable IIR identifiers" pdf-title="Exploring modular ISS backstepping with swappable IIR identifiers" caption="Semilog state error $|x_1(t)|$, virtual control error $|\eta(t)|$, and parameter error $|\tilde{\theta}(t)|$ for the exact same ISS backstepping controller paired with three independent identifiers: adaptation OFF, normalized IIR gradient, and IIR + MRE." alt="Semilog plots showing the same ISS backstepping controller with three identifier modules. Adaptation off stays bounded demonstrating ISS, IIR gradient drives state and virtual control errors to 10^-6 while leaving a nonzero parameter error, and IIR plus MRE drives all three errors to 10^-6."}
+
+This simulation implements @exm-mod-iir-complete with $Y(x_1) = x_1^2$ and compares three swappable identifier modules driving the exact same ISS controller $u$: **Adaptation OFF** ($\dot{\hat{\theta}} = 0$), **IIR normalized gradient**, and **IIR + weighted-integral MRE**.
+
+::: {.sim-widget}
+:::
+
+The simulation uses adaptive Dormand--Prince integration (relative tolerance $10^{-7}$, absolute tolerance $10^{-9}$, maximum step $0.02\text{ s}$) and stops early if $|x_1|$, $|x_2|$, or $|\hat{\theta}|$ reaches $500$.
+
+::::
+
+## Further reading {.unnumbered}
+
+For the foundations of input-to-state stability (ISS) used in this module, see [Khalil, *Nonlinear Systems* (3rd ed., Prentice Hall, 2002)](https://www.pearson.com/en-us/subject-catalog/p/nonlinear-systems/P200000003306/9780130673893), Ch. 4, and [Sontag (IEEE TAC, 1990)](https://doi.org/10.1109/9.52307). For deeper treatments of uniform ISS and dissipation characterizations for time-varying systems, see [Edwards, Lin, and Wang (IEEE CDC, 2000)](https://ieeexplore.ieee.org/abstract/document/912246) and [Haimovich and Mancilla-Aguilar (Automatica, 2019)](https://www.sciencedirect.com/science/article/pii/S0005109819301128).
+
+For a slight generalization of the modular backstepping procedure above—and a not-so-slight generalization to systems with more than one integrator—see [Krstić, Kanellakopoulos, and Kokotović, *Nonlinear and Adaptive Control Design* (Wiley, 1995)](https://www.wiley.com/en-us/nonlinear-and-adaptive-control-design-p-9780471127321), Ch. 5, especially §§5.2 and 5.3. For a different approach to modularity (without using ISS), see [Dixon, de Queiroz, Dawson, and Flynn (IEEE TCST, 2004)](https://ieeexplore.ieee.org/abstract/document/1268059), [Patre, MacKunis, Dupree, and Dixon (IEEE TAC, 2011)](https://ieeexplore.ieee.org/abstract/document/5586643), and the more recent [Le, Greene, Makumi, and Dixon (IEEE Control Systems Letters, 2022)](https://ieeexplore.ieee.org/abstract/document/9432951).

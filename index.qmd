@@ -12,3 +12,17 @@ These are the class notes for EML 6351, Adaptive Control, taught at the Universi
 - Liberzon, *Switching in Systems and Control*.
 - Krstic, Kanellakopoulos, and Kokotovic, *Nonlinear and Adaptive Control Design*.
 - Ioannou and Sun, *Robust Adaptive Control*.
+
+## Course roadmap {.unnumbered}
+
+These notes build a progression from basic certainty-equivalence regulation to modular nonlinear adaptive control. Each module addresses a limitation left open by the previous one:
+
+| Module | Topic | Core analysis tool | Running plant class |
+| --- | --- | --- | --- |
+| 1 | Introduction, MRAC, and adaptive backstepping | Weak Lyapunov (Khalil Thm. 8.4), Barbălat, LaSalle | Scalar linear, MRAC, strict-feedback, pendulum |
+| 2 | Performance enhancement (composite & RLS) | Filtered regressors (C1–C5), RLS covariance bounds, projection | Control-affine & Euler–Lagrange |
+| 3 | Parameter convergence (PE, DCAL, MRE/CL, VFF, DREM) | Integral/discrete excitation, dwell-time Barbălat, adjugate mixing | Control-affine & Euler–Lagrange |
+| 4 | Robustness ($\sigma$-mod, projection, memory mod) | Perturbed Lyapunov / UUB (Khalil Thm. 4.18), partial practical stability | Control-affine with disturbances |
+| 5 | Modular adaptive control | Input-to-state stability (Khalil Thm. 4.19), ISS backstepping | Strict-feedback nonlinear systems |
+
+Unstructured functional uncertainty (iterative learning control and neural-network adaptive control) is covered in Modules 6 and 7, which are currently maintained in the LaTeX sources.

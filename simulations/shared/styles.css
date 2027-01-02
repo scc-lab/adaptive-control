@@ -15,6 +15,7 @@
 
 .sim-demo {
   margin: 1rem 0;
+  container-type: inline-size;
 }
 
 .sim-control-grid {
@@ -114,8 +115,16 @@
   outline-offset: 3px;
 }
 
-.sim-plot {
+.sim-plots {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem 1.5rem;
   margin: 1rem 0;
+}
+
+.sim-plot {
+  margin: 0;
+  min-width: 0;
 }
 
 .sim-plot figcaption {
@@ -133,10 +142,21 @@
   display: block;
   width: 100%;
   min-width: 550px;
-  max-width: 720px;
+  max-width: 900px;
   height: auto;
   background: white;
   color: #212529;
+}
+
+@container (min-width: 820px) {
+  .sim-plots:has(> .sim-plot:nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sim-plots:has(> .sim-plot:nth-child(2)) .sim-plot svg {
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 
 .sim-table-scroll table {

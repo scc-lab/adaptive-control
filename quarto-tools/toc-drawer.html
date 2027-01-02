@@ -1,0 +1,124 @@
+<script>
+(function () {
+  const mql = window.matchMedia("(max-width: 1199.98px)");
+  const sidebar = document.getElementById("quarto-margin-sidebar");
+  const toc = sidebar && sidebar.querySelector("#TOC");
+  if (!sidebar || !toc || !toc.querySelector("a")) return;
+
+  // Floating toggle button (shown on 992px–1199.98px via CSS)
+  const toggleBtn = document.createElement("button");
+  toggleBtn.type = "button";
+  toggleBtn.className = "btn toc-drawer-toggle";
+  toggleBtn.setAttribute("aria-controls", "quarto-margin-sidebar");
+  toggleBtn.setAttribute("aria-expanded", "false");
+  toggleBtn.setAttribute("aria-label", "Toggle table of contents");
+  toggleBtn.innerHTML =
+    '<i class="bi bi-list-nested" aria-hidden="true"></i><span>Contents</span>';
+
+  const toggleBtns = [toggleBtn];
+
+  // Secondary-navbar toggle button (shown on < 992px right next to Search)
+  const navContainer = document.querySelector(
+    "#quarto-header .quarto-secondary-nav .container-fluid"
+  );
+  if (navContainer) {
+    const navBtn = document.createElement("button");
+    navBtn.type = "button";
+    navBtn.className = "btn toc-drawer-nav-toggle";
+    navBtn.setAttribute("aria-controls", "quarto-margin-sidebar");
+    navBtn.setAttribute("aria-expanded", "false");
+    navBtn.setAttribute("aria-label", "Toggle table of contents");
+    navBtn.innerHTML =
+      '<i class="bi bi-list-nested" aria-hidden="true"></i><span class="toc-drawer-nav-label">Contents</span>';
+    navContainer.append(navBtn);
+    toggleBtns.push(navBtn);
+  }
+
+  // Backdrop inserted right before #quarto-margin-sidebar so both share the same stacking context
+  const backdrop = document.createElement("div");
+  backdrop.className = "toc-drawer-backdrop";
+  backdrop.setAttribute("aria-hidden", "true");
+  sidebar.parentNode.insertBefore(backdrop, sidebar);
+
+  // Close button inside the drawer header (shown only below 1200px via CSS)
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "btn toc-drawer-close";
+  closeBtn.setAttribute("aria-label", "Close table of contents");
+  closeBtn.innerHTML = '<i class="bi bi-x-lg" aria-hidden="true"></i>';
+
+  const tocTitle = toc.querySelector("#toc-title");
+  if (tocTitle) {
+    const header = document.createElement("div");
+    header.className = "toc-drawer-header";
+    tocTitle.parentNode.insertBefore(header, tocTitle);
+    header.append(tocTitle, closeBtn);
+  } else {
+    toc.prepend(closeBtn);
+  }
+
+  document.body.append(toggleBtn);
+
+  let isOpen = false;
+  let lastTrigger = toggleBtn;
+
+  function setInert(value) {
+    sidebar.inert = value;
+    if (!value) sidebar.removeAttribute("inert");
+  }
+
+  function setDrawerState(open, { returnFocus = false } = {}) {
+    isOpen = open && mql.matches;
+    sidebar.classList.toggle("toc-drawer-open", isOpen);
+    backdrop.classList.toggle("is-open", isOpen);
+    for (const btn of toggleBtns) {
+      btn.setAttribute("aria-expanded", String(isOpen));
+    }
+    setInert(mql.matches ? !isOpen : false);
+    if (isOpen) {
+      closeBtn.focus();
+    } else if (returnFocus && lastTrigger) {
+      lastTrigger.focus();
+    }
+  }
+
+  for (const btn of toggleBtns) {
+    btn.addEventListener("click", () => {
+      lastTrigger = btn;
+      setDrawerState(!isOpen, { returnFocus: isOpen });
+    });
+  }
+
+  closeBtn.addEventListener("click", () => {
+    setDrawerState(false, { returnFocus: true });
+  });
+
+  backdrop.addEventListener("click", () => {
+    setDrawerState(false, { returnFocus: true });
+  });
+
+  // Close drawer when navigating to a section link
+  toc.addEventListener("click", (ev) => {
+    if (isOpen && ev.target.closest("a[href]")) {
+      setDrawerState(false, { returnFocus: false });
+    }
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && isOpen) {
+      setDrawerState(false, { returnFocus: true });
+    }
+  });
+
+  function handleMediaChange() {
+    if (!mql.matches) {
+      setDrawerState(false, { returnFocus: false });
+    } else if (!isOpen) {
+      setInert(true);
+    }
+  }
+
+  mql.addEventListener("change", handleMediaChange);
+  handleMediaChange();
+})();
+</script>

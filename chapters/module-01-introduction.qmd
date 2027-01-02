@@ -229,6 +229,10 @@ If the assumptions hold globally and $W_1$ is radially unbounded, the conclusion
 
 :::
 
+::: {.callout-note title="Why Weak Lyapunov (Barbălat) instead of LaSalle?"}
+In Khalil's *Nonlinear Systems*, LaSalle's invariance principle (Theorem 4.4) applies directly to **autonomous** systems such as the regulation problem in @exm-pi-control, where it immediately characterizes the largest invariant set inside $\{L_f V = 0\}$. Once we introduce a time-varying desired trajectory $x_d(t)$ (as in @exm-scalar-tracking and MRAC), the closed-loop error dynamics $\dot{z} = f(t,z)$ become **nonautonomous**, so LaSalle's invariance principle no longer applies. Instead, the Weak Lyapunov theorem (@thm-weak-lyapunov, Khalil Theorem 8.4 / Barbălat's lemma) delivers convergence of the negative semidefinite part $W_3(z(t)) \to 0$ without needing invariance of the limit set—at the cost of giving up automatic convergence of $\tilde{\theta}(t)$ to zero.
+:::
+
 We can now use the above theorem with
 
 1. $D = \mathbb{R}^2$,
@@ -478,9 +482,6 @@ exists and is finite. Thus, by Barbalat's Lemma $\dot{e}\to 0$, and from $\dot{e
 
 So, the parameter estimation error may not go to zero, but $\tilde{\theta}x\to 0$. If our desired trajectory is such that $|x_d(t)|\geq c > 0$ for all sufficiently large $t\ge 0$, then $x(t)\to x_d(t)$ implies that $x$ is eventually bounded away from zero. In that case, we would be able to show that $\tilde{\theta}(t)\to 0$. This condition on the desired trajectory is known as **persistent excitation**, and we will study it in detail later.
 
-<!-- Review: pointwise nonzero x_d does not imply a uniform lower
-bound; a nonzero trajectory may decay to zero. -->
-
 ::: {.callout-important}
 
 Note that the controller is a dynamical system with “internal state” $\hat{\theta}$:
@@ -579,303 +580,6 @@ Because $\dot{\hat{\theta}} \ge 0$, the estimate $\hat{\theta}(t)$ increases mon
 The simulation uses adaptive Dormand--Prince integration (relative tolerance $10^{-8}$, absolute tolerance $10^{-10}$, maximum step $0.02\text{ s}$) and stops early if $|x|$ or $|\hat{\theta}|$ reaches $1000$.
 
 ::::
-
-## Universal regulators and Nussbaum gains
-
-The general idea here is, given $\dot{x}=f(x,u,\theta)$, we want to design two functions, $g$ and $h$, such that the dynamic controller
-
-$$
-\dot{y}=g(x,y),
-\qquad
-u=h(x,y)
-$$
-
-drives $x$ to zero irrespective of $\theta$. Such controllers are called **universal regulators**.
-
-::::: {#exm-universal-regulator}
-
-Consider the plant
-
-$$
-\dot{x}=ax+bu,
-\qquad a\in\mathbb{R},
-\quad b\neq 0.
-$$
-
-The goal is to design a universal regulator that drives $x(t)\to 0$ for all such plants.
-
-**Case 1: sign of $b$ known:**
-
-Assume $b\neq 0$ but $\operatorname{sgn}(b)$ is known. We want a dynamic control law of the form
-
-$$
-\dot{y}=f(x,y),
-\qquad
-u=g(x,y),
-$$
-
-where $f,g$ are to be designed and $y$ is the internal state of the controller. Define
-
-$$
-e:=a-|b|y,
-$$
-
-to get the closed-loop system
-
-$$
-\begin{aligned}
-\dot{z}
-&=
-\begin{bmatrix}
-\dot{x}\\
-\dot{e}
-\end{bmatrix}
-=
-\begin{bmatrix}
-ax+bu\\
--|b|f(x,y)
-\end{bmatrix}\\
-&=
-\begin{bmatrix}
-ax+bg(x,y)\\
--|b|f(x,y)
-\end{bmatrix}
-=:h(z).
-\end{aligned}
-$$
-
-The Lie derivative of the candidate Lyapunov function
-
-$$
-V(z)=\frac{x^2}{2}+\frac{e^2}{2|b|}
-$$
-
-along the trajectories of the closed-loop system is
-
-$$
-L_hV(z)=x(ax+bg(x,y))-ef(x,y).
-$$
-
-We design
-
-$$
-g(x,y)
-=
--\operatorname{sgn}(b)xy-\operatorname{sgn}(b)x
-$$
-
-to get
-
-$$
-\begin{aligned}
-L_hV(z)
-&=ax^2-|b|x^2-|b|x^2y-ef(x,y)\\
-&=-|b|x^2+x^2(a-|b|y)-ef(x,y).
-\end{aligned}
-$$
-
-With the design
-
-$$
-f(x,y)=x^2,
-$$
-
-we get
-
-$$
-L_hV(z)=-|b|x^2.
-$$
-
-Using the weak Lyapunov theorem, for all initial conditions $z_0\in\mathbb{R}^2$,
-
-$$
-x(t)\to 0
-\quad\text{as }t\to\infty.
-$$
-
-**Case 2: sign of $b$ unknown:**
-
-When $\operatorname{sgn}(b)$ is unknown, no rational static choice of $f,g$ stabilizes the plant (cf. Liberzon, §3.1.2). The key idea is to use **Nussbaum gains**.
-
-Consider the controller
-
-$$
-\begin{cases}
-\dot{y}=x^2,\\
-u=-yN(y)x,
-\end{cases}
-$$
-
-where $N$ is a Nussbaum function to be designed.
-
-The closed-loop system is
-
-$$
-\dot{z}
-=
-\begin{bmatrix}
-\dot{x}\\
-\dot{y}
-\end{bmatrix}
-=
-\begin{bmatrix}
-ax+bu\\
-x^2
-\end{bmatrix}
-=
-\begin{bmatrix}
-ax-byN(y)x\\
-x^2
-\end{bmatrix}
-=
-h(z).
-$$
-
-For analysis, we need to use a trajectory-based approach. Let $t\mapsto x(t)$, $t\mapsto y(t)$ be a maximal solution of the closed-loop system with the interval of existence $\mathcal{I}$. Such a solution is guaranteed to exist by the Picard–Lindelöf theorem.
-
-The time derivative of $V(x)=x^2/2$ along this solution is
-
-$$
-\dot{V}(x(t))
-=
-(a-by(t)N(y(t)))x^2
-=
-(a-by(t)N(y(t)))\dot{y}(t).
-$$ {#eq-nussbaum-v}
-
-The idea is to apply Barbalat's lemma. First, we will show that $y$ remains bounded as long as $N$ is designed properly.
-
-Integrating @eq-nussbaum-v from $0$ to $t\in\mathcal{I}$,
-
-$$
-\frac{x^2(t)}{2}
-=
-\int_0^t
-(a-by(\sigma)N(y(\sigma)))
-\dot{y}(\sigma)\,\mathrm{d}\sigma+C.
-$$
-
-Let $s=y(\sigma)$. Then $\mathrm{d}s=\dot{y}(\sigma)\,\mathrm{d}\sigma$ and
-
-$$
-\frac{x^2(t)}{2}
-=
-a\bigl(y(t)-y(0)\bigr)
--
-b\int_{y(0)}^{y(t)}sN(s)\,\mathrm{d}s+C.
-$$ {#eq-nussbaum-star}
-
-Equivalently, replace the lower limit by $0$ and absorb the term
-$b\int_0^{y(0)}sN(s)\,\mathrm{d}s$ into $C$.
-
-We select $N$ such that
-
-$$
-\sup_{y>0}\frac{1}{y}\int_0^y sN(s)\,\mathrm{d}s=+\infty,
-\qquad
-\inf_{y>0}\frac{1}{y}\int_0^y sN(s)\,\mathrm{d}s=-\infty.
-$$
-
-Such functions are called **Nussbaum functions**.
-
-**Examples:** $N(s)=s\cos s$ or $N(s)=s^2\cos(s^2)$.
-
-```{python}
-#| label: fig-nussbaum-intervals
-#| fig-alt: "Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis."
-#| fig-align: center
-
-import sys
-if "quarto-tools" not in sys.path:
-    sys.path.insert(0, "quarto-tools")
-from tikz_utils import render_tikz
-
-render_tikz(
-    r"""
-\begin{tikzpicture}[x=0.45cm,y=0.9cm]
-
-% Axes
-\draw[green!60!black, very thick] (0,0) -- (21,0);
-\draw[green!60!black, very thick] (0,-2) -- (21,-2);
-\draw[green!60!black, very thick] (0,-2.7) -- (0,0.7);
-
-% Tick marks and labels
-\foreach \x in {0,...,20} {
-  \draw[green!60!black] (\x,0.1) -- (\x,-0.1);
-  \node[blue!70!black, below] at (\x,-0.25) {\scriptsize \x};
-  \draw[green!60!black] (\x,-1.9) -- (\x,-2.1);
-}
-
-% Labels
-\node[green!60!black] at (-1,0.45) {$+1$};
-\node[green!60!black] at (-1,-2.45) {$-1$};
-\node[green!60!black, right] at (21,0.1) {$s$};
-
-% Red segments, top row
-\foreach \a/\b in {1/2,4/6,9/12,16/20} {
-  \draw[red, line width=2pt] (\a,0.4) -- (\b,0.4);
-  \fill[red] (\a,0.4) circle (2pt);
-  \fill[red] (\b,0.4) circle (2pt);
-}
-\node[red] at (16.7,0.4) {$\cdots$};
-
-% Red segments, bottom row
-\foreach \a/\b in {0/1,2/4,6/9,12/16} {
-  \draw[red, line width=2pt] (\a,-2.4) -- (\b,-2.4);
-  \fill[red] (\a,-2.4) circle (2pt);
-  \fill[red] (\b,-2.4) circle (2pt);
-}
-\node[red] at (15.1,-2.4) {$\cdots$};
-
-\end{tikzpicture}
-""",
-    "nussbaum-intervals",
-)
-```
-
-With such $N$, if $|y|\to\infty$ then the right-hand side of @eq-nussbaum-star must become negative at some point (its sign oscillates with unbounded magnitude), which is impossible because the left-hand side is $x^2(t)/2\ge 0$.
-
-Hence $y\in\mathcal{L}_\infty$. Consequently $x\in\mathcal{L}_\infty$. As a result, the solution $(x,y)$ is pre-compact, and as a result, complete, i.e., $\mathcal{I}=[0,\infty)$.
-
-Also, since both $x$ and $y$ are bounded, $\dot{x}=(a-byN(y))x$ is bounded. Since $x\in\mathcal{L}_\infty$ and $\dot{x}\in\mathcal{L}_\infty$, $\dot{y}=x^2$ is uniformly continuous.
-
-Moreover, since $\dot{y}=x^2\ge 0$ and $y\in\mathcal{L}_\infty$, there exists a constant $M>0$ such that for all $t\ge 0$,
-
-$$
-\int_0^t x^2(\sigma)\,\mathrm{d}\sigma
-=
-y(t)-y(0)\le M.
-$$
-
-The integral is monotonically increasing and bounded, so by the Monotone Convergence Theorem it converges. By Barbalat's lemma,
-
-$$
-\lim_{t\to\infty}x(t)=0.
-$$
-
-Thus $x\in\mathcal{L}_2\cap\mathcal{L}_\infty$ and $u,y\in\mathcal{L}_\infty$.
-
-In conclusion, the controller
-
-$$
-\boxed{\dot{y}=x^2,\qquad u=-yN(y)x}
-$$
-
-regulates all plants
-
-$$
-\dot{x}=ax+bu,
-\qquad x\in\mathbb{R},
-\quad b\neq 0,
-$$
-
-where $N$ is a Nussbaum function as above.
-
-**Fact.** The same controller works for any SISO, minimum-phase, LTI plant with relative degree $1$ (see Liberzon, §3.2–3.3).
-
-:::::
-
-Another approach to universal regulation is via **model reference adaptive control (MRAC)**, which is much easier to generalize to MIMO systems. We will study this next.
 
 ## Direct MRAC
 
@@ -1047,278 +751,7 @@ By the weak Lyapunov theorem and the Monotone Convergence Theorem, we conclude t
 - $\lim_{t\to\infty}e(t)=0$, i.e., $x(t)\to x_m(t)$,
 - $\dot{\hat{k}},\dot{\hat{\ell}}\to 0$.
 
-<!-- Review: bounded reference input r is needed for the stated
-boundedness conclusions. -->
-
 :::::
-
-## Euler–Lagrange example: adaptive tracking for a pendulum
-
-::::: {#exm-pendulum-tracking}
-
-Consider the pendulum with dynamics
-
-$$
-m\ell^2\ddot{q}+c\dot{q}+mg\ell\sin q=u,
-$$
-
-where $q,\dot{q}$ are measurable but the parameters $m,\ell,c$ are unknown.
-
-**Goal:** Design an adaptive controller such that $q(t)$ tracks a bounded reference $q_d(t)$, where
-$q_d,\dot{q}_d,\ddot{q}_d,\dddot{q}_d\in\mathcal{L}_\infty$.
-
-Define the tracking error and filtered tracking error
-
-$$
-e:=q_d-q,
-\qquad
-r:=\dot{e}+\alpha e,
-\quad \alpha>0.
-$$
-
-Differentiating $r$ and using the pendulum dynamics, we have
-
-$$
-\begin{aligned}
-m\ell^2\dot{r}
-&=
-m\ell^2\ddot{e}+m\ell^2\alpha\dot{e}\\
-&=
-m\ell^2\ddot{q}_d-m\ell^2\ddot{q}
-+m\ell^2\alpha\dot{e}\\
-&=
-m\ell^2\ddot{q}_d+c\dot{q}+mg\ell\sin q
--u+m\ell^2\alpha\dot{e}.
-\end{aligned}
-$$
-
-We can rewrite this in the regressor form
-
-$$
-m\ell^2\dot{r}
-=
-Y(q,\dot{q},\dot{e},\ddot{q}_d)\theta-u,
-$$
-
-where the regressor and parameter vector are
-
-$$
-Y(q,\dot{q},\dot{e},\ddot{q}_d)
-:=
-\begin{bmatrix}
-\ddot{q}_d+\alpha\dot{e} & \dot{q} & \sin q
-\end{bmatrix},\quad
-\theta:=
-\begin{bmatrix}
-m\ell^2\\
-c\\
-mg\ell
-\end{bmatrix}.
-$$
-
-Choose the adaptive controller
-
-$$
-u=Y(q,\dot{q},\dot{e},\ddot{q}_d)\hat{\theta}+kr+e,
-\qquad k>0,
-$$
-
-with the adaptation law
-
-$$
-\dot{\hat{\theta}}=\Gamma Y^\top r,
-\qquad \Gamma=\Gamma^\top>0.
-$$
-
-Let $\tilde{\theta}:=\theta-\hat{\theta}$. The closed-loop error dynamics become
-
-$$
-\dot{\xi}
-=
-\begin{bmatrix}
-\dot{e}\\
-\dot{r}\\
-\dot{\tilde{\theta}}
-\end{bmatrix}
-=
-\begin{bmatrix}
-r-\alpha e\\
-\frac{1}{m\ell^2}(Y\tilde{\theta}-kr-e)\\
--\Gamma Y^\top r
-\end{bmatrix}
-=
-f(t,\xi),
-$$
-
-where $\xi=[e,r,\tilde{\theta}]^\top$.
-
-Choose the candidate Lyapunov function
-
-$$
-V(\xi)
-=
-\frac{e^2}{2}
-+
-\frac{m\ell^2r^2}{2}
-+
-\frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}.
-$$
-
-Its Lie derivative is
-
-$$
-\begin{aligned}
-L_{f,t}V(t,\xi)
-&=
-e\dot{e}
-+m\ell^2r\dot{r}
-+\tilde{\theta}^\top\Gamma^{-1}\dot{\tilde{\theta}}\\
-&=
-e(r-\alpha e)
-+r(Y\tilde{\theta}-kr-e)
--\tilde{\theta}^\top\Gamma^{-1}\dot{\hat{\theta}}\\
-&=
--\alpha e^2-kr^2
-+rY\tilde{\theta}
--\tilde{\theta}^\top Y^\top r\\
-&=
--\alpha e^2-kr^2\le 0.
-\end{aligned}
-$$
-
-By the weak Lyapunov theorem, the signals $e,r,\tilde{\theta}\in\mathcal{L}_\infty$ and $e,r\in\mathcal{L}_2$. Moreover,
-
-$$
-\lim_{t\to\infty}e(t)=0,
-\qquad
-\lim_{t\to\infty}r(t)=0,
-\qquad
-\lim_{t\to\infty}\dot{\hat{\theta}}(t)=0.
-$$
-
-Since $q_d,\dot{q}_d\in\mathcal{L}_\infty$ and $e,r\in\mathcal{L}_\infty$, we also have $q,\dot{q},u\in\mathcal{L}_\infty$.
-
-Because $r=\dot{e}+\alpha e$ with $e,r\in\mathcal{L}_\infty$, it follows that $\dot{e}\in\mathcal{L}_\infty$. The dynamics of the pendulum can then be used to show that $\ddot{q},\ddot{e}\in\mathcal{L}_\infty$.
-
-Differentiating $\dot{r}$, we get
-
-$$
-\ddot r=
-\frac{1}{m\ell^2}
-\left(
-\dot Y\,\tilde{\theta}
-+Y\dot{\tilde{\theta}}
--k\dot r-\dot e
-\right).
-$$
-
-Since $Y$ is continuously differentiable and all signals in the above equation are bounded, it follows that $\ddot{r}\in\mathcal{L}_\infty$. Furthermore,
-
-$$
-\lim_{t\to\infty}\int_0^t\dot{r}(\tau)\,\mathrm{d}\tau
-=
-\lim_{t\to\infty}r(t)-r(0)
-=
--r(0).
-$$
-
-Since $\ddot{r}$ is bounded and the limit
-$\lim_{t\to\infty}\int_0^t\dot{r}(\tau)\,\mathrm{d}\tau$
-exists and is finite, we can invoke Barbălat's lemma to conclude that $\dot{r}(t)\to 0$ as $t\to\infty$.
-
-Finally, from $m\ell^2\dot{r}=Y\tilde{\theta}-kr-e$, we get $Y\tilde{\theta}\to 0$.
-
-:::::
-
-::: {.callout-note title="Generalization to control-affine systems"}
-
-Consider the nonlinear system
-
-$$
-\dot{x}=f(x)+g(x)u.
-$$
-
-Assume (matching condition) that:
-
-1. A static controller of the form
-
-   $$
-   u(x)=u_0(x)+Y(x)\theta
-   $$
-
-   makes the origin of
-
-   $$
-   \dot{x}
-   =
-   f_*(x,\theta)
-   :=
-   f(x)+g(x)\bigl(u_0(x)+Y(x)\theta\bigr)
-   $$
-
-   globally asymptotically stable (GAS).
-
-2. The GAS can be established using a Lyapunov function
-   $(x,\theta)\mapsto V(x,\theta)$ that is continuously differentiable, positive definite and radially unbounded in $x$, such that
-
-   $$
-   g^\top
-   \left(\frac{\partial V}{\partial x}\right)^\top
-   \quad\text{is LLC in } x \text{ and independent of }\theta.
-   $$
-
-3. The functions $f$, $g$, $u_0$, $Y$ are LLC in $x$ and independent of $\theta$.
-
-Then the adaptive controller
-
-$$
-\begin{aligned}
-\dot{\hat{\theta}}
-&=
--\Gamma Y(x)^\top g(x)^\top
-\left(
-\frac{\partial V}{\partial x}(x,\hat{\theta})
-\right)^\top,\\
-u&=u_0(x)+Y(x)\hat{\theta},
-\end{aligned}
-$$
-
-with $\Gamma=\Gamma^\top>0$ and
-$\tilde{\theta}:=\theta-\hat{\theta}$ regulates $x\to 0$ globally if either
-
-(a) $\frac{\partial V}{\partial x}(x,\theta)f_*(x,\theta)$ is negative definite, or
-
-(b) the closed loop
-
-$$
-\begin{aligned}
-\dot{x}
-&=
-f_*(x,\theta)-g(x)Y(x)\tilde{\theta},\\
-\dot{\tilde{\theta}}
-&=
-\Gamma Y(x)^\top g(x)^\top
-\left(
-\frac{\partial V}{\partial x}(x,\hat{\theta})
-\right)^\top
-\end{aligned}
-$$
-
-is detectable from the output
-
-$$
-y:=
-\frac{\partial V}{\partial x}(x,\theta)f_*(x,\theta),
-$$
-
-i.e., if $y(t)=0$ for all $t$ then
-$\lim_{t\to\infty}\|x(t)\|=0$.
-
-<!-- Review: with tilde(theta)=theta-hat(theta), substituting the
-stated controller gives f_* - gY tilde(theta), and the estimation
-error derivative is the negative of the stated estimate derivative. -->
-
-:::
 
 ## Matching conditions and integrator backstepping (unmatched uncertainty)
 
@@ -2120,3 +1553,573 @@ where $\tilde{\theta}_1:=\theta_1-\hat{\theta}_1$ and $\Gamma_1 = \diag(\Gamma_x
 Note that this is almost the same form as the previous example, with $a_me$ in place of $-bk_1e$. The rest of the backstepping design can thus be carried out as before.
 
 :::
+
+## Euler–Lagrange Systems
+An important class of systems in robotics and mechanical engineering are Euler–Lagrange systems, which are characterized by their energy-based dynamics. These systems often have unknown parameters, making adaptive control techniques particularly relevant. A useful trick is to express the dynamics in error coordinates using the tracking error and a filtered tracking error.
+
+::::: {#exm-pendulum-tracking}
+
+Consider the pendulum with dynamics
+
+$$
+m\ell^2\ddot{q}+c\dot{q}+mg\ell\sin q=u,
+$$
+
+where $q,\dot{q}$ are measurable but the parameters $m,\ell,c$ are unknown.
+
+**Goal:** Design an adaptive controller such that $q(t)$ tracks a bounded reference $q_d(t)$, where
+$q_d,\dot{q}_d,\ddot{q}_d,\dddot{q}_d\in\mathcal{L}_\infty$.
+
+Define the tracking error and filtered tracking error
+
+$$
+e:=q_d-q,
+\qquad
+r:=\dot{e}+\alpha e,
+\quad \alpha>0.
+$$
+
+Differentiating $r$ and using the pendulum dynamics, we have
+
+$$
+\begin{aligned}
+m\ell^2\dot{r}
+&=
+m\ell^2\ddot{e}+m\ell^2\alpha\dot{e}\\
+&=
+m\ell^2\ddot{q}_d-m\ell^2\ddot{q}
++m\ell^2\alpha\dot{e}\\
+&=
+m\ell^2\ddot{q}_d+c\dot{q}+mg\ell\sin q
+-u+m\ell^2\alpha\dot{e}.
+\end{aligned}
+$$
+
+We can rewrite this in the regressor form
+
+$$
+m\ell^2\dot{r}
+=
+Y(q,\dot{q},\dot{e},\ddot{q}_d)\theta-u,
+$$
+
+where the regressor and parameter vector are
+
+$$
+Y(q,\dot{q},\dot{e},\ddot{q}_d)
+:=
+\begin{bmatrix}
+\ddot{q}_d+\alpha\dot{e} & \dot{q} & \sin q
+\end{bmatrix},\quad
+\theta:=
+\begin{bmatrix}
+m\ell^2\\
+c\\
+mg\ell
+\end{bmatrix}.
+$$
+
+Choose the adaptive controller
+
+$$
+u=Y(q,\dot{q},\dot{e},\ddot{q}_d)\hat{\theta}+kr+e,
+\qquad k>0,
+$$
+
+with the adaptation law
+
+$$
+\dot{\hat{\theta}}=\Gamma Y^\top r,
+\qquad \Gamma=\Gamma^\top>0.
+$$
+
+Let $\tilde{\theta}:=\theta-\hat{\theta}$. The closed-loop error dynamics become
+
+$$
+\dot{\xi}
+=
+\begin{bmatrix}
+\dot{e}\\
+\dot{r}\\
+\dot{\tilde{\theta}}
+\end{bmatrix}
+=
+\begin{bmatrix}
+r-\alpha e\\
+\frac{1}{m\ell^2}(Y\tilde{\theta}-kr-e)\\
+-\Gamma Y^\top r
+\end{bmatrix}
+=
+f(t,\xi),
+$$
+
+where $\xi=[e,r,\tilde{\theta}]^\top$.
+
+Choose the candidate Lyapunov function
+
+$$
+V(\xi)
+=
+\frac{e^2}{2}
++
+\frac{m\ell^2r^2}{2}
++
+\frac{1}{2}\tilde{\theta}^\top\Gamma^{-1}\tilde{\theta}.
+$$
+
+Its Lie derivative is
+
+$$
+\begin{aligned}
+L_{f,t}V(t,\xi)
+&=
+e\dot{e}
++m\ell^2r\dot{r}
++\tilde{\theta}^\top\Gamma^{-1}\dot{\tilde{\theta}}\\
+&=
+e(r-\alpha e)
++r(Y\tilde{\theta}-kr-e)
+-\tilde{\theta}^\top\Gamma^{-1}\dot{\hat{\theta}}\\
+&=
+-\alpha e^2-kr^2
++rY\tilde{\theta}
+-\tilde{\theta}^\top Y^\top r\\
+&=
+-\alpha e^2-kr^2\le 0.
+\end{aligned}
+$$
+
+By the weak Lyapunov theorem, the signals $e,r,\tilde{\theta}\in\mathcal{L}_\infty$ and $e,r\in\mathcal{L}_2$. Moreover,
+
+$$
+\lim_{t\to\infty}e(t)=0,
+\qquad
+\lim_{t\to\infty}r(t)=0,
+\qquad
+\lim_{t\to\infty}\dot{\hat{\theta}}(t)=0.
+$$
+
+Since $q_d,\dot{q}_d\in\mathcal{L}_\infty$ and $e,r\in\mathcal{L}_\infty$, we also have $q,\dot{q},u\in\mathcal{L}_\infty$.
+
+Because $r=\dot{e}+\alpha e$ with $e,r\in\mathcal{L}_\infty$, it follows that $\dot{e}\in\mathcal{L}_\infty$. The dynamics of the pendulum can then be used to show that $\ddot{q},\ddot{e}\in\mathcal{L}_\infty$.
+
+Differentiating $\dot{r}$, we get
+
+$$
+\ddot r=
+\frac{1}{m\ell^2}
+\left(
+\dot Y\,\tilde{\theta}
++Y\dot{\tilde{\theta}}
+-k\dot r-\dot e
+\right).
+$$
+
+Since $Y$ is continuously differentiable and all signals in the above equation are bounded, it follows that $\ddot{r}\in\mathcal{L}_\infty$. Furthermore,
+
+$$
+\lim_{t\to\infty}\int_0^t\dot{r}(\tau)\,\mathrm{d}\tau
+=
+\lim_{t\to\infty}r(t)-r(0)
+=
+-r(0).
+$$
+
+Since $\ddot{r}$ is bounded and the limit
+$\lim_{t\to\infty}\int_0^t\dot{r}(\tau)\,\mathrm{d}\tau$
+exists and is finite, we can invoke Barbălat's lemma to conclude that $\dot{r}(t)\to 0$ as $t\to\infty$.
+
+Finally, from $m\ell^2\dot{r}=Y\tilde{\theta}-kr-e$, we get $Y\tilde{\theta}\to 0$.
+
+:::::
+
+::: {.callout-note title="Generalization to control-affine systems"}
+
+Consider the nonlinear system
+
+$$
+\dot{x}=f(x)+g(x)u.
+$$
+
+Assume (matching condition) that:
+
+1. A static controller of the form
+
+   $$
+   u(x)=u_0(x)+Y(x)\theta
+   $$
+
+   makes the origin of
+
+   $$
+   \dot{x}
+   =
+   f_*(x,\theta)
+   :=
+   f(x)+g(x)\bigl(u_0(x)+Y(x)\theta\bigr)
+   $$
+
+   globally asymptotically stable (GAS).
+
+2. The GAS can be established using a Lyapunov function
+   $(x,\theta)\mapsto V(x,\theta)$ that is continuously differentiable, positive definite and radially unbounded in $x$, such that
+
+   $$
+   g^\top
+   \left(\frac{\partial V}{\partial x}\right)^\top
+   \quad\text{is LLC in } x \text{ and independent of }\theta.
+   $$
+
+3. The functions $f$, $g$, $u_0$, $Y$ are LLC in $x$ and independent of $\theta$.
+
+Then the adaptive controller
+
+$$
+\begin{aligned}
+\dot{\hat{\theta}}
+&=
+-\Gamma Y(x)^\top g(x)^\top
+\left(
+\frac{\partial V}{\partial x}(x,\hat{\theta})
+\right)^\top,\\
+u&=u_0(x)+Y(x)\hat{\theta},
+\end{aligned}
+$$
+
+with $\Gamma=\Gamma^\top>0$ and
+$\tilde{\theta}:=\theta-\hat{\theta}$ regulates $x\to 0$ globally if either
+
+(a) $\frac{\partial V}{\partial x}(x,\theta)f_*(x,\theta)$ is negative definite, or
+
+(b) the closed loop
+
+$$
+\begin{aligned}
+\dot{x}
+&=
+f_*(x,\theta)-g(x)Y(x)\tilde{\theta},\\
+\dot{\tilde{\theta}}
+&=
+\Gamma Y(x)^\top g(x)^\top
+\left(
+\frac{\partial V}{\partial x}(x,\hat{\theta})
+\right)^\top
+\end{aligned}
+$$
+
+is detectable from the output
+
+$$
+y:=
+\frac{\partial V}{\partial x}(x,\theta)f_*(x,\theta),
+$$
+
+i.e., if $y(t)=0$ for all $t$ then
+$\lim_{t\to\infty}\|x(t)\|=0$.
+
+:::
+
+
+## Universal regulators and Nussbaum gains [(Optional)]
+
+This optional section treats plants with unknown control direction ( 
+eq 0$ of unknown sign) and may be skipped on a first reading.
+
+The general idea here is, given $\dot{x}=f(x,u,\theta)$, we want to design two functions, $g$ and $h$, such that the dynamic controller
+
+$$
+\dot{y}=g(x,y),
+\qquad
+u=h(x,y)
+$$
+
+drives $x$ to zero irrespective of $\theta$. Such controllers are called **universal regulators**.
+
+::::: {#exm-universal-regulator}
+
+Consider the plant
+
+$$
+\dot{x}=ax+bu,
+\qquad a\in\mathbb{R},
+\quad b\neq 0.
+$$
+
+The goal is to design a universal regulator that drives $x(t)\to 0$ for all such plants.
+
+**Case 1: sign of $b$ known:**
+
+Assume $b\neq 0$ but $\operatorname{sgn}(b)$ is known. We want a dynamic control law of the form
+
+$$
+\dot{y}=f(x,y),
+\qquad
+u=g(x,y),
+$$
+
+where $f,g$ are to be designed and $y$ is the internal state of the controller. Define
+
+$$
+e:=a-|b|y,
+$$
+
+to get the closed-loop system
+
+$$
+\begin{aligned}
+\dot{z}
+&=
+\begin{bmatrix}
+\dot{x}\\
+\dot{e}
+\end{bmatrix}
+=
+\begin{bmatrix}
+ax+bu\\
+-|b|f(x,y)
+\end{bmatrix}\\
+&=
+\begin{bmatrix}
+ax+bg(x,y)\\
+-|b|f(x,y)
+\end{bmatrix}
+=:h(z).
+\end{aligned}
+$$
+
+The Lie derivative of the candidate Lyapunov function
+
+$$
+V(z)=\frac{x^2}{2}+\frac{e^2}{2|b|}
+$$
+
+along the trajectories of the closed-loop system is
+
+$$
+L_hV(z)=x(ax+bg(x,y))-ef(x,y).
+$$
+
+We design
+
+$$
+g(x,y)
+=
+-\operatorname{sgn}(b)xy-\operatorname{sgn}(b)x
+$$
+
+to get
+
+$$
+\begin{aligned}
+L_hV(z)
+&=ax^2-|b|x^2-|b|x^2y-ef(x,y)\\
+&=-|b|x^2+x^2(a-|b|y)-ef(x,y).
+\end{aligned}
+$$
+
+With the design
+
+$$
+f(x,y)=x^2,
+$$
+
+we get
+
+$$
+L_hV(z)=-|b|x^2.
+$$
+
+Using the weak Lyapunov theorem, for all initial conditions $z_0\in\mathbb{R}^2$,
+
+$$
+x(t)\to 0
+\quad\text{as }t\to\infty.
+$$
+
+**Case 2: sign of $b$ unknown:**
+
+When $\operatorname{sgn}(b)$ is unknown, no rational static choice of $f,g$ stabilizes the plant (cf. Liberzon, §3.1.2). The key idea is to use **Nussbaum gains**.
+
+Consider the controller
+
+$$
+\begin{cases}
+\dot{y}=x^2,\\
+u=-yN(y)x,
+\end{cases}
+$$
+
+where $N$ is a Nussbaum function to be designed.
+
+The closed-loop system is
+
+$$
+\dot{z}
+=
+\begin{bmatrix}
+\dot{x}\\
+\dot{y}
+\end{bmatrix}
+=
+\begin{bmatrix}
+ax+bu\\
+x^2
+\end{bmatrix}
+=
+\begin{bmatrix}
+ax-byN(y)x\\
+x^2
+\end{bmatrix}
+=
+h(z).
+$$
+
+For analysis, we need to use a trajectory-based approach. Let $t\mapsto x(t)$, $t\mapsto y(t)$ be a maximal solution of the closed-loop system with the interval of existence $\mathcal{I}$. Such a solution is guaranteed to exist by the Picard–Lindelöf theorem.
+
+The time derivative of $V(x)=x^2/2$ along this solution is
+
+$$
+\dot{V}(x(t))
+=
+(a-by(t)N(y(t)))x^2
+=
+(a-by(t)N(y(t)))\dot{y}(t).
+$$ {#eq-nussbaum-v}
+
+The idea is to apply Barbalat's lemma. First, we will show that $y$ remains bounded as long as $N$ is designed properly.
+
+Integrating @eq-nussbaum-v from $0$ to $t\in\mathcal{I}$,
+
+$$
+\frac{x^2(t)}{2}
+=
+\int_0^t
+(a-by(\sigma)N(y(\sigma)))
+\dot{y}(\sigma)\,\mathrm{d}\sigma+C.
+$$
+
+Let $s=y(\sigma)$. Then $\mathrm{d}s=\dot{y}(\sigma)\,\mathrm{d}\sigma$ and
+
+$$
+\frac{x^2(t)}{2}
+=
+a\bigl(y(t)-y(0)\bigr)
+-
+b\int_{y(0)}^{y(t)}sN(s)\,\mathrm{d}s+C.
+$$ {#eq-nussbaum-star}
+
+Equivalently, replace the lower limit by $0$ and absorb the term
+$b\int_0^{y(0)}sN(s)\,\mathrm{d}s$ into $C$.
+
+We select $N$ such that
+
+$$
+\sup_{y>0}\frac{1}{y}\int_0^y sN(s)\,\mathrm{d}s=+\infty,
+\qquad
+\inf_{y>0}\frac{1}{y}\int_0^y sN(s)\,\mathrm{d}s=-\infty.
+$$
+
+Such functions are called **Nussbaum functions**.
+
+**Examples:** $N(s)=s\cos s$ or $N(s)=s^2\cos(s^2)$.
+
+```{python}
+#| label: fig-nussbaum-intervals
+#| fig-alt: "Two horizontal rows labeled plus one and minus one. Red intervals alternate between the rows, with increasing interval lengths along the s axis."
+#| fig-align: center
+
+import sys
+if "quarto-tools" not in sys.path:
+    sys.path.insert(0, "quarto-tools")
+from tikz_utils import render_tikz
+
+render_tikz(
+    r"""
+\begin{tikzpicture}[x=0.45cm,y=0.9cm]
+
+% Axes
+\draw[green!60!black, very thick] (0,0) -- (21,0);
+\draw[green!60!black, very thick] (0,-2) -- (21,-2);
+\draw[green!60!black, very thick] (0,-2.7) -- (0,0.7);
+
+% Tick marks and labels
+\foreach \x in {0,...,20} {
+  \draw[green!60!black] (\x,0.1) -- (\x,-0.1);
+  \node[blue!70!black, below] at (\x,-0.25) {\scriptsize \x};
+  \draw[green!60!black] (\x,-1.9) -- (\x,-2.1);
+}
+
+% Labels
+\node[green!60!black] at (-1,0.45) {$+1$};
+\node[green!60!black] at (-1,-2.45) {$-1$};
+\node[green!60!black, right] at (21,0.1) {$s$};
+
+% Red segments, top row
+\foreach \a/\b in {1/2,4/6,9/12,16/20} {
+  \draw[red, line width=2pt] (\a,0.4) -- (\b,0.4);
+  \fill[red] (\a,0.4) circle (2pt);
+  \fill[red] (\b,0.4) circle (2pt);
+}
+\node[red] at (16.7,0.4) {$\cdots$};
+
+% Red segments, bottom row
+\foreach \a/\b in {0/1,2/4,6/9,12/16} {
+  \draw[red, line width=2pt] (\a,-2.4) -- (\b,-2.4);
+  \fill[red] (\a,-2.4) circle (2pt);
+  \fill[red] (\b,-2.4) circle (2pt);
+}
+\node[red] at (15.1,-2.4) {$\cdots$};
+
+\end{tikzpicture}
+""",
+    "nussbaum-intervals",
+)
+```
+
+With such $N$, if $|y|\to\infty$ then the right-hand side of @eq-nussbaum-star must become negative at some point (its sign oscillates with unbounded magnitude), which is impossible because the left-hand side is $x^2(t)/2\ge 0$.
+
+Hence $y\in\mathcal{L}_\infty$. Consequently $x\in\mathcal{L}_\infty$. As a result, the solution $(x,y)$ is pre-compact, and as a result, complete, i.e., $\mathcal{I}=[0,\infty)$.
+
+Also, since both $x$ and $y$ are bounded, $\dot{x}=(a-byN(y))x$ is bounded. Since $x\in\mathcal{L}_\infty$ and $\dot{x}\in\mathcal{L}_\infty$, $\dot{y}=x^2$ is uniformly continuous.
+
+Moreover, since $\dot{y}=x^2\ge 0$ and $y\in\mathcal{L}_\infty$, there exists a constant $M>0$ such that for all $t\ge 0$,
+
+$$
+\int_0^t x^2(\sigma)\,\mathrm{d}\sigma
+=
+y(t)-y(0)\le M.
+$$
+
+The integral is monotonically increasing and bounded, so by the Monotone Convergence Theorem it converges. By Barbalat's lemma,
+
+$$
+\lim_{t\to\infty}x(t)=0.
+$$
+
+Thus $x\in\mathcal{L}_2\cap\mathcal{L}_\infty$ and $u,y\in\mathcal{L}_\infty$.
+
+In conclusion, the controller
+
+$$
+\boxed{\dot{y}=x^2,\qquad u=-yN(y)x}
+$$
+
+regulates all plants
+
+$$
+\dot{x}=ax+bu,
+\qquad x\in\mathbb{R},
+\quad b\neq 0,
+$$
+
+where $N$ is a Nussbaum function as above.
+
+**Fact.** The same controller works for any SISO, minimum-phase, LTI plant with relative degree $1$ (see Liberzon, §3.2–3.3).
+
+:::::
+
+## Further reading {.unnumbered}
+
+For comprehensive textbook treatments of direct MRAC and Lyapunov-based adaptive control, see [Narendra and Annaswamy, *Stable Adaptive Systems* (Dover, 2005)](https://store.doverpublications.com/products/9780486442266), and [Sastry and Bodson, *Adaptive Control: Stability, Convergence, and Robustness* (Dover, 2011)](https://my.ece.utah.edu/~bodson/acscr/). For an aerospace-focused development of MRAC that emphasizes transient performance and practical design, see [Lavretsky and Wise, *Robust and Adaptive Control* (2nd ed., Springer, 2024)](https://doi.org/10.1007/978-3-031-38314-4).
+
+Adaptive backstepping for systems with unmatched uncertainty is developed in detail in [Krstić, Kanellakopoulos, and Kokotović, *Nonlinear and Adaptive Control Design* (Wiley, 1995)](https://www.wiley.com/en-us/nonlinear-and-adaptive-control-design-p-9780471127321), Ch. 2–3, while the adaptive tracking framework for Euler–Lagrange manipulators introduced in the pendulum example goes back to [Slotine and Li (IJRR, 1987)](https://doi.org/10.1177/027836498700600303). For the optional material on universal regulators with unknown control direction, see the original paper by [Nussbaum (Systems & Control Letters, 1983)](https://doi.org/10.1016/0167-6911(83)90021-X) and the switching-systems treatment in [Liberzon, *Switching in Systems and Control* (Birkhäuser, 2003)](https://doi.org/10.1007/978-1-4612-0017-8), §§3.2–3.3.

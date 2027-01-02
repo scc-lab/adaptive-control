@@ -1095,7 +1095,7 @@ Assume that a solution $\xi$ is defined on $[t_0,t_0+S)$ with finite $S>0$ and t
 
 If $S\geq T$, boundedness of $x$ and $\hat{\theta}$ implies boundedness of $u$ by the controller assumptions, hence boundedness of $Y_f$ by condition C3 of @cnj-filtered-regressor, and therefore boundedness of $u_f = Y_f\theta$ by condition C2. The closed-loop equations and the stated regularity assumptions then imply that $\dot{\xi}$ is essentially bounded on $[t_0,t_0+S)$, so $\xi(t)$ has a finite limit as $t\to t_0+S$. Choose any $\delta\in(0,T)$. For $t\in[t_0+S,t_0+S+\delta]$, the delayed state $x(t-T)$ is known from the solution on $[t_0,t_0+S)$, since $t-T\in[t_0+S-T,t_0+S-T+\delta]\subset[t_0,t_0+S)$. We can therefore treat $x(t-T)$ as a known time-varying signal and continue the resulting ordinary differential equation from the limiting value of $\xi$ at $t_0+S$.
 
-The full closed-loop system can also be treated as a retarded functional differential equation (RFDE). For existence, uniqueness, and continuation results for RFDEs, see [Introduction to Functional Differential Equations by Hale and Lunel](https://link.springer.com/book/10.1007/978-1-4612-4342-7).
+The full closed-loop system can also be treated as a retarded functional differential equation (RFDE); see the further reading section at the end of this module for references.
 
 :::::
 
@@ -2150,3 +2150,9 @@ The simulation uses adaptive Dormand--Prince integration (relative tolerance $10
 Can we get $\tilde{\theta}$ to converge to zero?
 
 :::
+
+## Further reading {.unnumbered}
+
+Composite adaptive control for robot manipulators—combining tracking error and filtered prediction error—was introduced in [Slotine and Li (Automatica, 1989)](https://doi.org/10.1016/0005-1098(89)90117-6), building on the filtered-regressor adaptive observer ideas of [Kreisselmeier (IEEE TAC, 1977)](https://doi.org/10.1109/TAC.1977.1101401). When finite-window (FIR) filters are used, the closed-loop system becomes a retarded functional differential equation; rigorous existence, uniqueness, and continuation results for RFDEs can be found in [Hale and Lunel, *Introduction to Functional Differential Equations* (Springer, 1993)](https://doi.org/10.1007/978-1-4612-4342-7).
+
+For a thorough treatment of recursive least squares, forgetting factors, and normalization, see [Ioannou and Sun, *Robust Adaptive Control* (Dover, 2012)](https://store.doverpublications.com/products/9780486498171), Ch. 4. The smooth projection operator used to enforce upper bounds on the gain matrix $\Gamma$ is presented in detail in [Krstić, Kanellakopoulos, and Kokotović, *Nonlinear and Adaptive Control Design* (Wiley, 1995)](https://www.wiley.com/en-us/nonlinear-and-adaptive-control-design-p-9780471127321), Appendix E.

@@ -72,6 +72,48 @@ The simulation uses adaptive Dormand--Prince integration (relative tolerance $10
 
 ::::
 
+::: {#exm-rohrs-state-space}
+## Rohrs' counterexample in state-space form (unmodeled dynamics)
+
+Additive disturbances are not the only mechanism that breaks idealized adaptive laws. Rohrs et al. (1985) demonstrated that even with **zero additive disturbance**, fast unmodeled actuator/sensor dynamics can destabilize a standard MRAC law under high-frequency reference excitation. Written in state-space form, the nominal first-order plant is $\dot{y}_n = -y_n + 2u$, while the actual plant inserts a stable second-order unmodeled mode $\eta = [\eta_1, \eta_2]^\top$ with natural frequency $\omega_n = \sqrt{229} \approx 15.1\text{ rad/s}$ and damping ratio $\zeta \approx 0.99$:
+
+$$
+\dot{y} = -y + 2\eta_1,
+\qquad
+\dot{\eta}_1 = \eta_2,
+\qquad
+\dot{\eta}_2 = -229\eta_1 - 30\eta_2 + 229u.
+$$
+
+With reference model $\dot{y}_m = -3y_m + 3r$, direct MRAC controller $u = \hat{k}_y y + \hat{k}_r r$, and unmodified gradient update
+
+$$
+\dot{\hat{k}}_y = -\gamma(y - y_m)y,
+\qquad
+\dot{\hat{k}}_r = -\gamma(y - y_m)r
+\qquad (\gamma = 1),
+$$
+
+starting from $(y, \eta_1, \eta_2, y_m, \hat{k}_y, \hat{k}_r)(0) = (0, 0, 0, 0, -1, 1.5)$ under the bounded reference $r(t) = 0.3 + 1.85\sin(16.1t)$:
+
+- For frozen feedback gain $\hat{k}_y$, the characteristic polynomial of the $(y, \eta_1, \eta_2)$ loop is $s^3 + 31s^2 + 259s + 229(1 - 2\hat{k}_y)$. By the Routh–Hurwitz criterion, the closed loop becomes unstable whenever $\hat{k}_y < -\frac{1}{2}\!\left(\frac{31\cdot 259}{229} - 1\right) \approx -17.03$ (crossing the imaginary axis near $\omega = \sqrt{259} \approx 16.09\text{ rad/s}$).
+- On the nominal plant ($\dot{y}_n = -y_n + 2u$), the matching gains $(\hat{k}_y, \hat{k}_r) = (-1, 1.5)$ give exact tracking ($y_n(t) \equiv y_m(t)$).
+- On the plant with unmodeled $\eta$-dynamics, the phase lag at $\omega = 16.1\text{ rad/s}$ drives $\hat{k}_y(t)$ monotonically downward until it crosses $-17.03$, triggering rapid divergence (hitting magnitude $100$ near $t \approx 18.6\text{ s}$ for $\gamma = 1$, or $t \approx 9.8\text{ s}$ for $\gamma = 2$).
+
+Notice that this instability arises from **dynamic (unstructured) uncertainty** violating the relative-degree/matching assumption, rather than from a bounded additive disturbance $d(t,x)$.
+:::
+
+:::: {.simulation name="rohrs-counterexample" title="Explore Rohrs' counterexample in state space" pdf-title="Exploring Rohrs' counterexample in state space" caption="Tracking error $|y(t) - y_m(t)|$ (semilog) and feedback gain $\hat{k}_y(t)$ for Rohrs' state-space counterexample ($\omega = 16.1\text{ rad/s}$, $A = 1.85$, $\gamma = 2$, $\sigma = 0$)." alt="Comparison of nominal first-order plant and plant with fast second-order unmodeled dynamics in Rohrs' counterexample. The nominal plant achieves exact tracking while the unmodeled-dynamics loop drives k_y past the Routh-Hurwitz boundary -17.03 and diverges before 10 seconds."}
+
+Explore how the reference frequency $\omega$, amplitude $A$, adaptation gain $\gamma$, and $\sigma$-modification gain $\sigma$ interact with the fast unmodeled mode $(\eta_1, \eta_2)$. Compare the *Rohrs' instability* preset against *Low frequency* ($\omega = 2\text{ rad/s}$) and *With $\sigma$-modification* ($\sigma = 0.2$).
+
+::: {.sim-widget}
+:::
+
+The simulation uses adaptive Dormand--Prince integration (relative tolerance $10^{-6}$, absolute tolerance $10^{-8}$, maximum step $0.02\text{ s}$) and stops early if $|y|$, $|y_m|$, $|\hat{k}_y|$, or $|\hat{k}_r|$ reaches $100$.
+
+::::
+
 ## $\sigma$-modification
 
 ### Globally bounded disturbance
@@ -347,7 +389,7 @@ Show that the closed-loop system is partially globally practically asymptoticall
 
 ### Locally bounded disturbance
 
-If the disturbance is only essentially locally bounded, i.e., for any $\xi > 0$, there exists $\bar{d}(\xi) > 0$ such that for almost all $t \geq 0$ and all $x \in \overline{B}(0,\xi)$, $\left\Vert d(t,x) \right\Vert \leq \bar{d}(\xi)$,^[This is the case if, for example, $x\mapsto d(t,x)$ is LLC, uniformly in $t$, and $t\mapsto d(t,0)\in\mathcal{L}_\infty$.] then for fixed gains $\sigma$ and $k$ we can only conclude that the closed-loop system is locally ultimately bounded, and with some stringent restrictions on how large $\bar{d}$ can be.
+If the disturbance is only essentially locally bounded, i.e., for any $\xi > 0$, there exists $\bar{d}(\xi) > 0$ such that for almost all $t \geq 0$ and all $x \in \overline{B}(0,\xi)$, $\left\Vert d(t,x) \right\Vert \leq \bar{d}(\xi)$, then for fixed gains $\sigma$ and $k$ we can only conclude that the closed-loop system is locally ultimately bounded, and with some stringent restrictions on how large $\bar{d}$ can be. This is the case if, for example, $x\mapsto d(t,x)$ is LLC, uniformly in $t$, and $t\mapsto d(t,0)\in\mathcal{L}_\infty$.
 
 In this case, we get the same bound on the Lie derivative of the Lyapunov function as before, but now the bound only holds on a compact set. To be precise, select $\chi,\epsilon > 0$ and note that if $z \in \overline{B}(0,\chi+\epsilon) \subset \mathbb{R}^{n+p}$, then $e \in \overline{B}(0,\chi+\epsilon)\subset \mathbb{R}^n$ and as a result, $x = x_d - e \in \overline{B}(0,\chi + \epsilon + \overline{x}_{d})$, where $\overline{x}_{d}$ is the bound on the desired trajectory. As a result, we have the bound $\left\Vert d(t,x) \right\Vert \leq \bar{d}(\chi + \epsilon + \overline{x}_{d})$ for almost all $t \geq 0$ and all $z \in \overline{B}(0,\chi + \epsilon)$.
 
@@ -954,3 +996,39 @@ $$
 $$
 
 where $\overline{\mathcal{U}}$ and $\overline{\mathcal{Y}}$ are user-selected constants. Because the saturation explicitly latches at $t_s$, $\mathcal{U}$ and $\mathcal{Y}$ remain constant for $t \geq t_s$, avoiding chattering and preserving existence, uniqueness, and continuation. This way, we get $\left\Vert \mathcal{D}(t) \right\Vert \leq \overline{\mathcal{U}} + \overline{\mathcal{Y}}\|\theta\|$ for all $t$, *independent of the trajectories of the closed-loop system,* and we can proceed with the analysis to show semiglobal uniform ultimate boundedness of the closed-loop system under the uniform interval excitation condition on the regressor $\mathcal{Y}$, or ultimate boundedness of a specific trajectory under interval excitation of the regressor $\mathcal{Y}$ along that trajectory. On $z\in\overline{B}(0,\chi)$, the growth of $V$ over $[t_0, t_0+T]$ is bounded by a linear-in-$\chi$ term from $\mathcal{D}$ plus a term that can be made small by increasing $\underline{k}$, so choosing $\chi$ and $\underline{k}$ sufficiently large keeps $z$ inside $\overline{B}(0,\chi)$ until the u-IE bound takes effect at $t_0+T$.
+
+:::: {.simulation name="robust-comparison" title="Explore sigma-modification vs. parameter projection vs. memory modification" pdf-title="Exploring $\sigma$-modification vs. parameter projection vs. memory modification" caption="Semilog tracking error $|e(t)|$ and parameter error $|\tilde{\theta}(t)|$ comparing $\sigma$-modification, parameter projection, and memory modification on $\dot{x} = 2x^2 + u + d(t)$ with $x_d(t) = \sin(t)$ and $d \equiv 0$." alt="Semilog plots comparing sigma-modification, parameter projection, and memory modification when the disturbance is zero. Sigma-modification retains a permanent bias near 10^-1 to 10^0, parameter projection decays steadily below 10^-2, and memory modification converges rapidly to 10^-6."}
+
+Compare all three robust modifications side by side on $\dot{x} = 2x^2 + u + d(t)$ tracking $x_d(t) = \sin(t)$ with $u = -x^2\hat{\theta} + Ke + \dot{x}_d$ and $d(t) = A_d(1 + \sin t + \sin(\pi t) + \sin(\mathrm{e}t))$. With $A_d = 0$, observe that projection and memory modification recover $e(t) \to 0$ whereas $\sigma$-modification retains a permanent bias; increase $A_d$ to compare all three under a bounded biased disturbance.
+
+::: {.sim-widget}
+:::
+
+The simulation uses adaptive Dormand--Prince integration (relative tolerance $10^{-7}$, absolute tolerance $10^{-9}$, maximum step $0.05\text{ s}$) and stops early if $|x|$ or $|\hat{\theta}|$ reaches $500$.
+
+::::
+
+## Other robust modifications and unstructured uncertainty
+
+Two additional classical modifications are widely used alongside the three analyzed above:
+
+- **$e$-modification (switching $\sigma$-mod):** Narendra and Annaswamy (1987) replaced the constant leakage term $-\Gamma\sigma\hat{\theta}$ with $-\Gamma\sigma\|e\|\hat{\theta}$. Because the leakage vanishes when $e = 0$, $e$-modification eliminates the steady-state parameter bias in the disturbance-free case ($d \equiv 0$) while still keeping trajectories bounded when $d$ is bounded.
+- **Dead-zone modification:** Peterson and Narendra (1982) turned off parameter adaptation whenever the tracking error enters a dead zone $\|e\| \le \delta_0$ (sized using a known bound $\bar{d}$ on the disturbance), halting disturbance-driven parameter creep at the cost of a guaranteed residual tracking error band.
+
+As illustrated by @exm-rohrs-state-space, additive-disturbance robustness is distinct from robustness to unmodeled dynamics and unstructured functional uncertainty. Iterative learning control and neural-network adaptive control for unstructured uncertainty are covered in Modules 6 and 7 (currently in the LaTeX sources).
+
+## Comparison of robust modifications
+
+| Modification | Prior bound needed? | $e\to 0$ when $d\equiv 0$? | Parameter bias ($d\equiv 0$) | Parameter convergence ($d\equiv 0$) | Global vs. local disturbance |
+| --- | --- | --- | --- | --- | --- |
+| $\sigma$-modification | None | No | Yes (pulls $\hat{\theta}\to 0$) | No | Global (locally UUB) |
+| $e$-modification | None | Yes | No | Only with PE | Global |
+| Dead-zone | Disturbance bound $\bar{d}$ | Only up to dead-zone $\delta_0$ | Stops inside $\delta_0$ | No | Global (for known $\bar{d}$) |
+| Parameter projection | Compact set $\Theta \ni \theta$ | Yes | No | Only with PE | Global (if $\theta\in\Theta$) |
+| Memory modification (MRE) | None (uses $\overline{\mathcal{U}}, \overline{\mathcal{Y}}$ for local $d$) | Yes | No | Yes (under IE / u-IE) | Global (semi-global/local UUB) |
+
+## Further reading {.unnumbered}
+
+The robustness crisis in adaptive control—showing how unmodeled dynamics and high-frequency excitation can destabilize idealized MRAC laws—was crystallized by [Rohrs, Valavani, Athans, and Stein (IEEE TAC, 1985)](https://doi.org/10.1109/TAC.1985.1104070). In response, leakage-based $\sigma$-modification was analyzed by [Ioannou and Kokotović (Automatica, 1984)](https://doi.org/10.1016/0005-1098(84)90009-8), and the bias-free $e$-modification (switching $\sigma$-modification) was introduced by [Narendra and Annaswamy (IEEE TAC, 1987)](https://doi.org/10.1109/TAC.1987.1104543).
+
+Dead-zone modifications date back to [Peterson and Narendra (IEEE TAC, 1982)](https://doi.org/10.1109/TAC.1982.1103112), and a much more detailed modern treatment is given in [Karafyllis and Krstić, *Robust Adaptive Control: Deadzone-Adapted Disturbance Suppression* (SIAM, 2025)](https://doi.org/10.1137/1.9781611978438). For a unified textbook treatment of $\sigma$-modification, $e$-modification, dead zones, normalization, and parameter projection under both disturbances and unmodeled dynamics, see [Ioannou and Sun, *Robust Adaptive Control* (Dover, 2012)](https://store.doverpublications.com/products/9780486498171), Ch. 8.

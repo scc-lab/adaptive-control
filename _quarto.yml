@@ -17,12 +17,20 @@ project:
     - simulations/rls-adaptive/figure.png
     - simulations/memory-adaptive/simulation.js
     - simulations/memory-adaptive/figure.png
+    - simulations/drem-adaptive/simulation.js
+    - simulations/drem-adaptive/figure.png
     - simulations/parameter-creep/simulation.js
     - simulations/parameter-creep/figure.png
+    - simulations/rohrs-counterexample/simulation.js
+    - simulations/rohrs-counterexample/figure.png
     - simulations/sigma-mod-creep/simulation.js
     - simulations/sigma-mod-creep/figure.png
     - simulations/sigma-mod-gain/simulation.js
     - simulations/sigma-mod-gain/figure.png
+    - simulations/robust-comparison/simulation.js
+    - simulations/robust-comparison/figure.png
+    - simulations/modular-iss/simulation.js
+    - simulations/modular-iss/figure.png
   post-render:
     - python3 quarto-tools/fix-a11y.py
 
@@ -41,6 +49,8 @@ book:
   author: "Rushikesh Kamalapurkar"
   downloads: [pdf]
   favicon: quarto-tools/favicon.ico
+  sidebar:
+    style: docked
   chapters:
     - index.qmd
     - chapters/module-01-introduction.qmd
@@ -55,6 +65,11 @@ format:
     toc-depth: 6
     number-sections: true
     theme: cosmo
+    page-layout: full
+    grid:
+      sidebar-width: 270px
+      margin-width: 270px
+      gutter-width: 1.75rem
     css:
       - quarto-tools/styles.css
       - simulations/shared/styles.css
@@ -74,6 +89,7 @@ format:
           }
         };
         </script>
+    include-after-body: quarto-tools/toc-drawer.html
   pdf:
     pdf-engine: lualatex
     documentclass: report
@@ -86,6 +102,7 @@ format:
     include-in-header:
       text: |
         \usepackage{mathtools}
+        \usepackage{xcolor}
         \mathtoolsset{showonlyrefs}
         \DeclareMathOperator{\diag}{diag}
 

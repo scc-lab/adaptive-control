@@ -1051,8 +1051,6 @@ The analysis for stability and parameter convergence is similar to that of filte
 
 **Cons:** Have to carefully (try it, you will see why this is a con!) tune $\underline{y}_1$, $\underline{y}_2$, and $\beta_{\max}$. Also, the variable forgetting factor can lead to unbounded $\mathcal{Y}$ even when the regressor is bounded and satisfies the interval excitation condition, which can lead to unbounded adaptation gains, causing numerical issues.
 
-See [https://doi.org/10.1002/rnc.4541](https://doi.org/10.1002/rnc.4541) for more details and [https://doi.org/10.1109/LCSYS.2024.3364588](https://doi.org/10.1109/LCSYS.2024.3364588) for a summary of memory-based adaptive control methods.
-
 ::: {#exr-cl-vff-analysis}
 Prove that the concurrent learning adaptive controller and the variable forgetting factor adaptive controller (assuming a safeguard such as projection keeps $\mathcal{Y}$ bounded so that conditions C3--C4 of @cnj-filtered-regressor hold), applied to fully actuated Euler-Lagrange systems, have the following properties:
 
@@ -1215,4 +1213,75 @@ $$
 
 which leads to the same uniform global exponential stability conclusion with respect to the error state $z$ as before (via conditions C1--C4 of @cnj-filtered-regressor and the comparison lemma, without requiring C5).
 
-In fact, we can also guarantee parameter convergence under the weaker condition that the determinant is *not square integrable*. See [https://ieeexplore.ieee.org/abstract/document/9121700](https://ieeexplore.ieee.org/abstract/document/9121700) and related references for details.
+In fact, we can also guarantee parameter convergence under the weaker condition that the determinant is *not square integrable*; see the further reading section below for details.
+
+::: {#exm-drem-2x2}
+## DREM decoupling example
+
+Let $\theta = [\theta_1, \theta_2]^\top \in \mathbb{R}^2$ and write the symmetric memory regressor and vector as
+
+$$
+\mathcal{Y}(t) = \begin{bmatrix} y_{11}(t) & y_{12}(t) \\ y_{12}(t) & y_{22}(t) \end{bmatrix},
+\qquad
+\mathcal{U}(t) = \begin{bmatrix} u_1(t) \\ u_2(t) \end{bmatrix},
+$$
+
+with $\mathcal{U}(t) = \mathcal{Y}(t)\theta$. Then the determinant and adjugate are
+
+$$
+\Delta_{\mathcal{Y}}(t) = y_{11}(t)y_{22}(t) - y_{12}^2(t),
+\qquad
+\operatorname{adj}(\mathcal{Y}(t)) = \begin{bmatrix} y_{22}(t) & -y_{12}(t) \\ -y_{12}(t) & y_{11}(t) \end{bmatrix}.
+$$
+
+Multiplying $\mathcal{U} = \mathcal{Y}\theta$ by $\operatorname{adj}(\mathcal{Y})$ gives two completely decoupled scalar regressions,
+
+$$
+\begin{aligned}
+y_{22}u_1 - y_{12}u_2 &= \Delta_{\mathcal{Y}}\,\theta_1,\\
+-y_{12}u_1 + y_{11}u_2 &= \Delta_{\mathcal{Y}}\,\theta_2.
+\end{aligned}
+$$
+
+With a diagonal gain $\Gamma = \operatorname{diag}(\gamma_1, \gamma_2)$, $\gamma_1, \gamma_2 > 0$, the memory-only DREM update law yields two independent scalar error ODEs:
+
+$$
+\dot{\tilde{\theta}}_1 = -\gamma_1 \Delta_{\mathcal{Y}}^2(t)\,\tilde{\theta}_1,
+\qquad
+\dot{\tilde{\theta}}_2 = -\gamma_2 \Delta_{\mathcal{Y}}^2(t)\,\tilde{\theta}_2.
+$$
+
+Consequently, each $|\tilde{\theta}_i(t)|$ is **individually monotonically nonincreasing**, and the convergence rate of $\tilde{\theta}_1$ can be tuned via $\gamma_1$ independently of $\tilde{\theta}_2$ (and vice versa). By contrast, coupled gradient/CL laws guarantee decay only of the composite Lyapunov function, so an individual component $|\tilde{\theta}_i(t)|$ can temporarily grow during transients.
+:::
+
+:::: {.simulation name="drem-adaptive" title="Explore DREM componentwise monotonicity vs. concurrent learning" pdf-title="Exploring DREM componentwise monotonicity vs. concurrent learning" caption="Semilog component parameter errors $|\tilde{\theta}_1(t)|$, $|\tilde{\theta}_2(t)|$, and tracking error $|e(t)|$ comparing Algorithm 1 concurrent learning (coupled) against memory-only DREM (decoupled scalar updates) on $x_d = 1$." alt="Semilog plots comparing Algorithm 1 concurrent learning and memory-only DREM on a constant reference. DREM drives both individual parameter errors monotonically straight down to the 10^-6 floor while concurrent learning exhibits non-monotonic transients and slower decay."}
+
+Using the same scalar nonlinear plant $\dot{x} = \theta_1 x|x| + \theta_2 x + u$ and Algorithm 1 history stack as above, this simulation compares coupled **concurrent learning** against **memory-only DREM** with normalized determinant weighting $\frac{\Delta_{\mathcal{Y}}}{1 + \Delta_{\mathcal{Y}}^2}$. Try the *Decoupled tuning* preset ($\gamma_1 = 100, \gamma_2 = 10$) to see each parameter error decay at its own rate.
+
+::: {.sim-widget}
+:::
+
+Integration restarts cleanly every $0.02\text{ s}$ using adaptive Dormand--Prince integration (relative tolerance $10^{-6}$, absolute tolerance $10^{-8}$).
+
+::::
+
+## Comparison of parameter identification methods
+
+| Method | Excitation needed | $\tilde{\theta}\to 0$? | Alertness to $\theta$ jumps | Tuning / implementation effort | Compute & memory cost |
+| --- | --- | --- | --- | --- | --- |
+| Gradient | PE | Only with PE | Good (no memory) | Low | Very low |
+| Composite gradient | PE | Only with PE | Good (no memory) | Moderate ($\beta_f, \Gamma$) | Low (IIR filter states) |
+| RLS (forgetting + projection) | PE | Only with PE | Good (with $\beta > 0$) | Moderate ($\beta, \gamma_{F,\max}$) | Moderate ($L\times L$ matrix ODE) |
+| DCAL | PE on $x_d$ | Only with PE on $x_d$ | Good | Low | Low |
+| MRE / FCL | IE / u-IE | Yes | Poor (integrals retain old $\theta$) | Low–moderate | Low (matrix integral) |
+| Concurrent learning (Alg. 1) | d-IE / du-IE | Yes | Improved (finicky thresholds) | High ($N, \underline{y}, \delta, t_s$) | Moderate–high (stack + eig) |
+| VFF-MRE | IE / u-IE | Yes | Improved | Moderate–high | Moderate |
+| DREM (memory-only) | $\Delta_{\mathcal{Y}} \notin \mathcal{L}_2$ | Yes (monotone per component) | Depends on $\mathcal{Y}$ construction | Low (diagonal $\Gamma$) | Moderate ($\det, \operatorname{adj}$) |
+
+## Further reading {.unnumbered}
+
+Classical necessary and sufficient conditions for parameter convergence under persistent excitation (PE) are developed in [Boyd and Sastry (Automatica, 1986)](https://doi.org/10.1016/0005-1098(86)90002-6) and in [Sastry and Bodson, *Adaptive Control: Stability, Convergence, and Robustness* (Dover, 2011)](https://my.ece.utah.edu/~bodson/acscr/). The desired compensation adaptive law (DCAL) for robotic manipulators, which shifts excitation conditions onto the desired trajectory, originates in [Sadegh and Horowitz (IJRR, 1990)](https://doi.org/10.1177/027836499000900305).
+
+To relax PE to finite/interval excitation, discrete concurrent learning was developed in [Chowdhary et al. (Int. J. Adapt. Control Signal Process., 2013)](https://doi.org/10.1002/acs.2297), composite adaptive laws under finite excitation in [Cho, Shin, Kim, and Tsourdos (IEEE TAC, 2018)](https://doi.org/10.1109/TAC.2017.2737324), and integral concurrent learning in [Parikh, Kamalapurkar, and Dixon (Int. J. Adapt. Control Signal Process., 2019)](https://doi.org/10.1002/acs.2945). For more details on variable-forgetting-factor memory-based learning see [Pan, Aranovskiy, Bobtsov, and Yu (IJRNC, 2019)](https://doi.org/10.1002/rnc.4541), and for a broader historical overview of memory-based adaptive estimation and control see [Pan and Shi (IEEE Control Systems Letters, 2024)](https://doi.org/10.1109/LCSYS.2024.3364588).
+
+Dynamic regressor extension and mixing (DREM) was introduced in [Aranovskiy, Bobtsov, Ortega, and Pyrkin (IEEE TAC, 2017)](https://doi.org/10.1109/TAC.2016.2614889), and its relaxation to non-square-integrable determinants (in both continuous and discrete time) is developed in [Ortega et al. (IEEE TAC, 2021)](https://ieeexplore.ieee.org/abstract/document/9121700) and related references.
